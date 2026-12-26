@@ -1,2 +1,2 @@
-import builtin_probe
-if __name__ == "__main__": builtin_probe.main()
+import builtin2_probe
+if __name__ == "__main__": builtin2_probe.main()
