@@ -147,7 +147,7 @@ class Flight(
         const val HANGS = 1.2f
 
         /** The same if it comes into play in its own way. There is a lot to load for that. */
-        const val HANGS_LONGER = 3f
+        const val HANGS_LONGER = 4f
 
         /** A card that doesn't land just goes to its place, and this is how long it takes. */
         const val GLIDES = 0.35f

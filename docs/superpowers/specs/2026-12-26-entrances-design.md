@@ -8,7 +8,7 @@ It builds on [how a card lands](2026-12-25-card-landing-design.md).
 
 - A tap on a minion with an entrance of its own lifts its card up, like any other. Then the card vanishes, and the minion comes into play on the board like in the game: with its fire, water, tentacles or whatever it has, and at its size on the board. When that is over, the card grows out of the minion while the rest fades.
 - Its music, voice and effects are heard at the moments when the game plays them. "Entrance" on the card's page has all of that too.
-- While the entrance loads, the card hangs in the air for up to 3 seconds. If that isn't enough, it slams down like other minions do. The next time everything is there already.
+- While the entrance loads, the card hangs in the air for up to 4 seconds. If that isn't enough, it slams down like other minions do. The next time everything is there already.
 - A tap skips the rest.
 - A hero card turns around in the air and slams down as the hero. The hero stays for 1.6 seconds or until a tap, and then fades into the card.
 - It is under the same switch as the slam. Without the phone's animations the card is just there.
