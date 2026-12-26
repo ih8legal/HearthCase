@@ -10,8 +10,55 @@ function print(name, picture) {
   console.log("SHOT-END");
 }
 
+/** A card with several sounds, and what the first of them is called. */
+const CARD = "War Golem";
+const SOUND = /play/i;
+
+/** Clicks where something is, like a person does. The page's canvas doesn't notice a click on what only screen readers get. */
+async function press(page, what) {
+  const box = await what.first().boundingBox({ timeout: 10_000 }).catch(() => null);
+  if (!box) return false;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(500);
+  return true;
+}
+
+async function write(page, text) {
+  await page.keyboard.type(text, { delay: 20 });
+  await page.waitForTimeout(1500);
+}
+
+async function isAtCard(page, wanted) {
+  return page
+    .waitForFunction((there) => location.hash.startsWith("#card/") === there, wanted, { timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false);
+}
+
+/** What screen readers get, to see in the log why something wasn't found. */
+async function outline(page) {
+  return page.evaluate(() => {
+    const found = [];
+    const walk = (root) => {
+      for (const e of root.querySelectorAll("*")) {
+        if (e.shadowRoot) walk(e.shadowRoot);
+        const about = [...e.attributes].filter((a) => a.name !== "style").map((a) => `${a.name}="${a.value.slice(0, 40)}"`);
+        const text = e.children.length ? "" : e.textContent.slice(0, 40);
+        if (about.length || text) found.push(`  ${e.tagName.toLowerCase()} ${about.join(" ")} ${text}`);
+      }
+    };
+    walk(document.body);
+    return found.slice(0, 80).join("\n");
+  });
+}
+
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let problems = 0;
+
+function fail(why) {
+  problems++;
+  console.log(`PROBLEM: ${why}`);
+}
 
 async function openPage(context, name) {
   const page = await context.newPage();
@@ -54,61 +101,49 @@ for (const [name, options] of Object.entries(matrix)) {
 
   await page.keyboard.press("Tab");
   const focus = await page.evaluate(() => document.activeElement && document.activeElement !== document.body);
-  if (!focus) {
-    problems++;
-    console.log(`Keyboard focus did not move to an interactive control on ${name}.`);
-  }
+  if (!focus) fail(`Keyboard focus did not move to an interactive control on ${name}.`);
 
-  const search = page.getByRole("textbox").first();
-  if (await search.count()) {
-    await search.fill("zz-no-card-will-have-this-name-zz");
-    await page.waitForTimeout(800);
-    print(`${name}-no-results`, await page.screenshot({ type: "jpeg", quality: 60 }));
-    await search.fill("");
-    await page.waitForTimeout(800);
-  } else {
-    problems++;
-    console.log(`The card search field was not exposed as a textbox on ${name}.`);
+  const search = page.getByRole("textbox");
+  if (!(await press(page, search))) {
+    fail(`The card search field was not found on ${name}:\n${await outline(page)}`);
+    await context.close();
+    continue;
   }
+  await write(page, "zz-no-card-will-have-this-name-zz");
+  const nothing = await page.screenshot({ type: "jpeg", quality: 60 });
+  print(`${name}-no-results`, nothing);
 
-  const tiles = page.getByTestId("card-tile");
-  const count = await tiles.count();
-  let foundSound = false;
-  for (let i = 0; i < Math.min(count, 40); i++) {
-    await tiles.nth(i).click();
-    await page.waitForFunction(() => location.hash.startsWith("#card/"), null, { timeout: 10_000 }).catch(() => null);
-    await page.waitForTimeout(900);
-    if (await page.getByRole("button", { name: /play/i }).count()) {
-      foundSound = true;
-      break;
-    }
-    await page.goBack().catch(() => null);
-    await page.waitForFunction(() => !location.hash.startsWith("#card/"), null, { timeout: 10_000 }).catch(() => null);
+  await press(page, search);
+  await page.keyboard.press("ControlOrMeta+A");
+  await write(page, CARD);
+  if (nothing.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`Typing in the search field changed nothing on ${name}.`);
+  const tile = page.getByRole("button", { name: CARD });
+  if (!(await press(page, tile))) {
+    fail(`${CARD} was not found on ${name}:\n${await outline(page)}`);
+    await context.close();
+    continue;
   }
+  if (!(await isAtCard(page, true))) fail(`A tap on ${CARD} did not open its page on ${name}.`);
+  await page.waitForTimeout(4000);
+  const quiet = await page.screenshot({ type: "jpeg", quality: 60 });
+  print(`${name}-card-page`, quiet);
 
-  if (!foundSound) {
-    problems++;
-    console.log(`No playable card sound found after checking ${Math.min(count, 40)} cards on ${name}.`);
-  } else {
-    print(`${name}-card-page`, await page.screenshot({ type: "jpeg", quality: 60 }));
-    await page.getByRole("button", { name: /play/i }).first().click();
-    const paused = await page.getByRole("button", { name: /pause/i }).first().waitFor({ timeout: 10_000 }).then(() => true).catch(() => false);
-    if (!paused) {
-      problems++;
-      console.log(`Sound did not enter its playing state on ${name}.`);
-    }
+  // While a sound plays, its waveform fills up. So the page looks different from one moment to the next.
+  const row = page.getByRole("button", { name: SOUND });
+  if (await press(page, row)) {
     await page.waitForTimeout(700);
-    print(`${name}-sound-playing`, await page.screenshot({ type: "jpeg", quality: 60 }));
-
-    await page.goBack().catch(() => null);
-    await page.waitForFunction(() => !location.hash.startsWith("#card/"), null, { timeout: 10_000 }).catch(() => null);
-    await page.goForward().catch(() => null);
-    await page.waitForFunction(() => location.hash.startsWith("#card/"), null, { timeout: 10_000 }).catch(() => null);
-    if (!(await page.evaluate(() => location.hash.startsWith("#card/")))) {
-      problems++;
-      console.log(`Browser back/forward did not restore the card route on ${name}.`);
-    }
+    const first = await page.screenshot({ type: "jpeg", quality: 60 });
+    print(`${name}-sound-playing`, first);
+    await page.waitForTimeout(500);
+    if (first.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`Nothing moves while a sound should play on ${name}.`);
+  } else {
+    fail(`No sound was found on the page of ${CARD} on ${name}:\n${await outline(page)}`);
   }
+
+  await page.goBack().catch(() => null);
+  if (!(await isAtCard(page, false))) fail(`The browser's back button did not leave the card on ${name}.`);
+  await page.goForward().catch(() => null);
+  if (!(await isAtCard(page, true))) fail(`The browser's forward button did not open the card again on ${name}.`);
   await context.close();
 }
 await browser.close();
