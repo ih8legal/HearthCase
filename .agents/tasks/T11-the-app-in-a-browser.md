@@ -83,11 +83,11 @@ Commit and push after each one. The Android app has to build after every step.
 
 **Done:** steps 1–4. CI generates the schema-6 card index and art list; shared data/resources are in place. The platform interfaces and browser adapters are pushed: card/drawing lists, relay-backed art and game files, Cache Storage, session/persistent settings, Ogg decoding, Web Audio playback, and browser sharing/download. The Ogg decoder writer fix is in `2371758`.
 
-**Step 5–7 implementation:** shared library, class tabs, set/filter/sort sheets, card tiles and notice; browser card pages with art/facts/sounds and sharing; browser art loading and a session-backed library model; hash routes/title/back-forward; full screenshot matrix for library, no-results, card page and playing sound in phone/desktop and light/dark. Android whole-card rendering remains app-only. The first compile issues were fixed in `433bdbd`; the next run found two more: `NoCards` needed the web notice flag, and a composable class-name lookup was used inside a non-composable collection lambda. Both are fixed in the next commit.
+**Step 5–7 implementation:** shared library, class tabs, set/filter/sort sheets, card tiles and notice; browser card pages with art/facts/sounds and sharing; browser art loading and a session-backed library model; hash routes/title/back-forward; full screenshot matrix for library, no-results, card page and playing sound in phone/desktop and light/dark. Android whole-card rendering remains app-only. The compile fixes for browser notice propagation and composable class labels are pushed in `aec1a93`.
 
-**Build status:** base revision `76f2864` passed Android build, browser build/smoke and on-device tests. The first shared UI revision `c9a3f42` failed on missing resource/parameter wiring. `433bdbd` then failed compilation on the two issues above; browser and emulator jobs were skipped. The next commit contains those fixes.
+**Build status:** base revision `76f2864` passed Android build, browser build/smoke and on-device tests. The latest run for `aec1a93` failed only because the newly split Android `WholeCardTile` imported `WholeCardImage` from the old `cards` package; it actually remains in the Android `ui` package. The pure `WholeCard` key/model is now moved into `shared` as required by step 2, and the incorrect import is removed in the next commit.
 
-**Next step:** push the compile fixes, run CI, then fix all browser runtime/screenshot and Android screenshot differences. Mark this task `review` only when every "Done when" item is satisfied.
+**Next step:** push the WholeCard model move/import correction, rerun CI, then fix all browser runtime/screenshot and Android screenshot differences. Mark this task `review` only when every "Done when" item is satisfied.
 
 **Tried and failed:** local `git clone` cannot resolve `github.com`; GitHub's connection and Actions are being used to update and test the branch.
 
