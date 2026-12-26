@@ -30,7 +30,7 @@ jobs:
         run: |
           cp scratch/DiamondSheetsTest.kt app/src/androidTest/kotlin/io/github/ih8legal/hearthsounds/
           rm -rf scratch
-          sed -i 's|tools/entrances.py --out game-entrances|& --only CORE_GVG_110|; s|game-[0-9]-|sheets-&|' .github/actions/card-list/action.yml
+          sed -i 's|tools/entrances.py --out game-entrances|& --only CORE_GVG_110|; s|game-[0-9]-|sheets2-&|' .github/actions/card-list/action.yml
           sed -i 's/scenes >= 500/scenes >= 1/' tools/build_index.py
           git diff --stat
       - uses: actions/setup-java@v4
