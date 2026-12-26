@@ -8,7 +8,7 @@ JARS = pathlib.Path(__file__).parent / "jars"; CACHE = pathlib.Path("/tmp/cache/
 FACTORS = [moderngl.ZERO, moderngl.ONE, moderngl.DST_COLOR, moderngl.SRC_COLOR, moderngl.ONE_MINUS_DST_COLOR, moderngl.SRC_ALPHA, moderngl.ONE_MINUS_SRC_COLOR, moderngl.DST_ALPHA, moderngl.ONE_MINUS_DST_ALPHA, 0x0308, moderngl.ONE_MINUS_SRC_ALPHA]
 FLAT = """#version 300 es
 precision highp float; uniform vec4 place0, place1, place2, view; uniform float near; in vec2 at; out vec2 a;
-void main() { vec4 p = vec4(at.x, 0.0, at.y, 1.0); a = at; vec3 q = vec3(dot(place0, p), dot(place1, p), dot(place2, p)); float w = 1.0 - q.y * near; gl_Position = vec4(q.x * view.x + view.y * w, q.z * view.z + view.w * w, -q.y / 40.0 * w, w); }
+void main() { vec4 p = vec4(at.x, 0.0, at.y, 1.0); a = at; vec3 q = vec3(dot(place0, p), dot(place1, p), dot(place2, p)); float w = 1.0 - q.y * near; gl_Position = vec4(q.x * view.x + view.y * w, q.z * view.z + view.w * w, -(q.y + 0.1) / 40.0 * w, w); }
 """
 CARD = """#version 300 es
 precision highp float; in vec2 a; out vec4 o; uniform vec2 size;
