@@ -37,9 +37,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -142,7 +145,29 @@ private fun CardName(
 
 /** What a card does, with its bold and italic words. */
 @Composable
-fun cardText(text: String): AnnotatedString = remember(text) { AnnotatedString.fromHtml(text) }
+fun cardText(text: String): AnnotatedString = remember(text) { withStyles(text) }
+
+private val TAG = Regex("</?[bi]>")
+
+/** Reads `<b>` and `<i>`. The game's texts have no other tags, and Compose only reads HTML by itself on Android. */
+fun withStyles(text: String): AnnotatedString =
+    buildAnnotatedString {
+        var bold = false
+        var italic = false
+        var at = 0
+
+        fun piece(end: Int) {
+            val style = SpanStyle(fontWeight = FontWeight.Bold.takeIf { bold }, fontStyle = FontStyle.Italic.takeIf { italic })
+            withStyle(style) { append(text.substring(at, end)) }
+        }
+        for (tag in TAG.findAll(text)) {
+            piece(tag.range.first)
+            val begins = tag.value[1] != '/'
+            if (tag.value.endsWith("b>")) bold = begins else italic = begins
+            at = tag.range.last + 1
+        }
+        piece(text.length)
+    }
 
 /** The art is decoration here: the card's name is always next to it. */
 @Composable

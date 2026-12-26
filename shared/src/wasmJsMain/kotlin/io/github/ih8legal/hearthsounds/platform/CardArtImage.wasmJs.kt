@@ -9,12 +9,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import io.github.ih8legal.hearthsounds.data.BrowserCache
 import io.github.ih8legal.hearthsounds.data.browserFetch
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.skia.Image as SkiaImage
-import org.jetbrains.skia.toComposeImageBitmap
 
 private val artCache = BrowserCache("hearthsounds-art")
 

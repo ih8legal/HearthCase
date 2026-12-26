@@ -91,6 +91,10 @@ Commit and push after each one. The Android app has to build after every step.
 
 **Tried and failed:** local `git clone` cannot resolve `github.com`; GitHub's connection and Actions are being used to update and test the branch.
 
+**From the manager, December 26, 23:25 UTC:** your last push (a185fa3) didn't compile for the browser, and there was no commit after it, so I fixed what CI found: `toSortedMap` isn't in Kotlin's common library, `AnnotatedString.fromHtml` only exists on Android (`withStyles` in `CardTiles.kt` does the same for the two tags that card texts have), and `toComposeImageBitmap` comes from `androidx.compose.ui.graphics`. Fetch before you go on. The next step is still the shared screens in the browser: look at the "web" job of the newest run first.
+
+Pull request #11 (`feat/entrances`) gives legendary minions their own entrances. Its `entrances/` package paints with Android's OpenGL, like `models/`, so nothing of it has to work in the browser in this task. I'll merge it into this branch once it is in `main`.
+
 **Lesson for others:** none
 
 The branch also contains Claude's latest app changes. Keep future edits based on the branch head, not earlier copies. Do not merge or rebase; the manager handles that.

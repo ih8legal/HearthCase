@@ -94,7 +94,7 @@ fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
                     )
                 }
             }
-            for ((group, sounds) in card.sounds.groupBy { it.group }.toSortedMap()) {
+            for ((group, sounds) in card.sounds.groupBy { it.group }.entries.sortedBy { it.key }) {
                 item { Heading(index.groups.getOrNull(group) ?: stringResource(Res.string.sounds)) }
                 itemsIndexed(sounds) { i, sound ->
                     BrowserSoundRow(
