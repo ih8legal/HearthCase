@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tree: [wip/entrances]
+        tree: [feat/entrances]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,9 +28,9 @@ jobs:
           path: scratch
       - name: Add the scratch test, and list only one entrance
         run: |
-          cp scratch/DiamondSheetsTest.kt app/src/androidTest/kotlin/io/github/ih8legal/hearthsounds/
+          cp scratch/EntranceSheetsTest.kt app/src/androidTest/kotlin/io/github/ih8legal/hearthsounds/
           rm -rf scratch
-          sed -i 's|tools/entrances.py --out game-entrances|& --only CATA_153 TOY_357|; s|game-[0-9]-|sheets3-&|' .github/actions/card-list/action.yml
+          sed -i 's|tools/entrances.py --out game-entrances|& --only TOY_357 CORE_EX1_561 CORE_OG_280 CORE_NEW1_030 CORE_EX1_572 CORE_EX1_016 CORE_GVG_110 CORE_EX1_543 CORE_EX1_414 CORE_EX1_383 CORE_FP1_013 CORE_EX1_560 CORE_EX1_562 CORE_EX1_563 CORE_NEW1_010 CORE_OG_134 CORE_LOE_011 CORE_UNG_851 CORE_DAL_736 EDR_000 EDR_517 RLK_803 CORE_REV_021 CATA_140 BE_337 TOY_330 DMF_002 KAR_097 JAIL_458 TIME_009 CORE_GIFT_01 GIL_618 TRL_253 TSC_934 BOT_034 TTN_092 CORE_MAW_034 END_037 GDB_120 RLK_063 SW_080 BAR_902 EX1_561 EX1_016 EX1_414 EX1_383 FP1_013 EX1_560 EX1_562 EX1_563 NEW1_010 NEW1_030 GVG_110 CATA_153 UNG_836 TLC_811|; s|game-[0-9]-|sheets4-&|' .github/actions/card-list/action.yml
           sed -i 's/scenes >= 500/scenes >= 1/' tools/build_index.py
           git diff --stat
       - uses: actions/setup-java@v4
@@ -55,4 +55,4 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash tools/ci/emulator.sh -Pandroid.testInstrumentationRunnerArguments.class=io.github.ih8legal.hearthsounds.DiamondSheetsTest
+          script: bash tools/ci/emulator.sh -Pandroid.testInstrumentationRunnerArguments.class=io.github.ih8legal.hearthsounds.EntranceSheetsTest
