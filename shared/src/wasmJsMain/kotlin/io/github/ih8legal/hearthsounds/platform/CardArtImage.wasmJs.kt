@@ -9,14 +9,27 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.graphics.asComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import io.github.ih8legal.hearthsounds.art.ArtTrim
 import io.github.ih8legal.hearthsounds.data.BrowserCache
 import io.github.ih8legal.hearthsounds.data.browserFetch
 import kotlinx.coroutines.CancellationException
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.IRect
 import org.jetbrains.skia.Image as SkiaImage
 
 private val artCache = BrowserCache("hearthsounds-art")
+
+/** Many pictures come with empty bars around them. The app cuts those off too. */
+private fun withoutBars(bytes: ByteArray): ImageBitmap {
+    val whole = Bitmap.makeFromImage(SkiaImage.makeFromEncoded(bytes))
+    val inside = ArtTrim.bounds(whole.width, whole.height, pixel = whole::getColor)
+    val picture = Bitmap()
+    val isCut = whole.extractSubset(picture, IRect.makeLTRB(inside.left, inside.top, inside.right, inside.bottom))
+    // Compose copies a picture each time it draws it, unless nothing can change it.
+    return (if (isCut) picture else whole).setImmutable().asComposeImageBitmap()
+}
 
 @Composable
 actual fun CardArtImage(url: String, modifier: Modifier, contentScale: ContentScale, thumbnail: Boolean) {
@@ -35,7 +48,7 @@ actual fun CardArtImage(url: String, modifier: Modifier, contentScale: ContentSc
         }
     }
     val bitmap: ImageBitmap? = remember(bytesState.value) {
-        bytesState.value?.let { bytes -> runCatching { SkiaImage.makeFromEncoded(bytes).toComposeImageBitmap() }.getOrNull() }
+        bytesState.value?.let { bytes -> runCatching { withoutBars(bytes) }.getOrNull() }
     }
     if (bitmap == null) Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
     else Image(bitmap, contentDescription = null, modifier = modifier, contentScale = contentScale)
