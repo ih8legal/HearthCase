@@ -7,7 +7,7 @@ from entrances import summons_in
 from game_files import Game
 from game_parts import Parts
 from unity_file import Reader
-LOOK = {"BAR_334": "mesh_cracks_lingering_dissolve", "WW_437": "Minion_CracksGlow", "EX1_350": "SummonRingCracks_Lrg", "SCH_426": "mesh_Cracks_dark", "TTN_920": "FX_Cracks", "TIME_020": "FX_Cracks"}
+LOOK = {"EDR_517": "MeshBackGlow", "BAR_919": "", "GDB_856": "", "CATA_153": "", "LEG_RLK_224": ""}
 def main():
     game = Game(); reader = Reader(game); P = Parts(game, reader); U = reader.unity; by = {n: c for c, n in P.cards.items() if c in LOOK}; wanted = {}
     for _, found in reader.many("Card definitions", set(by), P.where, summons_in):
@@ -15,7 +15,7 @@ def main():
     for card, name in LOOK.items():
         try:
             makes = Named(P, U); made, *_ = makes.entrance(P.numbered(wanted[card], "GameObject")); path = pathlib.Path(f"/tmp/{card}.json"); path.write_text(json.dumps({"servers": game.servers} | made)); entr_like.play([(path, f"/tmp/{card}-played", "n8")])
-            d = json.loads(path.read_text()); p = json.loads(pathlib.Path(f"/tmp/{card}-played.json").read_text()); i = next(i for i, t in enumerate(d["things"]) if (t.get("about") or [""])[0] == name); t = d["things"][i]; print("THING", card, i, t.get("mesh"), {k: v for k, v in t.items() if k not in ("paint", "at", "bones")}.keys(), "PAINT", json.dumps(t["paint"])[:200])
+            d = json.loads(path.read_text()); p = json.loads(pathlib.Path(f"/tmp/{card}-played.json").read_text()); near = [(j, (x.get("about") or ["?"])[0][:26], x.get("q"), [round(float(q["place"][7]), 3) for q in fr["draws"] if q["thing"] == j and q.get("place")][:1], round(fr["time"], 1)) for fr in p["frames"][-3:-2] for j, x in enumerate(d["things"]) if any(q["thing"] == j and q.get("place") for q in fr["draws"])]; print("NEAR", card, near); i = next((i for i, t in enumerate(d["things"]) if (t.get("about") or [""])[0] == name), 0); t = d["things"][i]; print("THING", card, i, t.get("mesh"), {k: v for k, v in t.items() if k not in ("paint", "at", "bones")}.keys(), "PAINT", json.dumps(t["paint"])[:200])
             at = d["card"]["at"]; print("  MINION", [round(x, 3) for x in (at[-1][1:] if isinstance(at[0], list) else at)][7], "ORDER", [(j, x.get("about", ["?"])[0][:22], x.get("q")) for j, x in enumerate(d["things"])][max(i - 1, 0):i + 3])
             m = d["meshes"][t["mesh"]] if t.get("mesh", -1) >= 0 else None; print("  MESH", m)
             s = entr_like.Shower(size=(170, 196)); s.load(path)
