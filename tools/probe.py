@@ -1,2 +1,2 @@
-import fade_probe
-if __name__ == "__main__": fade_probe.main()
+import fade2_probe
+if __name__ == "__main__": fade2_probe.main()
