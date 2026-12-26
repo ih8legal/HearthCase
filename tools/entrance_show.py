@@ -51,12 +51,12 @@ AMBIENT = {"r": 0.87, "g": 0.84, "b": 0.82, "a": 1}
 
 
 def last(events, time, usual=None):
-    """What the last of some events before a time says. Each is (time, what)."""
-    found = usual
+    """What the last of some events before a time says. Each is (time, what). Some may be told ahead of time, so they can be
+    in any order. If there are more at the same time, the last one of them counts."""
+    found, since = usual, -math.inf
     for at, what in events:
-        if at > time + 1e-6:
-            break
-        found = what
+        if since <= at <= time + 1e-6:
+            found, since = what, at
     return found
 
 
@@ -99,6 +99,17 @@ def inverse(m):
 def turned(turn):
     """A turn as a quaternion. It can be one already, or three angles."""
     return turn if len(turn) == 4 else turned_by([angle or 0 for angle in turn])
+
+
+def angles_of(turn):
+    """The three angles of a quaternion, so that they make the same one again."""
+    m = matrix([0, 0, 0], unit(turn), [1, 1, 1])
+    lift = math.asin(min(max(-m[6], -1), 1))
+    if abs(m[6]) > 0.99999:  # It points straight up or down. Then the two other angles do the same.
+        around, tilt = math.atan2(-m[8], m[0]), 0
+    else:
+        around, tilt = math.atan2(m[2], m[10]), math.atan2(m[4], m[5])
+    return [math.degrees(angle) for angle in (lift, around, tilt)]
 
 
 def taken_apart(m):
@@ -497,7 +508,7 @@ class Stage(Cast):
 
     def do_AnimateFloat(self, given, now):
         curve = given.get("animCurve") or {}
-        lasts = self.now(given.get("time"), now) if isinstance(given.get("time"), (int, float)) else 0
+        lasts = self.now(given.get("time"), now) or 0
         speed = curve.get("lasts", 0) / lasts if lasts else 1
         self._set(given.get("floatVariable"), now, lambda t: curve_at(curve.get("keys") or [], t * speed))
 
@@ -876,13 +887,24 @@ class Show(Scene):
         """Puts, turns or sizes a thing. The ones of the three values that are None stay as they are."""
         if thing is None or thing == ORIGIN or all(value is None for value in values):
             return
-        if what == "place" and in_world:
+        before = self.posed(self._poses(thing), now, STAYS if thing == ACTOR else self.nodes[thing].at)
+        if what == "turn":
+            values = self._turned(thing, values, now, before[1], in_world)
+        elif what == "place" and in_world:
             values = self.inside(thing, values, now)
-        elif what != "turn":
-            usual = STAYS if thing == ACTOR else self.nodes[thing].at
-            before = self.posed(self._poses(thing), now, usual)[0 if what == "place" else 2]
-            values = [b if v is None else v for v, b in zip(values, before)]
+        else:
+            values = [b if v is None else v for v, b in zip(values, before[0 if what == "place" else 2])]
         self._poses(thing)[what].append((now, values))
+
+    def _turned(self, thing, angles, now, before, in_world):
+        """How a thing is turned inside of what moves it, as a quaternion. `before` says how it was until now."""
+        if in_world:
+            above = inverse(self.matrix(self._above(thing, now), now))
+            before = taken_apart(self.matrix(thing, now))[1]
+        if None in angles:
+            angles = [b if a is None else a for a, b in zip(angles, angles_of(before))]
+        turn = turned_by(angles)
+        return taken_apart(put_in(above, matrix([0, 0, 0], turn, [1, 1, 1])))[1] if in_world else turn
 
     def inside(self, thing, place, now):
         """A place in the game's world as one inside of what moves a thing."""

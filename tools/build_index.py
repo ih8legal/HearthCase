@@ -246,18 +246,20 @@ class Sounds:
         return max(([clip for clip in row.clips if clip in self.names] for row in rows), key=len, default=[])
 
     def starts(self, card, rows):
-        """{file: [seconds, volume, maybe how long]} for what is heard together when the card is played, if not
-        everything starts right away and as loud as it can."""
+        """[[file, seconds, volume, maybe how long]] for what is heard together when the card is played, if that doesn't start
+        right away and as loud as it can. A file that is heard more than once has a row for each time."""
         entrance = self._entrances.get(card["id"], NO_ENTRANCE)
         waits = entrance["voice"]
         starts = self._game.get("starts", {}).get(card["id"], {}).items()
-        starts = {clip: [round(seconds + waits, 3), *more] for clip, (seconds, *more) in starts}
+        starts = {clip: [[round(seconds + waits, 3), *more]] for clip, (seconds, *more) in starts}
+        effects = collections.defaultdict(list)
         for clip, *start in [*self._game.get("casts", {}).get(card["id"], []), *entrance["heard"]]:
-            starts[clip] = start
-        own = {self.names[clip]: start for clip, start in starts.items() if clip in self.names}
+            effects[clip].append(start)
+        own = {self.names[clip]: times for clip, times in (starts | effects).items() if clip in self.names}
         labels = {ROWS[name][1] for name in ("entrance", "cast")}
         files = [file for _, label, files in rows if label in labels for file in files]
-        return {file: start for file in files if (start := own.get(file, [waits, 1])) != [0, 1]}
+        all_times = [(file, own.get(file, [[waits, 1]])) for file in files]
+        return [[file, *start] for file, times in all_times if times != [[0, 1]] for start in times]
 
     def _by_name(self, card, voice):
         """Rows for sounds that are played by an animation, where nothing looked. Their names tell whose they are."""
@@ -580,7 +582,7 @@ def build(cards, table, now, game, art, scenes=None):
             used.update(name for _, _, files in rows for name in files)
         starts = sounds.starts(c, rows)
         if starts:
-            entry["starts"] = as_lines((name, *start) for name, start in starts.items())
+            entry["starts"] = as_lines(starts)
         out.append(entry)
         counts[entry["set"]] = counts.get(entry["set"], 0) + 1
     landings = [sounds.names.get(clip, "") for clip in game.get("landings", ())]
