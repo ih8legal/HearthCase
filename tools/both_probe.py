@@ -1,9 +1,10 @@
 """Scratch: what the new tools say about diamond cards that the old ones didn't"""
-import json, subprocess, sys
+import json, pathlib, subprocess, sys
+HERE = pathlib.Path(__file__).parent
 CARDS = "EDR_000 RLK_713 EDR_853 TLC_106".split()
 def main():
     for folder in ("old", "."):
-        r = subprocess.run([sys.executable, "one_version.py", folder, f"/tmp/{'new' if folder == '.' else 'old'}.json", *CARDS], capture_output=True, text=True); print("RAN", folder, r.returncode, r.stderr[-1500:])
+        r = subprocess.run([sys.executable, str(HERE / "one_version.py"), str(HERE / folder), f"/tmp/{'new' if folder == '.' else 'old'}.json", *CARDS], capture_output=True, text=True); print("RAN", folder, r.returncode, r.stderr[-1500:])
     old, new = (json.load(open(f"/tmp/{n}.json")) for n in ("old", "new"))
     tex = lambda d, p: json.dumps({k: ({**v, "texture": d["textures"][v["texture"]][:4]} if isinstance(v, dict) and "texture" in v else v) for k, v in p.items()}, sort_keys=True)
     for card in CARDS:
