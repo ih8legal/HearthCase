@@ -1,2 +1,5 @@
-import rimalpha_probe
-if __name__ == "__main__": rimalpha_probe.main()
+import os
+os.environ["SCALE"] = "3"
+import all_probe
+CARDS = set("BAR_902 CORE_REV_934 RLK_593 SW_024 RLK_913 VAC_449 CORE_GIFT_01 JAM_030 END_037 CATA_497 TTN_920 TOY_906 CATA_153 EDR_430 EDR_493 DINO_430 TOY_373 YOG_520 TTN_481 TTN_071 BE_588 BE_017 RLK_592 CATA_213 CAP_405 SW_081 LEG_RLK_085 TOY_806 TTN_717 EDR_517 WW_421 EDR_464 CORE_MAW_034 GDB_447 TLC_100 CORE_REV_238 CORE_REV_829 TTN_940 DMF_088 CORE_REV_514".split())
+if __name__ == "__main__": all_probe.main(every=1, first=0, cards=CARDS, show=CARDS)

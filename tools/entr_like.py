@@ -117,7 +117,7 @@ class Shower:
                 else: g.enable(moderngl.CULL_FACE); g.cull_face = "front" if cull == 1 else "back"
                 if "count" in d:
                     v = floats[d["offset"]:d["offset"] + d["count"] * 36]; idx = (np.arange(d["count"])[:, None] * 4 + np.array([[0, 1, 2, 2, 1, 3]])).astype("u4"); vb, ib = g.buffer(v.tobytes()), g.buffer(idx.tobytes()); parts = ["3f" if "at" in prog else "12x", "2f" if "uv" in prog else "8x", "4f" if "tint" in prog else "16x"]; names = [x for x in ("at", "uv", "tint") if x in prog]
-                    va = g.vertex_array(prog, [(vb, " ".join(parts), *names)], ib); va.render(moderngl.TRIANGLES); va.release(); vb.release(); ib.release()
+                    up = g.buffer(np.tile(np.array([0, 1, 0], "f4"), (d["count"] * 4, 1)).tobytes()); va = g.vertex_array(prog, [(vb, " ".join(parts), *names)] + ([(up, "3f", "normal")] if "normal" in prog else []), ib); va.render(moderngl.TRIANGLES); up.release(); va.release(); vb.release(); ib.release()
                 else:
                     va, pieces = self.mesh(t["mesh"], prog); a, n = pieces[min(t.get("piece", 0), len(pieces) - 1)]
                     va.render(moderngl.TRIANGLES, n, first=a)
