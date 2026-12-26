@@ -95,6 +95,9 @@ def with_scale(at, size):
     return [n if i % 4 == 3 else n / lengths[i % 4] * size[i % 4] for i, n in enumerate(at)]
 
 
+NOT_EXPLAINED = "FX/DissolveFX"  # Only The Lurker Below needs this program, for nearly everything in its entrance.
+
+
 class LeftOut(Exception):
     """Why the app can't show an entrance. Its cards come down like all others."""
 
@@ -289,6 +292,8 @@ class Entrances(Models):
         """The paint of a thing and its mesh, or None if it can't be seen."""
         try:
             material = self.materials[key]
+            if material["shader"] == NOT_EXPLAINED:
+                raise LeftOut(f"nobody knows what {NOT_EXPLAINED} does")
             made = self._thing(show, i, piece, material, times if show.changes(i) else times[:1])
         except (ValueError, KeyError) as e:
             self.odd[f"left out: {e!r}"[:70]] += 1

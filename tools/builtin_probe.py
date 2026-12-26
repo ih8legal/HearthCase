@@ -30,6 +30,6 @@ def main():
     with multiprocessing.get_context("fork").Pool(4) as pool: found = pool.map(work, jobs, chunksize=4)
     count = collections.Counter(); told = collections.defaultdict(set)
     for c, rows in found:
-        for kind, many, which, path in rows: count[kind, many, which] += 1; told[kind, many, which].add(c)
+        for r in rows: k = tuple(r[:3]) if len(r) > 3 else (*r[:2], "?"); count[k] += 1; told[k].add(c)
     for k, v in sorted(count.items(), key=lambda x: -x[1])[:40]: print("SHAPE", v, len(told[k]), "cards", *k, sorted(told[k])[:12])
     print("ALL", round(time.time() - t0), "s")
