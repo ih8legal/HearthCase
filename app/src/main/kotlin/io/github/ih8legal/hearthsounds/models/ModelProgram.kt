@@ -126,7 +126,7 @@ class ModelProgram(
                     appendLine("  t.a = min(t.a, 1.0);")
                 } else {
                     appendLine("  vec4 r = mix(rimFront, rimColor, f);")
-                    appendLine(if (paint.rim.adds) "  t.rgb += r.rgb * r.a;" else "  t *= r;")
+                    appendLine(if (paint.rim.adds) "  t.rgb += r.rgb * r.a;" else "  t.rgb *= r.rgb;")
                 }
             }
             if (paint.glow?.free == false) appendLine("  t.rgb += ${sample("glow")}.rgb * glowColor * t.a;")
@@ -158,6 +158,8 @@ class ModelProgram(
             if (paint.ready) appendLine("  t.rgb = (t.rgb + light) * t.a;")
             if (paint.bright) appendLine("  t.a = clamp(max(t.r, max(t.g, t.b)), 0.0, 1.0) * all;")
             if (paint.mixed) appendLine("  t.rgb = (t.rgb + light * t.a) * all;")
+            // The colors have their alpha in them by now. So without this one, they are light that hides nothing.
+            if (paint.rim?.front != null && !paint.rim.adds) appendLine("  t.a *= r.a;")
             if (paint.glow?.free == true) appendLine("  t.rgb += ${sample("glow")}.rgb * glowColor${if (paint.points) " * tinted.a" else ""};")
             if (paint.darkens) appendLine("  t.rgb = mix(vec3(1.0), t.rgb, clamp(t.a, 0.0, 1.0));")
             if (paint.shades) appendLine("  t.a = 1.0 - dot(clamp(t.rgb, 0.0, 1.0), vec3(0.299, 0.587, 0.114));")

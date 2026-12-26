@@ -50,7 +50,7 @@ class Places(unittest.TestCase):
 class Files(unittest.TestCase):
     """An entrance with a square that comes down, and with sparks."""
 
-    def made(self, *nodes, lands=1, **more):
+    def made(self, *nodes, lands=1, paint=None, **more):
         parts = mock.Mock()
         makes = e.Entrances(parts, "6000")
         makes.materials = collections.defaultdict(
@@ -86,7 +86,7 @@ class Files(unittest.TestCase):
             runs=lambda i: [(0.25, 0.5, 2.0)],
         )
         vars(show).update(more)
-        paint = {"main": {"texture": 0, "part": [1, 1, 0, 0]}}
+        paint = {"main": {"texture": 0, "part": [1, 1, 0, 0]}} | (paint or {})
         thing = lambda show, i, *_: {"mesh": show.nodes[i].mesh, "paint": dict(paint), "blend": [5, 1, 5, 1]}  # noqa: E731
         with mock.patch.object(e, "Show", return_value=show), mock.patch.object(makes, "_thing", thing):
             return makes.entrance("thing")
@@ -112,6 +112,16 @@ class Files(unittest.TestCase):
         self.assertEqual((thing["plays"], thing["system"]["lasts"], "mesh" in thing), ([0.25, 0.5, 2], 5, False))
         self.assertTrue(thing["paint"]["points"])
         self.assertEqual(made["length"], 2)
+
+    def test_squares_on_the_board_are_all_edge(self):
+        paint = {"rim": {"color": [1, 0, 0, 1], "front": [0, 1, 0, 1], "power": [1]}}
+        self.assertEqual(e.lying(paint)["rim"], {"color": [1, 0, 0, 1], "front": [1, 0, 0, 1], "power": [1]})
+        for other in ({}, {"rim": {"color": [1, 0, 0], "width": [1]}}):
+            self.assertEqual(e.lying(other), other)
+        for mode, all_edge in ((0, False), (e.LYING, True)):
+            made, *_ = self.made({"system": fields(), "face": self.FACE | {"m_RenderMode": mode}}, paint=paint)
+            rim = made["things"][0]["paint"]["rim"]
+            self.assertEqual(rim["front"] == rim["color"], all_edge)
 
     def test_some_begin_at_others_and_the_order_can_change(self):
         sub = {"emitter": {"m_FileID": 0, "m_PathID": 1}, "type": 2, "properties": 0, "emitProbability": 1}

@@ -183,6 +183,18 @@ class ModelTest {
     }
 
     @Test
+    fun `the color of the edges can hide less without being darker`() {
+        fun rim(more: String) = program(""""rim": {"color": [1, 0, 0, 0], "front": [1, 1, 1, 1], "power": [1]$more}, "ready": true""")
+        // An alpha of 0 there makes it light that hides nothing. So this comes after the colors were multiplied with the alpha.
+        val times = rim("").fragment
+        assertTrue("t.rgb *= r.rgb;" in times)
+        assertTrue(times.indexOf("t.rgb = (t.rgb + light) * t.a;") in 0..<times.indexOf("t.a *= r.a;"))
+        val adds = rim(""", "adds": true""").fragment
+        assertTrue("t.rgb += r.rgb * r.a;" in adds)
+        assertFalse("t.a *= r.a;" in adds)
+    }
+
+    @Test
     fun `a texture is placed before it is swapped, and then it moves`() {
         val numbers = program(""""mask": {"texture": 1, "part": [2, 1, 0, 0.7], "swap": true, "roll": [0.1, 0]}""").numbers(moment = 0.0, seconds = 1.0)
         assertArrayEquals(floatArrayOf(0f, 1f, 0.8f), numbers.getValue("maskX"), 0.0001f)

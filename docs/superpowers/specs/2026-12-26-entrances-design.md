@@ -41,6 +41,7 @@ In the app, `entrances/` has what plays them. `Entrances` loads one, `EntranceSh
 - `FX/CommonFX` is the program behind most of it. The game keeps a description of each of its settings. Where that wasn't enough, all entrances together told the rest: an effect that the game's animation slides or dissolves away must be gone at the end. That is how we know that a texture is placed before it is swapped, that a mask only counts for the alpha, and that what dissolves by its second texture is gone when the factor is at 0.5.
 - Materials that take their alpha from their colors ("ColorAsAlpha") can't be seen without any strength (`_Intensity`). Glows fade away like that, and particles hide of which only the trail should be seen.
 - `_VertexMask` is a window that slides over a mesh, so that one end of it appears first and goes first.
+- The colors of edges (`_FRESNEL_ON`) come after the colors were multiplied with the alpha. So an alpha of 0 there doesn't hide a thing: it makes it light, such as the flames of candles. Squares that lie flat on the board face away from us in the game, so all of each has the color of its edge.
 - Hero cards, weapons and one spell have entrances too, but those aren't on the board of minions, so the app doesn't use them.
 
 ## Left out

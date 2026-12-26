@@ -17,8 +17,9 @@ the ones that show. The app does them in this order:
 - color: what all of that is multiplied with.
 - rim: {color, alpha, width} or {color, front, power} for the edges of a mesh, where it turns away from us. With "width"
   the color and alpha are added there, on so much of what can be seen of it. With "front", everything is multiplied with
-  a color that goes from that one to this one at the edges: with (1 - how much it faces us) to that power. If it "adds",
-  as much of that color is added as its alpha says, instead.
+  a color that goes from that one to this one at the edges: with (1 - how much it faces us) to that power. That comes
+  after the colors were multiplied with the alpha, so an alpha of 0 there makes it light that hides nothing. If it
+  "adds", as much of that color is added as its alpha says, instead.
 - points: the mesh's points have colors. Multiply with those too.
 - glow: a texture with light that is added, as much as the alpha says that is there so far.
 - mask: multiply with this texture's red, or with everything it has if "whole". If it "fades", only the alpha counts.

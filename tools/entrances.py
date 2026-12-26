@@ -69,7 +69,7 @@ SQUARES = {
 STARTS = 48  # so many places are enough for particles that begin anywhere on a mesh
 MOST_BONES = 75  # as many as every phone has room for
 MOST_PROCESSES = 5  # Each takes about 3 GB of memory.
-ONLY_TRAILS = 5  # Unity's number for particles that aren't painted themselves
+LYING, ONLY_TRAILS = 2, 5  # Unity's numbers for squares flat on the board, and for particles that aren't painted
 AROUND = [0, 0, 0], [1, 1, 1]  # of particles
 LOCAL_SCALE = 1
 # Unity's numbers for ways of blending: how much of the new color, and how much of the one that is there.
@@ -250,6 +250,8 @@ class Entrances(Models):
                 system["shape"]["points"] = self._starts(show, i)
             if behind:
                 system["trail"] = trail
+            if made and node.face["m_RenderMode"] == LYING:
+                made["paint"] = lying(made["paint"])
             corners = [self._corners(None, place) for place in places]
             out = {
                 "system": system,
@@ -346,6 +348,13 @@ class Entrances(Models):
 def to_the_end(spans, length):
     """The same spans, but what can still be seen at the end doesn't go away then. The app may look a moment later."""
     return spans and [[begins, ends if ends < length - 0.001 else ends + 1] for begins, ends in spans]
+
+
+def lying(paint):
+    """The paint of squares that lie flat on the board. In the game they face away from us, so all of each is an edge."""
+    if "front" not in paint.get("rim", {}):
+        return paint
+    return paint | {"rim": paint["rim"] | {"front": paint["rim"]["color"]}}
 
 
 def on_board(made):
