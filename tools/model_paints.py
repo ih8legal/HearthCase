@@ -10,7 +10,8 @@ the ones that show. The app does them in this order:
 - fade: [height, share]. The texture has two pictures of this height, one above the other. The share is of the upper
   one.
 - with: a second texture whose colors are added to the main one ("adds"), or that it is multiplied with, or that moves
-  its place about like push does ("by": [right, up]). If it "fades", only the alphas are multiplied.
+  its place about like push does ("by": [right, up]). If it "fades", only the alphas are multiplied. Its "least" alpha
+  stands for 0 then, and 1 stays 1.
 - ramp: three colors one after the other, for dark, for the place "at", and for light. The main texture's red says
   which.
 - color: what all of that is multiplied with.
@@ -21,7 +22,8 @@ the ones that show. The app does them in this order:
 - points: the mesh's points have colors. Multiply with those too.
 - glow: a texture with light that is added, as much as the alpha says that is there so far.
 - mask: multiply with this texture's red, or with everything it has if "whole". If it "fades", only the alpha counts.
-- dissolve: [start, width] of what the alpha has to be to be seen, and whether the second texture's alpha counts.
+- dissolve: [start, width] of what the texture's own alpha has to be to be seen, or the second texture's if it
+  "dissolvesWithSecond".
 - window: only what is in the middle of it can be seen. "part" is how wide and high it is on the mesh's texture places,
   and how far to the right and up. It is {part}(place) = p, and then "by" times 16 * p.x * (1 - p.x) * p.y * (1 - p.y).
   "corners" is how much can be seen in each corner of the mesh, if that isn't all.
@@ -127,6 +129,10 @@ class Stuff:
         more = {name: value for name, value in more.items() if value is not False}
         return {"texture": which, "part": part, "roll": [r * PACE for r in roll]} | more
 
+    def is_glow(self, slot):
+        """Whether it is a picture of light on black, without an alpha."""
+        return "glows" in self._material and self._material["glows"](slot)
+
     def is_nothing(self, slot):
         return self._material["empty"].get(slot, "white") in NOTHING
 
@@ -205,6 +211,11 @@ def _plain(stuff):
 
 def _bare(stuff):
     return {"main": stuff.texture("_MainTex"), "solid": True}
+
+
+def _nothing(stuff):
+    """For what would look wrong: nobody knows yet how this program finds its part of the texture."""
+    return {}
 
 
 def _bare_and_clear(stuff):
@@ -509,12 +520,6 @@ def _solid_with_flow(stuff):
     return _with_flow(stuff) | {"solid": True}
 
 
-def _from_least_alpha(least, start, width):
-    """Where a thing dissolves if its alpha goes from `least` to 1 instead of from 0 to 1. With 1 or more, all of it is
-    there."""
-    return [(start - least) / (1 - least), width / (1 - least)] if least < 0.999 else [-1, 0.001]
-
-
 def _common(stuff):
     """The game's newest program, which can do a lot by itself."""
 
@@ -538,6 +543,8 @@ def _common(stuff):
         clamps=stuff.on("_ClampUV"),
         second=stuff.on("_UVSet") or "_USE_UV1" in stuff.keywords,
     )
+    if main and not main["kind"] and stuff.is_glow("_MainTex"):
+        main["kind"] = 4  # All of it would be there otherwise, and look like a dark square.
     out = {"main": main, "color": [*times(color[:3], strength), color[3] * stuff.number("_AlphaMul", 1)], "ready": True}
     how = pick("SecondTexture", ("NONE", "NOISEUV", "ADD", "MASK", "REFLECTION", "FLOWMAP"))
     if how in (1, 2, 3):
@@ -559,7 +566,7 @@ def _common(stuff):
             out["with"] = second | {"color": [*times(own[:3], stuff.number("_ColorMul2", 1)), own[3]], "adds": True}
         elif second:
             # A mask has a color too, but it is black for most of them, and they still show the main texture's colors.
-            out["with"] = second | {"fades": True}
+            out["with"] = second | {"fades": True, "least": [stuff.number("_MinAlpha")]}
     if pick("Coloring", ("NONE", "RAMP", "LOOKUP")) == 1:
         colors = [stuff.vector(name)[:3] for name in ("_LastColor", "_MidColor", "_WhiteColor")]
         out["ramp"] = {
@@ -592,11 +599,14 @@ def _common(stuff):
         out["sinks"] = [stuff.number("_FadeoutY", -0.06), stuff.number("_FadeoutDistance", 0.3)]
     fades = pick("Dissolve", ("NONE", "MAINALPHA", "SECONDALPHA"))
     if fades in (1, 2):
-        out["dissolve"] = _from_least_alpha(
-            stuff.number("_MinAlpha"), stuff.number("_DissolveFactor"), stuff.number("_DissolveSmoothness") + 0.001
-        )
+        start, width = stuff.number("_DissolveFactor"), stuff.number("_DissolveSmoothness") + 0.001
         if fades == 2 and "with" in out:
+            # The game's animations stop at about 0.5 then, whatever the texture is, and nothing is left. So the factor
+            # must count twice: the texture's alpha times (1 - start) has to be more than the start.
+            still = 1 - min(start, 0.9)
+            start, width = start / still, width / still
             out["dissolvesWithSecond"] = True
+        out["dissolve"] = [start, width]
     return out | {"light": [stuff.number("_ColorAdd")]}
 
 
@@ -630,6 +640,7 @@ SHADERS = {
     "FX/DissolveFX": _common,
     "Hero/Particle/Particles_Transparent": _tinted,
     "Hero/Particle/Particles_Transparent_ColorAsAlpha": _as_alpha,
+    "Effects/FX_Transparent_ColorAsAlpha": _as_alpha,
     "Hero/Particle/Particle Additive": _colored,
     "Hero/Particle/Particle Additive + 1": _stronger,
     "Hero/Particle/Particle Additive Power": _clear,
@@ -677,6 +688,7 @@ SHADERS = {
     "Hero/Unlit/Unlit_Dissolve_Simple": _dissolving,
     "Hero/Unlit/Unlit_Dissolve": _dissolving,
     "Hero/Unlit/Unlit_Dissolve_Edge": _dissolving,
+    "Hero/Additive/Additive_Dissolve_GlowEdge": _dissolving,
     "Hero/Unlit/Unlit_Texture_Desaturate": _bare,
     "Hero/Diffuse/DiffuseReflection": _bare,
     "Hero/Simple Lit": _lit,
@@ -684,6 +696,7 @@ SHADERS = {
     "Standard": _lit,
     "Custom/Card/Unlit_2Texture2uv": _bare,
     "Custom/FX/FX_SneakySmoke": _clear,
+    "Custom/FX/FX_LightningBoltFlipbook": _nothing,
     "Custom/BlendShape/Additive": _clear,
     "Legacy Shaders/Particles/Multiply (Double)": _darkening,
     "Effects/DiffuseEmissive": _plain,

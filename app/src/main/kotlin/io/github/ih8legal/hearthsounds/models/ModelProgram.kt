@@ -39,7 +39,7 @@ class ModelProgram(
             appendLine("uniform vec4 color, effectColor, effectHow, withColor;")
             appendLine("uniform vec3 glowColor, rampDark, rampMiddle, rampLight;")
             appendLine("uniform vec2 effectPush, withBy, fade, dissolve;")
-            appendLine("uniform float pushBy, pushMaskBy, effectBy, maskBy, rampAt, light;")
+            appendLine("uniform float pushBy, pushMaskBy, effectBy, maskBy, withLeast, rampAt, light;")
             if (paint.rim != null) appendLine("uniform vec4 rimColor, rimFront;\nuniform float rimWidth, rimAlpha, rimPower;")
             if (paint.window != null) appendLine("uniform vec4 windowPart, windowCorners;\nuniform float windowBy;")
             if (paint.sinks != null) appendLine("uniform vec2 sinks;")
@@ -91,23 +91,24 @@ class ModelProgram(
                 appendLine("  vec4 t = texture(mainTexture, ${within("main", "p")});")
             }
             kind("t", steps.getValue("main").kind)
+            if (paint.dissolve != null && !paint.dissolvesWithSecond) appendLine("  float k = t.a;")
+            val hides = second?.fades == true
             if (second != null && (second.by == null || paint.dissolvesWithSecond)) {
                 appendLine("  vec4 s = ${sample("with")};")
                 kind("s", second.kind)
                 if (second.color != null) appendLine("  s *= withColor;")
-                if (second.by == null) {
-                    appendLine(if (second.adds) "  t.rgb += s.rgb;" else if (second.fades) "  t.a *= s.a;" else "  t *= s;")
-                }
+                if (paint.dissolve != null && paint.dissolvesWithSecond) appendLine("  float k = s.a;")
+                if (second.least != null) appendLine("  s.a = mix(withLeast, 1.0, s.a);")
+                if (second.by == null) appendLine(if (second.adds) "  t.rgb += s.rgb;" else if (hides) "  t.a *= s.a;" else "  t *= s;")
             }
             if (paint.ramp != null) {
                 appendLine("  float v = clamp(t.r, 0.0, 1.0);")
                 appendLine("  t.rgb = v < rampAt ? mix(rampDark, rampMiddle, v / max(rampAt, 0.001))")
                 appendLine("    : mix(rampMiddle, rampLight, (v - rampAt) / max(1.0 - rampAt, 0.001));")
             }
-            if (paint.dissolve != null) appendLine("  float k = ${if (paint.dissolvesWithSecond) "s" else "t"}.a;")
             // How much of it there is, whatever its texture says about that.
             if (paint.mixed) {
-                val others = listOfNotNull("color.a".takeIf { paint.color != null }, "tinted.a".takeIf { paint.points }, "s.a".takeIf { second?.fades == true })
+                val others = listOfNotNull("color.a".takeIf { paint.color != null }, "tinted.a".takeIf { paint.points }, "s.a".takeIf { hides })
                 appendLine("  float all = ${others.ifEmpty { listOf("1.0") }.joinToString(" * ")};")
             }
             if (paint.color != null) appendLine("  t *= color;")
@@ -151,6 +152,9 @@ class ModelProgram(
                 appendLine("  t.a *= $share;")
                 if (paint.mixed) appendLine("  all *= $share;")
             }
+            // A material can make something see-through a lot less so. That doesn't make it brighter.
+            appendLine("  t.a = clamp(t.a, 0.0, 1.0);")
+            if (paint.mixed) appendLine("  all = clamp(all, 0.0, 1.0);")
             if (paint.ready) appendLine("  t.rgb = (t.rgb + light) * t.a;")
             if (paint.bright) appendLine("  t.a = clamp(max(t.r, max(t.g, t.b)), 0.0, 1.0) * all;")
             if (paint.mixed) appendLine("  t.rgb = (t.rgb + light * t.a) * all;")
@@ -232,7 +236,7 @@ class ModelProgram(
     ) {
         place(name, step.place(moment, seconds, tiles(step.texture)))
         if (step.flow != null) place("flow", step.flowPlace(moment, seconds))
-        val own = listOf("Color" to step.color, "By" to step.by, "How" to step.how, "Push" to step.push)
+        val own = listOf("Color" to step.color, "By" to step.by, "Least" to step.least, "How" to step.how, "Push" to step.push)
         for ((what, numbers) in own) if (numbers != null) put(name + what, numbers.at(moment))
     }
 

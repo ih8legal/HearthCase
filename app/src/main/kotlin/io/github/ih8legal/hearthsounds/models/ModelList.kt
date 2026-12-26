@@ -228,7 +228,10 @@ class PaintTexture(
     /** Its edge goes on, instead of repeating it. */
     val clamps: Boolean = false,
     val whole: Boolean = false,
+    /** Only its alpha counts. */
     val fades: Boolean = false,
+    /** The alpha it has instead of 0. Everything else that it has is then nearer to 1. */
+    val least: Numbers? = null,
     val free: Boolean = false,
     /** It lies on the board instead of moving with the thing. */
     val global: Boolean = false,

@@ -2,8 +2,20 @@
 # Runs the on-device tests on CI's emulator, then prints the screenshots into the log as small
 # base64 JPEGs, so agents that can read logs but can't download files can still look at the app.
 set -u
-./gradlew --no-daemon :app:connectedDebugAndroidTest "$@"
+app=io.github.ih8legal.hearthsounds
+adb logcat -c
+# They take about ten minutes. Once in a while the emulator gets stuck, and then it should at least say where.
+timeout -k 10 25m ./gradlew --no-daemon :app:connectedDebugAndroidTest "$@"
 result=$?
+if [ $result -eq 124 ]; then
+  echo "THE TESTS HANG. These started last, and this is what the app is doing:"
+  timeout 20 adb logcat -d -s TestRunner:I | grep 'started:\|finished:' | tail -4
+  timeout 20 adb root > /dev/null
+  timeout 20 adb wait-for-device
+  timeout 20 adb shell "kill -3 \$(pidof $app)"
+  sleep 5
+  timeout 20 adb shell 'cat $(ls -t /data/anr/* | head -1)' | grep -A40 '^"main"\|^"Instr' | cut -c1-200 | head -120
+fi
 
 rm -rf shots
 adb pull /sdcard/Download/shots shots

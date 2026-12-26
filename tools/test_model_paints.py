@@ -127,6 +127,11 @@ class Common(unittest.TestCase):
         )
         self.assertEqual((found["main"]["kind"], found["with"]["kind"]), (2, 1))
 
+    def test_light_on_black_without_an_alpha(self):
+        for keyword, expected in (("_TEXTURETYPE_RGBA", 4), ("_TEXTURETYPE_RGBR", 1)):
+            own = material("FX/CommonFX", "_MainTex", keywords=[keyword]) | {"glows": lambda slot: slot == "_MainTex"}
+            self.assertEqual(paint(own, {})["main"]["kind"], expected)
+
     def test_a_second_texture(self):
         move = [0.5, 0, 0.1, 0.2]
         found = self.of("_SECONDTEXTURE_NOISEUV", SecondTexSpeed_NoiseForce=move)
@@ -173,18 +178,19 @@ class Common(unittest.TestCase):
         self.assertEqual(found["rim"], rim | {"adds": True})
 
     def test_the_least_alpha(self):
-        def found(least):
-            floats = {"_DissolveFactor": 0.4, "_DissolveSmoothness": 0.199, "_MinAlpha": least}
-            return [round(n, 3) for n in self.of("_DISSOLVE_MAINALPHA", floats=floats)["dissolve"]]
-
-        # With 0.2 as the least, an alpha of 0.25 is where it starts: 0.2 + 0.8 * 0.25 = 0.4.
-        self.assertEqual([found(0), found(0.2), found(22)], [[0.4, 0.2], [0.25, 0.25], [-1, 0.001]])
+        floats = {"_DissolveFactor": 0.4, "_DissolveSmoothness": 0.199, "_MinAlpha": 0.5}
+        found = self.of("_DISSOLVE_MAINALPHA", "_SECONDTEXTURE_MASK", floats=floats)
+        self.assertEqual((found["dissolve"], found["with"]["least"]), ([0.4, 0.2], [0.5]))
 
     def test_dissolving(self):
         floats = {"_DissolveFactor": 0.2, "_DissolveSmoothness": 0.1}
-        found = self.of("_DISSOLVE_SECONDALPHA", "_SECONDTEXTURE_MASK", floats=floats)
-        self.assertEqual((found["dissolve"], found["dissolvesWithSecond"]), ([0.2, 0.101], True))
-        self.assertNotIn("dissolvesWithSecond", self.of("_DISSOLVE_MAINALPHA", floats=floats))
+        found = self.of("_DISSOLVE_MAINALPHA", floats=floats)
+        self.assertEqual((found["dissolve"], "dissolvesWithSecond" in found), ([0.2, 0.101], False))
+        # What the second texture hides is gone at 0.5 already: 0.5 / (1 - 0.5) is as much as its alpha can be.
+        for start, expected in ((0.2, [0.25, 0.12625]), (0.5, [1, 0.202])):
+            found = self.of("_DISSOLVE_SECONDALPHA", "_SECONDTEXTURE_MASK", floats=floats | {"_DissolveFactor": start})
+            self.assertEqual([round(n, 5) for n in found["dissolve"]], expected)
+            self.assertTrue(found["dissolvesWithSecond"])
 
 
 if __name__ == "__main__":

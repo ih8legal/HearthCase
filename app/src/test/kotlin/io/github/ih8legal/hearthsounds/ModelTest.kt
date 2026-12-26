@@ -174,6 +174,12 @@ class ModelTest {
         val mask = """"with": {"texture": 1, "part": [1, 1, 0, 0], "fades": true}"""
         assertTrue("t.a *= s.a;" in program(mask).fragment)
         assertTrue("float all = color.a * s.a;" in program("""$mask, "mixed": true""").fragment)
+        assertFalse("withLeast," in program(mask).fragment.substringAfter("void main()"))
+        val least = program(""""with": {"texture": 1, "part": [1, 1, 0, 0], "fades": true, "least": [0.5]}, "dissolve": [0.2, 0.1]""")
+        assertTrue("s.a = mix(withLeast, 1.0, s.a);" in least.fragment)
+        assertArrayEquals(floatArrayOf(0.5f), least.numbers(0.0, 0.0).getValue("withLeast"), 0f)
+        // It dissolves by what the main texture says, whatever the mask does.
+        assertTrue(least.fragment.indexOf("float k = t.a;") in 0..<least.fragment.indexOf("t.a *= s.a;"))
     }
 
     @Test
