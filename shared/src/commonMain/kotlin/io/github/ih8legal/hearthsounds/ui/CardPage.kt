@@ -32,6 +32,7 @@ import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.platform.CardArtImage
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.Res
+import io.github.ih8legal.hearthsounds.resources.ic_back
 import io.github.ih8legal.hearthsounds.resources.about_this_card
 import io.github.ih8legal.hearthsounds.resources.back
 import io.github.ih8legal.hearthsounds.resources.no_sounds
@@ -60,6 +61,26 @@ fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Medium,
                 )
+            }
+            val numbers = listOfNotNull(card.mana(), card.strength(), card.endurance())
+            if (numbers.isNotEmpty()) {
+                item {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        numbers.forEach { NumberBadge(it) }
+                    }
+                }
+            }
+            card.plainText?.let { rules ->
+                item {
+                    Text(
+                        cardText(rules),
+                        Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
             }
             if (card.sounds.isEmpty()) {
                 item { Heading(stringResource(Res.string.sounds)) }
@@ -97,7 +118,11 @@ fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
                         card.type.let { "Type" to it },
                         card.rarity.let { "Rarity" to it },
                         index.set(card.set)?.name?.let { "Set" to it },
+                        card.classes.takeIf { it.isNotEmpty() }?.joinToString { className(it) }?.let { "Class" to it },
+                        card.kinds.takeIf { it.isNotEmpty() }?.joinToString()?.let { "Kind" to it },
+                        card.runes?.takeIf(String::isNotBlank)?.let { "Runes" to it },
                         card.artist?.takeIf(String::isNotBlank)?.let { "Artist" to it },
+                        card.flavor?.takeIf(String::isNotBlank)?.let { "Flavor" to it },
                     ).forEach { (label, value) -> Text("$label  $value", style = MaterialTheme.typography.bodyLarge) }
                 }
             }

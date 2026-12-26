@@ -180,6 +180,8 @@ fun LibraryScreen(
                         onCard(card, place)
                     },
                     isFlying,
+                    webNotice = webNotice,
+                    wholeCard = wholeCard,
                     onAllClasses = { turnTo(0) },
                     onAllCards = {
                         model.choosePage(ALL_CLASSES)
@@ -393,6 +395,8 @@ private fun Cards(
     details: Boolean,
     onCard: (Card, Rect?) -> Unit,
     isFlying: (Card) -> Boolean,
+    webNotice: Boolean,
+    wholeCard: (@Composable (Card, CardIndex, (Rect?) -> Unit, () -> Boolean) -> Unit)?,
     onAllClasses: () -> Unit,
     onAllCards: () -> Unit,
 ) {
