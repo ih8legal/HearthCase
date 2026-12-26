@@ -92,5 +92,5 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T08 | Show whole cards, normal and golden, in the library and on a card's page, and turn the About page into settings. In #7 | T07 |
 | T09 | Show diamond cards with their moving scenes. Not the particles, and not the twelve heroes that have one. In #8 | T08 |
 | T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. In #9 | T09 |
-| T12 | Let legendary minions come into play in their own way, and hero cards show their hero first | T10 |
+| T12 | Let legendary minions come into play in their own way, and hero cards show their hero first. In #11 | T10 |
 | T03 | Release build and signing | T01, the owner's signing secrets |
