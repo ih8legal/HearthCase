@@ -1,2 +1,3 @@
-import noalpha_probe
-if __name__ == "__main__": noalpha_probe.main()
+import all_probe
+if __name__ == "__main__":
+    all_probe.main(every=1, first=0, show=set("GDB_455 WW_437 CATA_155 CATA_591 BE_055 VAC_506 TLC_106 CORE_DMF_733 DMF_708 YOP_018 JAIL_430 SCH_426 ULD_173 TRL_318 BAR_334 BAR_919 EDR_527 VAC_702 DINO_430 CORE_TOY_100 JAM_030 JAM_019 CORE_MAW_034 CORE_ICC_838 EDR_471 FIR_959 VAC_933 TLC_810 TSC_934 JAIL_118 JAIL_719 BT_230 ETC_395 TTN_737 TIME_020 GDB_128 Core_UNG_211 HERO_07bt JAIL_860 CAP_806".split()))

@@ -387,6 +387,9 @@ class Scene:
         return now | self.timeline.numbers(i, piece, time)
 
 
+NO_ALPHA = {3, 10}  # Unity's numbers for two kinds of textures: plain red, green and blue, and DXT1
+
+
 class Materials:
     """The materials of models, with everything that model_paints.py asks for."""
 
@@ -427,8 +430,14 @@ class Materials:
                 | dict.fromkeys(floats, False)
                 | dict.fromkeys([*colors, *(f"{slot}_ST" for slot in slots)], True),
                 "follow": follow,
+                "glows": lambda slot: slot in slots and self._is_glow(slots[slot][0]),
             }
         return self._known[thing]
+
+    def _is_glow(self, texture):
+        """Whether it is a picture of light on black, without an alpha that says how much there is."""
+        tree = self._parts.tree(texture)
+        return tree["m_TextureFormat"] in NO_ALPHA and any(word in tree["m_Name"] for word in ("Glow", "Flare"))
 
     def _shader(self, thing):
         if thing not in self._shaders:
