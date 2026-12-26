@@ -1,2 +1,2 @@
-import both_probe
-if __name__ == "__main__": both_probe.main()
+import review_probe
+if __name__ == "__main__": review_probe.main()
