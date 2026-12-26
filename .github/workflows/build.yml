@@ -15,15 +15,29 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        tree: [feat/card-slam, wip/entrances]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.tree }}
+      - uses: actions/checkout@v4
+        with:
+          path: scratch
+      - name: Add the scratch test, and list only one entrance
+        run: |
+          cp scratch/DiamondSheetsTest.kt app/src/androidTest/kotlin/io/github/ih8legal/hearthsounds/
+          rm -rf scratch
+          sed -i 's|tools/entrances.py --out game-entrances|& --only CORE_EX1_323|; s|game-[0-9]-|sheets-&|' .github/actions/card-list/action.yml
+          sed -i 's/scenes >= 500/scenes >= 1/' tools/build_index.py
+          git diff --stat
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - name: Compile first
-        run: ./gradlew --no-daemon :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin
       - uses: ./.github/actions/card-list
       - name: Let the emulator use the processor directly
         run: |
@@ -41,4 +55,4 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash tools/ci/emulator.sh -Pandroid.testInstrumentationRunnerArguments.class=io.github.ih8legal.hearthsounds.FilmTest
+          script: bash tools/ci/emulator.sh -Pandroid.testInstrumentationRunnerArguments.class=io.github.ih8legal.hearthsounds.DiamondSheetsTest
