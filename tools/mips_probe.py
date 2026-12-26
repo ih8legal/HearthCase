@@ -32,7 +32,7 @@ def main():
     t0 = time.time(); D = Dia(); P = D.parts; U = D.reader.unity; collectible = read_tables(D.reader.one("dbf.unity3d")).collectible; by = {n: c for c, n in P.cards.items() if c in collectible}; wanted = {}
     for _, found in D.reader.many("Card definitions", set(by), P.where, summons_in):
         for n, x in found.items(): wanted.setdefault(x, []).append(by[n])
-    jobs = sorted(((x, sorted(c)[0]) for x, c in wanted.items()), key=lambda j: P.where.get(j[0]) or "")
+    jobs = sorted(((x, sorted(c)[0]) for x, c in wanted.items()), key=lambda j: P.where.get(j[0]) or ""); jobs = jobs[::16]
     with multiprocessing.get_context("fork").Pool(3) as pool: found = pool.map(work, jobs, chunksize=4)
     all = {}
     for c, rows in found:
