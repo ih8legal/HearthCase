@@ -1,2 +1,2 @@
-import alone_probe
-if __name__ == "__main__": alone_probe.main(["BAR_902"])
+import stream_probe
+if __name__ == "__main__": stream_probe.main()
