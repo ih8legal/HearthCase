@@ -49,8 +49,8 @@ class AndroidSoundPlayback(private val player: SoundPlayer, scope: CoroutineScop
 class AndroidShareService(private val sharing: Sharing, private val context: Context) : ShareService {
     override val supportsClip: Boolean = true
     private fun shared(request: ShareRequest): SharedSound {
-        val loaded = (request.sound as? AndroidSoundClip)?.loaded ?: error("The Android sound isn't ready")
-        return SharedSound(request.cardName, request.soundName, request.artUrl, loaded) { loaded }
+        fun SoundClip.loaded() = (this as AndroidSoundClip).loaded
+        return SharedSound(request.cardName, request.soundName, request.artUrl, request.sound.loaded()) { request.load().loaded() }
     }
     override suspend fun shareClip(request: ShareRequest): ShareResult {
         sharing.send(context, sharing.clip(shared(request)))

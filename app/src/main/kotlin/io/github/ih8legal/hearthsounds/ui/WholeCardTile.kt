@@ -27,7 +27,7 @@ fun WholeCardTile(
     enabled: Boolean = true,
     isGone: () -> Boolean = { false },
 ) {
-    val place = remember { Place() }
+    val place = remember { TilePlace() }
     WholeCardImage(
         card,
         index,
@@ -40,6 +40,7 @@ fun WholeCardTile(
             .clickable(enabled, role = Role.Button) { onClick(place.of?.place()) },
     )
 }
-private class Place {
+
+private class TilePlace {
     var of: LayoutCoordinates? = null
 }

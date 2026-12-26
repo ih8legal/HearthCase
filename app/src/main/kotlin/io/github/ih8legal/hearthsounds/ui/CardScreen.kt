@@ -97,7 +97,7 @@ import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.CardSound
 import io.github.ih8legal.hearthsounds.data.Names
-import io.github.ih8legal.hearthsounds.share.SharedSound
+import io.github.ih8legal.hearthsounds.share.ShareRequest
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -145,7 +145,7 @@ fun CardScreen(
     val views = card.views(details)
     val pager = rememberPagerState { views.size }
     val scope = rememberCoroutineScope()
-    var sharing by remember { mutableStateOf<SharedSound?>(null) }
+    var sharing by remember { mutableStateOf<ShareRequest?>(null) }
     DisposableEffect(card.id) { onDispose { app.player.stop() } }
     if (arrival != null) {
         LaunchedEffect(arrival) { arrival.land(app, index) }
@@ -202,8 +202,8 @@ fun CardScreen(
                         shape = rowShape(first = i == 0, last = i == sounds.lastIndex),
                         onShare = {
                             sharing =
-                                SharedSound(card.name, sound.label, index.artUrl(card.id), it) {
-                                    app.sounds.load(sound, index).getOrThrow()
+                                ShareRequest(card.name, sound.label, index.artUrl(card.id), it) {
+                                    app.soundRepository.load(sound, index).getOrThrow()
                                 }
                         },
                     )

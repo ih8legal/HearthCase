@@ -41,15 +41,15 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.ih8legal.hearthsounds.App
-import io.github.ih8legal.hearthsounds.audio.LoadedSound
+import io.github.ih8legal.hearthsounds.audio.SoundClip
+import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.CardSound
 
@@ -59,7 +59,7 @@ private sealed interface RowState {
     data object Failed : RowState
 
     class Ready(
-        val sound: LoadedSound,
+        val sound: SoundClip,
     ) : RowState
 }
 
@@ -71,42 +71,43 @@ fun SoundRow(
     index: CardIndex,
     small: Boolean,
     shape: Shape,
-    onShare: (LoadedSound) -> Unit,
+    onShare: (SoundClip) -> Unit,
 ) {
-    val app = LocalContext.current.applicationContext as App
+    val platform = LocalHearthsounds.current
+    val player = platform.soundPlayback
     var state by remember(key) { mutableStateOf<RowState>(RowState.Loading) }
     var attempt by remember(key) { mutableIntStateOf(0) }
     // True when the person tapped play before the sound was here, and hasn't picked another since.
-    val waiting by app.player.waiting.collectAsStateWithLifecycle()
+    val waiting by player.waiting.collectAsStateWithLifecycle()
     val wanted = waiting == key
-    DisposableEffect(key) { onDispose { app.player.forget(key) } }
+    DisposableEffect(key) { onDispose { player.forget(key) } }
     LaunchedEffect(key, attempt) {
         state = RowState.Loading
-        app.sounds.load(sound, index).fold(
+        platform.soundRepository.load(sound, index).fold(
             onSuccess = {
-                val plays = app.player.waiting.value != key || app.player.toggle(key, it)
+                val plays = player.waiting.value != key || player.toggle(key, it)
                 state = if (plays) RowState.Ready(it) else RowState.Failed
             },
             onFailure = {
                 state = RowState.Failed
-                app.player.forget(key)
+                player.forget(key)
             },
         )
     }
-    val playback by app.player.playback.collectAsStateWithLifecycle()
+    val playback by player.playback.collectAsStateWithLifecycle()
     val current = playback?.takeIf { it.key == key }
     val ready = (state as? RowState.Ready)?.sound
     val playing = current?.playing == true
 
     fun loadAndPlay() {
-        app.player.want(key)
+        player.want(key)
         attempt++
     }
 
     fun press() {
         when (val now = state) {
-            is RowState.Ready -> if (!app.player.toggle(key, now.sound)) loadAndPlay()
-            RowState.Loading -> app.player.want(key)
+            is RowState.Ready -> if (!player.toggle(key, now.sound)) loadAndPlay()
+            RowState.Loading -> player.want(key)
             RowState.Failed -> loadAndPlay()
         }
     }
@@ -120,6 +121,7 @@ fun SoundRow(
         Row(
             Modifier
                 .clickable(onClickLabel = playLabel, role = Role.Button, onClick = ::press)
+                .testTag("sound-row")
                 .fillMaxWidth()
                 .heightIn(min = if (small) 60.dp else 90.dp)
                 .padding(start = if (small) 8.dp else 12.dp, end = 6.dp),

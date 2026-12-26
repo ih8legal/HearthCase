@@ -10,9 +10,11 @@ function print(name, picture) {
   console.log("SHOT-END");
 }
 
-/** A card with several sounds, and what the first of them is called. */
+/** A card with several sounds. */
 const CARD = "War Golem";
-const SOUND = /play/i;
+
+/** Compose turns a `testTag` into an id on the website, also when there are several of them. */
+const tagged = (page, tag) => page.locator(`[id="${tag}"]`);
 
 /** Clicks where something is, like a person does. The page's canvas doesn't notice a click on what only screen readers get. */
 async function press(page, what) {
@@ -117,7 +119,7 @@ for (const [name, options] of Object.entries(matrix)) {
   await page.keyboard.press("ControlOrMeta+A");
   await write(page, CARD);
   if (nothing.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`Typing in the search field changed nothing on ${name}.`);
-  const tile = page.getByRole("button", { name: CARD });
+  const tile = tagged(page, "card-tile").filter({ hasText: CARD });
   if (!(await press(page, tile))) {
     fail(`${CARD} was not found on ${name}:\n${await outline(page)}`);
     await context.close();
@@ -129,7 +131,7 @@ for (const [name, options] of Object.entries(matrix)) {
   print(`${name}-card-page`, quiet);
 
   // While a sound plays, its waveform fills up. So the page looks different from one moment to the next.
-  const row = page.getByRole("button", { name: SOUND });
+  const row = tagged(page, "sound-row");
   if (await press(page, row)) {
     await page.waitForTimeout(700);
     const first = await page.screenshot({ type: "jpeg", quality: 60 });

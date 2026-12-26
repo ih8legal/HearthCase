@@ -58,7 +58,7 @@ private enum class Way { CLIP, SOUND, SAVE }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BrowserShareSheet(
+fun ShareSheet(
     request: ShareRequest,
     onDismiss: () -> Unit,
 ) {

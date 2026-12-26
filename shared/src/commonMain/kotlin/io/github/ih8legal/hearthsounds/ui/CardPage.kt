@@ -46,7 +46,8 @@ private const val FEW_SOUNDS = 6
 @Composable
 fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
     var sharing by remember(card.id) { mutableStateOf<ShareRequest?>(null) }
-    val artUrl = LocalHearthsounds.current.artUrl(index, card.id)
+    val platform = LocalHearthsounds.current
+    val artUrl = platform.artUrl(index, card.id)
     Box(Modifier.fillMaxSize().testTag("card-page"), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 640.dp).fillMaxSize(),
@@ -97,7 +98,7 @@ fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
             for ((group, sounds) in card.sounds.groupBy { it.group }.entries.sortedBy { it.key }) {
                 item { Heading(index.groups.getOrNull(group) ?: stringResource(Res.string.sounds)) }
                 itemsIndexed(sounds) { i, sound ->
-                    BrowserSoundRow(
+                    SoundRow(
                         key = card.keyOf(sound),
                         sound = sound,
                         index = index,
@@ -108,7 +109,12 @@ fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
                             bottomStart = if (i == sounds.lastIndex) 20.dp else 6.dp,
                             bottomEnd = if (i == sounds.lastIndex) 20.dp else 6.dp,
                         ),
-                        onShare = { sharing = ShareRequest(card.name, sound.label, artUrl, it) },
+                        onShare = {
+                            sharing =
+                                ShareRequest(card.name, sound.label, artUrl, it) {
+                                    platform.soundRepository.load(sound, index).getOrThrow()
+                                }
+                        },
                     )
                 }
             }
@@ -129,9 +135,9 @@ fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
             }
             item { Notice(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), web = true) }
         }
-        BrowserRoundButton(Res.drawable.ic_back, stringResource(Res.string.back), onBack, Modifier.align(Alignment.TopStart).padding(8.dp))
+        RoundButton(Res.drawable.ic_back, stringResource(Res.string.back), onBack, Modifier.align(Alignment.TopStart).padding(8.dp))
     }
-    sharing?.let { BrowserShareSheet(it) { sharing = null } }
+    sharing?.let { ShareSheet(it) { sharing = null } }
 }
 
 private fun Card.keyOf(sound: io.github.ih8legal.hearthsounds.data.CardSound) =
