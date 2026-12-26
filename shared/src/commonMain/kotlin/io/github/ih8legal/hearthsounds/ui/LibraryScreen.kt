@@ -402,7 +402,7 @@ private fun Cards(
 ) {
     val cards = results.cards(page)
     if (cards.isEmpty()) {
-        NoCards(results, page, onAllClasses, onAllCards)
+        NoCards(results, page, webNotice, onAllClasses, onAllCards)
         return
     }
     // Other results start at the top, but the place is kept when coming back from a card or another page.
@@ -442,6 +442,7 @@ private fun Cards(
 private fun NoCards(
     results: Results,
     page: String,
+    webNotice: Boolean,
     onAllClasses: () -> Unit,
     onAllCards: () -> Unit,
 ) {

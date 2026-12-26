@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.data.Names
 import io.github.ih8legal.hearthsounds.platform.CardArtImage
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.Res
@@ -118,8 +119,8 @@ fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
                         card.type.let { "Type" to it },
                         card.rarity.let { "Rarity" to it },
                         index.set(card.set)?.name?.let { "Set" to it },
-                        card.classes.takeIf { it.isNotEmpty() }?.joinToString { className(it) }?.let { "Class" to it },
-                        card.kinds.takeIf { it.isNotEmpty() }?.joinToString()?.let { "Kind" to it },
+                        card.classes.takeIf { it.isNotEmpty() }?.joinToString { Names.of(Names.classes, it) }?.let { "Class" to it },
+                        card.kinds.takeIf { it.isNotEmpty() }?.joinToString { Names.of(Names.kinds, it) }?.let { "Kind" to it },
                         card.runes?.takeIf(String::isNotBlank)?.let { "Runes" to it },
                         card.artist?.takeIf(String::isNotBlank)?.let { "Artist" to it },
                         card.flavor?.takeIf(String::isNotBlank)?.let { "Flavor" to it },

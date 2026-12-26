@@ -81,13 +81,13 @@ Commit and push after each one. The Android app has to build after every step.
 
 ## Handoff
 
-**Done:** steps 1–4. CI generates the schema-6 card index and art list; shared data/resources are in place. The platform interfaces and browser adapters are pushed: card/drawing lists, relay-backed art and game files, Cache Storage, session/persistent settings, Ogg decoding, Web Audio playback, and browser sharing/download. The Ogg decoder's missing little-endian 64-bit writer was fixed in `2371758`; Android and browser build/smoke passed on that revision.
+**Done:** steps 1–4. CI generates the schema-6 card index and art list; shared data/resources are in place. The platform interfaces and browser adapters are pushed: card/drawing lists, relay-backed art and game files, Cache Storage, session/persistent settings, Ogg decoding, Web Audio playback, and browser sharing/download. The Ogg decoder writer fix is in `2371758`.
 
-**Step 5–7 implementation:** commit `c9a3f42` moved the shared library, class tabs, set/filter/sort sheets, card tiles and notice into `shared`; added browser card pages, art/facts/sounds and sharing; added browser art loading and a session-backed library model; added hash routes/title/back-forward and screenshot tests. The Android whole-card tile remains app-only. The first build found three integration errors: `ic_back` wasn't imported in the browser card page, and `webNotice`/the Android whole-card callback weren't forwarded to the grid composable. These are fixed in the next commit. The screenshot runner is also expanded so every requested state is captured in all four viewport/theme combinations.
+**Step 5–7 implementation:** shared library, class tabs, set/filter/sort sheets, card tiles and notice; browser card pages with art/facts/sounds and sharing; browser art loading and a session-backed library model; hash routes/title/back-forward; full screenshot matrix for library, no-results, card page and playing sound in phone/desktop and light/dark. Android whole-card rendering remains app-only. The first compile issues were fixed in `433bdbd`; the next run found two more: `NoCards` needed the web notice flag, and a composable class-name lookup was used inside a non-composable collection lambda. Both are fixed in the next commit.
 
-**Build status:** the latest base revision `76f2864` passed Android build, web build/smoke and on-device tests. Commit `c9a3f42` failed at Kotlin compilation with the three errors above; web and emulator jobs were skipped. The corrections are prepared and will be tested in the next run.
+**Build status:** base revision `76f2864` passed Android build, browser build/smoke and on-device tests. The first shared UI revision `c9a3f42` failed on missing resource/parameter wiring. `433bdbd` then failed compilation on the two issues above; browser and emulator jobs were skipped. The next commit contains those fixes.
 
-**Next step:** push the compile fixes and full screenshot matrix, run CI, fix every compile/runtime/browser interaction or screenshot issue, and visually compare Android screenshots. Mark this task `review` only when every "Done when" item is satisfied.
+**Next step:** push the compile fixes, run CI, then fix all browser runtime/screenshot and Android screenshot differences. Mark this task `review` only when every "Done when" item is satisfied.
 
 **Tried and failed:** local `git clone` cannot resolve `github.com`; GitHub's connection and Actions are being used to update and test the branch.
 
