@@ -97,6 +97,10 @@ class OwnEntranceTest : OutsideTest() {
             tap("King Plush")
             place("Back")
             Thread.sleep(PICTURES_MS)
+            // The second time, everything is on the phone already, and nothing appears late.
+            tap("Back")
+            tap("King Plush")
+            place("Back")
             assertFalse("nothing moves", change() > MOVES)
             assertThatItIsOver()
         }

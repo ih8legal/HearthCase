@@ -48,6 +48,9 @@ internal class ParticleCloud(
     private var spot = Spot(place(now))
     private var before = spot
 
+    /** How fast the system itself moves now. */
+    private val drift = FloatArray(3)
+
     // These are only here so that they don't have to be made again and again.
     private val begin = FloatArray(6)
     private val extra = FloatArray(3)
@@ -88,6 +91,8 @@ internal class ParticleCloud(
     ) {
         before = spot
         spot = Spot(place(moment))
+        val passed = if (about.pace > 0) seconds / about.pace else 0f
+        for (n in 0 until 3) drift[n] = if (passed > 0) (spot.matrix[n * 4 + 3] - before.matrix[n * 4 + 3]) / passed else 0f
         clock += seconds
         loose.forEach { it.trail.forget(clock - it.lasts) }
         loose.removeAll { it.trail.count < 2 }
@@ -278,10 +283,8 @@ internal class ParticleCloud(
             for (n in 0 until 3) begin[n] *= there.sizes[n]
         }
         about.inherits?.takeIf { about.world && !it.always }?.let {
-            val much = it.share.at(0f, pick(i, INHERITS)) / STEP.toFloat()
-            begin[3] += (spot.x - before.x) * much
-            begin[4] += (spot.y - before.y) * much
-            begin[5] += (spot.z - before.z) * much
+            val much = it.share.at(0f, pick(i, INHERITS))
+            for (n in 0 until 3) begin[3 + n] += drift[n] * much
         }
         begin.copyInto(rows, row + X)
         begin.copyInto(rows, row + ALL_X, 3, 6)
@@ -346,6 +349,10 @@ internal class ParticleCloud(
         about.moves?.let {
             directions(it, share, i, MOVES, unit)
             circle(it, share, i, row, seconds)
+        }
+        about.inherits?.takeIf { about.world && it.always }?.let {
+            val much = it.share.at(share, pick(i, INHERITS))
+            for (n in 0 until 3) pushed[n] += drift[n] * much
         }
         about.noise?.let { push(it, share, i, row, seconds) }
         about.brakes?.let { brake(it, share, i, row, seconds, unit) }

@@ -7,7 +7,7 @@ adb logcat -c
 # They take about ten minutes. Once in a while the emulator gets stuck, and then it should at least say where.
 timeout -k 10 25m ./gradlew --no-daemon :app:connectedDebugAndroidTest "$@"
 result=$?
-if [ $result -eq 124 ]; then
+if [ $result -eq 124 ] || [ $result -eq 137 ]; then # It ended when it was told to, or it had to be killed.
   echo "THE TESTS HANG. These started last, and this is what the app is doing:"
   timeout 20 adb logcat -d -s TestRunner:I | grep 'started:\|finished:' | tail -4
   timeout 20 adb root > /dev/null

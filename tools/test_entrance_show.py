@@ -67,6 +67,18 @@ class Places(unittest.TestCase):
             self.assertEqual((close(place), close(size)), ([1, 2, 3], [1, 2, 0.5]))
             self.assertEqual(close(matrix(place, turn, size)), close(whole))
 
+    def test_the_angles_of_a_turn(self):
+        for degrees in ([0, 0, 0], [10, 200, -30], [180, 0, 0], [0, 180, 0], [90, 20, 0], [-90, 0, 30], [45, 90, 45]):
+            again = turned(e.angles_of(turned(degrees)))
+            self.assertEqual(close(matrix([0] * 3, again, [1] * 3)), close(matrix([0] * 3, turned(degrees), [1] * 3)))
+        self.assertEqual(close(e.angles_of(turned([10, 20, 30]))), [10, 20, 30])
+
+    def test_the_last_thing_that_happened(self):
+        events = [(0, "a"), (2, "hidden"), (1, "b"), (1, "c")]  # Some are told ahead of time.
+        self.assertEqual(
+            [e.last(events, t, "?") for t in (-1, 0, 1, 1.5, 2, 9)], ["?", "a", "c", "c", "hidden", "hidden"]
+        )
+
     def test_what_undoes_a_matrix(self):
         whole = matrix([1, 2, 3], turned([10, 20, 30]), [1, 2, 0.5])
         self.assertEqual(close(e.put_in(whole, e.inverse(whole))), NOWHERE)
@@ -104,6 +116,21 @@ class Minions(unittest.TestCase):
         found = show(machine(INIT, there, waits(2), Next=([back, turn, ("SpellFinishAction", {"m_Delay": 9})], {})))
         self.assertEqual([close(found.matrix(e.ACTOR, t))[3] for t in (0.5, 1.5, 2.5)], [1, 2, 0])
         self.assertEqual(close(found.matrix(e.ACTOR, 2.5))[:3], [0, 0, 1])
+
+    def test_it_can_be_turned_in_the_world_or_inside_of_what_holds_it(self):
+        for space, y in ((0, 0), (1, 90)):
+            turn = "SetRotation", {"gameObject": MINION, "vector": {"x": 0, "y": 0, "z": 0}, "space": space}
+            held = in_hand(worldPositionStays=False)
+            found = show(machine(INIT, held, turn, ("SpellFinishAction", {"m_Delay": 9})), turn=(0, 90, 0))
+            self.assertEqual(close(found.matrix(e.ACTOR, 1)), close(matrix([1, 0, 0], turned([0, y, 0]), [1] * 3)))
+
+    def test_angles_that_are_not_given_stay_as_they_are(self):
+        for space in (0, 1):
+            turns = [
+                ("SetRotation", {"gameObject": MINION, axis: 45.0, "space": space}) for axis in ("yAngle", "zAngle")
+            ]
+            found = show(machine(INIT, *turns, ("SpellFinishAction", {"m_Delay": 9})))
+            self.assertEqual(close(found.matrix(e.ACTOR, 1)), close(matrix([0] * 3, turned([0, 45, 45]), [1] * 3)))
 
     def test_nothing_can_be_a_part_of_its_own_parts(self):
         circle = "SetParent", {"gameObject": ("", 3), "parent": MINION, "worldPositionStays": True}

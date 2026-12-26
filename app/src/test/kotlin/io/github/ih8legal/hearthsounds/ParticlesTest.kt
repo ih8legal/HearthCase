@@ -22,6 +22,7 @@ import org.junit.Test
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.hypot
+import kotlin.math.min
 import kotlin.random.Random
 
 /** The game's particles, which fly about when its best minions come into play. */
@@ -129,6 +130,23 @@ class ParticlesTest {
         assertTrue("$row", row.zipWithNext().all { (a, b) -> b - a < 0.35f } && row.last() > 9)
         val far = cloud(""""far": 3, "world": true""", place = moving).apply { go(1.0) }
         assertTrue("three for each unit, not ${far.count}", far.count in 28..30)
+    }
+
+    @Test
+    fun `they can take along how fast their system moves`() {
+        val burst = """"world": true, "bursts": [{"at": 0, "count": 1}]"""
+
+        fun after(
+            more: String,
+            first: Double,
+        ) = cloud("$burst, $more", place = { at(6f * min(it, 0.5).toFloat()) }).apply { listOf(first, 1.0).forEach(::go) }.places().single()
+
+        // It doesn't matter how much time passes between two pictures.
+        for (first in listOf(1 / 60.0, 1 / 120.0, 1 / 500.0, 1.0)) {
+            assertClose(listOf(6f, 0f, 0f), after(""""inherits": {"share": 1}""", first), off = 0.15f, what = "once, $first")
+            assertClose(listOf(3f, 0f, 0f), after(""""inherits": {"share": 1, "always": true}""", first), off = 0.15f, what = "always, $first")
+        }
+        assertClose(listOf(3f, 0f, 0f), after(""""pace": 0.5, "inherits": {"share": 1}""", 1.0), off = 0.15f, what = "slowly")
     }
 
     @Test

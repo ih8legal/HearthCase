@@ -87,7 +87,8 @@ data class Card(
     @SerialName("sounds") private val rows: String = "",
     /**
      * A line for each file that waits before it starts, is turned down, or is over before its end: with seconds, volume,
-     * and maybe how many seconds it lasts. This is only for what is heard together when the card is played.
+     * and maybe how many seconds it lasts. One that is heard more than once has a line for each time. This is only for what
+     * is heard together when the card is played.
      */
     @SerialName("starts") private val startRows: String = "",
 ) {
@@ -110,16 +111,16 @@ data class Card(
         }
     }
 
-    private fun starts(): Map<String, SoundStart> =
+    private fun starts(): Map<String, List<SoundStart>> =
         startRows
             .lines()
             .map { it.split('\t') }
             .filter { it.size >= 3 }
-            .associate { row ->
-                val (file, seconds, volume) = row
+            .groupBy({ it.first() }) { row ->
+                val (_, seconds, volume) = row
                 val lasts = row.getOrNull(3)?.within(0f..LONGEST_SOUND)
                 // The rest of the card has to work even if there is nonsense in here.
-                file to SoundStart(seconds.within(0f..LONGEST_WAIT) ?: 0f, volume.within(0f..1f) ?: 1f, lasts)
+                SoundStart(seconds.within(0f..LONGEST_WAIT) ?: 0f, volume.within(0f..1f) ?: 1f, lasts)
             }
 
     private fun String.within(range: ClosedFloatingPointRange<Float>): Float? = toFloatOrNull()?.takeIf { it in range }
@@ -145,8 +146,8 @@ data class CardSound(
     val group: Int,
     val label: String,
     val files: List<String>,
-    /** For the files that don't start right away and as loud as they are. */
-    val starts: Map<String, SoundStart> = emptyMap(),
+    /** For the files that don't start right away and as loud as they are. Some are heard more than once. */
+    val starts: Map<String, List<SoundStart>> = emptyMap(),
 )
 
 /** When one of several sounds starts, and how loud it is, from 0 to 1. */

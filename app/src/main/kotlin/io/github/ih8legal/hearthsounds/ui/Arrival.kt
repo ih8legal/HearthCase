@@ -118,7 +118,7 @@ class Arrival(
     /** Whether its sound can be played now, if there is any. */
     var hasSound by mutableStateOf(!waits)
 
-    /** Whether somebody doesn't want to wait. */
+    /** Whether somebody doesn't want to wait. Then the card just lands, even if it could come into play in its own way. */
     var isHurried by mutableStateOf(false)
 
     /** Whether it may come down. Before that it hangs above its place, but not for long. */
@@ -194,7 +194,7 @@ fun FlyingCard(
         } else {
             pass(Flight.RISES) { now = Flight.rise(it) }
             val hung = hang(arrival) { now = Flight.hang(it) }
-            if (arrival.own?.isReady == true) {
+            if (arrival.own?.isReady == true && !arrival.isHurried) {
                 pass(GOES) { gone = it / GOES }
             } else {
                 arrival.own = null

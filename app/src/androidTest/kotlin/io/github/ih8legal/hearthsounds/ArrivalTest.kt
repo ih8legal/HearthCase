@@ -102,8 +102,14 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
     @Test
     fun aSpellOnlyGoesToItsPage() = film("Fireball", "50-spell", lands = GLIDED)
 
-    @Test
-    fun aCardWaitsForItsSoundButNotForLong() {
+    private fun change(what: () -> Unit) =
+        compose.runOnUiThread {
+            what()
+            Snapshot.sendApplyNotifications()
+        }
+
+    /** Shows cards only on their way, and stops the time. `start` gets the name of one, and whether it waits for its sound. */
+    private fun onlyFlying(use: (start: (String, Boolean) -> Arrival) -> Unit) {
         button("change set") // Now the list is there.
         val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App
         val index = runBlocking { app.repository.load().getOrThrow() }
@@ -111,40 +117,52 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         compose.runOnUiThread { compose.activity.setContent { arrival?.let { FlyingCard(it, index) } } }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
-
-        fun change(what: () -> Unit) =
-            compose.runOnUiThread {
-                what()
-                Snapshot.sendApplyNotifications()
-            }
-
-        fun start(waits: Boolean): Arrival {
-            val new = Arrival(index.cards.first { it.name == "Chillwind Yeti" }, Rect(0f, 900f, 300f, 1_320f), waits)
+        use { card, waits ->
+            val new = Arrival(index.cards.first { it.name == card }, Rect(0f, 900f, 300f, 1_320f), waits)
             new.to = Rect(200f, 100f, 800f, 940f)
             change { arrival = new }
-            return new
+            new
         }
-
-        val ready = start(waits = false)
-        compose.mainClock.advanceTimeBy(LANDS)
-        assertTrue(ready.hasLanded)
-
-        // It comes down as soon as the sound is there,
-        val waiting = start(waits = true)
-        compose.mainClock.advanceTimeBy(LANDS)
-        assertFalse(waiting.hasLanded)
-        change { waiting.hasSound = true }
-        compose.mainClock.advanceTimeBy(FALLS)
-        assertTrue(waiting.hasLanded)
-
-        // and also when that takes too long.
-        val late = start(waits = true)
-        compose.mainClock.advanceTimeBy(LANDS + 900)
-        assertFalse(late.hasLanded)
-        compose.mainClock.advanceTimeBy(FALLS)
-        assertTrue(late.hasLanded)
         compose.mainClock.autoAdvance = true
     }
+
+    @Test
+    fun aCardWaitsForItsSoundButNotForLong() =
+        onlyFlying { start ->
+            val ready = start("Chillwind Yeti", false)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertTrue(ready.hasLanded)
+
+            // It comes down as soon as the sound is there,
+            val waiting = start("Chillwind Yeti", true)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertFalse(waiting.hasLanded)
+            change { waiting.hasSound = true }
+            compose.mainClock.advanceTimeBy(FALLS)
+            assertTrue(waiting.hasLanded)
+
+            // and also when that takes too long.
+            val late = start("Chillwind Yeti", true)
+            compose.mainClock.advanceTimeBy(LANDS + 900)
+            assertFalse(late.hasLanded)
+            compose.mainClock.advanceTimeBy(FALLS)
+            assertTrue(late.hasLanded)
+        }
+
+    @Test
+    fun aTapInTheAirLeavesOutTheEntrance() =
+        onlyFlying { start ->
+            for (isHurried in listOf(false, true)) {
+                val arrival = start("King Plush", false)
+                change {
+                    checkNotNull(arrival.own).isReady = true
+                    arrival.isHurried = isHurried
+                }
+                compose.mainClock.advanceTimeBy(LANDS)
+                assertTrue(arrival.hasLanded)
+                assertEquals(isHurried, arrival.own == null)
+            }
+        }
 
     @Test
     fun aCardThatIsHigherThanTheScreenKeepsItsSize() {

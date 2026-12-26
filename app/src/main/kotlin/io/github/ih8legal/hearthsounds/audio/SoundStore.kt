@@ -110,7 +110,7 @@ class SoundStore(
         val parts =
             (sound.files zip loaded)
                 .filter { (_, part) -> part.exceptionOrNull() !is NotOnServer }
-                .map { (file, part) -> part.getOrThrow() to (sound.starts[file] ?: SoundStart()) }
+                .flatMap { (file, part) -> (sound.starts[file] ?: listOf(SoundStart())).map { part.getOrThrow() to it } }
         val pcm = PcmMixer.mix(parts)
         decoded.mkdirs()
         val wav = File(decoded, sha1(key) + ".wav")

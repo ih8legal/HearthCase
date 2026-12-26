@@ -42,8 +42,11 @@ runs:
       shell: bash
       run: |
         pip install -q UnityPy==1.25.4
-        timeout 30m python tools/entrances.py --out game-entrances
-        timeout 10m python tools/game_sounds.py --entrances game-entrances/entrances.json --out game-sounds.json
+        # The sounds say when they are heard in the entrances, so one never changes without the other.
+        timeout 30m python tools/entrances.py --out new-entrances
+        timeout 10m python tools/game_sounds.py --entrances new-entrances/entrances.json --out game-sounds.json
+        rm -rf game-entrances
+        mv new-entrances game-entrances
         timeout 10m python tools/game_art.py --out game-art.json
         timeout 10m python tools/game_frames.py --out game-frames.json
         timeout 10m python tools/diamond_models.py --out game-models.json
