@@ -24,7 +24,7 @@ def work(job):
                 except ValueError: continue
                 seen.add(key); g = lambda k: m["floats"].get(k, m["defaults"].get(k, 0)); c = lambda k: [round(x, 2) for x in m["colors"].get(k, m["defaults"].get(k, []))]; name = m["tree"]["m_Name"]
                 if m["shader"].startswith("FX/CommonFX") and "_FRESNEL_ON" in m["keywords"]:
-                    f, b = c("_FresnelFrontColor"), c("_FresnelBorderColor"); rows.append(("KIND", g("_FresnelBlend"), round(f[3], 1), round(b[3], 1), "system" + str(node.face["m_RenderMode"]) if node.system else "mesh", name))
+                    f, b = c("_FresnelFrontColor"), c("_FresnelBorderColor"); fm, bm = g("_FresnelFrontColorMultiplier"), g("_FresnelBorderColorMultiplier"); mix = m.get("_SrcBlend"); rows.append(("KIND", g("_FresnelBlend"), round(f[3], 1), round(b[3], 1), "system" + str(node.face["m_RenderMode"]) if node.system else "mesh", name)); rows.append(("FULL", g("_FresnelBlend"), [round(x * fm, 2) for x in f[:3]] + [round(f[3], 2)], [round(x * bm, 2) for x in b[:3]] + [round(b[3], 2)], round(g("_FresnelPower"), 2), "BLEND", g("_SrcBlend"), g("_DstBlend"), "ZW", g("_ZWrite"), "PRE", g("_PremultipliedRGBTexture"), "RAMP", int("_COLORING_RAMP" in m["keywords"]), next((w[13:] for w in m["keywords"] if w.startswith("_TEXTURETYPE_")), ""), "A", round(g("_AlphaMul"), 2), round(c("_Color")[3], 2), "system" + str(node.face["m_RenderMode"]) if node.system else "mesh", name, card))
                     if any(w in name for w in WATCH): rows.append(("WATCH", name, node.name, "system" + str(node.face["m_RenderMode"]) if node.system else "mesh", {k: round(v, 2) for k, v in m["floats"].items() if v != m["defaults"].get(k) and not k.startswith(("_Src", "_Dst", "_ZWrite", "_Cull"))}, {k: c(k) for k in ("_Color", "_FresnelFrontColor", "_FresnelBorderColor")}, {k: D.tex(v[0])["name"] for k, v in m["textures"].items()}, m.get("state") or m.get("blend"), sorted(w for w in m["keywords"] if not w.endswith("NONE"))))
     except Exception: rows.append(("BAD", traceback.format_exc()[-300:]))
     P.forget(12); D._tex.clear()
@@ -42,5 +42,7 @@ def main():
             if r[0] == "KIND": tally[r[1:4]] += 1; names[r[1:4]].add((r[5], r[4]))
             elif r[0] == "WATCH":
                 if r[1] not in shown: shown.add(r[1]); print("WATCH", c, *r[1:])
+            elif r[0] == "FULL":
+                if r[-2] not in shown: shown.add(r[-2]); print(*r)
             else: print(r[0], c, *r[1:])
     for k, n in tally.most_common(): print("KIND", n, k, sorted(names[k])[:14])
