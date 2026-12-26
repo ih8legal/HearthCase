@@ -49,7 +49,10 @@ class Shower:
         key = n, prog.glo
         if key not in self.vaos:
             if n not in self.points:
-                if n < 0:
+                if n == -3:
+                    R, C = 16, 24; r, c = np.meshgrid(np.arange(R + 1), np.arange(C + 1), indexing="ij"); u, v = c.ravel() / C, r.ravel() / R; a, h = 2 * np.pi * u, np.pi * (v - .5); no = np.stack([np.cos(a) * np.cos(h), np.sin(h), np.sin(a) * np.cos(h)], 1).astype("f4")
+                    lo = (np.arange(R)[:, None] * (C + 1) + np.arange(C)[None]).ravel(); hi = lo + C + 1; self.points[n] = {"at": no / 2, "uv": np.stack([u, v], 1).astype("f4"), "normal": no}, np.stack([lo, hi, lo + 1, lo + 1, hi, hi + 1], 1).ravel().astype("u4"), [[0, R * C * 6]]
+                elif n < 0:
                     s = .5 if n == -1 else 5; xs = [-s, s, -s, s]; ys = [-s, -s, s, s]
                     at = np.array([[x, y, 0] if n == -1 else [x, 0, y] for x, y in zip(xs, ys)], "f4"); uv = np.array([[0, 0], [1, 0], [0, 1], [1, 1]], "f4") if n == -1 else np.array([[1, 1], [0, 1], [1, 0], [0, 0]], "f4")
                     self.points[n] = {"at": at, "uv": uv, "normal": np.tile(np.array([[0, 0, -1] if n == -1 else [0, 1, 0]], "f4"), (4, 1))}, np.array([0, 2, 1, 1, 2, 3], "u4"), [[0, 6]]

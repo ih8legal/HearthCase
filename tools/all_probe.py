@@ -50,7 +50,7 @@ def why(card, thing, made):
     print("WHY", card, "lands", s.lands, "rests", a.rests, "finished", s.stage.finished, "HELD", [(round(t, 2), above if isinstance(above, str) else s.nodes[above].path, r(own)) for t, (above, own) in a.held][-3:], "PLAYS", [(round(t, 2), round(x.ends - x.begins, 2), x.repeats, {NAMES.get(p, p): [r(v) for v in posed(x, p, x.ends)] for p, k, _ in x.moved() if k == TRANSFORM}) for t, x in a.playing][-2:], "POSES", {k: [(round(t, 2), v) for t, v in ps][-2:] for k, ps in a.poses.items()}, "LAST", r(last), flush=True)
 MEASURES = {}
 def odd_look(m): return m is not None and (m["late"] >= 6 or m["black"] >= 4 or m["white"] >= 12)
-def main(every=4, first=0, cards=None, frames=8, edges=False, show=None):
+def main(every=4, first=0, cards=None, frames=8, edges=False, show=None, sample=0):
     global P, U, SERVERS
     t0 = time.time(); OUT.mkdir(exist_ok=True); game = Game(); reader = Reader(game); parts = P = Parts(game, reader); U = reader.unity; SERVERS = game.servers; collectible = read_tables(reader.one("dbf.unity3d")).collectible
     by = {n: card for card, n in parts.cards.items() if card in collectible}; wanted = {}
@@ -91,7 +91,7 @@ def main(every=4, first=0, cards=None, frames=8, edges=False, show=None):
             if r.returncode == 0: return
             last = [l.split()[1] for l in r.stdout.splitlines() if l.startswith("PAINT")]; print("CRASHED AT", last[-1:], flush=True); some = some[len(last):] if last else []
     with concurrent.futures.ThreadPoolExecutor(4) as pool: list(pool.map(paint, chunks))
-    if show is not None: names = [c for c in names if c in show] + [c for c in names if c not in show and odd_look(MEASURES.get(c))]
+    if show is not None: names = [c for c in names if c in show] + [c for c in names if c not in show and odd_look(MEASURES.get(c))] + ([c for c in names[5::sample] if c not in show and not odd_look(MEASURES.get(c))] if sample else [])
     print("SHOWN", " ".join(names)); rows = [Image.open(f) for f in (OUT / f"{c}-row.png" for c in names) if f.exists()]
     for k in range(0, len(rows), 10): sheet(rows[k:k + 10], k // 10)
     print("DONE", len(rows), "rows", round(time.time() - t0), "s")

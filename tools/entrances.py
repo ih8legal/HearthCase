@@ -59,8 +59,8 @@ SUMMON = "m_CustomSummonSpellPath"
 AFTER = 3  # how many seconds of it still matter when the minion is in its place
 FINE = 0.008  # the app shows about 140 pixels for each unit
 SEE_THROUGH = 2500  # The game paints everything with a higher number after the solid things, the farthest first.
-FLAT_SQUARE, BIG_SQUARE = -1, -2
-BOUNDS = {FLAT_SQUARE: ([0, 0, 0], [0.5, 0.5, 0]), BIG_SQUARE: ([0, 0, 0], [5, 0, 5])}
+FLAT_SQUARE, BIG_SQUARE, BALL = -1, -2, -3
+BOUNDS = {FLAT_SQUARE: ([0, 0, 0], [0.5, 0.5, 0]), BIG_SQUARE: ([0, 0, 0], [5, 0, 5]), BALL: ([0, 0, 0], [0.5] * 3)}
 # Their corners, and which way these face
 SQUARES = {
     FLAT_SQUARE: ([[x, y, 0] for y in (-0.5, 0.5) for x in (-0.5, 0.5)], [[0, 0, -1]] * 4),
@@ -278,7 +278,7 @@ class Entrances(Models):
     def _starts(self, show, i):
         """Where the particles of a system can begin that come from a mesh, and which way they fly then."""
         mesh = show.mesh(show.nodes[i].system["ShapeModule"]["m_Mesh"])
-        if mesh is None:
+        if mesh is None or mesh == BALL:
             return []
         if isinstance(mesh, int):
             points = scattered(*SQUARES[mesh], [0, 1, 2, 2, 1, 3], STARTS)
