@@ -518,7 +518,12 @@ def tidy(made):
                 continue
         elif step is None or step is False or (name == "kind" and not step):
             continue
-        elif name in ("roll", "turn", "light") and is_always(step, 0) or name == "corners" and is_always(step, 1):
+        elif (
+            name in ("roll", "turn", "light", "least")
+            and is_always(step, 0)
+            or name == "corners"
+            and is_always(step, 1)
+        ):
             continue
         out[name] = step
     return out

@@ -20,13 +20,13 @@ def work(job):
                 try: m = makes.materials[key]
                 except ValueError: continue
                 words = m["keywords"]; name = m["tree"]["m_Name"]
-                if not is_known(m["shader"]) and m["shader"] not in seen: seen.add(m["shader"]); rows.append(("UNKNOWN", m["shader"], str({k: round(v, 2) for k, v in m["floats"].items() if k in m["names"]})[:400], str({k: [round(x, 2) for x in v] for k, v in m["colors"].items() if k in m["names"]})[:300], str({k: (P.tree(v[0])["m_Name"], P.tree(v[0])["m_TextureFormat"], v[1:]) for k, v in m["textures"].items()})[:400], s.changes(i) and str({k: v for t in (.2, .5, 1, 2) for k, v in s.material(i, piece, m, t).items()})[:200]))
+                if False: seen.add(m["shader"]); rows.append(("UNKNOWN", m["shader"], str({k: round(v, 2) for k, v in m["floats"].items() if k in m["names"]})[:400], str({k: [round(x, 2) for x in v] for k, v in m["colors"].items() if k in m["names"]})[:300], str({k: (P.tree(v[0])["m_Name"], P.tree(v[0])["m_TextureFormat"], v[1:]) for k, v in m["textures"].items()})[:400], s.changes(i) and str({k: v for t in (.2, .5, 1, 2) for k, v in s.material(i, piece, m, t).items()})[:200]))
                 if not m["shader"].startswith("FX/CommonFX") or name in seen or "_MainTex" not in m["textures"]: continue
                 kind = next((w[13:] for w in words if w.startswith("_TEXTURETYPE_")), "?")
                 if kind not in ("RGBA", "AAAA"): continue
                 seen.add(name); f = lambda k: m["floats"].get(k, m["defaults"].get(k, 0)); t = P.tree(m["textures"]["_MainTex"][0]); im = D.tex(m["textures"]["_MainTex"][0])["image"][::4, ::4].astype(np.float32) / 255
                 edge = np.concatenate([im[0], im[-1], im[:, 0], im[:, -1]])
-                rows.append((kind, t["m_TextureFormat"], "pre" if f("_PremultipliedRGBTexture") else "own", round(float(im[..., 3].min()), 2), "darkedge" if edge[:, :3].max(1).mean() < .04 else "", "cloud" if node.system else "mesh", next((w[15:] for w in words if w.startswith("_SECONDTEXTURE_")), ""), next((w[10:] for w in words if w.startswith("_DISSOLVE_")), ""), "ramp" if "_COLORING_RAMP" in words else "", round(f("_ColorAdd"), 2), "FRESNEL" if "_FRESNEL_ON" in words else "", t["m_Name"][:36], name[:36]))
+                rows.append((kind, t["m_TextureFormat"], "pre" if f("_PremultipliedRGBTexture") else "own", round(float(im[..., 3].min()), 2), "darkedge" if edge[:, :3].max(1).mean() < .04 else "", "cloud" if node.system else "mesh", next((w[15:] for w in words if w.startswith("_SECONDTEXTURE_")), ""), next((w[10:] for w in words if w.startswith("_DISSOLVE_")), ""), "ramp" if "_COLORING_RAMP" in words else "", round(f("_ColorAdd"), 2), "FRESNEL" if "_FRESNEL_ON" in words else "", t["m_Name"][:36], name[:40], "BLEND", round(f("_SrcBlendOutline")), round(f("_DstBlendOutline")), "LEAST", round(f("_MinAlpha"), 2), "Z", round(f("_ZWrite")), "QUEUE", m["queue"], "MUL", round(f("_AlphaMul"), 1)))
     except Exception: rows.append(("BAD", traceback.format_exc()[-300:]))
     P.forget(12); D._tex.clear()
     return card, rows

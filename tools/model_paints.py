@@ -10,7 +10,8 @@ the ones that show. The app does them in this order:
 - fade: [height, share]. The texture has two pictures of this height, one above the other. The share is of the upper
   one.
 - with: a second texture whose colors are added to the main one ("adds"), or that it is multiplied with, or that moves
-  its place about like push does ("by": [right, up]). If it "fades", only the alphas are multiplied.
+  its place about like push does ("by": [right, up]). If it "fades", only the alphas are multiplied. Its "least" alpha
+  stands for 0 then, and 1 stays 1.
 - ramp: three colors one after the other, for dark, for the place "at", and for light. The main texture's red says
   which.
 - color: what all of that is multiplied with.
@@ -21,7 +22,8 @@ the ones that show. The app does them in this order:
 - points: the mesh's points have colors. Multiply with those too.
 - glow: a texture with light that is added, as much as the alpha says that is there so far.
 - mask: multiply with this texture's red, or with everything it has if "whole". If it "fades", only the alpha counts.
-- dissolve: [start, width] of what the alpha has to be to be seen, and whether the second texture's alpha counts.
+- dissolve: [start, width] of what the texture's own alpha has to be to be seen. If it "dissolvesWithSecond", it is the
+  second texture's alpha times (1 - start), so all of it is gone when the start is 0.5.
 - window: only what is in the middle of it can be seen. "part" is how wide and high it is on the mesh's texture places,
   and how far to the right and up. It is {part}(place) = p, and then "by" times 16 * p.x * (1 - p.x) * p.y * (1 - p.y).
   "corners" is how much can be seen in each corner of the mesh, if that isn't all.
@@ -509,12 +511,6 @@ def _solid_with_flow(stuff):
     return _with_flow(stuff) | {"solid": True}
 
 
-def _from_least_alpha(least, start, width):
-    """Where a thing dissolves if its alpha goes from `least` to 1 instead of from 0 to 1. With 1 or more, all of it is
-    there."""
-    return [(start - least) / (1 - least), width / (1 - least)] if least < 0.999 else [-1, 0.001]
-
-
 def _common(stuff):
     """The game's newest program, which can do a lot by itself."""
 
@@ -559,7 +555,7 @@ def _common(stuff):
             out["with"] = second | {"color": [*times(own[:3], stuff.number("_ColorMul2", 1)), own[3]], "adds": True}
         elif second:
             # A mask has a color too, but it is black for most of them, and they still show the main texture's colors.
-            out["with"] = second | {"fades": True}
+            out["with"] = second | {"fades": True, "least": [stuff.number("_MinAlpha")]}
     if pick("Coloring", ("NONE", "RAMP", "LOOKUP")) == 1:
         colors = [stuff.vector(name)[:3] for name in ("_LastColor", "_MidColor", "_WhiteColor")]
         out["ramp"] = {
@@ -592,9 +588,7 @@ def _common(stuff):
         out["sinks"] = [stuff.number("_FadeoutY", -0.06), stuff.number("_FadeoutDistance", 0.3)]
     fades = pick("Dissolve", ("NONE", "MAINALPHA", "SECONDALPHA"))
     if fades in (1, 2):
-        out["dissolve"] = _from_least_alpha(
-            stuff.number("_MinAlpha"), stuff.number("_DissolveFactor"), stuff.number("_DissolveSmoothness") + 0.001
-        )
+        out["dissolve"] = [stuff.number("_DissolveFactor"), stuff.number("_DissolveSmoothness") + 0.001]
         if fades == 2 and "with" in out:
             out["dissolvesWithSecond"] = True
     return out | {"light": [stuff.number("_ColorAdd")]}
