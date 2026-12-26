@@ -9,7 +9,7 @@ It builds on [how a card lands](2026-12-25-card-landing-design.md).
 - A tap on a minion with an entrance of its own lifts its card up, like any other. Then the card vanishes, and the minion comes into play on the board like in the game: with its fire, water, tentacles or whatever it has, and at its size on the board. When that is over, the card grows out of the minion while the rest fades.
 - Its music, voice and effects are heard at the moments when the game plays them. "Entrance" on the card's page has all of that too.
 - While the entrance loads, the card hangs in the air for up to 4 seconds. If that isn't enough, it slams down like other minions do. The next time everything is there already.
-- A tap skips the rest.
+- A tap skips the rest. If the phone is busy for a moment, the entrance waits for it and leaves nothing out.
 - A hero card turns around in the air and slams down as the hero. The hero stays for 1.6 seconds or until a tap, and then fades into the card.
 - It is under the same switch as the slam. Without the phone's animations the card is just there.
 
@@ -39,12 +39,14 @@ In the app, `entrances/` has what plays them. `Entrances` loads one, `EntranceSh
 - The oldest animations name each part of a color by itself (`_TintColor.a`), and belong to the material instead of to what paints it.
 - The app paints on something see-through, and not on the board itself. So everything also needs an alpha that says how much of the board it hides.
 - `FX/CommonFX` is the program behind most of it. The game keeps a description of each of its settings. Where that wasn't enough, all entrances together told the rest: an effect that the game's animation slides or dissolves away must be gone at the end. That is how we know that a texture is placed before it is swapped, that a mask only counts for the alpha, and that what dissolves by its second texture is gone when the factor is at 0.5.
+- Materials that take their alpha from their colors ("ColorAsAlpha") can't be seen without any strength (`_Intensity`). Glows fade away like that, and particles hide of which only the trail should be seen.
 - `_VertexMask` is a window that slides over a mesh, so that one end of it appears first and goes first.
 - Hero cards, weapons and one spell have entrances too, but those aren't on the board of minions, so the app doesn't use them.
 
 ## Left out
 
 - Entrances that take pictures of their own parts and show those on another part (`RenderToTexture`), such as those of Ragnaros and The Lich King. There are 13 of them. Their cards slam down like others.
+- The entrance of The Lurker Below. Nearly all of it is water made with `FX/DissolveFX`, a program that nothing else uses, and we don't know what it does.
 - The light around things that shine very brightly, because that would need several more passes.
 - How the other minions on the board react.
 
