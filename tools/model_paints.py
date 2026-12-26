@@ -543,8 +543,9 @@ def _common(stuff):
         clamps=stuff.on("_ClampUV"),
         second=stuff.on("_UVSet") or "_USE_UV1" in stuff.keywords,
     )
-    if main and not main["kind"] and stuff.is_glow("_MainTex"):
-        main["kind"] = 4  # All of it would be there otherwise, and look like a dark square.
+    if main and not main["kind"] and stuff.on("_PremultipliedRGBTexture") and not stuff.on("_ZWrite"):
+        if stuff.is_glow("_MainTex"):
+            main["kind"] = 4  # All of it would be there otherwise, and look like a dark square.
     out = {"main": main, "color": [*times(color[:3], strength), color[3] * stuff.number("_AlphaMul", 1)], "ready": True}
     how = pick("SecondTexture", ("NONE", "NOISEUV", "ADD", "MASK", "REFLECTION", "FLOWMAP"))
     if how in (1, 2, 3):
@@ -566,7 +567,7 @@ def _common(stuff):
             out["with"] = second | {"color": [*times(own[:3], stuff.number("_ColorMul2", 1)), own[3]], "adds": True}
         elif second:
             # A mask has a color too, but it is black for most of them, and they still show the main texture's colors.
-            out["with"] = second | {"fades": True, "least": [stuff.number("_MinAlpha")]}
+            out["with"] = second | {"fades": True}
     if pick("Coloring", ("NONE", "RAMP", "LOOKUP")) == 1:
         colors = [stuff.vector(name)[:3] for name in ("_LastColor", "_MidColor", "_WhiteColor")]
         out["ramp"] = {
@@ -607,6 +608,8 @@ def _common(stuff):
             start, width = start / still, width / still
             out["dissolvesWithSecond"] = True
         out["dissolve"] = [start, width]
+        if "fades" in out.get("with", ()):
+            out["with"]["least"] = [stuff.number("_MinAlpha")]
     return out | {"light": [stuff.number("_ColorAdd")]}
 
 
