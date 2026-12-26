@@ -36,13 +36,15 @@ In the app, `entrances/` has what plays them. `Entrances` loads one, `EntranceSh
 - The game's camera is 32 units above its board, and the minion is 0.92 of the size that it was made with.
 - A machine takes its first steps before any animation moves something. After it says that the minion has landed, the minion is at rest, whatever still moves its old place.
 - Particles are random. They have the same seed each time here, so an entrance always looks the same.
+- The oldest animations name each part of a color by itself (`_TintColor.a`), and belong to the material instead of to what paints it.
 - The app paints on something see-through, and not on the board itself. So everything also needs an alpha that says how much of the board it hides.
-- `FX/CommonFX` is the program behind most of it. Its settings explain themselves, because the game keeps their descriptions. Three of them matter most: "Clamp UV", "Vertex Mask", which is a window that slides over a mesh, and the color of its edges.
+- `FX/CommonFX` is the program behind most of it. The game keeps a description of each of its settings. Where that wasn't enough, all entrances together told the rest: an effect that the game's animation slides or dissolves away must be gone at the end. That is how we know that a texture is placed before it is swapped, that a mask only counts for the alpha, and that what dissolves by its second texture is gone when the factor is at 0.5.
+- `_VertexMask` is a window that slides over a mesh, so that one end of it appears first and goes first.
 - Hero cards, weapons and one spell have entrances too, but those aren't on the board of minions, so the app doesn't use them.
 
 ## Left out
 
-- Entrances that take pictures of their own parts and show those on another part (`RenderToTexture`), such as Ragnaros and C'Thun. Their cards slam down like others.
+- Entrances that take pictures of their own parts and show those on another part (`RenderToTexture`), such as those of Ragnaros and The Lich King. There are 13 of them. Their cards slam down like others.
 - The light around things that shine very brightly, because that would need several more passes.
 - How the other minions on the board react.
 

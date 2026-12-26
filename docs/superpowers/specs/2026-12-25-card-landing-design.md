@@ -52,4 +52,4 @@ For what is behind the dust, the owner saw mock-ups by day and by night: the set
 ## Left out
 
 - The ring of light around a minion.
-- The entrances that the best cards have in the game, such as Ragnaros's fire. They are made of particles and scripts.
+- The animations that legendary minions and hero cards have in the game. They came later, see [how legendary minions come into play](2026-12-26-entrances-design.md).

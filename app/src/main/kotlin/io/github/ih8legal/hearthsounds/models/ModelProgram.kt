@@ -350,6 +350,8 @@ class ModelProgram(
          * many rows it is to the second half of the numbers.
          *
          * `near` is how much larger something gets for each unit that it is closer to us, and 0 if that doesn't matter.
+         *
+         * `raised` is how much closer it counts as when only one of two things can be seen.
          */
         val VERTEX by lazy { SCENE.replace(BONES_BELONG_HERE, "").replace(THEY_MOVE_IT_HERE, "") }
 
@@ -387,7 +389,7 @@ class ModelProgram(
             precision highp float;
             precision highp int;
             uniform vec4 place0, place1, place2, view, tone;
-            uniform float near;
+            uniform float near, raised;
             uniform highp sampler2D recording;
             uniform ivec4 tape;
             uniform ivec2 frames;
@@ -428,7 +430,7 @@ class ModelProgram(
               vec3 n = vec3(dot(place0.xyz, face), dot(place1.xyz, face), dot(place2.xyz, face));
               faces = abs(n.y) / max(length(n), 0.0001);
               float w = 1.0 - q.y * near;
-              gl_Position = vec4(q.x * view.x + view.y * w, q.z * view.z + view.w * w, -q.y / (near > 0.0 ? 40.0 : 16.0) * w, w);
+              gl_Position = vec4(q.x * view.x + view.y * w, q.z * view.z + view.w * w, -(q.y + raised) / (near > 0.0 ? 40.0 : 16.0) * w, w);
             }
 
             """.trimIndent()

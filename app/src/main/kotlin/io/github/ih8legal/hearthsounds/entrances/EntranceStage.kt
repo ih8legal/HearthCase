@@ -243,6 +243,7 @@ internal class EntranceStage(
             }
             program.set("view", view)
             program.set("near", NEAR)
+            program.set("raised", TOP)
             program.set("tone", WHITE)
             program.texture("picture", 0, picture)
             GLES30.glUniform4i(program.place("tape"), 0, 1, 1, 1)
@@ -257,6 +258,9 @@ internal class EntranceStage(
 
         /** The game's camera is 32 units above the board, and looks almost straight down. */
         private val NEAR = floatArrayOf(1 / 32f)
+
+        /** A minion isn't flat in the game. What lies on the board, such as cracks, is a bit lower than its picture. */
+        private val TOP = floatArrayOf(0.1f)
 
         /** How large minions are in these scenes, compared with what they are made of. */
         private const val MINION = 0.92f

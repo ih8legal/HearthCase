@@ -128,9 +128,16 @@ class Common(unittest.TestCase):
         self.assertEqual((found["main"]["kind"], found["with"]["kind"]), (2, 1))
 
     def test_light_on_black_without_an_alpha(self):
-        for keyword, expected in (("_TEXTURETYPE_RGBA", 4), ("_TEXTURETYPE_RGBR", 1)):
-            own = material("FX/CommonFX", "_MainTex", keywords=[keyword]) | {"glows": lambda slot: slot == "_MainTex"}
-            self.assertEqual(paint(own, {})["main"]["kind"], expected)
+        def kind(keyword, **floats):
+            floats = {f"_{name}": value for name, value in ({"PremultipliedRGBTexture": 1} | floats).items()}
+            own = material("FX/CommonFX", "_MainTex", keywords=[keyword], floats=floats)
+            return paint(own | {"glows": lambda slot: slot == "_MainTex"}, {})["main"]["kind"]
+
+        self.assertEqual([kind("_TEXTURETYPE_RGBA"), kind("_TEXTURETYPE_RGBR")], [4, 1])
+        # What hides everything behind it is solid, and no light.
+        self.assertEqual(
+            [kind("_TEXTURETYPE_RGBA", ZWrite=1), kind("_TEXTURETYPE_RGBA", PremultipliedRGBTexture=0)], [0, 0]
+        )
 
     def test_a_second_texture(self):
         move = [0.5, 0, 0.1, 0.2]
@@ -181,6 +188,7 @@ class Common(unittest.TestCase):
         floats = {"_DissolveFactor": 0.4, "_DissolveSmoothness": 0.199, "_MinAlpha": 0.5}
         found = self.of("_DISSOLVE_MAINALPHA", "_SECONDTEXTURE_MASK", floats=floats)
         self.assertEqual((found["dissolve"], found["with"]["least"]), ([0.4, 0.2], [0.5]))
+        self.assertNotIn("least", self.of("_SECONDTEXTURE_MASK", floats=floats)["with"])
 
     def test_dissolving(self):
         floats = {"_DissolveFactor": 0.2, "_DissolveSmoothness": 0.1}

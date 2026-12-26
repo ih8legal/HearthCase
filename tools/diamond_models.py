@@ -51,6 +51,7 @@ import collections
 import json
 import math
 import pathlib
+import struct
 import sys
 import traceback
 
@@ -387,7 +388,8 @@ class Scene:
         return now | self.timeline.numbers(i, piece, time)
 
 
-NO_ALPHA = {3, 10}  # Unity's numbers for two kinds of textures: plain red, green and blue, and DXT1
+DXT1 = 10  # Unity's number for that kind of texture
+DARK = 2  # A color with no more than this is as good as black, where 31 is the most.
 
 
 class Materials:
@@ -435,9 +437,17 @@ class Materials:
         return self._known[thing]
 
     def _is_glow(self, texture):
-        """Whether it is a picture of light on black, without an alpha that says how much there is."""
+        """Whether it is a picture of light on black, without an alpha that says how much there is. We only look at its
+        edges, and only at the kind of texture that never has an alpha."""
         tree = self._parts.tree(texture)
-        return tree["m_TextureFormat"] in NO_ALPHA and any(word in tree["m_Name"] for word in ("Glow", "Flare"))
+        wide, high = tree["m_Width"] // 4, tree["m_Height"] // 4
+        if tree["m_TextureFormat"] != DXT1 or not wide or not high:
+            return False
+        # Each block of 4 x 4 pixels has two colors in its first four bytes. The others are mixed from those.
+        data = self._parts.apart(texture, tree["m_StreamData"] | {"size": wide * high * 8})
+        edges = [x for x in range(wide * high) if x // wide in (0, high - 1) or x % wide in (0, wide - 1)]
+        colors = [color for x in edges for color in struct.unpack_from("<2H", data, x * 8)]
+        return all(max(color >> 11, (color >> 5 & 63) / 2, color & 31) <= DARK for color in colors)
 
     def _shader(self, thing):
         if thing not in self._shaders:

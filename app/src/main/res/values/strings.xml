@@ -33,7 +33,7 @@
     <string name="opening_a_card">When a card opens</string>
     <string name="only_whole_cards">Only whole cards do this, so it needs \"All the details\".</string>
     <string name="slam_cards">Slam it down on its page</string>
-    <string name="slam_cards_help">Minions and locations do this, like in the game. Other cards just go there.</string>
+    <string name="slam_cards_help">Minions and locations do this, like in the game. Many legendary ones have their own animation, and hero cards turn into their hero first. Other cards just go there.</string>
     <string name="play_entrance">Play its entrance</string>
     <string name="play_entrance_help">Its music and voice, or how a spell sounds when it is cast. If it slams, with a thud.</string>
     <string name="art_only">Art only</string>
