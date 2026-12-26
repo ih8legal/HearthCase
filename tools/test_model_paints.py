@@ -40,6 +40,14 @@ class Paints(unittest.TestCase):
         self.assertEqual(paint(own, {})["color"], [2, 2, 0, 1])
         self.assertEqual(paint(own, {"_Intensity": 0.5, "_Color": {3: 1}})["color"], [0.5, 0.5, 0, 0.5])
 
+    def test_light_without_strength_is_nothing(self):
+        """Particles of which only the trail is to be seen, and glows that fade away, have no strength."""
+        colors = {"_TintColor": [0.5, 0.25, 0, 0.5]}
+        own = material("Hero/Particle/Particles_Transparent_ColorAsAlpha", "_MainTex", colors=colors)
+        found = paint(own, {"_Intensity": 2})
+        self.assertEqual((found["main"]["kind"], found["color"]), (4, [2, 1, 0, 2]))
+        self.assertEqual(paint(own, {"_Intensity": 0})["color"], [0, 0, 0, 0])
+
     def test_a_shadow_is_never_darker_than_its_color(self):
         found = paint(material("Hero/Multiply/Multiply", "_MainTex", colors={"_Color": [0.25, 0.25, 0.25, 1]}), {})
         # Black becomes 0.25, and white stays white.

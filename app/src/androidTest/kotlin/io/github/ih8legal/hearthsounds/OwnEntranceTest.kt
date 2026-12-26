@@ -17,16 +17,20 @@ import kotlin.math.abs
 /** The best minions come into play in their own way, and some cards turn into a hero first. */
 @RunWith(AndroidJUnit4::class)
 class OwnEntranceTest : OutsideTest() {
-    /** Taps a card in the library, and puts what happens then next to each other, until nothing changes any longer. */
+    /**
+     * Taps a card in the library, and puts what happens then next to each other, until nothing changes any longer.
+     *
+     * @return how many different pictures there were
+     */
     private fun film(
         card: String,
         name: String,
-    ) {
+    ): Int {
         search(card)
         place(card)
         Thread.sleep(PICTURES_MS)
         tap(card)
-        val pictures = ArrayDeque<Bitmap>()
+        val pictures = mutableListOf<Bitmap>()
         val end = SystemClock.uptimeMillis() + FILM_MS
         var changed = SystemClock.uptimeMillis()
         while (SystemClock.uptimeMillis() < end && (pictures.size < 2 || SystemClock.uptimeMillis() - changed < STILL_MS)) {
@@ -34,16 +38,18 @@ class OwnEntranceTest : OutsideTest() {
             val picture = createBitmap(WIDTH, HEIGHT)
             Canvas(picture).drawBitmap(screen, Rect(0, 0, screen.width, screen.width * HEIGHT / WIDTH), Rect(0, 0, WIDTH, HEIGHT), null)
             if (pictures.isNotEmpty() && picture.isLike(pictures.last())) continue
-            // While it is loading, the card hangs in the air. Only what comes after that is worth a look.
-            if (pictures.size == COLUMNS * ROWS) pictures.removeFirst()
             pictures += picture
             changed = SystemClock.uptimeMillis()
         }
         val sheet = createBitmap(COLUMNS * WIDTH, ROWS * HEIGHT)
-        pictures.forEachIndexed { i, picture ->
+        val shown = COLUMNS * ROWS
+        for (i in 0 until minOf(shown, pictures.size)) {
+            val picture = pictures[if (pictures.size <= shown) i else i * (pictures.size - 1) / (shown - 1)]
             Canvas(sheet).drawBitmap(picture, (i % COLUMNS * WIDTH).toFloat(), (i / COLUMNS * HEIGHT).toFloat(), null)
         }
         Phone.save(sheet, "$name-large")
+        Phone.report("${pictures.size} different pictures of how $card comes into play")
+        return pictures.size
     }
 
     /** The clock at the top of the screen may change. */
@@ -68,7 +74,8 @@ class OwnEntranceTest : OutsideTest() {
         animations(1f)
         OwnEntrance.patience = 90f
         open(slams = true) {
-            film("King Plush", "54-own-entrance")
+            val pictures = film("King Plush", "54-own-entrance")
+            assertTrue("Only $pictures pictures", pictures >= LEAST)
             assertThatItIsOver()
         }
     }
@@ -99,8 +106,11 @@ class OwnEntranceTest : OutsideTest() {
         const val PICTURES_MS = 4_000L
 
         /** A film is over when nothing has changed for longer than it takes to load an entrance, or after a minute. */
-        const val STILL_MS = 12_000L
-        const val FILM_MS = 60_000L
+        const val STILL_MS = 20_000L
+        const val FILM_MS = 90_000L
+
+        /** Without the entrance there are only a few: the library, the card in the air, and its page. */
+        const val LEAST = 8
         const val COLUMNS = 6
         const val ROWS = 4
         const val WIDTH = 300

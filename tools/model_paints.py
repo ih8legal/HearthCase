@@ -337,8 +337,9 @@ def _tinted(stuff):
 
 
 def _as_alpha(stuff):
-    tint = times(stuff.vector("_TintColor", [0.5] * 4), 2)
-    strong = [*times(tint[:3], stuff.number("_Intensity", 1)), tint[3] * stuff.number("_AlphaIntensity", 1)]
+    """The brighter it is, the less can be seen through it, so without any strength there is nothing."""
+    strong = times(stuff.vector("_TintColor", [0.5] * 4), 2 * stuff.number("_Intensity", 1))
+    strong[3] *= stuff.number("_AlphaIntensity", 1)
     return {"main": stuff.texture("_MainTex", kind=4), "color": strong}
 
 

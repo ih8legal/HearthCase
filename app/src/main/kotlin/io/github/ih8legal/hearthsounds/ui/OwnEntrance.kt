@@ -52,8 +52,9 @@ class OwnEntrance {
     /** Whether it can start right away. */
     var isReady by mutableStateOf(false)
 
-    /** How many seconds ago it started. */
+    /** How many seconds of it are over. */
     var moment by mutableDoubleStateOf(0.0)
+        private set
 
     /** When the card starts to take the minion's place. */
     private var ends by mutableDoubleStateOf(Double.MAX_VALUE)
@@ -65,6 +66,11 @@ class OwnEntrance {
         val entrance = scene?.entrance ?: return
         moment = 0.0
         ends = entrance.isOver.toDouble()
+    }
+
+    /** Goes on after some seconds. When the phone was busy for a while, it comes a bit later, but nothing is left out. */
+    fun goOn(seconds: Double) {
+        moment += min(seconds, LONGEST)
     }
 
     /** Somebody has seen enough of it. */
@@ -90,6 +96,9 @@ class OwnEntrance {
 
         /** So many seconds pass until the card is there. */
         const val CHANGES = 0.45
+
+        /** For how many seconds one picture counts at most. */
+        const val LONGEST = 0.1
 
         /** How large the minion is, compared with the card. */
         const val SMALL = 0.38f
@@ -198,12 +207,15 @@ private suspend fun play(
             snapshotFlow { arrival.hasLanded }.first { it }
             if (arrival.own !== own) return@use // It took too long, so the card has just landed.
             own.start()
-            val start = withFrameNanos { it }
+            var last = withFrameNanos { it }
             while (own.change < 1) {
                 val (moment, place) = own.moment to middle()
                 val (width, height) = size()
                 withContext(thread) { checkNotNull(stage).draw(width, height, place, moment) }
-                withFrameNanos { own.moment = (it - start) / 1e9 }
+                withFrameNanos {
+                    own.goOn((it - last) / 1e9)
+                    last = it
+                }
                 arrival.pushAbout(min(own.quake * SHAKES, MOST_SHAKE))
             }
         } finally {
