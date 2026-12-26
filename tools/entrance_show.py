@@ -41,7 +41,7 @@ from spell_effects import Cast, Heard, Reading, read_things, references
 
 ACTOR, ORIGIN = "actor", "origin"
 LONGEST = 9  # seconds
-BUILT_IN = {10210: -1, 10209: -2}  # Unity's own meshes, by their place in the file that every game has
+BUILT_IN = {10210: -1, 10209: -2, 10207: -3}  # Unity's own meshes, by their place in the file that every game has
 IDENTITY = [0, 0, 0, 1]
 STAYS = ([0, 0, 0], IDENTITY, [1, 1, 1])
 # Where the middle of the board is in the game's world. Things that cover all of it are put there.

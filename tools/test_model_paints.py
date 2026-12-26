@@ -46,6 +46,13 @@ class Paints(unittest.TestCase):
         self.assertEqual([found["color"], found["light"]], [[0.75, 0.75, 0.75, 1], [0.25]])
         self.assertTrue(found["darkens"])
 
+    def test_edges_can_fade(self):
+        colors = {"_FresnelColor": [1, 0.5, 0, 0.25]}
+        own = material(
+            "Hero/Unlit/Unlit_Transparent_Fresnel", "_MainTex", floats={"_FresnelIntensity": 2}, colors=colors
+        )
+        self.assertEqual(paint(own, {})["rim"], {"color": [2, 1, 0], "width": [1], "alpha": [0.5]})
+
     def test_what_a_material_does_not_say_comes_from_its_shader(self):
         own = material("VAT/Unlit_Transparent", "_MainTex", defaults={"_Intensity": 3, "_Color": [1, 0, 0, 1]})
         self.assertEqual(paint(own, {})["color"], [3, 0, 0, 3])

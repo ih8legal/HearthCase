@@ -3,6 +3,7 @@ package io.github.ih8legal.hearthsounds
 import io.github.ih8legal.hearthsounds.entrances.Entrance
 import io.github.ih8legal.hearthsounds.entrances.EntrancePainter
 import io.github.ih8legal.hearthsounds.entrances.EntranceShow
+import io.github.ih8legal.hearthsounds.entrances.UnityMeshes
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -106,5 +107,25 @@ class EntranceShowTest {
         val found = entrance("", """"length": 5, "lands": 2, "shake": [[0, 0], [1, 0.5]], "shade": [[0, 1, 1, 1], [2, 0, 0, 1]]""")
         assertEquals(listOf(0.25f), found.shake?.at(0.5)?.toList())
         assertEquals(listOf(0.5f, 0.5f, 1f), found.shade?.at(1.0)?.toList())
+    }
+
+    @Test
+    fun `everything that Unity has itself is seen from the front`() {
+        for ((number, points) in UnityMeshes.all) {
+            fun corner(i: Int) = points.corners.getShort(i * 2).toInt()
+
+            fun at(
+                i: Int,
+                first: Int,
+            ) = FloatArray(3) { points.points.getFloat(corner(i) * 32 + first + it * 4) }
+            for (i in 0 until points.corners.limit() / 2 step 3) {
+                val (a, b, c) = List(3) { at(i + it, 0) }
+                val (ab, ac) = List(3) { b[it] - a[it] } to List(3) { c[it] - a[it] }
+                // In Unity's way to count, this points to where the corners go around like a clock.
+                val front = listOf(ab[1] * ac[2] - ab[2] * ac[1], ab[2] * ac[0] - ab[0] * ac[2], ab[0] * ac[1] - ab[1] * ac[0])
+                val facing = at(i, 20).zip(front).sumOf { (x, y) -> (x * y).toDouble() }
+                assertTrue("$number, corner $i: $facing", facing > -0.000001)
+            }
+        }
     }
 }

@@ -9,8 +9,6 @@ import io.github.ih8legal.hearthsounds.cards.checkGl
 import io.github.ih8legal.hearthsounds.cards.glName
 import io.github.ih8legal.hearthsounds.models.GlProgram
 import io.github.ih8legal.hearthsounds.models.GlThings
-import io.github.ih8legal.hearthsounds.models.ModelMesh
-import io.github.ih8legal.hearthsounds.models.ModelPoints
 import io.github.ih8legal.hearthsounds.models.ModelProgram
 import io.github.ih8legal.hearthsounds.models.ModelThing
 import java.nio.ByteBuffer
@@ -43,7 +41,7 @@ internal class EntranceStage(
 
     init {
         try {
-            things = GlThings(scene.textures, scene.meshes + SQUARES)
+            things = GlThings(scene.textures, scene.meshes + UnityMeshes.all)
             painted = scene.entrance.things.map(::PaintedThing)
             squares = Squares()
             minion = Minion()
@@ -287,53 +285,5 @@ void main() {
     if (o.a < 0.02) discard;
 }
 """
-
-        /** The meshes that no file has, because everything that is made with Unity knows them. */
-        private val SQUARES: Map<Int, ModelPoints> by lazy {
-            mapOf(
-                // Right and up, and then the place on the texture.
-                EntranceThing.SQUARE to square(0.5f, isFlat = false),
-                EntranceThing.FLAT_SQUARE to square(5f, isFlat = true),
-            )
-        }
-
-        private fun square(
-            half: Float,
-            isFlat: Boolean,
-        ): ModelPoints {
-            val points = ByteBuffer.allocateDirect(4 * POINT).order(ByteOrder.nativeOrder())
-            for (up in 0..1) {
-                for (right in 0..1) {
-                    val (x, y) = (right * 2 - 1) * half to (up * 2 - 1) * half
-                    val numbers =
-                        if (isFlat) {
-                            floatArrayOf(x, 0f, y, 1f - right, 1f - up, 0f, 1f, 0f)
-                        } else {
-                            floatArrayOf(x, y, 0f, right.toFloat(), up.toFloat(), 0f, 0f, -1f)
-                        }
-                    numbers.forEach(points::putFloat)
-                }
-            }
-            points.flip()
-            val corners = ByteBuffer.allocateDirect(FRONT.size * 2).order(ByteOrder.nativeOrder())
-            for (corner in FRONT) corners.putShort(corner.toShort())
-            corners.flip()
-            val mesh =
-                ModelMesh(
-                    points = listOf(0, 0, 4 * POINT, 4),
-                    corners = listOf(0, 0, 2),
-                    pieces = listOf(listOf(0, FRONT.size)),
-                    at = listOf(0, 4, POINT),
-                    uv = listOf(12, 4, POINT),
-                    normal = listOf(20, 4, POINT),
-                )
-            return ModelPoints(mesh, points, corners)
-        }
-
-        /** Seen from the front, they go around like a clock. */
-        private val FRONT = intArrayOf(0, 2, 1, 1, 2, 3)
-
-        /** The bytes for one point: its place, the one on the texture, and which way it faces. */
-        private const val POINT = 32
     }
 }

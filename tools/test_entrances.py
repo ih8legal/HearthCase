@@ -139,6 +139,8 @@ class Files(unittest.TestCase):
             with self.assertRaises(e.LeftOut):
                 self.made(*nodes, **more)
         self.made(square, films=[0], shows=lambda i, time: False)  # This one is never on.
+        with mock.patch.object(e, "NOT_EXPLAINED", "Hero/Particle/Particle Additive"), self.assertRaises(e.LeftOut):
+            self.made(square)
 
     def test_the_camera_and_the_board(self):
         shakes = [(0.5, 1, 0.4, lambda share: 1 - share)]

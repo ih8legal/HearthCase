@@ -462,7 +462,8 @@ def _rim(stuff, strength=1):
 
 
 def _clear_with_rim(stuff):
-    return _colored(stuff) | {"rim": _rim(stuff) | {"alpha": [stuff.number("_FresnelIntensity", 1)]}}
+    alpha = stuff.vector("_FresnelColor")[3] * stuff.number("_FresnelIntensity", 1)
+    return _colored(stuff) | {"rim": _rim(stuff) | {"alpha": [alpha]}}
 
 
 def _solid_with_rim(stuff):
@@ -640,7 +641,6 @@ SHADERS = {
     "FX/CommonFX": _common,
     # These are only in the entrances of minions.
     "FX/CommonFX (Multiple UVs)": _common,
-    "FX/DissolveFX": _common,
     "Hero/Particle/Particles_Transparent": _tinted,
     "Hero/Particle/Particles_Transparent_ColorAsAlpha": _as_alpha,
     "Effects/FX_Transparent_ColorAsAlpha": _as_alpha,

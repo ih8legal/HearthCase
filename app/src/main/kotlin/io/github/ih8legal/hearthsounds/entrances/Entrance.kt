@@ -60,7 +60,7 @@ class MinionPath(
 /** Something that an entrance paints: a mesh, or particles. */
 @Serializable
 class EntranceThing(
-    /** If this is one of the two below, it isn't in the list. Particles without one are squares. */
+    /** If this is one of those below, it isn't in the list. Particles without one are squares. */
     val mesh: Int? = null,
     val piece: Int = 0,
     private val at: Numbers,
@@ -93,6 +93,9 @@ class EntranceThing(
 
         /** One that lies on it, ten units wide. */
         const val FLAT_SQUARE = -2
+
+        /** A ball that is one unit wide. */
+        const val BALL = -3
     }
 }
 
