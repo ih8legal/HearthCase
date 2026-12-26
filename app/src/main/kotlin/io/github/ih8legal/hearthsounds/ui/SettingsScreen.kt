@@ -168,14 +168,3 @@ private fun SwitchRow(
     }
 }
 
-/** Goes below every list of cards and every card, so nobody takes the app for Blizzard's. */
-@Composable
-fun Notice(modifier: Modifier) {
-    Text(
-        stringResource(Res.string.notice),
-        modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-    )
-}

@@ -28,11 +28,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -42,47 +42,20 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
-import io.github.ih8legal.hearthsounds.art.artRequest
-import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.platform.CardArtImage
 import io.github.ih8legal.hearthsounds.data.Stat
 
-/**
- * A card in the library, as it is in the game.
- *
- * @param onClick gets the card's place on the whole screen
- * @param isGone if it can be seen somewhere else at the moment
- */
-@Composable
-fun WholeCardTile(
-    card: Card,
-    index: CardIndex,
-    onClick: (Rect?) -> Unit,
-    enabled: Boolean = true,
-    isGone: () -> Boolean = { false },
-) {
-    val place = remember { Place() }
-    WholeCardImage(
-        card,
-        index,
-        Modifier
-            .fillMaxWidth()
-            .aspectRatio(CardBox.RATIO)
-            .onGloballyPositioned { place.of = it }
-            .graphicsLayer { alpha = if (isGone()) 0f else 1f }
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(enabled, role = Role.Button) { onClick(place.of?.place()) },
-    )
-}
 
-/** Remembers where something is, for when someone asks. */
 private class Place {
     var of: LayoutCoordinates? = null
 }
 
+private fun LayoutCoordinates.toRootRect(): Rect? =
+    if (isAttached) Rect(positionInRoot(), size.toSize()) else null
 /**
  * A card in the library, as its art with its name.
  *
@@ -96,7 +69,7 @@ fun CardTile(
     onClick: () -> Unit,
     enabled: Boolean = true,
 ) {
-    Surface(onClick = onClick, enabled = enabled, shape = RoundedCornerShape(16.dp), color = extraColors.card) {
+    Surface(modifier = Modifier.testTag("card-tile"), onClick = onClick, enabled = enabled, shape = RoundedCornerShape(16.dp), color = extraColors.card) {
         Column {
             Art(art, Modifier.fillMaxWidth().aspectRatio(1f))
             Row(
@@ -125,7 +98,7 @@ fun CardRow(
     onClick: (Rect?) -> Unit,
 ) {
     val place = remember { Place() }
-    Surface(onClick = { onClick(place.of?.place()) }, shape = RoundedCornerShape(12.dp), color = extraColors.card) {
+    Surface(modifier = Modifier.testTag("card-tile"), onClick = { onClick(place.of?.toRootRect()) }, shape = RoundedCornerShape(12.dp), color = extraColors.card) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 6.dp, end = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -178,11 +151,11 @@ fun Art(
     modifier: Modifier,
     thumbnail: Boolean = false,
 ) {
-    AsyncImage(
-        model = artRequest(LocalContext.current, url, thumbnail),
-        contentDescription = null,
+    CardArtImage(
+        url = url,
         modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
         contentScale = ContentScale.Crop,
+        thumbnail = thumbnail,
     )
 }
 

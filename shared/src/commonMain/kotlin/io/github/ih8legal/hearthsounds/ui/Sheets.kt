@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.CardSet
@@ -107,7 +108,7 @@ fun SetSheet(
                     Column(Modifier.padding(top = 14.dp, bottom = 7.dp)) { SheetHeading(stringResource(title)) }
                 }
                 items(sets, key = { it.id }) { set ->
-                    SetRow(set.name, info(set), faces[set.id]?.let(index::artUrl), chosen == set.id) { onChoose(set.id) }
+                    SetRow(set.name, info(set), faces[set.id]?.let { LocalHearthsounds.current.artUrl(index, it) }, chosen == set.id) { onChoose(set.id) }
                 }
             }
         }

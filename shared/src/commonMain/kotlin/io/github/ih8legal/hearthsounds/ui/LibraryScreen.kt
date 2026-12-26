@@ -86,6 +86,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
@@ -108,11 +109,14 @@ private val SHORT = 480.dp
  */
 @Composable
 fun LibraryScreen(
-    model: LibraryViewModel,
+    model: LibraryModel,
     details: Boolean,
     onCard: (Card, Rect?) -> Unit,
     onSettings: () -> Unit,
     isFlying: (Card) -> Boolean,
+    showSettings: Boolean = true,
+    webNotice: Boolean = false,
+    wholeCard: (@Composable (Card, CardIndex, (Rect?) -> Unit, () -> Boolean) -> Unit)? = null,
 ) {
     val state by model.index.collectAsStateWithLifecycle()
     val choice by model.choice.collectAsStateWithLifecycle()
@@ -148,7 +152,7 @@ fun LibraryScreen(
     val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < SHORT
     val page = lastPage.takeIf(found.pages::contains) ?: ALL_CLASSES
     Column(Modifier.fillMaxSize().imePadding()) {
-        Header(index, found, page, grid, short, model, onSets = { open(Sheet.SETS) }, onSettings = onSettings)
+        Header(index, found, page, grid, short, model, onSets = { open(Sheet.SETS) }, onSettings = onSettings, showSettings = showSettings)
         // Another set has other pages, so it starts with a new pager.
         val pages = found.pages
         key(found.choice.setId, pages) {
@@ -215,9 +219,10 @@ private fun Header(
     page: String,
     grid: Boolean,
     short: Boolean,
-    model: LibraryViewModel,
+    model: LibraryModel,
     onSets: () -> Unit,
     onSettings: () -> Unit,
+    showSettings: Boolean,
 ) {
     val setId = results.choice.setId
     // Counted once, not again for every letter typed.
@@ -247,8 +252,10 @@ private fun Header(
                         stringResource(if (grid) Res.string.show_list else Res.string.show_grid),
                     )
                 }
-                IconButton(onClick = onSettings) {
-                    Icon(painterResource(Res.drawable.ic_settings), stringResource(Res.string.settings))
+                if (showSettings) {
+                    IconButton(onClick = onSettings) {
+                        Icon(painterResource(Res.drawable.ic_settings), stringResource(Res.string.settings))
+                    }
                 }
             }
             if (!short) {
@@ -376,7 +383,7 @@ private fun Chip(
     )
 }
 
-/** One page of cards: those of a class, or of all classes. */
+/** One page of cards: those of a class, or of all classes with a heading for each. */
 @Composable
 private fun Cards(
     index: CardIndex,
@@ -389,7 +396,7 @@ private fun Cards(
     onAllClasses: () -> Unit,
     onAllCards: () -> Unit,
 ) {
-    val cards = remember(results, page) { results.cards(page) }
+    val cards = results.cards(page)
     if (cards.isEmpty()) {
         NoCards(results, page, onAllClasses, onAllCards)
         return
@@ -409,17 +416,21 @@ private fun Cards(
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(if (grid) gap else 3.dp),
     ) {
-        items(cards, key = Card::id, contentType = { grid }) { card ->
-            val art = index.artUrl(card.id)
+        items(
+            cards,
+            key = { card -> card.id },
+            contentType = { grid },
+        ) { card ->
+            val art = LocalHearthsounds.current.artUrl(index, card.id)
             val stat = results.choice.sort.stat ?: Stat.MANA
             val open = { place: Rect? -> onCard(card, place) }
             when {
                 !grid -> CardRow(card, art, stat, details, open)
-                details -> WholeCardTile(card, index, open, isGone = { isFlying(card) })
+                details && wholeCard != null -> wholeCard(card, index, open) { isFlying(card) }
                 else -> CardTile(card, art, stat, onClick = { open(null) })
             }
         }
-        item(key = "notice", span = wide, contentType = "notice") { Notice(Modifier.padding(top = 24.dp)) }
+        item(key = "notice", span = wide, contentType = "notice") { Notice(Modifier.padding(top = 24.dp), web = webNotice) }
     }
 }
 
@@ -449,7 +460,7 @@ private fun NoCards(
         } else if (results.choice.setId != ALL_CARDS) {
             Button(onClick = onAllCards) { Text(stringResource(Res.string.search_all)) }
         }
-        Notice(Modifier.padding(top = 32.dp, bottom = 16.dp))
+        Notice(Modifier.padding(top = 32.dp, bottom = 16.dp), web = webNotice)
     }
 }
 

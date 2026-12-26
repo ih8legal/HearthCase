@@ -81,19 +81,19 @@ Commit and push after each one. The Android app has to build after every step.
 
 ## Handoff
 
-**Done:** steps 1, 2 and 3. Step 4 platform services are implemented and pushed. Android now builds successfully with the shared interfaces and adapters. The browser has Cache Storage-backed card/drawing lists, game ranges and decoded WAV sounds, Web Audio playback, Web Share/download support, and browser implementations of the shared platform interfaces.
+**Done:** steps 1–4. CI generates the schema-6 card index and art list; shared data/resources are already in place. The platform interfaces and browser adapters are pushed: card/drawing lists, relay-backed art and game files, Cache Storage, session/persistent settings, Ogg decoding, Web Audio playback, and browser sharing/download. The Ogg decoder's missing little-endian 64-bit writer was fixed in `2371758`; the Android build and browser build/smoke job passed on that revision.
 
-**Build status:** the latest Android build job passed. The web compile exposed one missing little-endian 64-bit writer in the browser Ogg/Vorbis decoder; the local helper is prepared in the next fix commit. The on-device emulator suite is still running; wait for it before pushing another commit, because a new push cancels that job. The previous emulator attempt on the pre-adapter commit hit its 45-minute limit.
+**Step 5–7 implementation:** shared library, class tabs, filter/sort/set sheets, card tiles and notice; browser card page with art/facts/sounds and share/save; platform-specific art loader; browser library model; hash routes/title/back-forward; screenshot/interaction matrix. The app retains its Android whole-card tile and Android-only detail/settings screens. Session-only library selection/search/filter/page state uses `sessionStorage`; persistent grid/sort preferences use the browser settings adapter.
 
-**Next step:** push the Ogg helper fix after the emulator job finishes, verify the browser build, then push the prepared shared UI and browser-navigation step.
+**Build status:** the Android and web build jobs passed on `2371758`. Its on-device suite failed only the diamond animation movement assertion ([0 %, 0 %, 0 %]); the latest branch head now includes Claude's follow-up test-timing and selection fixes (commits `1970b7a`, `ffcd953`) and the manager's merge. This shared-UI commit is based on that latest branch head, so CI will rerun the full matrix without overwriting Claude's changes. No device screenshots have yet been visually compared with the baseline.
 
-**Tried and failed:** a local clone still fails because this environment cannot resolve `github.com`; use the GitHub connection to push and CI as the compiler.
+**Next step:** run CI for this commit, fix every Kotlin compile/runtime/browser interaction or screenshot issue it finds, and visually compare the Android screenshots. Then verify the browser screenshot matrix and mark this task `review` only when every "Done when" item is satisfied.
 
-**From the manager, December 26, 16:20 UTC:** the app's newest changes are merged into this branch, so start from the branch's files and not from copies made before that. What changed in the app: a card's views are pages that can be swiped (`CardScreen.kt`), the library starts with all cards, and the "All" page is one list without class headings (`ClassHeading`, `ClassSection` and `sections()` are gone, `Results` has `cards(page)` now). The Android app forgets the set, the search and the filters when it is opened again, and only keeps them if Android closed it in the background. In the browser that is `sessionStorage` instead of `localStorage`. The failed "on-device" run was a test that didn't wait long enough for a diamond card. That is fixed too. Your Ogg helper was pushed (2371758) and the "web" job was green, so the next step is the shared screens.
+**Tried and failed:** local `git clone` cannot resolve `github.com`; GitHub's connection and Actions are being used to update and test the branch.
 
 **Lesson for others:** none
 
-A machine without internet, or with only GitHub's connector, is no reason to stop. Change the code, commit to this branch after each step, and say here that it wasn't built. CI builds and tests every push and puts the results on the pull request. The next session, or the manager, fixes what it finds.
+The branch also contains Claude's latest app changes. Keep future edits based on the branch head, not earlier copies. Do not merge or rebase; the manager handles that.
 
 ## Log
 

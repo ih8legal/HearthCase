@@ -32,6 +32,7 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.okhttp)
+            implementation(libs.coil.compose)
         }
 
         commonMain.dependencies {
@@ -41,6 +42,7 @@ kotlin {
             api(libs.multiplatform.resources)
             api(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.serialization.json)
+            api(libs.androidx.lifecycle.runtime.compose)
         }
     }
 }

@@ -111,6 +111,9 @@ private fun AppRootContent() {
                     },
                     onSettings = { nav.navigate("settings") { launchSingleTop = true } },
                     isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
+                    wholeCard = { card, index, onClick, isGone ->
+                        WholeCardTile(card, index, onClick, isGone = isGone)
+                    },
                 )
             }
             composable("card/{id}") { entry ->
