@@ -62,10 +62,10 @@ class OwnEntrance {
     /** How far that is, from 0 to 1. */
     val change: Float get() = ((moment - ends) / CHANGES).coerceIn(0.0, 1.0).toFloat()
 
-    fun start() {
-        val entrance = scene?.entrance ?: return
+    /** @param isOver after how many seconds the card takes the minion's place, if nobody has seen enough before that */
+    fun start(isOver: Double) {
         moment = 0.0
-        ends = entrance.isOver.toDouble()
+        ends = min(ends, isOver)
     }
 
     /** Goes on after some seconds. When the phone was busy for a while, it comes a bit later, but nothing is left out. */
@@ -73,7 +73,7 @@ class OwnEntrance {
         moment += min(seconds, LONGEST)
     }
 
-    /** Somebody has seen enough of it. */
+    /** Somebody has seen enough of it, maybe even before it has started. */
     fun skip() {
         if (moment < ends) ends = moment
     }
@@ -206,7 +206,7 @@ private suspend fun play(
             own.isReady = true
             snapshotFlow { arrival.hasLanded }.first { it }
             if (arrival.own !== own) return@use // It took too long, so the card has just landed.
-            own.start()
+            own.start(scene.entrance.isOver.toDouble())
             var last = withFrameNanos { it }
             while (own.change < 1) {
                 val (moment, place) = own.moment to middle()

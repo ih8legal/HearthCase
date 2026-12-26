@@ -225,7 +225,7 @@ fun FlyingCard(
                 awaitPointerEventScope {
                     while (true) {
                         val changes = awaitPointerEvent().changes
-                        if (changes.any { it.changedToDown() }) arrival.isHurried = true
+                        if (changes.any { it.changedToDown() }) arrival.skip()
                         changes.forEach { it.consume() }
                     }
                 }

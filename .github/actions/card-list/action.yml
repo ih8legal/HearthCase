@@ -42,17 +42,25 @@ runs:
       shell: bash
       run: |
         pip install -q UnityPy==1.25.4
+        # New cards need their sounds, even if something about the entrances can't be read. The last ones stay then.
+        if timeout 30m python tools/entrances.py --out new-entrances; then
+          echo "whole=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "::warning::The entrances couldn't be read, so the last ones are used."
+          rm -rf new-entrances
+          cp -r game-entrances new-entrances
+        fi
         # The sounds say when they are heard in the entrances, so one never changes without the other.
-        timeout 30m python tools/entrances.py --out new-entrances
-        timeout 10m python tools/game_sounds.py --entrances new-entrances/entrances.json --out game-sounds.json
+        timeout 10m python tools/game_sounds.py --entrances new-entrances/entrances.json --out new-sounds.json
         rm -rf game-entrances
         mv new-entrances game-entrances
+        mv new-sounds.json game-sounds.json
         timeout 10m python tools/game_art.py --out game-art.json
         timeout 10m python tools/game_frames.py --out game-frames.json
         timeout 10m python tools/diamond_models.py --out game-models.json
 
     - name: Keep the lists for the next time
-      if: steps.make.outcome == 'success'
+      if: steps.make.outcome == 'success' && steps.make.outputs.whole == 'true'
       uses: actions/cache/save@v4
       with:
         path: |

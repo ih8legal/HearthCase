@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -21,14 +22,17 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.ih8legal.hearthsounds.ui.Arrival
 import io.github.ih8legal.hearthsounds.ui.FlyingCard
+import io.github.ih8legal.hearthsounds.ui.OwnEntrance
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -165,6 +169,27 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         }
 
     @Test
+    fun aTapWhileTheCardGoesAwayCountsToo() =
+        onlyFlying { start ->
+            for (taps in listOf(false, true)) {
+                val arrival = start("King Plush", false)
+                val own = checkNotNull(arrival.own)
+                change { own.isReady = true }
+                compose.mainClock.advanceTimeBy(LEAVES)
+                assertFalse(arrival.hasLanded)
+                if (taps) compose.onRoot().performTouchInput { click() }
+                compose.mainClock.advanceTimeBy(LANDS)
+                assertTrue(arrival.hasLanded)
+                assertSame("By then it's too late to land like others", own, arrival.own)
+                change {
+                    own.start(isOver = 4.0)
+                    repeat(6) { own.goOn(OwnEntrance.LONGEST) }
+                }
+                assertEquals(if (taps) 1f else 0f, own.change)
+            }
+        }
+
+    @Test
     fun aCardThatIsHigherThanTheScreenKeepsItsSize() {
         Phone.turn(UiAutomation.ROTATION_FREEZE_90)
         button("change set") // Now the list is there.
@@ -197,6 +222,9 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         /** It takes less than this from above its place, and for a card that doesn't land. */
         const val FALLS = 330L
         const val GLIDED = 480L
+
+        /** By then a card that comes into play in its own way has risen, and gets smaller. */
+        const val LEAVES = 464L
 
         /** In milliseconds after the tap. */
         val THERE = listOf(32L, 112L, 208L, FLIES, 368L, 416L, 464L, 496L, 528L, 560L, 592L, 624L, 704L, 864L, 1_104L, 1_600L)
