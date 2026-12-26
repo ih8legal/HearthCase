@@ -22,10 +22,15 @@ abstract class OutsideTest {
     protected val phone = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation)
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-    /** How fast the phone's animations are. 0 means that they are switched off. */
     private val speedBefore = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
 
-    protected fun animations(speed: Float) = Phone.shell("settings put global animator_duration_scale $speed")
+    /**
+     * Sets how fast the phone's animations are. 0 switches them off. Compose only notices when this changes while the app
+     * is open, and goes by what it saw last otherwise. So call this then. It changes twice, in case it was like that before.
+     */
+    protected fun animations(speed: Float) {
+        for (now in listOf(speed + 1, speed)) Phone.shell("settings put global animator_duration_scale $now")
+    }
 
     @After
     fun tidy() = animations(speedBefore)

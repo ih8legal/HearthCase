@@ -28,6 +28,7 @@ class OwnEntranceTest : OutsideTest() {
     ): Int {
         search(card)
         place(card)
+        animations(1f)
         Thread.sleep(PICTURES_MS)
         tap(card)
         val pictures = mutableListOf<Bitmap>()
@@ -71,29 +72,29 @@ class OwnEntranceTest : OutsideTest() {
 
     @Test
     fun aLegendaryMinionComesIntoPlayInItsOwnWay() {
-        animations(1f)
         OwnEntrance.patience = 90f
         open(slams = true) {
             val pictures = film("King Plush", "54-own-entrance")
-            assertTrue("Only $pictures pictures", pictures >= LEAST)
+            assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
             assertThatItIsOver()
         }
     }
 
     @Test
     fun aCardTurnsIntoItsHeroFirst() {
-        animations(1f)
         open(slams = true) {
-            film("Lord Jaraxxus", "55-hero")
+            val pictures = film("Lord Jaraxxus", "55-hero")
+            assertTrue("Only $pictures pictures", pictures >= TURNED)
             assertThatItIsOver()
         }
     }
 
     @Test
     fun withoutAnimationsTheCardIsJustThere() {
-        animations(0f)
         open(slams = true) {
             search("King Plush")
+            place("King Plush")
+            animations(0f)
             tap("King Plush")
             place("Back")
             Thread.sleep(PICTURES_MS)
@@ -113,8 +114,9 @@ class OwnEntranceTest : OutsideTest() {
         const val STILL_MS = 20_000L
         const val FILM_MS = 90_000L
 
-        /** Without the entrance there are only a few: the library, the card in the air, and its page. */
-        const val LEAST = 8
+        /** A card that doesn't move makes up to seven: the library, and its page while that appears. */
+        const val TURNED = 10
+        const val WHOLE_ENTRANCE = 20
         const val COLUMNS = 6
         const val ROWS = 4
         const val WIDTH = 300
