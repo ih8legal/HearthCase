@@ -42,7 +42,7 @@ runs:
       shell: bash
       run: |
         pip install -q UnityPy==1.25.4
-        timeout 20m python tools/entrances.py --out game-entrances
+        timeout 30m python tools/entrances.py --out game-entrances
         timeout 10m python tools/game_sounds.py --entrances game-entrances/entrances.json --out game-sounds.json
         timeout 10m python tools/game_art.py --out game-art.json
         timeout 10m python tools/game_frames.py --out game-frames.json

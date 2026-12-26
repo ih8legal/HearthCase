@@ -22,7 +22,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45 # Reading a new version of the game takes about 25.
     steps:
       - uses: actions/checkout@v4
 
