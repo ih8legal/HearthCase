@@ -389,7 +389,7 @@ class Scene:
 
 
 DXT1 = 10  # Unity's number for that kind of texture
-DARK = 2  # A color with no more than this is as good as black, where 31 is the most.
+DARK = 1.25  # If edges have no more than this on average, they are as good as black. 31 is the most.
 
 
 class Materials:
@@ -447,7 +447,7 @@ class Materials:
         data = self._parts.apart(texture, tree["m_StreamData"] | {"size": wide * high * 8})
         edges = [x for x in range(wide * high) if x // wide in (0, high - 1) or x % wide in (0, wide - 1)]
         colors = [color for x in edges for color in struct.unpack_from("<2H", data, x * 8)]
-        return all(max(color >> 11, (color >> 5 & 63) / 2, color & 31) <= DARK for color in colors)
+        return sum(max(color >> 11, (color >> 5 & 63) / 2, color & 31) for color in colors) / len(colors) <= DARK
 
     def _shader(self, thing):
         if thing not in self._shaders:
