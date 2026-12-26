@@ -157,6 +157,7 @@ fun withStyles(text: String): AnnotatedString =
         var at = 0
 
         fun piece(end: Int) {
+            if (end == at) return
             val style = SpanStyle(fontWeight = FontWeight.Bold.takeIf { bold }, fontStyle = FontStyle.Italic.takeIf { italic })
             withStyle(style) { append(text.substring(at, end)) }
         }
