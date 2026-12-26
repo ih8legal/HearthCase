@@ -16,7 +16,7 @@ def main(cards, moments=10, only=None):
             name = (t.get("about") or [""])[0]
             if only and not any(o in name for o in only): continue
             frames = [{**f, "card": None, "draws": [x for x in f["draws"] if x["thing"] == i]} for f in p["frames"]]; pathlib.Path(f"/tmp/{card}.json").write_text(json.dumps({**p, "frames": frames})); s.frames(path, f"/tmp/{card}")
-            most = max(float((im[..., 3] > .1).mean()) if f["draws"] else 0 for f, im in zip(frames, s.raw))
+            most = max(float((im.max(-1) > .1).mean()) if f["draws"] else 0 for f, im in zip(frames, s.raw))
             if most < .02: continue
             row = Image.new("RGB", (W * moments, H), (150, 112, 60))
             for k, (f, im) in enumerate(zip(frames, s.raw)):
