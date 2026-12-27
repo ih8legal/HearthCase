@@ -38,6 +38,8 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import io.github.ih8legal.hearthsounds.art.ArtVersion
 import io.github.ih8legal.hearthsounds.art.BrowserArtStore
@@ -94,7 +96,9 @@ fun BrowserCardPicture(
             Image(
                 moving.painter,
                 contentDescription = null,
-                modifier = Modifier.testTag("moving art").fillMaxSize(),
+                // The clickable parent merges this picture away, so the website never gives it an id. A merge of its
+                // own keeps the tag, which is how the screenshots know the art is moving.
+                modifier = Modifier.semantics(mergeDescendants = true) { testTag = "moving art" }.fillMaxSize(),
                 contentScale = ContentScale.Crop,
                 alignment = upperHalf,
             )
@@ -201,7 +205,12 @@ fun BrowserFullArt(
         val painter = moving?.painter
         if (painter != null) {
             SideEffect { reportSize(painter.intrinsicSize) }
-            Image(painter, card.name, zoomable, contentScale = ContentScale.Fit)
+            Image(
+                painter,
+                card.name,
+                zoomable.semantics(mergeDescendants = true) { testTag = "moving art" },
+                contentScale = ContentScale.Fit,
+            )
         } else {
             BrowserFittedArt(artUrl, zoomable, reportSize)
         }
