@@ -3,7 +3,6 @@ package io.github.ih8legal.hearthsounds.cards
 import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.EGLExt
-import android.opengl.GLES30
 import android.view.Surface
 import java.nio.Buffer
 import java.nio.ByteBuffer
@@ -102,8 +101,8 @@ internal class GlContext(
 private fun checkEgl(worked: Boolean) = check(worked) { "OpenGL isn't available: ${EGL14.eglGetError()}" }
 
 internal fun checkGl() {
-    val error = GLES30.glGetError()
-    check(error == GLES30.GL_NO_ERROR) { "OpenGL error $error" }
+    val error = Gl.glGetError()
+    check(error == Gl.GL_NO_ERROR) { "OpenGL error $error" }
 }
 
 /** Builds a program from its two parts. */
@@ -111,20 +110,20 @@ internal fun glProgram(
     vertex: String,
     fragment: String,
 ): Int {
-    val program = GLES30.glCreateProgram()
+    val program = Gl.glCreateProgram()
     val state = IntArray(1)
-    for ((kind, source) in listOf(GLES30.GL_VERTEX_SHADER to vertex, GLES30.GL_FRAGMENT_SHADER to fragment)) {
-        val shader = GLES30.glCreateShader(kind)
-        GLES30.glShaderSource(shader, source)
-        GLES30.glCompileShader(shader)
-        GLES30.glGetShaderiv(shader, GLES30.GL_COMPILE_STATUS, state, 0)
-        check(state[0] != 0) { "A program for OpenGL doesn't compile: ${GLES30.glGetShaderInfoLog(shader)}" }
-        GLES30.glAttachShader(program, shader)
-        GLES30.glDeleteShader(shader) // It stays as long as the program needs it.
+    for ((kind, source) in listOf(Gl.GL_VERTEX_SHADER to vertex, Gl.GL_FRAGMENT_SHADER to fragment)) {
+        val shader = Gl.glCreateShader(kind)
+        Gl.glShaderSource(shader, source)
+        Gl.glCompileShader(shader)
+        Gl.glGetShaderiv(shader, Gl.GL_COMPILE_STATUS, state, 0)
+        check(state[0] != 0) { "A program for OpenGL doesn't compile: ${Gl.glGetShaderInfoLog(shader)}" }
+        Gl.glAttachShader(program, shader)
+        Gl.glDeleteShader(shader) // It stays as long as the program needs it.
     }
-    GLES30.glLinkProgram(program)
-    GLES30.glGetProgramiv(program, GLES30.GL_LINK_STATUS, state, 0)
-    check(state[0] != 0) { "A program for OpenGL doesn't link: ${GLES30.glGetProgramInfoLog(program)}" }
+    Gl.glLinkProgram(program)
+    Gl.glGetProgramiv(program, Gl.GL_LINK_STATUS, state, 0)
+    check(state[0] != 0) { "A program for OpenGL doesn't link: ${Gl.glGetProgramInfoLog(program)}" }
     return program
 }
 
