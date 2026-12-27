@@ -1,8 +1,8 @@
 ---
 id: T11
 title: The app in a browser
-agent: codex
-status: working
+agent: grok
+status: ready
 ---
 
 # T11: The app in a browser
@@ -109,3 +109,4 @@ The branch also contains Claude's latest app changes. Keep future edits based on
 
 - 2026-12-25 created for antigravity
 - 2026-12-26 antigravity -> codex: Antigravity's free limit is used up
+- 2026-12-26 codex -> grok: Codex stopped, and the owner wants Grok to go on
