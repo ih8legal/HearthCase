@@ -49,6 +49,9 @@ IDENTITY = [0, 0, 0, 1]
 STAYS = ([0, 0, 0], IDENTITY, [1, 1, 1])
 # Where the middle of the board is in the game's world. Things that cover all of it are put there.
 CENTER = [-7.79, -0.05, -5.46]
+# Rend Blackhand waits this high for more than a second before he falls. The game's camera isn't much higher, so he would
+# hide the whole board. This takes it that nobody is meant to see him there.
+OUT_OF_SIGHT = 25
 # How bright the game's boards are. Each has its own color, but they are all close to this one.
 AMBIENT = {"r": 0.87, "g": 0.84, "b": 0.82, "a": 1}
 
@@ -485,12 +488,17 @@ class Stage(Cast):
             return
         begins, lasts = now + (self.now(given.get("delay"), now) or 0), self.now(given.get("time"), now, 1) or 0
         aim = [aim[axis] for axis in "xyz"]
-        if what == "place" and given.get("space") == 0:
+        if what == "turn":
+            aim = turned(aim)
+        elif what == "place" and given.get("space") == 0:
             aim = self.show.inside(thing, aim, now)
         self.show.tween(begins, lasts, thing, what, aim, given.get("easeType") or 0, back)
 
     def do_iTweenMoveTo(self, given, now):
         self._tween(given, now, "place", "vectorPosition")
+
+    def do_iTweenRotateTo(self, given, now):
+        self._tween(given, now, "turn", "vectorRotation")
 
     def do_iTweenScaleTo(self, given, now):
         self._tween(given, now, "size", "vectorScale")
@@ -695,7 +703,7 @@ class Actor:
             return True
         above = last(self.held, time)
         there = last(self.seen, time, not (self.seen and self.seen[0][1]))
-        return there and (above == ORIGIN or self.show.shows(above, time))
+        return there and (above == ORIGIN or self.show.shows(above, time)) and self.at(time)[7] < OUT_OF_SIGHT
 
     def at(self, time, still=False):
         """Its matrix. If it is `still`, no animation has begun yet."""
@@ -1105,6 +1113,8 @@ class Show(Scene):
                 if begins < since - 0.001:
                     continue  # Something else has moved it after that.
                 a, b = (aim, value) if back else (value, aim)
+                if what == "turn" and sum(x * y for x, y in zip(a, b)) < 0:
+                    b = [-n for n in b]  # That is the same turn, but the shorter way to it.
                 share = ease(kind, (time - begins) / lasts) if lasts else float(time >= begins)
                 value = [x + (y - x) * share for x, y in zip(a, b)]
             out.append(value)
