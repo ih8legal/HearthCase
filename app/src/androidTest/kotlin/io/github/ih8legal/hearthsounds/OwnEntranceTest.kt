@@ -1,0 +1,128 @@
+package io.github.ih8legal.hearthsounds
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Rect
+import android.os.SystemClock
+import androidx.core.graphics.createBitmap
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.ih8legal.hearthsounds.ui.OwnEntrance
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import kotlin.math.abs
+
+/** The best minions come into play in their own way, and some cards turn into a hero first. */
+@RunWith(AndroidJUnit4::class)
+class OwnEntranceTest : OutsideTest() {
+    /**
+     * Taps a card in the library, and puts what happens then next to each other, until nothing changes any longer.
+     *
+     * @return how many different pictures there were
+     */
+    private fun film(
+        card: String,
+        name: String,
+    ): Int {
+        search(card)
+        place(card)
+        animations(1f)
+        Thread.sleep(PICTURES_MS)
+        tap(card)
+        val pictures = mutableListOf<Bitmap>()
+        val end = SystemClock.uptimeMillis() + FILM_MS
+        var changed = SystemClock.uptimeMillis()
+        while (SystemClock.uptimeMillis() < end && (pictures.size < 2 || SystemClock.uptimeMillis() - changed < STILL_MS)) {
+            val screen = checkNotNull(phone.takeScreenshot()).copy(Bitmap.Config.ARGB_8888, false)
+            val picture = createBitmap(WIDTH, HEIGHT)
+            Canvas(picture).drawBitmap(screen, Rect(0, 0, screen.width, screen.width * HEIGHT / WIDTH), Rect(0, 0, WIDTH, HEIGHT), null)
+            if (pictures.isNotEmpty() && picture.isLike(pictures.last())) continue
+            pictures += picture
+            changed = SystemClock.uptimeMillis()
+        }
+        val sheet = createBitmap(COLUMNS * WIDTH, ROWS * HEIGHT)
+        val shown = COLUMNS * ROWS
+        for (i in 0 until minOf(shown, pictures.size)) {
+            val picture = pictures[if (pictures.size <= shown) i else i * (pictures.size - 1) / (shown - 1)]
+            Canvas(sheet).drawBitmap(picture, (i % COLUMNS * WIDTH).toFloat(), (i / COLUMNS * HEIGHT).toFloat(), null)
+        }
+        Phone.save(sheet, "$name-large")
+        Phone.report("${pictures.size} different pictures of how $card comes into play")
+        return pictures.size
+    }
+
+    /** The clock at the top of the screen may change. */
+    private fun Bitmap.isLike(other: Bitmap): Boolean {
+        fun Bitmap.numbers() = IntArray(WIDTH * (HEIGHT - CLOCK)).also { getPixels(it, 0, WIDTH, 0, CLOCK, WIDTH, HEIGHT - CLOCK) }
+        val (mine, others) = numbers() to other.numbers()
+        return mine.indices.count { abs(Color.green(mine[it]) - Color.green(others[it])) > 12 } < mine.size / 200
+    }
+
+    /** Only once nothing covers the card any longer, a swipe goes to its next view. */
+    private fun assertThatItIsOver() {
+        val end = SystemClock.uptimeMillis() + WAIT_MS
+        while (!isChosen("Golden card") && SystemClock.uptimeMillis() < end) {
+            Phone.shell("input swipe 900 500 200 500 200")
+            Thread.sleep(1_000)
+        }
+        assertTrue(isChosen("Golden card"))
+    }
+
+    @Test
+    fun aLegendaryMinionComesIntoPlayInItsOwnWay() {
+        OwnEntrance.patience = 90f
+        open(slams = true) {
+            val pictures = film("King Plush", "54-own-entrance")
+            assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
+            assertThatItIsOver()
+        }
+    }
+
+    @Test
+    fun aCardTurnsIntoItsHeroFirst() {
+        open(slams = true) {
+            val pictures = film("Lord Jaraxxus", "55-hero")
+            assertTrue("Only $pictures pictures", pictures >= TURNED)
+            assertThatItIsOver()
+        }
+    }
+
+    @Test
+    fun withoutAnimationsTheCardIsJustThere() {
+        open(slams = true) {
+            search("King Plush")
+            place("King Plush")
+            animations(0f)
+            tap("King Plush")
+            place("Back")
+            Thread.sleep(PICTURES_MS)
+            // The second time, everything is on the phone already, and nothing appears late.
+            tap("Back")
+            tap("King Plush")
+            place("Back")
+            assertFalse("nothing moves", change() > MOVES)
+            assertThatItIsOver()
+        }
+    }
+
+    private companion object {
+        const val PICTURES_MS = 4_000L
+
+        /** A film is over when nothing has changed for longer than it takes to load an entrance, or after a minute. */
+        const val STILL_MS = 20_000L
+        const val FILM_MS = 90_000L
+
+        /** A card that doesn't move makes up to seven: the library, and its page while that appears. */
+        const val TURNED = 10
+        const val WHOLE_ENTRANCE = 20
+        const val COLUMNS = 6
+        const val ROWS = 4
+        const val WIDTH = 300
+        const val HEIGHT = 345
+
+        /** Up to here there is the clock. */
+        const val CLOCK = 20
+    }
+}

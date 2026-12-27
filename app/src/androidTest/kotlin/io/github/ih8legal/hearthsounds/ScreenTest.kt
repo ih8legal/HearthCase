@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.edit
@@ -124,7 +125,9 @@ abstract class ScreenTest(
 
     protected fun findCard(name: String): SemanticsNodeInteraction {
         button("All cards, change set")
-        compose.onNode(hasSetTextAction()).performTextReplacement(name)
+        val search = compose.onNode(hasSetTextAction())
+        search.performTextReplacement(name)
+        search.performImeAction() // The keyboard would leave no room for more than two whole cards.
         // Whole cards have their name in the picture.
         val card = (hasText(name) or hasContentDescription(name)) and !hasSetTextAction()
         compose.waitUntilAtLeastOneExists(card, WAIT_MS)

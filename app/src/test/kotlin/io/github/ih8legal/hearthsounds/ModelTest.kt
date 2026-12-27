@@ -140,7 +140,7 @@ class ModelTest {
     fun `a program only has the steps of its paint`() {
         val program = program(moving)
         assertEquals(mapOf("mainTexture" to 0, "maskTexture" to 2), program.textures)
-        for (step in listOf("texture(mainTexture, p)", "t *= texture(maskTexture, spot(b.yx, maskX, maskY))", "t *= color", "(t.rgb + light) * t.a")) {
+        for (step in listOf("texture(mainTexture, p)", "t *= texture(maskTexture, spot(b, maskX, maskY))", "t *= color", "(t.rgb + light) * t.a")) {
             assertTrue(step, step in program.fragment)
         }
         for (other in listOf("effectTexture", "glowTexture", "recording", "smoothstep")) assertFalse(other, other in program.fragment)
@@ -167,6 +167,38 @@ class ModelTest {
         assertTrue("float k = s.a;" in pushes.fragment)
         assertFalse("s *= withColor;" in pushes.fragment)
         assertTrue("s *= withColor;" in program(""""with": {$second, "color": [1, 0, 0, 1]}""").fragment)
+    }
+
+    @Test
+    fun `a mask only says how much can be seen`() {
+        val mask = """"with": {"texture": 1, "part": [1, 1, 0, 0], "fades": true}"""
+        assertTrue("t.a *= s.a;" in program(mask).fragment)
+        assertTrue("float all = color.a * s.a;" in program("""$mask, "mixed": true""").fragment)
+        assertFalse("withLeast," in program(mask).fragment.substringAfter("void main()"))
+        val least = program(""""with": {"texture": 1, "part": [1, 1, 0, 0], "fades": true, "least": [0.5]}, "dissolve": [0.2, 0.1]""")
+        assertTrue("s.a = mix(withLeast, 1.0, s.a);" in least.fragment)
+        assertArrayEquals(floatArrayOf(0.5f), least.numbers(0.0, 0.0).getValue("withLeast"), 0f)
+        // It dissolves by what the main texture says, whatever the mask does.
+        assertTrue(least.fragment.indexOf("float k = t.a;") in 0..<least.fragment.indexOf("t.a *= s.a;"))
+    }
+
+    @Test
+    fun `the color of the edges can hide less without being darker`() {
+        fun rim(more: String) = program(""""rim": {"color": [1, 0, 0, 0], "front": [1, 1, 1, 1], "power": [1]$more}, "ready": true""")
+        // An alpha of 0 there makes it light that hides nothing. So this comes after the colors were multiplied with the alpha.
+        val times = rim("").fragment
+        assertTrue("t.rgb *= r.rgb;" in times)
+        assertTrue(times.indexOf("t.rgb = (t.rgb + light) * t.a;") in 0..<times.indexOf("t.a *= r.a;"))
+        val adds = rim(""", "adds": true""").fragment
+        assertTrue("t.rgb += r.rgb * r.a;" in adds)
+        assertFalse("t.a *= r.a;" in adds)
+    }
+
+    @Test
+    fun `a texture is placed before it is swapped, and then it moves`() {
+        val numbers = program(""""mask": {"texture": 1, "part": [2, 1, 0, 0.7], "swap": true, "roll": [0.1, 0]}""").numbers(moment = 0.0, seconds = 1.0)
+        assertArrayEquals(floatArrayOf(0f, 1f, 0.8f), numbers.getValue("maskX"), 0.0001f)
+        assertArrayEquals(floatArrayOf(2f, 0f, 0f), numbers.getValue("maskY"), 0.0001f)
     }
 
     @Test
