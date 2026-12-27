@@ -12,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -24,6 +23,9 @@ import io.github.ih8legal.hearthsounds.ui.BrowserLibraryModel
 import io.github.ih8legal.hearthsounds.ui.CardPage
 import io.github.ih8legal.hearthsounds.ui.IndexState
 import io.github.ih8legal.hearthsounds.ui.LibraryScreen
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -35,6 +37,9 @@ private external fun navigateHash(hash: String)
 
 @JsFun("(title) => { document.title = title; }")
 private external fun setPageTitle(title: String)
+
+/** Like in the app: if one thing can't be loaded, everything else goes on. A scope of Compose would stop the whole page. */
+private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
@@ -49,8 +54,7 @@ fun main() {
 
 @Composable
 private fun BrowserApp() {
-    val scope = rememberCoroutineScope()
-    val platform = remember(scope) { BrowserHearthsoundsPlatform(scope) }
+    val platform = remember { BrowserHearthsoundsPlatform(scope) }
     val library = remember(platform) { BrowserLibraryModel(platform.cardList, platform.librarySettings, scope) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
 

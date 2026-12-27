@@ -16,7 +16,11 @@ actual suspend fun downloadRange(server: String, path: String, range: LongRange)
     }
     val response = browserFetch("/game/$path/${range.first}-${range.last}")
     if (response.status == 404) throw NotOnServer("The relay has no file at $path")
-    if (response.status != 206) throw IOException("The relay answered ${response.status} for $path")
+    // The range is a part of the address, so this isn't a part of an answer for the browser, but all of it.
+    val size = range.last - range.first + 1
+    if (response.status != 200 || response.bytes.size.toLong() != size) {
+        throw IOException("The relay answered ${response.status} with ${response.bytes.size} of $size bytes of $path")
+    }
     try {
         gameCache.put(key, response.bytes)
     } catch (e: CancellationException) {
