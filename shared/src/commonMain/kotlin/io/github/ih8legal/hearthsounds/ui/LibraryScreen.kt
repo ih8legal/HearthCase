@@ -132,7 +132,10 @@ fun LibraryScreen(
         Box(Modifier.fillMaxSize().background(extraColors.bar), contentAlignment = Alignment.Center) {
             CompositionLocalProvider(LocalContentColor provides extraColors.onBar) {
                 if (state is IndexState.Failed) {
-                    Message(stringResource(Res.string.load_failed), stringResource(Res.string.load_failed_help))
+                    Message(
+                        stringResource(Res.string.load_failed),
+                        stringResource(if (webNotice) Res.string.load_failed_web else Res.string.load_failed_help),
+                    )
                 } else {
                     CircularProgressIndicator(color = extraColors.onBar)
                 }

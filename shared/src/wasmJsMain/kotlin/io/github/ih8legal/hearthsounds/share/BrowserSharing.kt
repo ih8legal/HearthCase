@@ -62,6 +62,7 @@ private external fun downloadFile(name: String, mime: String, bytes: JsAny)
 
 class BrowserSharing : ShareService {
     override val supportsClip: Boolean = false
+    override val savesToPhone: Boolean = false
     override suspend fun shareClip(request: ShareRequest): ShareResult = ShareResult.CANCELLED
     override suspend fun shareSound(request: ShareRequest): ShareResult {
         val input = wav(request.sound).toJsBytes()

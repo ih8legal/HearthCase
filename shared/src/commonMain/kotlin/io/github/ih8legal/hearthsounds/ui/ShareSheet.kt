@@ -142,7 +142,13 @@ fun ShareSheet(
                         Icon(painterResource(Res.drawable.ic_save), null)
                     }
                     Text(
-                        stringResource(if (busy == Way.SAVE) Res.string.making_file else Res.string.save_to_phone),
+                        stringResource(
+                            when {
+                                busy == Way.SAVE -> Res.string.making_file
+                                sharing.savesToPhone -> Res.string.save_to_phone
+                                else -> Res.string.save_to_device
+                            },
+                        ),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }

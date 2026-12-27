@@ -15,6 +15,9 @@ class ShareRequest(
 enum class ShareResult { SHARED, SAVED, DOWNLOADED, CANCELLED }
 interface ShareService {
     val supportsClip: Boolean
+
+    /** The phone keeps a copy in Music. The website only downloads the file. */
+    val savesToPhone: Boolean
     suspend fun shareClip(request: ShareRequest): ShareResult
     suspend fun shareSound(request: ShareRequest): ShareResult
     suspend fun saveSound(request: ShareRequest): ShareResult

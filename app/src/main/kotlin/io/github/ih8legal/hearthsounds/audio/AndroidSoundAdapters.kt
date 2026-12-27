@@ -48,6 +48,7 @@ class AndroidSoundPlayback(private val player: SoundPlayer, scope: CoroutineScop
 }
 class AndroidShareService(private val sharing: Sharing, private val context: Context) : ShareService {
     override val supportsClip: Boolean = true
+    override val savesToPhone: Boolean = true
     private fun shared(request: ShareRequest): SharedSound {
         fun SoundClip.loaded() = (this as AndroidSoundClip).loaded
         return SharedSound(request.cardName, request.soundName, request.artUrl, request.sound.loaded()) { request.load().loaded() }

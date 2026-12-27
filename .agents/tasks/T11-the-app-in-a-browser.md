@@ -89,11 +89,13 @@ The fact rows now come from `Facts` in `shared` (`ui/Facts.kt`). The app still p
 
 The website draws its loading screen, then reads the card list. The list comes back as one string (`browserFetchText`), not one byte at a time, and the same for the copy kept in the Cache API. On the last green web log (run 52042602251) the open was two long tasks, about 740 ms then 580 ms. The first was that copy plus reading the JSON. The second is sorting every card once, which also builds the search names. Later searches stay under 0.2 s because those names are kept.
 
-**Next step:** the next point of this list. Commit and push after each one.
+Compared with the app, filters, sort orders and the list view are the same screens in `shared`. A sound that cannot be loaded still says "Couldn't load. Tap to try again." and the row plays it again. Sharing a sound uses the browser's share sheet when it can take a file, and downloads otherwise. Saving downloads the wav. The website used to say "Save to phone" and, if the list failed, "Install the app again." It now says "Save sound file" and `load_failed_web`. Keyboard: the library controls, cards, sounds and the back button are buttons, so Tab reaches them. The web job already checks that Tab lands on one.
+
+**Next step:** push these three commits. `git push` was refused with 403, "Resource not accessible by integration", so nothing new is on the branch yet. When a push works, read jobs "build", "web" and "on-device". If they are green and the web screenshots still match the app, check "Done when" and set `status: review`.
 
 1. Done. `Facts` is in `shared` and both card pages use it.
-2. Done, as far as this machine can check. The loading screen is drawn before the list is read, and the list is no longer copied byte by byte. CI's "web" log still has to show whether the long task at open got shorter. `git push` from here was refused (`403`, "Resource not accessible by integration"), so the commits are only local until a push works.
-3. Go through "Done when" and compare the website with the app: filters, sort orders, the list view, sharing and saving a sound, a sound that can't be loaded, and everything with only the keyboard.
+2. Done, as far as this machine can check. The loading screen is drawn before the list is read, and the list is no longer copied byte by byte. CI's "web" log still has to show whether the long task at open got shorter.
+3. Done in code. The differences found were the save label and the failure text. CI has not run on these commits.
 
 **Good to know:**
 
