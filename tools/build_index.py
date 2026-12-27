@@ -687,9 +687,13 @@ def check_models(index):
 
 
 def check_scenes(index):
-    """The same for minions that come into play in their own way."""
-    scenes = sum("scene" in c for c in index["cards"])
-    return [] if scenes >= 500 else [f"only {scenes} cards with an entrance of their own"]
+    """The same for minions that come into play in their own way, and for heroes that replace another one."""
+    problems = []
+    for kind, least in (("MINION", 500), ("HERO", 25)):
+        scenes = sum("scene" in c and c["type"] == kind for c in index["cards"])
+        if scenes < least:
+            problems.append(f"only {scenes} {kind.lower()} cards with an entrance of their own")
+    return problems
 
 
 def copy_scenes(index, source, folder):
