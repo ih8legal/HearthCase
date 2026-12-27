@@ -40,17 +40,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.ih8legal.hearthsounds.BuildConfig
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    version: String,
     cardsFrom: String?,
     details: Boolean,
     onDetails: (Boolean) -> Unit,
     opening: Opening,
     onOpening: (Opening) -> Unit,
     onBack: () -> Unit,
+    showOpening: Boolean = true,
 ) {
     Scaffold(
         topBar = {
@@ -84,22 +85,24 @@ fun SettingsScreen(
                     DetailsChoice(true, chosen = details, onDetails)
                 }
             }
-            Spacer(Modifier.height(4.dp))
-            SheetHeading(stringResource(Res.string.opening_a_card))
-            Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                Column(Modifier.padding(8.dp)) {
-                    if (!details) {
-                        Text(
-                            stringResource(Res.string.only_whole_cards),
-                            Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                    SwitchRow(Res.string.slam_cards, Res.string.slam_cards_help, opening.slams, enabled = details) {
-                        onOpening(opening.copy(slams = it))
-                    }
-                    SwitchRow(Res.string.play_entrance, Res.string.play_entrance_help, opening.sounds, enabled = details) {
-                        onOpening(opening.copy(sounds = it))
+            if (showOpening) {
+                Spacer(Modifier.height(4.dp))
+                SheetHeading(stringResource(Res.string.opening_a_card))
+                Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Column(Modifier.padding(8.dp)) {
+                        if (!details) {
+                            Text(
+                                stringResource(Res.string.only_whole_cards),
+                                Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        }
+                        SwitchRow(Res.string.slam_cards, Res.string.slam_cards_help, opening.slams, enabled = details) {
+                            onOpening(opening.copy(slams = it))
+                        }
+                        SwitchRow(Res.string.play_entrance, Res.string.play_entrance_help, opening.sounds, enabled = details) {
+                            onOpening(opening.copy(sounds = it))
+                        }
                     }
                 }
             }
@@ -110,7 +113,7 @@ fun SettingsScreen(
             Text(stringResource(Res.string.about_trademarks), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(Res.string.about_sources), style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(Res.string.about_version, BuildConfig.VERSION_NAME, cardsFrom.orEmpty()),
+                stringResource(Res.string.about_version, version, cardsFrom.orEmpty()),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

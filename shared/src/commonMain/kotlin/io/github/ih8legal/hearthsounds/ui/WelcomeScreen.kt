@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.ih8legal.hearthsounds.art.canDrawLooks
+import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Stat
 
@@ -47,6 +48,7 @@ private const val EXAMPLE = "EX1_562"
 fun WelcomeScreen(
     index: CardIndex?,
     onChoose: (Boolean) -> Unit,
+    detailsExample: @Composable (Card, CardIndex) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Surface(color = extraColors.bar, contentColor = extraColors.onBar) {
@@ -76,8 +78,8 @@ fun WelcomeScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Option(index, details = false, onChoose)
-            Option(index, details = true, onChoose)
+            Option(index, details = false, onChoose, detailsExample)
+            Option(index, details = true, onChoose, detailsExample)
             Text(stringResource(Res.string.change_later), style = MaterialTheme.typography.bodyLarge)
             Notice(Modifier.padding(top = 10.dp))
         }
@@ -89,6 +91,7 @@ private fun Option(
     index: CardIndex?,
     details: Boolean,
     onChoose: (Boolean) -> Unit,
+    detailsExample: @Composable (Card, CardIndex) -> Unit,
 ) {
     Surface(
         onClick = { onChoose(details) },
@@ -106,7 +109,7 @@ private fun Option(
                 val card = index?.card(EXAMPLE)
                 when {
                     card == null -> {}
-                    details -> WholeCardTile(card, index, onClick = {}, enabled = false)
+                    details -> detailsExample(card, index)
                     else -> CardTile(card, index.artUrl(card.id), Stat.MANA, onClick = {}, enabled = false)
                 }
             }

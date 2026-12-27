@@ -33,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.ih8legal.hearthsounds.App
+import io.github.ih8legal.hearthsounds.BuildConfig
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
@@ -82,7 +83,9 @@ private fun AppRootContent() {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val details = chosen
         if (details == null) {
-            WelcomeScreen(index, onChoose = library::showDetails)
+            WelcomeScreen(index, onChoose = library::showDetails) { card, cards ->
+                WholeCardTile(card, cards, onClick = {}, enabled = false)
+            }
             ButtonShade()
             return@Surface
         }
@@ -141,6 +144,7 @@ private fun AppRootContent() {
             }
             composable("settings") {
                 SettingsScreen(
+                    BuildConfig.VERSION_NAME,
                     index?.built?.take(DAY),
                     details,
                     library::showDetails,

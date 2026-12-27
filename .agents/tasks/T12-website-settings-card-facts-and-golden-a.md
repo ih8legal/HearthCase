@@ -54,8 +54,8 @@ The website may not offer anything yet that comes with a later task: whole cards
 
 ## Handoff
 
-**Done:** T11 is merged. The page title, a saved sound's fallback name, and the built script (`hearthcase.js`) use the app's name. The title comes from `app_name`.
-**Next step:** move `WelcomeScreen` and `SettingsScreen` into `shared`, then ask on the first visit and open settings at `#settings`.
+**Done:** T11 is merged. The page title, a saved sound's fallback name, and the built script (`hearthcase.js`) use `app_name`. `WelcomeScreen` and `SettingsScreen` are in `shared`. The app still shows a whole card as the details example, and still shows the opening switches. The version is passed in, because `BuildConfig` stays in the app. `canDrawLooks` is `expect`/`actual` and is false on the website until golden art works.
+**Next step:** on the website, ask at the first visit, keep the answer in `localStorage`, and open settings at `#settings`. Leave the opening switches off. A link to a card must not show the question first.
 **Tried and failed:** nothing
 **Lesson for others:** none
 
