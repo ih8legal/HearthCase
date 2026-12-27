@@ -23,11 +23,13 @@ def main():
         if not want and not lurk: continue
         show = Show(P, P.numbered(x, "GameObject")); print("CARD", cards[:4], name, "lands", show.lands)
         for i, node in enumerate(show.nodes):
-            if lurk: print("NODE", i, node.path[-70:], "on" if node.active else "off", "drawn" if node.drawn else "hidden", "mesh", (P.tree(node.mesh)["m_Name"] if isinstance(node.mesh, tuple) else node.mesh), "at .5", [round(v, 3) for v in show.at(i, .5)], "sys" if node.system else "", "seen", show.seen(i, 5) if node.materials else "")
+            if lurk or "Siamat" in name: print("NODE", i, node.path[-70:], "on" if node.active else "off", "drawn" if node.drawn else "hidden", "mesh", (P.tree(node.mesh)["m_Name"] if isinstance(node.mesh, tuple) else node.mesh), "at .5", [round(v, 3) for v in show.at(i, .5)], "sys" if node.system else "", "seen", show.seen(i, 5) if node.materials else "", "mats", [P.tree(k)["m_Name"] if k and k[0] != "hidden picture" else k for k in node.materials])
             for key in node.materials:
                 if not key or key[0] == "hidden picture": continue
-                m = makes.materials[key]; mn = m["tree"]["m_Name"]
+                try: m = makes.materials[key]; mn = m["tree"]["m_Name"]
+                except ValueError as e: print("NOMAT", node.path[-50:], e); continue
                 if want and mn not in want: continue
+                if want and mn == "GenFX_Siamat_CloudParticles": m = m | {"textures": m["textures"]}
                 if key not in done:
                     done.add(key); print("   MAT", mn, m["shader"], "queue", m["queue"], "blend", [b["val"] for b in m["blend"]], sorted(m["keywords"]), {k: round(v, 3) for k, v in m["floats"].items()}, {k: [round(a, 3) for a in v] for k, v in m["colors"].items()}, {k: (P.tree(v[0])["m_Name"], v[1:]) for k, v in m["textures"].items()}, "PROPS", list(m["empty"]))
                     for k, v in m["textures"].items():
