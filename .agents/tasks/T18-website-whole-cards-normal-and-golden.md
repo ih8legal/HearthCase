@@ -2,7 +2,7 @@
 id: T18
 title: "Website: whole cards, normal and golden"
 agent: grok
-status: ready
+status: working
 ---
 
 # T18: Website: whole cards, normal and golden
@@ -57,8 +57,8 @@ With "All the details" the app shows whole cards in the library and on a card's 
 
 ## Handoff
 
-**Done:** nothing yet
-**Next step:** when T12 has `status: review`, merge its branch and start with step 1
+**Done:** T12 is merged, including the card page, golden art and the full-screen address. T12's own CI was still running when this merge was pushed, so its status is not `review` yet. Step 1: Compose Multiplatform 1.13.0 does have `androidx.compose.ui.platform.webgl.rememberWebGLRenderTarget` (`ui-wasm-js-1.13.0.klib`, source `WebGLRenderTarget.web.kt` at tag v1.13.0). It returns null when the browser has no WebGL 2. It takes the page's own canvas (`LocalComposeWindow.htmlCanvas`) and `webGl2ContextOrNull`, so the context is WebGL 2, the same one Skia uses, not a second context. `render { }` draws into its framebuffer and restores Compose's GL state; `markGLStateStale()` is for when something else changed that state. `painter` is what an `Image` shows. CI's browser is Chromium with SwiftShader, which has WebGL 2, so the call should not return null there. That has not been drawn in a job yet.
+**Next step:** an interface `Gl` in `shared` with the calls the card painters make. Android calls `GLES30`. The website calls this WebGL 2 context inside `rememberWebGLRenderTarget`, one context for the whole page.
 **Tried and failed:** nothing
 **Lesson for others:** none
 
