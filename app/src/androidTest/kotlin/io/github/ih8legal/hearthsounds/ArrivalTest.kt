@@ -191,7 +191,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
 
     @Test
     fun aCardThatIsHigherThanTheScreenKeepsItsSize() {
-        Phone.turn(UiAutomation.ROTATION_FREEZE_90)
+        button("change set"); Phone.layOnItsSide()
         button("change set") // Now the list is there.
         val search = compose.onNode(hasSetTextAction())
         search.performTextReplacement("Chillwind Yeti")

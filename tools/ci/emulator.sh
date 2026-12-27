@@ -5,7 +5,7 @@ set -u
 app=io.github.ih8legal.hearthsounds
 adb logcat -c
 # They take about ten minutes. Once in a while the emulator gets stuck, and then it should at least say where.
-T="-Pandroid.testInstrumentationRunnerArguments.class=io.github.ih8legal.hearthsounds.ArrivalTest"; for n in 1 2 3; do echo "ROUND $n"; timeout -k 10 6m ./gradlew --no-daemon :app:connectedDebugAndroidTest $T --rerun-tasks -q > /tmp/g.txt 2>&1; r=$?; echo "ROUND $n ended with $r"; tail -5 /tmp/g.txt; [ $r -ge 124 ] && break; done; (exit $r)
+T="-Pandroid.testInstrumentationRunnerArguments.class=io.github.ih8legal.hearthsounds.ArrivalTest"; for n in 1 2 3 4; do echo "ROUND $n"; timeout -k 10 6m ./gradlew --no-daemon :app:connectedDebugAndroidTest $T --rerun-tasks -q > /tmp/g.txt 2>&1; r=$?; echo "ROUND $n ended with $r"; tail -5 /tmp/g.txt; [ $r -ge 124 ] && break; done; (exit $r)
 result=$?
 if [ $result -eq 124 ] || [ $result -eq 137 ]; then # It ended when it was told to, or it had to be killed.
   echo "THE TESTS HANG. These started last, and this is what the app is doing:"

@@ -1,14 +1,23 @@
 package io.github.ih8legal.hearthsounds
 
+import android.app.UiAutomation
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import java.io.File
 
 /** Things a test does to the phone itself. */
 object Phone {
     /** CI collects this folder and prints the pictures into its log. */
     private const val SHOTS = "/sdcard/Download/shots"
+
+    /** How often it is turned at most, and how many milliseconds the app has for that. */
+    private const val TURNS = 4
+    private const val TURNED_MS = 5_000L
 
     fun shell(command: String) {
         val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
@@ -25,6 +34,37 @@ object Phone {
 
     fun turn(rotation: Int) {
         InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(rotation)
+    }
+
+    /**
+     * Lays the phone on its side while the app is open. Sometimes the app starts again for that, but never goes on, and then
+     * nothing is painted any longer. This happens with any version of it, so the phone is turned once more then.
+     */
+    fun layOnItsSide() {
+        repeat(TURNS) {
+            turn(UiAutomation.ROTATION_FREEZE_90)
+            val end = SystemClock.uptimeMillis() + TURNED_MS
+            var good = 0
+            while (SystemClock.uptimeMillis() < end) {
+                Thread.sleep(300)
+                good = if (isOnItsSide()) good + 1 else 0
+                if (good == 3) return // It stays like that.
+            }
+            turn(UiAutomation.ROTATION_FREEZE_0)
+            Thread.sleep(TURNED_MS / 2)
+        }
+        error("The app doesn't go on after the phone was turned")
+    }
+
+    private fun isOnItsSide(): Boolean {
+        var found = false
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            found =
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).any {
+                    it.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                }
+        }
+        return found
     }
 
     /** Puts a picture next to the screenshots. */
