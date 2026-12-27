@@ -22,6 +22,7 @@ def play(jobs):
     """jobs: [(json file, out name, moments)]"""
     cp = ":".join(map(str, JARS.glob("*.jar"))); r = subprocess.run(["java", "-Xmx3g", "-cp", cp, "io.github.ih8legal.hearthsounds.entrances.PreviewKt", *[f"{a}|{b}|{c}" for a, b, c in jobs]], capture_output=True, text=True); print(r.stdout[-3000:], r.stderr[-3000:])
 class Shower:
+    cam, up = None, 0.0
     def __init__(self, size=(330, 380), wide=8.0, samples=4):
         g = self.gl = moderngl.create_standalone_context(backend="egl"); self.size = size; self.wide = wide
         self.fbo = g.framebuffer([g.renderbuffer(size, 4, samples=samples)], g.depth_renderbuffer(size, samples=samples)); self.flat = g.framebuffer([g.renderbuffer(size, 4)]); self.card = g.program(FLAT, CARD); self.token = g.program(FLAT, TOKEN); q = np.array([-2, -2.5, 2, -2.5, -2, 2.5, 2, 2.5], "f4"); self.quad = g.vertex_array(self.card, [(g.buffer(q.tobytes()), "2f", "at")]); self.quad2 = g.vertex_array(self.token, [(g.buffer(q.tobytes()), "2f", "at")])
@@ -87,6 +88,7 @@ class Shower:
             size_ = q["width"], q["height"]; t_ = g.texture(size_, 4 if len(q["clear"]) > 3 else 3); t_.repeat_x = t_.repeat_y = False; films.append((q, t_, g.framebuffer([t_], g.depth_renderbuffer(size_))))
         board_ = {"view": self.view, "near": [1 / 32], "raised": [0.0], "deep": [40.0]}; self.taken = []
         for f in p["frames"]:
+            if self.cam: w_ = self.cam(f["time"]); self.view = (2 / w_, 0.0, 2 / w_ * self.size[0] / self.size[1], self.up); board_["view"] = self.view
             for q, _, fb in films: fb.use(); fb.color_mask = (True,) * 4; fb.depth_mask = True; fb.clear(*q["clear"][:3], q["clear"][3] if len(q["clear"]) > 3 else 1.0)
             self.fbo.use(); self.fbo.color_mask = (True,) * 4; self.fbo.depth_mask = True; self.fbo.clear(0, 0, 0, 0); g.enable(moderngl.DEPTH_TEST); g.depth_func = "<="; g.front_face = "cw"
             if f["card"]:
