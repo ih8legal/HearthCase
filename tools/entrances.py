@@ -334,6 +334,8 @@ class Entrances(Models):
             self.odd[f"paint {material['shader']}"] += 1
         if made["mesh"] is None:
             del made["mesh"]
+        if isinstance(show.nodes[i].mesh, int):
+            made["paint"] = with_one_place(made["paint"])
         if film and film.mask is not None:
             made["paint"]["mask"] = made["paint"]["main"] | {"texture": film_texture(number + 1), "fades": True}
         return made | {"queue": material["queue"], "order": show.nodes[i].order}
@@ -375,6 +377,15 @@ class Entrances(Models):
             else:
                 ends = max(ends, max(to for _, to in made["when"]) if "when" in made else length)
         return min(ends, length)
+
+
+def with_one_place(paint):
+    """The paint for one of Unity's own meshes. Their second place on textures is the same as the first."""
+    return {
+        name: with_one_place(step) if isinstance(step, dict) else step
+        for name, step in paint.items()
+        if name != "second"
+    }
 
 
 def film_texture(number):

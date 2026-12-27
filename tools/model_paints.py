@@ -4,7 +4,7 @@ can mix.
 The game has a lot of paint programs for these, but they are all put together from the same few steps. A paint only has
 the ones that show. The app does them in this order:
 
-- main: a texture. See below for how it is placed.
+- main: a texture. See below for how it is placed. Without one, it is white.
 - push: a texture that moves the main one's place about, by (red, green) - 0.5, times "by".
 - effect: another texture that is painted over the main one, and pushes it too. See below.
 - fade: [height, share]. The texture has two pictures of this height, one above the other. The share is of the upper
@@ -24,7 +24,8 @@ the ones that show. The app does them in this order:
   "adds", as much of that color is added as its alpha says, instead.
 - points: the mesh's points have colors. Multiply with those too.
 - glow: a texture with light that is added, as much as the alpha says that is there so far.
-- mask: multiply with this texture's red, or with everything it has if "whole". If it "fades", only the alpha counts.
+- mask: multiply with this texture's red, or with its green if "green", or with everything it has if "whole". If it "fades",
+  only the alpha is multiplied, and of a "whole" one only the alpha counts.
 - sharp: the alpha is this many times as much, but never more than 1. That leaves less of its soft edges.
 - dissolve: [start, width] of what the texture's own alpha has to be to be seen, or the second texture's if it
   "dissolvesWithSecond".
@@ -166,7 +167,7 @@ def paint(material, now, is_clear=False, ambient=None):
         made["points"] = True
     if ambient and stuff.on("_LightingBlend"):
         made["color"] = [own * light for own, light in zip(made.get("color", WHITE), [*ambient, 1])]
-    return made if made.get("main") else None
+    return None if "main" in made and not made["main"] else made
 
 
 def _golden(material, now):
@@ -214,13 +215,23 @@ def _plain(stuff):
     return {"main": stuff.texture("_MainTex"), "color": [*stuff.vector("_Color")[:3], 1], "solid": True}
 
 
+def _plain_even_without_texture(stuff):
+    """Rocks that cover a hole in a hidden picture only have a color."""
+    return _or_white(_plain(stuff))
+
+
+def _or_white(made):
+    """Without a texture, this is still there. For most other programs that's only so for whoever made the scene."""
+    return {name: step for name, step in made.items() if name != "main" or step}
+
+
 def _bare(stuff):
     return {"main": stuff.texture("_MainTex"), "solid": True}
 
 
 def _nothing(stuff):
     """For what would look wrong: nobody knows yet how this program finds its part of the texture."""
-    return {}
+    return {"main": None}
 
 
 def _bare_and_clear(stuff):
@@ -504,6 +515,22 @@ def _smoke(stuff):
     return _with(out, strip=strip and strip | {"by": [stuff.number("_RampIntensity", 1)]})
 
 
+def _masked_by_green(stuff):
+    """The mask's other colors are for changing it bit by bit, which hardly shows."""
+
+    def placed(slot, name, **more):
+        pairs = [stuff.two(f"_Scroll{name}"), stuff.two(f"_Scale{name}", 1)]
+        return stuff.texture(slot, *pairs, **more)
+
+    mask = placed("_MaskTex", "Mask", second=True, green=True, fades=True)
+    return _or_white({"main": placed("_MainTex", "Main"), "color": _strong(stuff), "mask": mask})
+
+
+def _slash(stuff):
+    sweep = stuff.texture("_AlphaTex", whole=True, fades=True)
+    return _with({"main": stuff.texture("_MainTex"), "color": _strong(stuff)}, mask=sweep)
+
+
 def _own_blending(stuff):
     """Unity's program for particles, whose materials say how they are blended."""
     slot = "_BaseMap" if stuff.texture("_BaseMap") else "_MainTex"
@@ -698,7 +725,7 @@ SHADERS = {
     "Hero/Unlit/Unlit_Dissolve_GlowEdge": _dissolving,
     "Hero/Transparent_Dissolve": _dissolving,
     "Hero/Diffuse/Diffuse": _bare,
-    "Hero/Diffuse/DiffuseColor": _plain,
+    "Hero/Diffuse/DiffuseColor": _plain_even_without_texture,
     "Hero/Diffuse/Diffuse_Transparent": _colored,
     "Hero/Self-Illumin_Diffuse": _plain,
     "Hero/Self-Illumin_DiffuseTransparent": _colored,
@@ -723,7 +750,10 @@ SHADERS = {
     "Universal Render Pipeline/Lit": _lit,
     "Standard": _lit,
     "Custom/Card/Unlit_2Texture2uv": _bare,
+    "Hero/Unlit/Unlit_Transparent2uvScrollMaskScroll": _masked_by_green,
+    "Hero/Diffuse/Diffuse Render Late Split Mask": _bare,
     "Custom/FX/FX_SneakySmoke": _clear,
+    "Custom/FX/FX_SneakySlash": _slash,
     "Custom/FX/FX_AreaEffect_Render": _smoke,
     FILM: _hidden_picture,
     "Custom/FX/FX_LightningBoltFlipbook": _nothing,
