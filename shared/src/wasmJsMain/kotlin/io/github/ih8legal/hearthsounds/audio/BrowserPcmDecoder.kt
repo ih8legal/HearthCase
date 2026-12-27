@@ -111,7 +111,7 @@ object OggVorbis {
     }
 
     private fun comment(): ByteArray {
-        val vendor = "Hearthsounds".encodeToByteArray()
+        val vendor = "HearthCase".encodeToByteArray()
         val out = ByteArray(7 + 4 + vendor.size + 4 + 1)
         out[0] = 3
         "vorbis".encodeToByteArray().copyInto(out, 1)

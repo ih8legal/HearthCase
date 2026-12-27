@@ -70,7 +70,7 @@ class ModelProgram(
             appendLine("void main() {")
             if (paint.main == null) appendLine("  vec4 t = vec4(1.0);") else mainTexture()
             val (second, effect) = paint.with to paint.effect
-            if (paint.dissolve != null && !paint.dissolvesWithSecond) appendLine("  float k = t.a;")
+            if (paint.dissolve != null && !paint.dissolvesWithSecond) appendLine(if (paint.main?.kind == OWN_ALPHA) "  float k = alpha;" else "  float k = t.a;")
             val hides = second?.fades == true
             if (second != null && (second.by == null || paint.dissolvesWithSecond)) {
                 appendLine("  vec4 s = ${sample("with")};")
@@ -181,7 +181,9 @@ class ModelProgram(
         } else {
             appendLine("  vec4 t = texture(mainTexture, ${within("main", "p")});")
         }
-        kind("t", steps.getValue("main").kind)
+        val kind = steps.getValue("main").kind
+        if (kind == OWN_ALPHA) appendLine("  float alpha = t.a;")
+        kind("t", kind)
     }
 
     /** What else says how much of a thing can be seen, wherever its texture is. */
@@ -205,7 +207,7 @@ class ModelProgram(
             1 -> appendLine("  $name.a = $name.r;")
             2 -> appendLine("  $name = vec4($name.a);")
             3 -> appendLine("  $name = vec4(dot($name.rgb, vec3(0.299, 0.587, 0.114)));")
-            4 -> appendLine("  $name.a = max($name.r, max($name.g, $name.b));")
+            4, OWN_ALPHA -> appendLine("  $name.a = max($name.r, max($name.g, $name.b));")
         }
     }
 
@@ -317,6 +319,9 @@ class ModelProgram(
 
     companion object {
         private const val MIDDLE = 0.5f
+
+        /** A kind of texture whose colors say where something is, and whose alpha only says when a part of it goes. */
+        private const val OWN_ALPHA = 5
         private val NOTHING = floatArrayOf(0f)
         private val WHOLE = floatArrayOf(1f, 1f, 0f, 0f)
         private val STILL = floatArrayOf(0f, 0f, 0.5f, 0.5f)

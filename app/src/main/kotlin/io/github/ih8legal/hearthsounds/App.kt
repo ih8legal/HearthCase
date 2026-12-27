@@ -110,6 +110,6 @@ class App :
         const val CONNECT_SECONDS = 5L
 
         /** Tells the free services this app relies on who is asking. */
-        const val USER_AGENT = "Hearthsounds/${BuildConfig.VERSION_NAME} (+https://github.com/ih8legal/Hearthsounds)"
+        const val USER_AGENT = "HearthCase/${BuildConfig.VERSION_NAME} (+https://github.com/ih8legal/HearthCase)"
     }
 }

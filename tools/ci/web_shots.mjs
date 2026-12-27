@@ -107,7 +107,7 @@ const matrix = {
 for (const [name, options] of Object.entries(matrix)) {
   const context = await browser.newContext(options);
   const page = await openPage(context, name);
-  if (!(await page.title()).includes("Hearthsounds")) {
+  if (!(await page.title()).includes("HearthCase")) {
     problems++;
     console.log(`Unexpected page title on ${name}: ${await page.title()}`);
   }

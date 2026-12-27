@@ -6,7 +6,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
 
-private const val PUBLISHED_LISTS = "https://raw.githubusercontent.com/ih8legal/Hearthsounds/card-list"
+private const val PUBLISHED_LISTS = "https://raw.githubusercontent.com/ih8legal/HearthCase/card-list"
 private val browserJson = Json { ignoreUnknownKeys = true }
 
 /** The card list bundled beside the web page, with a newer published version checked on every visit. */

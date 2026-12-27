@@ -96,7 +96,7 @@ class BrowserSharing : ShareService {
     private fun fileName(cardName: String, soundName: String) =
         "${safe(cardName)} - ${safe(soundName)}.wav"
     private fun safe(value: String) =
-        value.replace(Regex("[^A-Za-z0-9 ._-]"), "_").trim().ifEmpty { "Hearthsounds" }
+        value.replace(Regex("[^A-Za-z0-9 ._-]"), "_").trim().ifEmpty { "HearthCase" }
     private fun ByteArray.toJsBytes(): JsAny {
         val result = newShareBytes(size)
         forEachIndexed { index, byte -> setShareByte(result, index, byte.toInt() and 0xFF) }

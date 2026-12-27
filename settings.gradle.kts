@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "hearthsounds"
+rootProject.name = "hearthcase"
 include(":app", ":shared", ":web")

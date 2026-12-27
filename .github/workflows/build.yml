@@ -71,7 +71,7 @@ jobs:
       - name: Upload the app
         uses: actions/upload-artifact@v4
         with:
-          name: hearthsounds-apk
+          name: hearthcase-apk
           path: app/build/outputs/apk/debug/*.apk
 
   on-device:

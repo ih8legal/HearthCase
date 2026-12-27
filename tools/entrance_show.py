@@ -280,6 +280,8 @@ class Stage(Cast):
             event, waits = None, 0
             if name == "SpellPlayerSideEventAction":
                 event = given.get("m_FriendlyEvent")
+            elif name == "SpellCardIdAction":  # Galakrond has three stages, and his card starts with the first.
+                event = next(iter(given.get("m_Events") or ()), None)
             elif name == "ActorPremiumEventAction":
                 event = given.get("m_NormalEvent")
             elif name == "PlatformEventAction":

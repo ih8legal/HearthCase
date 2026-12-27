@@ -230,12 +230,18 @@ fun CardScreen(
 /** With the files' names, because a newer list can put another sound in the same row. */
 private fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
 
-/** Plays what the game plays when a card comes into play, as soon as it does that. The card waits a bit for the sound. */
+/** What a hero says when someone starts to play against it. */
+private val Card.greeting: CardSound? get() = sounds.find { it.label == "Greetings" }
+
+/**
+ * Plays what the game plays when a card comes into play, as soon as it does that. The card waits a bit for the sound. A hero
+ * without a card just says hello.
+ */
 private suspend fun App.playEntrance(
     arrival: Arrival,
     index: CardIndex,
 ) = coroutineScope {
-    val sound = arrival.card.entrance
+    val sound = with(arrival.card) { if (isSkin) greeting else entrance }
     val key = sound?.let(arrival.card::keyOf)
     arrival.landing?.let { launch { thuds.prepare(it, index) } }
     val loading = async { if (sound == null || key == null) null else sounds.load(sound, index).getOrNull()?.also { player.prepare(key, it) } }
@@ -373,7 +379,7 @@ private fun CardItself(
             }
             if (moving != null) MovingArtStatus(moving, Modifier.align(Alignment.Center))
         }
-        HeroForNow(arrival, index, place)
+        if (arrival != null) TokenOnBoard(arrival, index, place)
     }
 }
 

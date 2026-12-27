@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Kept here for AndroidManifest.xml. All other texts live in shared/src/commonMain/composeResources/values/strings.xml. -->
-    <string name="app_name">Hearthsounds</string>
+    <string name="app_name">HearthCase</string>
 </resources>

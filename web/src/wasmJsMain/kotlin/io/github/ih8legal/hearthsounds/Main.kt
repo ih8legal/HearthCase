@@ -80,7 +80,7 @@ private fun BrowserApp() {
     val card = index?.cards?.firstOrNull { it.id == cardId }
 
     LaunchedEffect(card?.id) {
-        setPageTitle(card?.let { "${it.name} · Hearthsounds" } ?: "Hearthsounds")
+        setPageTitle(card?.let { "${it.name} · HearthCase" } ?: "HearthCase")
     }
 
     CompositionLocalProvider(LocalHearthsounds provides platform) {

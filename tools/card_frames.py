@@ -269,7 +269,7 @@ def _paint(paint, material):
     if paint == "two":  # The strength goes with the second color's alpha.
         colors[1][3] = rounded([min(colors[1][3] * material["floats"].get("_BlendIntensity", 1), 1)])[0]
         if material["shader"] == ONLY_DARKER:
-            colors[1][:3] = [c / 2 for c in colors[1][:3]]
+            colors[1][:3] = [min(c, 0.5) for c in colors[1][:3]]  # The app doubles it, and 1 leaves the art alone.
     return {"textures": [texture_of(material, slot) for slot in slots], "colors": colors}
 
 

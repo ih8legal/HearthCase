@@ -92,8 +92,8 @@ class EntranceShowTest {
     @Test
     fun `the card doesn't wait until the last spark is gone`() {
         assertEquals(4f, entrance("", """"length": 6, "lands": 2""").isOver, 0.001f)
-        assertEquals("nothing is left", 2.6f, entrance("", """"length": 3, "lands": 2""").isOver, 0.001f)
-        assertEquals("but it has to be there", 2f, entrance("", """"length": 2, "lands": 2""").isOver, 0.001f)
+        assertEquals("nothing is left", 3.1f, entrance("", """"length": 3.5, "lands": 2""").isOver, 0.001f)
+        assertEquals("but it has to be seen for a moment", 2.8f, entrance("", """"length": 2, "lands": 2""").isOver, 0.001f)
     }
 
     @Test
