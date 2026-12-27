@@ -1,4 +1,6 @@
-"""Scratch: entrances that looked odd in the comparison, with everything in them."""
-import taken_probe
+"""Scratch: the machines of some entrances, and each part by itself."""
+import machine_probe, alone_probe, traceback
 if __name__ == "__main__":
-    taken_probe.main("VAN_EX1_614 LOOT_542 GVG_014 BRM_029 CORE_LOE_077 TTN_429 RLK_913 DRG_209 NX2_037 TTN_717 TOY_515 VAC_503 CATA_139 TOY_607 CORE_RLK_919 CS3_036".split(), frames=16, size=(220, 253), raw=False)
+    machine_probe.main("BRM_029 GVG_014 DRG_209 CORE_LOE_077 LOOT_420 CORE_ICC_835".split())
+    try: alone_probe.main("GVG_014 NX2_037 DRG_209 TTN_717 VAC_503".split())
+    except Exception: traceback.print_exc()
