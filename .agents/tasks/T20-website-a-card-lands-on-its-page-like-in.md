@@ -15,7 +15,7 @@ Minions and heroes with an entrance of their own come in T21. Until then they la
 
 ## Before you start
 
-T18 has to be merged. Then merge `origin/main` into this branch once, as the first commit. If something from the list above still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-25-card-landing-design.md` and `docs/superpowers/specs/2026-12-26-entrances-design.md`.
+T18 has to be merged. Then merge `origin/main` into this branch once, as the first commit. If what this task needs still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-25-card-landing-design.md` and `docs/superpowers/specs/2026-12-26-entrances-design.md`.
 
 ## Steps
 
