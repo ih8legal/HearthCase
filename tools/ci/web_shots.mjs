@@ -65,7 +65,19 @@ function fail(why) {
 async function openPage(context, name) {
   const page = await context.newPage();
   page.on("pageerror", (e) => { problems++; console.log(`ERROR on ${name}: ${e}`); });
-  page.on("console", (m) => { if (m.type() === "error") console.log(`${name} says: ${m.text()}`); });
+  page.on("console", (m) => { if (["error", "warning"].includes(m.type())) console.log(`${name} says: ${m.text()}`); });
+  const start = Date.now();
+  page.on("response", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (r.status() >= 400 || path.startsWith("/game/")) console.log(`${name}, ${Date.now() - start} ms: ${r.status()} for ${path}`);
+  });
+  // The page has only one thread. What keeps it busy also keeps it from doing what somebody taps.
+  await page.addInitScript(() => {
+    window.busy = [];
+    new PerformanceObserver((list) => {
+      for (const one of list.getEntries()) window.busy.push(`${Math.round(one.duration)} ms at ${Math.round(one.startTime)}`);
+    }).observe({ type: "longtask", buffered: true });
+  });
   await page.goto(address);
   const drawn = await page.waitForFunction(
     () => {
@@ -134,8 +146,12 @@ for (const [name, options] of Object.entries(matrix)) {
   await page.mouse.move(options.viewport.width / 2, options.viewport.height / 2);
   await page.mouse.wheel(0, 500);
   await page.waitForTimeout(1000);
-  // While a sound plays, its waveform fills up. So the page looks different from one moment to the next.
   const row = tagged(page, "sound-row");
+  // It says how long a sound is once that is loaded.
+  const loaded = await row.filter({ hasText: /[0-9]/ }).first().waitFor({ state: "attached", timeout: 30_000 }).then(() => true).catch(() => false);
+  if (!loaded) fail(`No sound was loaded on ${name}:\n${await outline(page)}`);
+  console.log(`${name} was busy for ${(await page.evaluate(() => window.busy)).join(", ")}`);
+  // While a sound plays, its waveform fills up. So the page looks different from one moment to the next.
   if (await press(page, row)) {
     await page.waitForTimeout(700);
     const first = await page.screenshot({ type: "jpeg", quality: 60 });

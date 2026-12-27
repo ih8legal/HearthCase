@@ -3,6 +3,7 @@
 package io.github.ih8legal.hearthsounds.audio
 
 import io.github.ih8legal.hearthsounds.data.IOException
+import io.github.ih8legal.hearthsounds.data.getIntLE
 import io.github.ih8legal.hearthsounds.data.putIntLE
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.await
@@ -28,27 +29,30 @@ private external fun newAudioBytes(size: Int): JsAny
 private external fun setAudioByte(bytes: JsAny, index: Int, value: Int)
 
 @JsFun(
-    """async (bytes) => {
-        const context = new AudioContext();
-        try {
-            const data = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-            const audio = await context.decodeAudioData(data);
-            const channels = audio.numberOfChannels;
-            const samples = new Int16Array(audio.length * channels);
-            const planes = Array.from({ length: channels }, (_, channel) => audio.getChannelData(channel));
-            for (let frame = 0; frame < audio.length; frame++) {
-                for (let channel = 0; channel < channels; channel++) {
-                    const value = Math.max(-1, Math.min(1, planes[channel][frame]));
-                    samples[frame * channels + channel] = Math.round(value * 32767);
-                }
+    """async (bytes, rate) => {
+        const context = new OfflineAudioContext(1, 1, rate);
+        const audio = await context.decodeAudioData(bytes.buffer);
+        const channels = audio.numberOfChannels;
+        const samples = new Int16Array(audio.length * channels);
+        const planes = Array.from({ length: channels }, (_, channel) => audio.getChannelData(channel));
+        for (let frame = 0; frame < audio.length; frame++) {
+            for (let channel = 0; channel < channels; channel++) {
+                const value = Math.max(-1, Math.min(1, planes[channel][frame]));
+                samples[frame * channels + channel] = Math.round(value * 32767);
             }
-            return { channels, rate: audio.sampleRate, samples, buffer: audio };
-        } finally {
-            await context.close();
         }
+        return { channels, rate: audio.sampleRate, samples, buffer: audio };
     }"""
 )
-private external fun decodeBrowserAudio(bytes: JsAny): Promise<DecodedAudio>
+/**
+ * This needs no loudspeaker, unlike an AudioContext. Opening one of those for each sound takes long.
+ *
+ * @param rate the sound's own, so that it isn't changed to another one
+ */
+private external fun decodeBrowserAudio(
+    bytes: JsAny,
+    rate: Int,
+): Promise<DecodedAudio>
 
 /** A decoded browser sound keeps the AudioBuffer used by Web Audio alongside its shared PCM waveform. */
 class BrowserLoadedSound(
@@ -172,19 +176,22 @@ object BrowserPcmDecoder {
                 val setup = header(sound.header) ?: throw IOException("Unknown Vorbis header ${sound.header}")
                 OggVorbis.bytes(sound, setup)
             }
-        return fromEncoded(encoded)
+        return fromEncoded(encoded, sound.rate)
     }
 
-    suspend fun fromPcm(pcm: Pcm): BrowserLoadedSound = fromEncoded(WavWriter.bytes(pcm))
+    suspend fun fromPcm(pcm: Pcm): BrowserLoadedSound = fromEncoded(WavWriter.bytes(pcm), pcm.rate)
 
-    suspend fun fromWav(bytes: ByteArray): BrowserLoadedSound = fromEncoded(bytes)
+    suspend fun fromWav(bytes: ByteArray): BrowserLoadedSound = fromEncoded(bytes, bytes.getIntLE(WAV_RATE_AT))
 
-    private suspend fun fromEncoded(encoded: ByteArray): BrowserLoadedSound {
+    private suspend fun fromEncoded(
+        encoded: ByteArray,
+        rate: Int,
+    ): BrowserLoadedSound {
         val input = newAudioBytes(encoded.size)
         encoded.forEachIndexed { index, byte -> setAudioByte(input, index, byte.toInt() and 0xFF) }
         val decoded =
             try {
-                decodeBrowserAudio(input).await()
+                decodeBrowserAudio(input, rate).await()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -196,6 +203,9 @@ object BrowserPcmDecoder {
     }
 }
 private const val SOUND_BARS = 48
+
+/** Where a WAV file says how many samples a second has. */
+private const val WAV_RATE_AT = 24
 
 /** Small byte accumulator available on both Kotlin/Wasm and Android. */
 private class ByteAccumulator {
