@@ -33,7 +33,8 @@ Newest first, with the reason, so nobody reopens them by accident.
 - No Blizzard art, sounds or logos in this repo. They load at run time.
 - The app reads one index file made by `tools/build_index.py`, so changing a data source never touches app code. One is inside the app. The "Card list" job publishes newer ones on the `card-list` branch, and the app picks them up when it opens. An app only asks for the layout that it can read, which is the number in `index-8.json.gz`. How to draw golden and signature art is in a file for each set, how to draw whole cards in `frames.json`, and the scenes on diamond cards in `diamonds.json`. They are in `art-8` next to it and in `assets/art` in the app. The list has a mark (SHA-1) for each of these files, so the app notices when the one it has isn't the right one. Raise `SCHEMA` in that script if the layout changes in a way that installed apps can't read, or if the app starts to need something that older lists don't have. Once the app is released, also keep publishing the old layout for a while.
 - Android's standard font and stock Material 3. The owner tried a decorated look and turned it down.
-- The name "Hearthsounds" is a placeholder. It lives only in `strings.xml`.
+- The app is called HearthCase, like a showcase. It was Hearthsounds before, and the package, the application id and this repo still are. The owner renames the repo himself. Its old address goes on working then, but `PUBLISHED`, the user agents and the README should get the new one. The application id could only change before the first release, because phones take it for another app.
+- `ih8legal/HearthCase-PlanB` is an empty repo that the owner made in case Blizzard doesn't want its server to be used. Art and sounds would go there, never here, and only if the owner says so. The app can read them only while that repo is public.
 
 - The `android-app-build` skill describes a log viewer that isn't copied here. It is GPL-3.0 code and this app doesn't need it.
 
@@ -96,5 +97,5 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. Merged as #9 | T09 |
 | T15 | Let legendary minions come into play in their own way, and hero cards show their hero first. Merged as #11 | T10 |
 | T16 | Open the page of a legendary minion on the board instead of flying its card there, and play the 14 entrances that were left out. Merged as #12 | T15 |
-| T17 | Show tokens as large as the card, let everything that is put on the board land as its token and turn back into the card, play the animations of cards that replace the hero, and greet with heroes that have no card. In pull request #13 | T16 |
+| T17 | Show tokens as large as the card, let everything that is put on the board land as its token and turn back into the card, play the animations of cards that replace the hero, and greet with heroes that have no card. Merged as #13 | T16 |
 | T03 | Release build and signing | T01, the owner's signing secrets |
