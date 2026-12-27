@@ -2,7 +2,7 @@
 id: T11
 title: The app in a browser
 agent: grok
-status: ready
+status: working
 ---
 
 # T11: The app in a browser
@@ -85,9 +85,11 @@ Written by the manager on December 27, 2026, for whoever goes on with this.
 
 **Done:** steps 1 to 7 are there and work: one set of screens in `shared`, the browser's halves of the interfaces in `shared/src/wasmJsMain`, addresses, titles and the back button, and the screenshots. Before the last merge, all jobs in CI were green (run 52042602251). `main` is in this branch up to #12, so this pull request goes into `main` directly.
 
-**Next step:** the first point of this list. Commit and push after each one.
+The fact rows now come from `Facts` in `shared` (`ui/Facts.kt`). The app still passes its `details` flag. The website is art only, so it passes `details = false`: "Minion" and "Free" instead of `MINION` and `FREE`, with the app's labels. Flavor sits under the name, as in the app. Mana, attack and the rules text are not on the website's card page; those belong to "All the details" (T12).
 
-1. The facts on a card's page on the website say "MINION" and "FREE", with labels written in the code (`CardPage.kt`). Use the app's `Facts` (`ui/CardScreen.kt` in `app`) for both, with its texts and `Names`. So `Facts` moves to `shared`.
+**Next step:** the next point of this list. Commit and push after each one.
+
+1. Done. `Facts` is in `shared` and both card pages use it.
 2. Reading the card list keeps the page busy for 1.1 seconds when it opens. Everything after that takes 0.2 seconds at most. Try if something can be shown before that.
 3. Go through "Done when" and compare the website with the app: filters, sort orders, the list view, sharing and saving a sound, a sound that can't be loaded, and everything with only the keyboard.
 

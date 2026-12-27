@@ -1,6 +1,5 @@
 package io.github.ih8legal.hearthsounds.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,17 +24,17 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
-import io.github.ih8legal.hearthsounds.data.Names
 import io.github.ih8legal.hearthsounds.platform.CardArtImage
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.Res
-import io.github.ih8legal.hearthsounds.resources.ic_back
 import io.github.ih8legal.hearthsounds.resources.about_this_card
 import io.github.ih8legal.hearthsounds.resources.back
+import io.github.ih8legal.hearthsounds.resources.ic_back
 import io.github.ih8legal.hearthsounds.resources.no_sounds
 import io.github.ih8legal.hearthsounds.resources.sounds
 import io.github.ih8legal.hearthsounds.share.ShareRequest
@@ -57,31 +56,24 @@ fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
                 CardArtImage(artUrl, Modifier.fillMaxWidth().aspectRatio(1.08f), ContentScale.Crop, thumbnail = false)
             }
             item {
-                Text(
-                    card.name,
-                    Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineLarge,
-                    fontWeight = FontWeight.Medium,
-                )
-            }
-            val numbers = listOfNotNull(card.mana(), card.strength(), card.endurance())
-            if (numbers.isNotEmpty()) {
-                item {
-                    androidx.compose.foundation.layout.Row(
-                        Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        numbers.forEach { NumberBadge(it) }
-                    }
-                }
-            }
-            card.plainText?.let { rules ->
-                item {
+                Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
                     Text(
-                        cardText(rules),
-                        Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                        style = MaterialTheme.typography.bodyLarge,
+                        card.name,
+                        Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Medium,
                     )
+                    // Same place as in the app: under the name, not as a labelled fact.
+                    val flavor = card.flavor
+                    if (!flavor.isNullOrBlank()) {
+                        Text(
+                            flavor,
+                            Modifier.padding(top = 6.dp),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontStyle = FontStyle.Italic,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             if (card.sounds.isEmpty()) {
@@ -119,20 +111,8 @@ fun CardPage(index: CardIndex, card: Card, onBack: () -> Unit) {
                 }
             }
             item { Heading(stringResource(Res.string.about_this_card)) }
-            item {
-                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOfNotNull(
-                        card.type.let { "Type" to it },
-                        card.rarity.let { "Rarity" to it },
-                        index.set(card.set)?.name?.let { "Set" to it },
-                        card.classes.takeIf { it.isNotEmpty() }?.joinToString { Names.of(Names.classes, it) }?.let { "Class" to it },
-                        card.kinds.takeIf { it.isNotEmpty() }?.joinToString { Names.of(Names.kinds, it) }?.let { "Kind" to it },
-                        card.runes?.takeIf(String::isNotBlank)?.let { "Runes" to it },
-                        card.artist?.takeIf(String::isNotBlank)?.let { "Artist" to it },
-                        card.flavor?.takeIf(String::isNotBlank)?.let { "Flavor" to it },
-                    ).forEach { (label, value) -> Text("$label  $value", style = MaterialTheme.typography.bodyLarge) }
-                }
-            }
+            // Art only, until whole cards arrive. Mana stays on the type row, as in the app.
+            item { Facts(index, card, details = false) }
             item { Notice(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), web = true) }
         }
         RoundButton(Res.drawable.ic_back, stringResource(Res.string.back), onBack, Modifier.align(Alignment.TopStart).padding(8.dp))
