@@ -2,7 +2,7 @@
 id: T12
 title: "Website: settings, card facts, and golden and signature art"
 agent: grok
-status: working
+status: review
 ---
 
 # T12: Website: settings, card facts, and golden and signature art
@@ -45,17 +45,17 @@ The website may not offer anything yet that comes with a later task: whole cards
 
 ## Done when
 
-- [ ] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
-- [ ] The website asks once, remembers the answer, and has the app's settings page
-- [ ] A card's page has the same views, numbers, text and facts as in the app, apart from whole and diamond cards
-- [ ] Golden and signature art moves like in the app, also in full screen
-- [ ] There is only one card page, one settings page and one full screen page in the code
-- [ ] The job "web" is green and prints the screenshots from step 6, on a phone and on a computer. They look like the app's from "on-device"
+- [x] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
+- [x] The website asks once, remembers the answer, and has the app's settings page
+- [x] A card's page has the same views, numbers, text and facts as in the app, apart from whole and diamond cards
+- [x] Golden and signature art moves like in the app, also in full screen
+- [x] There is only one card page, one settings page and one full screen page in the code
+- [x] The job "web" is green and prints the screenshots from step 6, on a phone and on a computer. They look like the app's from "on-device"
 
 ## Handoff
 
 **Done:** T11 is merged. The page title and a saved sound's fallback name come from `app_name`, and the built script is `hearthcase.js`. `WelcomeScreen` and `SettingsScreen` are in `shared`. The website asks once, keeps the answer in `localStorage` under `details`, and opens settings at `#settings`. A `#card/` link skips the question. The opening switches are hidden until a later task can do them. The details example on the website is the art tile, because whole cards are T18. The web test answers "Art only" before it looks at the library. There is one card page, `CardPage` in `shared`. The app's `CardScreen` only adds the landing and the pictures it can draw. The website drops every view with `isWhole`, so whole, hero and diamond cards stay off. Numbers, card text and facts show when the visitor chose all the details. Golden and signature art move on the website: `BrowserArtStore` reads `lists/art/` and the textures through the relay, and `BrowserLookPainter` runs the app's `LookShader` with Skia's `RuntimeEffect`. `canDrawLooks` is true there, so those views are offered. Textures are fetched one after another. DXT rows yield every eight rows, and each download yields before it is unpacked, so the one thread can still draw. Motion stops while the picture is off the screen and when `prefers-reduced-motion` is set. The full-screen picture is `FullScreenArt` in `shared` (the app's `ArtScreen` draws into it). On the website its address is `#art/ID/VIEW`, and the back button returns to `#card/ID`. `web_shots.mjs` prints `24-first-start`, `25-settings`, `27-details-list`, `31-normal-art`, `32-signature-art`, `9-art`, `33-hero-card` and `38-hero-skin` for the phone and the computer, in the light theme, with the viewport name in front. The moving picture keeps its own semantics merge, so the website gives it the id `moving art` even though it sits inside the clickable picture.
-**Next step:** look at the CI run for this commit. If build, web and on-device are green, set `status: review`. If web fails on a shot, fix that and push once more.
+**Next step:** none. Run 52183245456 is green for build, web and on-device, so this is in review.
 **Tried and failed:** `import kotlin.js.JsFun` does not resolve. The other wasm files use `@JsFun` with only the file opt-in, and that compiles. The texture unit test did not run: offline Gradle has no `aapt2:9.5.3-16666295`. `:web:compileKotlinWasmJs` and `:app:compileDebugKotlin` succeeded. The web job for `a83a3dc` (run 52180678878) failed only on "Signature art did not start moving" for both light themes. The screenshot `32-signature-art` already showed Dark Deacon's signature picture and the selected chip, with no spinner. Textures had come back HTTP 200 about 45s earlier. `document.getElementById("moving art")` never saw the picture, because a `testTag` on the `Image` is merged into the clickable parent and the website only turns a tag into an id when the node stays in the merged tree.
 **Lesson for others:** On the website a `testTag` inside a clickable is merged away, so it never becomes an element id. Give that node `semantics(mergeDescendants = true)` if a screenshot has to find it. `@JsFun` is not a class you can import. A wasm file opts in with `@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)` and writes `@JsFun` with no import.
 
