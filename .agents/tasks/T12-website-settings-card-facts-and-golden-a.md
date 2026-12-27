@@ -54,8 +54,8 @@ The website may not offer anything yet that comes with a later task: whole cards
 
 ## Handoff
 
-**Done:** T11 is merged. The page title, a saved sound's fallback name, and the built script (`hearthcase.js`) use `app_name`. `WelcomeScreen` and `SettingsScreen` are in `shared`. The app still shows a whole card as the details example, and still shows the opening switches. The version is passed in, because `BuildConfig` stays in the app. `canDrawLooks` is `expect`/`actual` and is false on the website until golden art works.
-**Next step:** on the website, ask at the first visit, keep the answer in `localStorage`, and open settings at `#settings`. Leave the opening switches off. A link to a card must not show the question first.
+**Done:** T11 is merged. The page title and a saved sound's fallback name come from `app_name`, and the built script is `hearthcase.js`. `WelcomeScreen` and `SettingsScreen` are in `shared`. The website asks once, keeps the answer in `localStorage` under `details`, and opens settings at `#settings`. A `#card/` link skips the question. The opening switches are hidden until a later task can do them. The details example on the website is the art tile, because whole cards are T18. The web test answers "Art only" before it looks at the library.
+**Next step:** make one card page in `shared` from `CardScreen`, with the app's views, numbers, text and facts. Leave out views the browser cannot draw yet.
 **Tried and failed:** nothing
 **Lesson for others:** none
 

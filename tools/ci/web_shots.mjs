@@ -94,6 +94,9 @@ async function openPage(context, name) {
     console.log(`Nothing was drawn on ${name}: ${await page.content()}`);
   }
   await page.waitForTimeout(2500);
+  // The first visit asks how much to show. The library checks come after that answer.
+  const artOnly = page.getByRole("button", { name: "Art only" });
+  if ((await artOnly.count()) > 0) await press(page, artOnly);
   return page;
 }
 

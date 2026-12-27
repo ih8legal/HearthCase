@@ -67,7 +67,7 @@ class BrowserLibraryModel(
     private val gridState = MutableStateFlow(settings.boolean(KEY_GRID, true))
     override val grid: StateFlow<Boolean> = gridState.asStateFlow()
 
-    private val detailsState = MutableStateFlow(false)
+    private val detailsState = MutableStateFlow(if (settings.has(KEY_DETAILS)) settings.boolean(KEY_DETAILS, false) else null)
     override val details: StateFlow<Boolean?> = detailsState.asStateFlow()
 
     private val openingState = MutableStateFlow(Opening(false, false))
@@ -160,7 +160,8 @@ class BrowserLibraryModel(
     }
 
     override fun showDetails(details: Boolean) {
-        detailsState.value = false
+        settings.putBoolean(KEY_DETAILS, details)
+        detailsState.value = details
     }
 
     override fun openLike(opening: Opening) {
@@ -168,6 +169,7 @@ class BrowserLibraryModel(
     }
 
     private companion object {
+        const val KEY_DETAILS = "details"
         const val KEY_SET = "hearthsounds.session.set"
         const val KEY_QUERY = "hearthsounds.session.query"
         const val KEY_FILTERS = "hearthsounds.session.filters"
