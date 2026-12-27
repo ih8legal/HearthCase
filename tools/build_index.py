@@ -28,7 +28,7 @@ import shutil
 import sys
 import urllib.request
 
-UA = "Hearthsounds/0.1 (+https://github.com/ih8legal/Hearthsounds)"
+UA = "HearthCase/0.1 (+https://github.com/ih8legal/Hearthsounds)"
 CARDS_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json"
 ART = "https://art.hearthstonejson.com/v1/512x/{id}.webp"
 

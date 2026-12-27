@@ -38,7 +38,7 @@ if [ -n "$published" ]; then
 fi
 
 readme=$(git hash-object -w --stdin << END
-The Hearthsounds app downloads \`$name\` and the files in \`art-$schema\` and \`entrances-$schema\` from here.
+The HearthCase app downloads \`$name\` and the files in \`art-$schema\` and \`entrances-$schema\` from here.
 The "Card list" job on the main branch makes them and replaces this branch each time, so don't change
 anything here by hand.
 END

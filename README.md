@@ -1,12 +1,12 @@
-# Hearthsounds
+# HearthCase
 
 A free, unofficial Android app for browsing Hearthstone cards and their art, hearing each card's sounds, and sending a clip to a friend.
 
-Work in progress. Nothing is released yet, and the name may change.
+Work in progress. Nothing is released yet.
 
 ## Try it
 
-Every push builds a test version. Open the newest green run under [Actions](https://github.com/ih8legal/Hearthsounds/actions/workflows/build.yml), download `hearthsounds-apk`, unzip it and install the APK. It needs Android 11 or later.
+Every push builds a test version. Open the newest green run under [Actions](https://github.com/ih8legal/Hearthsounds/actions/workflows/build.yml), download `hearthcase-apk`, unzip it and install the APK. It needs Android 11 or later.
 
 ## Where things come from
 
@@ -14,7 +14,7 @@ Card details and normal art: [HearthstoneJSON](https://hearthstonejson.com). Sou
 
 ## Unofficial
 
-Hearthsounds is a fan project. It isn't affiliated with, sponsored by or endorsed by Blizzard Entertainment®. All card art, sounds, names and texts from Hearthstone® are © Blizzard Entertainment, Inc.
+HearthCase is a fan project. It isn't affiliated with, sponsored by or endorsed by Blizzard Entertainment®. All card art, sounds, names and texts from Hearthstone® are © Blizzard Entertainment, Inc.
 
 None of the art or sounds are hosted here. The app loads them from Blizzard's and HearthstoneJSON's servers. This repo only has a list of the cards, with their texts and with where their art and sounds are.
 

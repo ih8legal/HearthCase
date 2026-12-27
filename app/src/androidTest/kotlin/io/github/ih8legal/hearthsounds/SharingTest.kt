@@ -110,7 +110,7 @@ class SharingTest {
     fun savingPutsTheFileInMusic() =
         runBlocking {
             val file = app.sharing.soundFile(ragnaros())
-            assertEquals("Hearthsounds", app.sharing.save(file))
+            assertEquals("HearthCase", app.sharing.save(file))
             val columns = arrayOf(MediaStore.MediaColumns.RELATIVE_PATH, MediaStore.MediaColumns.SIZE)
             val name = "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?"
             val query =
@@ -123,7 +123,7 @@ class SharingTest {
                 )
             checkNotNull(query).use {
                 assertTrue(it.moveToFirst())
-                assertEquals("Music/Hearthsounds/", it.getString(0))
+                assertEquals("Music/HearthCase/", it.getString(0))
                 assertEquals(file.length(), it.getLong(1))
             }
         }

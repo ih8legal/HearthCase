@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hearthsounds</string>
+    <string name="app_name">HearthCase</string>
 
     <string name="all_cards">All cards</string>
     <string name="search_cards">Search %1$,d cards</string>
