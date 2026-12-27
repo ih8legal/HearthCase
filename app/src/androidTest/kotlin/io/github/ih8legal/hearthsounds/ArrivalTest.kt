@@ -262,8 +262,11 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
 
     @Test
     fun aCardThatIsHigherThanTheScreenKeepsItsSize() {
-        Phone.turn(UiAutomation.ROTATION_FREEZE_90)
         button("change set") // Now the list is there.
+        // The emulator sometimes loses the screen for good if it is turned while the app is still opening.
+        Thread.sleep(PICTURES_MS / 2)
+        Phone.turn(UiAutomation.ROTATION_FREEZE_90)
+        button("change set")
         val search = compose.onNode(hasSetTextAction())
         search.performTextReplacement("Chillwind Yeti")
         search.performImeAction() // The keyboard leaves no room for any cards.
