@@ -2,7 +2,7 @@
 id: T23
 title: "Website: compare it with the app and get it ready to publish"
 agent: grok
-status: waiting
+status: ready
 ---
 
 # T23: Website: compare it with the app and get it ready to publish
@@ -13,7 +13,7 @@ The last task before the website goes online. The owner wants it to do everythin
 
 ## Before you start
 
-T13, T21 and T22 have to be merged. Then merge `origin/main` into this branch once, as the first commit. If what this task needs still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and all of the designs in `docs/superpowers/specs/`.
+`.agents/WEBSITE.md` on the branch `task/T11-the-app-in-a-browser` says how this goes on without anybody merging in between, and it goes first. Check that T13 has `status: review`, then merge its branch into this one once: `git merge origin/task/T13-website-large-screens-mouse-and-keyboard`. That also brings `main` as far as it is needed. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and all of the designs in `docs/superpowers/specs/`.
 
 ## Steps
 
@@ -38,7 +38,7 @@ T13, T21 and T22 have to be merged. Then merge `origin/main` into this branch on
 - One set of screens. Move code from `app` to `shared/src/commonMain` with `git mv` and keep its package. Never write a second copy for the website. Only what talks to the phone or to the browser exists twice, behind an interface or `expect`/`actual`.
 - The Android app has to look and work as before. Move first, in a commit that changes nothing else but what the move needs, and change things after that. Don't tidy up on the way.
 - Move unit tests along with their code to `shared/src/commonTest` if they don't need Android.
-- Only merge `main` where it says so above. Never rebase or force-push, and don't merge this branch into anything.
+- Only merge the branch from above, and later fixes to it. Never rebase or force-push, and don't merge this branch into anything.
 - Don't change `.github/workflows` or `.agents/PLAN.md`. The job "web" stops after 30 minutes, so keep `tools/ci/web.sh` well below that.
 - Nothing of Blizzard's goes into the repo: no art, sounds, fonts or logos, also not in tests. Don't take anything from Firestone or the Hearthstone Wiki, and don't decompile the game's code.
 - Don't publish the website anywhere, and don't set up anything at Cloudflare.
@@ -57,7 +57,7 @@ T13, T21 and T22 have to be merged. Then merge `origin/main` into this branch on
 ## Handoff
 
 **Done:** nothing yet
-**Next step:** wait until T13, T21 and T22 are merged, then start with step 1
+**Next step:** when T13 has `status: review`, merge its branch and start with step 1
 **Tried and failed:** nothing
 **Lesson for others:** none
 
