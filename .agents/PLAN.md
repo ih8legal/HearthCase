@@ -83,6 +83,8 @@ Newest first, with the reason, so nobody reopens them by accident.
 
 ## Tasks
 
+The website's tasks are for Grok, one after the other in the order of this table: T12, T18, T20, T19, T21, T22, T13, T23. Their briefs are on their branches with `status: waiting`. One can start when what it depends on is merged into `main`. The owner starts Grok himself.
+
 Live status comes from `python3 .agents/relay.py status`, not this table.
 
 | ID | Task | Depends on |
@@ -99,4 +101,14 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T15 | Let legendary minions come into play in their own way, and hero cards show their hero first. Merged as #11 | T10 |
 | T16 | Open the page of a legendary minion on the board instead of flying its card there, and play the 14 entrances that were left out. Merged as #12 | T15 |
 | T17 | Show tokens as large as the card, let everything that is put on the board land as its token and turn back into the card, play the animations of cards that replace the hero, and greet with heroes that have no card. Merged as #13 | T16 |
+| T11 | The website: library, card pages with art, and sounds, from the same code as the app. In pull request #10 | T10 |
+| T12 | The website: settings, all facts, moving golden and signature art, and the picture in full screen | T11 |
+| T18 | The website: whole cards, normal and golden, and one layer over OpenGL and WebGL | T12 |
+| T20 | The website: a card lands on its page like in the app, with its sounds | T18 |
+| T19 | The website: diamond cards | T18 |
+| T21 | The website: own entrances of minions and heroes | T19, T20 |
+| T22 | The website: share a clip with art | T11 |
+| T13 | The website: a layout for large screens, mouse and keyboard | T21 |
+| T23 | The website: compare it with the app, make it fast, try other browsers, and add a check that keeps both together | T13, T21, T22 |
+| T14 | Publish the website and its relay, and again after every change on `main`. Set a limit per visitor for the relay | T23, and the owner's Cloudflare account |
 | T03 | Release build and signing | T01, the owner's signing secrets |
