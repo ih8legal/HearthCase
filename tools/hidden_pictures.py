@@ -33,7 +33,8 @@ class Film:
 
         self.thing, self.tree = thing, tree
         self.of, self.mask = thing_in("m_ObjectToRender"), thing_in("m_AlphaObjectToRender")
-        self.paint = show.parts.follow(show.file, tree["m_Material"]) if tree["m_Material"]["m_PathID"] else None
+        has_paint = tree["m_RenderMaterial"] == OWN and tree["m_Material"]["m_PathID"]
+        self.paint = show.parts.follow(show.file, tree["m_Material"]) if has_paint else None
         self.on = thing_in("m_RenderToObject")
         self.has_square = self.on is None
         if self.has_square:
@@ -71,22 +72,22 @@ class Film:
     def material(self, own, number):
         """What paints the thing that shows the picture with this number. `own` is its material, if it has one."""
         placed = ([-1, -1], [1, 1]) if self.has_square else ([1, 1], [0, 0])
-        textures = {"_MainTex": ((FILM, number), *placed)}
-        queue = self.tree["m_RenderQueueOffset"] + self.tree["m_RenderQueue"]
+        made = {
+            "textures": {"_MainTex": ((FILM, number), *placed)},
+            "colors": {"_Color": [self.tree["m_TintColor"][c] for c in "rgba"]},
+            "queue": self.tree["m_RenderQueueOffset"] + self.tree["m_RenderQueue"],
+        }
         if own:
-            return own | {"textures": own["textures"] | textures, "queue": queue}
+            return own | {name: own[name] | step if name != "queue" else step for name, step in made.items()}
         kind, numbers = self.tree["m_RenderMaterial"], {}
         if kind in SHARPENED:
             numbers = {name: self.tree[f"m_AlphaClip{name}"] for name in SHARPNESS}
         target = 1 if kind == LIGHT else 10
-        return {
+        return made | {
             "shader": FILM,
             "keywords": set(),
-            "queue": queue,
             "floats": numbers,
-            "colors": {"_Color": [self.tree["m_TintColor"][c] for c in "rgba"]},
             "defaults": {},
-            "textures": textures,
             "empty": {},
             "names": {},
             "blend": [{"val": n} for n in (5, target, 5, target)],

@@ -24,8 +24,8 @@ the ones that show. The app does them in this order:
   "adds", as much of that color is added as its alpha says, instead.
 - points: the mesh's points have colors. Multiply with those too.
 - glow: a texture with light that is added, as much as the alpha says that is there so far.
-- mask: multiply with this texture's red, or with its green if "green", or with everything it has if "whole". If it "fades",
-  only the alpha is multiplied, and of a "whole" one only the alpha counts.
+- mask: multiply with this texture's red, or with everything it has if "whole". If it has other "channels", such as "rgb",
+  multiply with each of these. If it "fades", only the alpha is multiplied, and of a "whole" one only the alpha counts.
 - sharp: the alpha is this many times as much, but never more than 1. That leaves less of its soft edges.
 - dissolve: [start, width] of what the texture's own alpha has to be to be seen, or the second texture's if it
   "dissolvesWithSecond".
@@ -516,19 +516,27 @@ def _smoke(stuff):
 
 
 def _masked_by_green(stuff):
-    """The mask's other colors are for changing it bit by bit, which hardly shows."""
+    """The mask's other colors change it bit by bit. How that goes for the ones that move hardly shows."""
 
     def placed(slot, name, **more):
         pairs = [stuff.two(f"_Scroll{name}"), stuff.two(f"_Scale{name}", 1)]
         return stuff.texture(slot, *pairs, **more)
 
-    mask = placed("_MaskTex", "Mask", second=True, green=True, fades=True)
+    channels = "rgb" if stuff.on("_ModIntensity") else "g"
+    mask = placed("_MaskTex", "Mask", second=True, channels=channels, fades=True)
     return _or_white({"main": placed("_MainTex", "Main"), "color": _strong(stuff), "mask": mask})
 
 
 def _slash(stuff):
     sweep = stuff.texture("_AlphaTex", whole=True, fades=True)
     return _with({"main": stuff.texture("_MainTex"), "color": _strong(stuff)}, mask=sweep)
+
+
+def _tentacle(stuff):
+    """The game's program makes them wriggle and glow. Here they only have the colors for that."""
+    inner = times(stuff.vector("_InnerGlowColor")[:3], stuff.number("_InnerGlowIntensity", 1))
+    ramp = {"dark": stuff.vector("_EdgeColor")[:3], "middle": inner, "light": stuff.vector("_GradientMaxColor")[:3]}
+    return {"main": stuff.texture("_InnerGlowTex"), "ramp": ramp | {"at": [0.5]}, "color": stuff.vector("_Color")}
 
 
 def _own_blending(stuff):
@@ -754,6 +762,7 @@ SHADERS = {
     "Hero/Diffuse/Diffuse Render Late Split Mask": _bare,
     "Custom/FX/FX_SneakySmoke": _clear,
     "Custom/FX/FX_SneakySlash": _slash,
+    "Custom/TentacleFX": _tentacle,
     "Custom/FX/FX_AreaEffect_Render": _smoke,
     FILM: _hidden_picture,
     "Custom/FX/FX_LightningBoltFlipbook": _nothing,
