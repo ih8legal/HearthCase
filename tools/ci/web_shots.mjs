@@ -65,7 +65,12 @@ function fail(why) {
 async function openPage(context, name) {
   const page = await context.newPage();
   page.on("pageerror", (e) => { problems++; console.log(`ERROR on ${name}: ${e}`); });
-  page.on("console", (m) => { if (["error", "warning"].includes(m.type())) console.log(`${name} says: ${m.text()}`); });
+  page.on("console", (m) => {
+  const text = m.text();
+  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame")) {
+    console.log(`${name} says: ${text}`);
+  }
+});
   const start = Date.now();
   page.on("response", (r) => {
     const path = new URL(r.url()).pathname;
@@ -103,6 +108,27 @@ async function pressNamed(page, label) {
   return press(page, page.getByText(label));
 }
 
+/** A chip can sit off the screen after a later one was chosen. Drag the row until its words are in view. */
+async function pressExact(page, label) {
+  const target = page.getByText(label, { exact: true });
+  const view = page.viewportSize();
+  for (let i = 0; i < 8; i++) {
+    const box = await target.first().boundingBox().catch(() => null);
+    const seen = box && box.x >= 4 && box.x + box.width <= view.width - 4 && box.y >= 0 && box.y + box.height <= view.height;
+    if (seen) return press(page, target);
+    const y = box ? Math.min(Math.max(box.y + box.height / 2, 8), view.height - 8) : view.height * 0.62;
+    const towardStart = !box || box.x < view.width / 2;
+    const fromX = towardStart ? view.width * 0.25 : view.width * 0.75;
+    const toX = towardStart ? view.width * 0.8 : view.width * 0.2;
+    await page.mouse.move(fromX, y);
+    await page.mouse.down();
+    await page.mouse.move(toX, y, { steps: 14 });
+    await page.mouse.up();
+    await page.waitForTimeout(250);
+  }
+  return press(page, target);
+}
+
 /** Clears the search and opens one card. The phone's page throws if the field is selected and then typed over. */
 async function openNamedCard(page, label) {
   const search = page.getByRole("textbox");
@@ -124,15 +150,15 @@ async function waitForTag(page, tag, ms = 180_000) {
 }
 
 async function scrollToText(page, label) {
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 48; i++) {
     const found = page.getByText(label);
     if ((await found.count()) > 0) {
       await found.first().scrollIntoViewIfNeeded().catch(() => null);
       return true;
     }
-    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height / 2);
-    await page.mouse.wheel(0, 800);
-    await page.waitForTimeout(250);
+    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height * 0.72);
+    await page.mouse.wheel(0, 260);
+    await page.waitForTimeout(180);
   }
   return false;
 }
@@ -151,6 +177,7 @@ async function detailsShots(page, name) {
   print(`${name}-25-settings`, await page.screenshot({ type: "jpeg", quality: 60 }));
   await pressNamed(page, "Back");
   await page.waitForTimeout(400);
+  await press(page, page.getByRole("button", { name: "Clear search" }));
   if (!(await waitForTag(page, "whole card"))) fail(`No whole card was painted on ${name}`);
   await page.waitForTimeout(800);
   print(`${name}-26-whole-cards`, await page.screenshot({ type: "jpeg", quality: 60 }));
@@ -193,8 +220,9 @@ async function detailsShots(page, name) {
     } else {
       fail(`Signature art was not offered on ${name}`);
     }
-    if (await pressNamed(page, "Card")) {
-      if (await press(page, tagged(page, "picture"))) {
+    if (await pressExact(page, "Card")) {
+      if (!(await waitForTag(page, "whole card", 30_000))) fail(`The card was not shown again on ${name}`);
+      else if (await press(page, tagged(page, "picture"))) {
         await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
         if (!(await waitForTag(page, "whole card"))) fail(`The card was not painted in full screen on ${name}`);
         print(`${name}-37-card-full-screen`, await page.screenshot({ type: "jpeg", quality: 60 }));
@@ -256,8 +284,10 @@ async function darkWholeShots(page, name) {
   }
   if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
   await pressNamed(page, "Back");
+  await press(page, page.getByRole("button", { name: "Clear search" }));
   if (!(await waitForTag(page, "whole card"))) fail(`No whole card was painted in the dark on ${name}`);
   print(`${name}-39-dark-whole-cards`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await pressNamed(page, "Switch to list view");
   if (await openNamedCard(page, "Dark Deacon")) {
     if (!(await pressNamed(page, "Golden card"))) {
       fail(`Golden card was not offered in the dark on ${name}`);
