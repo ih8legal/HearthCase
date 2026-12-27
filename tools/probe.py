@@ -27,10 +27,15 @@ def main():
         for n, x in found.items(): wanted.setdefault(x, []).append(by[n])
     jobs = sorted(((x, sorted(c)[0]) for x, c in wanted.items()), key=lambda j: P.where.get(j[0]) or "")
     with multiprocessing.get_context("fork").Pool(4) as pool: found = pool.map(work, jobs, chunksize=4)
+    global FOUND; FOUND = found
     tl = collections.Counter(tuple(t) for *_, t in found); print("TIMELINES", tl)
     g = [(c, l, o) for c, l, o, _ in found if o]; print("GUESSED", len(g), "of", len(found)); kinds = collections.defaultdict(list)
     for c, l, o in g:
         if isinstance(o, str): print("BAD", c, o); continue
         for state, acts in o: kinds[str(sorted({a for b in acts for a, _ in b}))].append(c); print("G", c, l, state, str(acts)[:300])
     for k, v in sorted(kinds.items(), key=lambda x: -len(x[1])): print("KIND", len(v), k, v[:12])
-if __name__ == "__main__": main()
+def later():
+    import json, pathlib, taken_probe
+    old = json.loads(pathlib.Path("tools/lands.json").read_text()); print("LANDS", collections.Counter(round(l - old[c], 1) for c, l, *_ in FOUND if c in old and l is not None).most_common(40)); far = [c for c, l, *_ in FOUND if c in old and l is not None and abs(l - old[c]) > .3]; print("FAR", len(far), far)
+    taken_probe.main("WC_035 SW_078 AV_142t AV_223 AV_141t DED_522 BAR_333 SW_081 BAR_902 BAR_334 SW_323 BRM_029".split() + far[:40:10], frames=16, size=(180, 207), raw=False)
+if __name__ == "__main__": main(); later()
