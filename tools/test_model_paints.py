@@ -99,9 +99,14 @@ class Paints(unittest.TestCase):
         self.assertNotIn("sharp", paint(material(FILM, "_MainTex"), {}))
 
     def test_a_shadow_is_where_its_texture_is_bright(self):
-        own = material("Custom/ContactShadow", "_MainTex", floats={"_Alpha": 1.5}, colors={"_Color": [0, 0, 0, 1]})
+        own = material(
+            "Custom/ContactShadow",
+            "_MainTex",
+            floats={"_Alpha": 1.5, "_Intensity": 0.5},
+            colors={"_Color": [0, 0, 0, 1]},
+        )
         found = paint(own, {})
-        self.assertEqual((found["main"]["kind"], found["color"]), (1, [0, 0, 0, 1.5]))
+        self.assertEqual((found["main"]["kind"], found["color"]), (1, [0, 0, 0, 0.75]))
 
     def test_a_plain_color_needs_no_texture(self):
         colors = {"_Color": [0, 0.5, 0, 0]}
