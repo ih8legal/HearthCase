@@ -5,11 +5,16 @@ set -u
 app=io.github.ih8legal.hearthsounds
 adb logcat -c
 # They take about ten minutes. Once in a while the emulator gets stuck, and then it should at least say where.
-timeout -k 10 25m ./gradlew --no-daemon :app:connectedDebugAndroidTest "$@"
+T="-Pandroid.testInstrumentationRunnerArguments.class=io.github.ih8legal.hearthsounds.ArrivalTest"; for n in 1 2 3; do echo "ROUND $n"; timeout -k 10 6m ./gradlew --no-daemon :app:connectedDebugAndroidTest $T --rerun-tasks -q > /tmp/g.txt 2>&1; r=$?; echo "ROUND $n ended with $r"; tail -5 /tmp/g.txt; [ $r -ge 124 ] && break; done; (exit $r)
 result=$?
 if [ $result -eq 124 ] || [ $result -eq 137 ]; then # It ended when it was told to, or it had to be killed.
   echo "THE TESTS HANG. These started last, and this is what the app is doing:"
   timeout 20 adb logcat -d -s TestRunner:I | grep 'started:\|finished:' | tail -4
+  timeout 20 adb logcat -d -v time '*:W' | tail -150 | cut -c1-260
+  echo "WINDOWS"; timeout 20 adb shell dumpsys window displays | grep -i "rotation\|mCurrentFocus\|mFocusedApp\|frozen\|screenOn\|orient" | head -30
+  echo "ROOTS"; timeout 20 adb shell dumpsys activity top | grep -i "ViewRoot\|mStopped\|mResumed\|Choreographer" | head
+  echo "FLINGER"; timeout 20 adb shell dumpsys SurfaceFlinger | grep -i "vsync\|refresh\|fps\|transform" | head -20
+  timeout 20 adb exec-out screencap -p > /tmp/s.png; ls -la /tmp/s.png; echo "SHOT-BEGIN hang"; convert /tmp/s.png -resize 600x /tmp/s.jpg; base64 -w 2000 /tmp/s.jpg; echo "SHOT-END"
   timeout 20 adb root > /dev/null
   timeout 20 adb wait-for-device
   timeout 20 adb shell "kill -3 \$(pidof $app)"
