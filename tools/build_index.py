@@ -36,7 +36,7 @@ SETS_FILE = pathlib.Path(__file__).with_name("sets.json")
 
 # The number of the index's layout. It goes up when apps made for the old layout can't read the new one, or
 # when apps need something that older lists don't have.
-SCHEMA = 7
+SCHEMA = 8
 
 # The names of the files for whole cards and for the models on diamond cards. The others are named after sets.
 FRAMES, MODELS = "frames", "diamonds"

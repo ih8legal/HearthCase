@@ -46,9 +46,10 @@ PREFABS = {
     "WEAPON": {"normal": "30888a1fdca5c6c43abcc5d9dca55783", "golden": "c7736007f7a350942bbe40e466ac357c"},
     "HERO": {"normal": "a977c49edb5fb5d4c8dee4d2344d1395", "golden": "aca669662daf766449cd351fe4691f8f"},
     "LOCATION": {"normal": "bc312fcf691884a40967dae38d4d8b79", "golden": "7de3ab2e9ed39f84fae0b6376494577b"},
-    # What heroes and minions look like on the board
+    # What heroes, minions and locations look like on the board
     "SKIN": {"normal": "ed2af57fa6b571741ab047c2c3e0e663"},
     "TOKEN": {"normal": "23b7de16184fa8042bf6b734e7ca4d60"},
+    "SITE": {"normal": "f4ee385d6c5c2a54cb83c817676b3e96"},
 }
 COLOR_SWITCHER = "b30c8322821f1524d9e08a59e78e2c85"
 # What is seen when a minion comes into play, and when an expensive one does.
@@ -103,7 +104,7 @@ RIBBONS = {
 }
 MARK = "Set1_Icon"
 # The class's icon on a hero skin, and the shade behind it. Blizzard's own pictures of these don't have them.
-LEFT_OUT = {"HeroClassFramePatch"}
+LEFT_OUT = {"HeroClassFramePatch", "Door_Glow_Quad"}  # The second one is how a location shines when it can be used.
 QUAD = ("unity default resources", 10210)  # A flat square that comes with Unity. It isn't in the game's files.
 
 

@@ -5,7 +5,7 @@ import io.github.ih8legal.hearthsounds.data.Names
 
 /** What is on a card, in the words of the [FrameList]. */
 class CardFace(
-    /** Which frame it has: its type, or [PORTRAIT], or [TOKEN]. */
+    /** Which frame it has: its type, or [PORTRAIT], [TOKEN] or [SITE]. */
     val kind: String,
     val has: Set<String>,
     /** One class, or two from left to right. */
@@ -25,6 +25,9 @@ class CardFace(
         /** The same for minions. */
         const val TOKEN = "TOKEN"
 
+        /** The same for locations. */
+        const val SITE = "SITE"
+
         /** What a card has that shows a scene with a figure instead of its art. */
         const val MODEL = "model"
     }
@@ -36,7 +39,7 @@ val Card.isSkin: Boolean get() = set == "HERO_SKINS"
 /** Whether someone who plays this card becomes another hero. */
 val Card.becomesHero: Boolean get() = type == "HERO" && !isSkin
 
-/** @param onBoard what it looks like once it was played. Only minions and heroes look different then. */
+/** @param onBoard what it looks like once it was played. Only what has a [boardLook] looks different then. */
 fun Card.face(
     look: CardLook,
     onBoard: Boolean = false,
@@ -66,8 +69,8 @@ fun Card.face(
     return CardFace(
         kind =
             when {
-                isSkin || (onBoard && type == "HERO") -> CardFace.PORTRAIT
-                onBoard && type == "MINION" -> CardFace.TOKEN
+                isSkin -> CardFace.PORTRAIT
+                onBoard -> boardLook?.kind ?: type
                 else -> type
             },
         has = has,

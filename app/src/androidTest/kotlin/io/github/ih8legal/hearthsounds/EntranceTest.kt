@@ -90,6 +90,13 @@ class EntranceTest : ScreenTest(details = true, slams = true, entrances = true) 
     }
 
     @Test
+    fun aHeroWithoutACardGreets() {
+        openCard("Magni Bronzebeard")
+        compose.waitUntil("he says hello", WAIT_MS) { heard.isNotEmpty() }
+        assertTrue(heard.first(), "Greetings" in heard.first() && "VO_HERO_11_Greetings_01" in heard.first())
+    }
+
+    @Test
     fun everyLandingHasAThud() {
         button("change set") // Now the sounds are being loaded.
         val index = runBlocking { app.repository.load().getOrThrow() }
