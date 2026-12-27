@@ -46,7 +46,7 @@ class Entrance(
             generateSequence(0.0) { it + STEP }
                 .takeWhile { it < length }
                 .lastOrNull { !card.isThere(it) || card.place(it).let { place -> hypot(place[3], place[11]) } > ASIDE }
-                ?: 0.0
+                ?.let { it + STEP } ?: 0.0
 
     val usedTextures: Set<Int> get() = things.flatMapTo(mutableSetOf()) { thing -> thing.paint.textures.filter { it >= 0 } }
 

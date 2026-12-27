@@ -15,7 +15,7 @@ On December 26, 2026 the owner changed how it starts, after a video of Ragnaros:
 - The card glows for as long as the entrance loads, up to 8 seconds. If that isn't enough, it stops glowing and just stays. The next time everything is there already.
 - A tap skips the rest. If the phone is busy for a moment, the entrance waits for it and leaves nothing out.
 - A card that replaces the hero does the same with its own animation. The hero that its class usually starts with lies there, until the new one has taken its place.
-- All other minions and locations turn into their tokens while they rise from the library. They slam down like that, with dust, thud and cracks for what they cost, stay for a second or until a tap, and turn back into the card. A hero card whose animation can't be loaded lands like that as well.
+- All other minions and locations turn into their tokens while they rise from the library. They slam down like that, with dust, thud and cracks for what they cost, stay for a second or until a tap, and turn back into the card. A hero card without an animation would land like that as well. If one can't be loaded, the card just stays, like a minion's.
 - While a token and its card turn into each other, both have their art in the same place and at the same size. `BoardLook` has the numbers for that, which come from the meshes of the frames: where the whole square of the art would be.
 - It is under the same switch as the slam. Without the phone's animations the card is just there.
 

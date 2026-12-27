@@ -61,7 +61,7 @@ class CameraTest {
     @Test
     fun `a hero is there until the new one is in its place for good`() {
         assertEquals(0.0, entrance(listOf(0, 0, 9, 0)).replaces, 0.0)
-        assertEquals(2.0, entrance(listOf(0, 0, 0, 0), seen = """, "when": [[0.5, 1], [2, 9]]""").replaces, 0.05)
+        assertEquals(2.0, entrance(listOf(0, 0, 0, 0), seen = """, "when": [[0.5, 1], [2, 9]]""").replaces, 1e-6)
         assertEquals(1.65, entrance(listOf(0, 0, 0, 4), listOf(2, 0, 0, 0)).replaces, 0.05)
     }
 

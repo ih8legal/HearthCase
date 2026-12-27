@@ -488,8 +488,9 @@ class Build(unittest.TestCase):
         expected = {"files": [{"key": "aa11", "start": 10}], "cards": {"A": cards["A"]}}
         self.assertEqual(json.loads(text), frames | expected)
         frames["frames"] |= dict.fromkeys(["HERO", "LOCATION", "SPELL", "WEAPON"], {"normal": {}, "golden": {}})
+        frames["frames"] |= {"SKIN": {"normal": {}}, "TOKEN": {"normal": {}}}
         index["cards"][1]["type"] = "SOMETHING_NEW"
-        problems = ["no golden frame for a minion", "no diamond frame for a minion"]
+        problems = ["no golden frame for a minion", "no diamond frame for a minion", "no frame for a site"]
         self.assertEqual(b.check_frames(index, frames), [*problems, "only 1 cards with the icon of their set"])
 
     def test_the_file_for_models(self):

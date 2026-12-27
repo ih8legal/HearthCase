@@ -658,6 +658,7 @@ def fetch(url):
 
 
 TYPES = ["HERO", "LOCATION", "MINION", "SPELL", "WEAPON"]
+ON_BOARD = ["SITE", "SKIN", "TOKEN"]
 
 
 def check_frames(index, frames):
@@ -669,6 +670,9 @@ def check_frames(index, frames):
         for kind in TYPES
         for version in ("normal", "golden", *([DIAMOND] if kind == "MINION" else []))
         if version not in frames["frames"].get(kind, {})
+    ]
+    problems += [
+        f"no frame for a {kind.lower()}" for kind in ON_BOARD if "normal" not in frames["frames"].get(kind, {})
     ]
     marked = sum(1 for c in cards if "mark" in frames["cards"].get(c["id"], {}))
     if marked < len(cards) * 0.7:
