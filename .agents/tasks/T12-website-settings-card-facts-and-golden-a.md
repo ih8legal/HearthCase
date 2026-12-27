@@ -15,7 +15,7 @@ The website may not offer anything yet that comes with a later task: whole cards
 
 ## Before you start
 
-T11 has to be merged. Then merge `origin/main` into this branch once, as the first commit. If something from the list above still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-25-details-and-golden-art-design.md`.
+T11 has to be merged. Then merge `origin/main` into this branch once, as the first commit. If what this task needs still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-25-details-and-golden-art-design.md`.
 
 ## Steps
 
