@@ -364,6 +364,8 @@ class Cast:
             _, clips, _ = self.sound(key, given, variables)
             known = [self.lengths[clip] for clip in clips if clip in self.lengths]
             return (max(known) if known else UNKNOWN), bool(known)
+        if name == "TimelinePlay" and not given.get("finishOnTimelineStopped"):
+            return 0, True
         if "Playthrough" in name or name in ("PlayAnimation", "TimelinePlay"):
             return UNKNOWN, False
         return 0, True
