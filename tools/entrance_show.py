@@ -14,6 +14,7 @@ right, up from the board, and away from us.
 """
 
 import collections
+import copy
 import itertools
 import math
 import struct
@@ -166,19 +167,25 @@ class OldAnimation:
                 self._materials[path][name, part] = found
             else:
                 self._numbers[path, one["classID"], crc(name)][0] = found
-        self.begins, self.ends = 0, max(ends)
+        self.begins, self.ends, self._speed = 0, max(ends), 1
         self.repeats = tree.get("m_WrapMode") == 2
+
+    def faster(self, speed):
+        """The same animation, but so many times as fast."""
+        out = copy.copy(self)
+        out.ends, out._speed = self.ends / speed, self._speed * speed
+        return out
 
     def moved(self):
         return list(self._numbers)
 
     def at(self, path, kind, what, time):
         found = self._numbers.get((path, kind, what))
-        return found and [curve_at(found[part], time) for part in sorted(found)]
+        return found and [curve_at(found[part], time * self._speed) for part in sorted(found)]
 
     def material(self, path, names, time):
         known = {name: parts for name, parts in names.values()}
-        out = {}
+        out, time = {}, time * self._speed
         for (name, part), found in self._materials.get(path, {}).items():
             if known.get(name) and part >= 0:
                 out.setdefault(name, {})[part] = curve_at(found, time)
@@ -205,6 +212,7 @@ class Stage(Cast):
         super().__init__(things, beside)
         self.show, self.known, self.values, self.changes = show, {}, collections.defaultdict(list), []
         self.finished, self.voice = None, 0
+        self.speeds = {}  # {(thing, name of one of its older animations): how fast it is}
         self.unknown = collections.Counter()
 
     # What a machine knows
@@ -213,7 +221,7 @@ class Stage(Cast):
         """The number of the thing that an action is for, or ACTOR or ORIGIN."""
         if isinstance(given, dict):
             name = given.get("variable")
-            if name in self.known:
+            if name and name in self.known:
                 return self.known[name]
             given = self.machine["variables"].get(name)
         if isinstance(given, tuple):
@@ -276,7 +284,9 @@ class Stage(Cast):
         if name.startswith("Animator"):
             state = given.get("m_StateName") or given.get("stateName")
             return self.show.state(thing, state) if isinstance(thing, int) else None
-        return self.show.old_animation(thing, self.now(given.get("m_AnimName") or given.get("animName"), 0, ""))
+        name = self.now(given.get("m_AnimName") or given.get("animName"), 0, "")
+        found, speed = self.show.old_animation(thing, name), self.speeds.get((thing, name), 1)
+        return found.faster(speed) if found and speed > 0 and speed != 1 else found
 
     def hear(self, key, name, given, variables, now):
         super().hear(key, name, given, variables, now)
@@ -294,40 +304,39 @@ class Stage(Cast):
 
     # Who is who
 
+    def _knows(self, field, thing):
+        """Lets a variable stand for a thing. Actions often have one without a name, and that is nothing."""
+        if isinstance(field, dict) and field.get("variable"):
+            self.known[field["variable"]] = thing
+
     def do_SpellInitActorVariables(self, given, now):
         for field in ("m_actorObject", "m_rootObject", "m_rootObjectMesh"):
-            if isinstance(given.get(field), dict):
-                self.known[given[field].get("variable")] = ACTOR
+            self._knows(given.get(field), ACTOR)
 
     def do_SpellGetActorAction(self, given, now):
-        if isinstance(given.get("m_GameObject"), dict):
-            self.known[given["m_GameObject"].get("variable")] = ACTOR
+        self._knows(given.get("m_GameObject"), ACTOR)
 
     def do_GetParent(self, given, now):
         if isinstance(given.get("storeResult"), dict):
             thing = self.thing(given.get("gameObject"))
-            above = self.show.nodes[thing].above if isinstance(thing, int) else ORIGIN
-            self.known[given["storeResult"]["variable"]] = above
+            self._knows(given["storeResult"], self.show.nodes[thing].above if isinstance(thing, int) else ORIGIN)
 
     def do_GetPosition(self, given, now):
-        if isinstance(given.get("vector"), dict) and "variable" in given["vector"]:
-            thing = self.thing(given.get("gameObject"))
-            if thing is not None:
-                found = self.show.matrix(thing, now)
-                place = {"x": found[3] + CENTER[0], "y": found[7] + CENTER[1], "z": found[11] + CENTER[2]}
-                self.values[given["vector"]["variable"]].append((now, lambda _: place))
+        thing = self.thing(given.get("gameObject"))
+        if thing is not None:
+            found = self.show.matrix(thing, now)
+            place = {"x": found[3] + CENTER[0], "y": found[7] + CENTER[1], "z": found[11] + CENTER[2]}
+            self._set(given.get("vector"), now, lambda _: place)
 
     def do_SpellGetLocationAction(self, given, now):
-        if isinstance(given.get("m_StorePosition"), dict):
-            middle = dict(zip("xyz", CENTER))
-            self.values[given["m_StorePosition"].get("variable")].append((now, lambda _: middle))
+        middle = dict(zip("xyz", CENTER))
+        self._set(given.get("m_StorePosition"), now, lambda _: middle)
 
     # The minion
 
     def do_InitializeCustomSpawn(self, given, now):
         for field, what in (("actorOutput", ACTOR), ("actorParentOutput", ORIGIN)):
-            if isinstance(given.get(field), dict):
-                self.known[given[field].get("variable")] = what
+            self._knows(given.get(field), what)
         above = self.thing(given.get("tokenRoot"))
         if above is not None:
             self.show.hang(
@@ -498,6 +507,10 @@ class Stage(Cast):
         thing, clip = self.thing(given.get("gameObject")), given.get("animationClip")
         if thing is not None and isinstance(clip, tuple):
             self.show.add_animation(thing, self.now(given.get("animationName"), now, ""), clip)
+
+    def do_SetAnimationSpeed(self, given, now):
+        thing, name = self.thing(given.get("gameObject")), self.now(given.get("animName"), now, "")
+        self.speeds[thing, name] = self.now(given.get("speed"), now, 1)
 
     # Numbers that change
 
