@@ -65,6 +65,7 @@ import io.github.ih8legal.hearthsounds.landing.Dust
 import io.github.ih8legal.hearthsounds.landing.Flight
 import io.github.ih8legal.hearthsounds.landing.Landing
 import io.github.ih8legal.hearthsounds.landing.Puff
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -86,9 +87,9 @@ private const val SHADE = 0.45f
 private const val CRACKS = 6.6f
 
 /**
- * A card that was just picked in the library. Like in the game, minions rise and then come down hard on their page, or
- * come into play in their own way. A card that makes someone another hero turns into that one on the way, and comes back
- * once the hero is gone. Other cards only go there.
+ * A card that was just picked in the library. Like in the game, minions rise and then come down hard on their page. A card
+ * that makes someone another hero turns into that one on the way, and comes back once the hero is gone. Other cards only
+ * go there. The best minions do none of that: their page opens on the board, where they come into play in their own way.
  *
  * @property from its place in the library, on the whole screen, or null if it should just be there
  * @param waits if its sound has to be loaded before it can land
@@ -101,10 +102,22 @@ class Arrival(
 ) {
     val becomesHero = from != null && card.becomesHero
 
+    /** Its own way to come into play, if it has one. This is gone when it is over, or if it couldn't be loaded in time. */
+    var own by mutableStateOf(
+        if (from != null && !becomesHero && card.scene != null && Landing.of(card.type, card.cost) != null) OwnEntrance() else null,
+    )
+
+    /** Whether the card is on its page from the start, and burns away there when its own entrance starts. */
+    private val burns = own != null
+
+    /** How much of it has burnt, from 0 to 1, and how much it glows before that. */
+    var burnt by mutableFloatStateOf(0f)
+    var heat by mutableFloatStateOf(0f)
+
     /** How it lands, if it does. */
     val landing =
         when {
-            from == null -> null
+            from == null || burns -> null
             becomesHero -> Landing.HEAVY
             else -> Landing.of(card.type, card.cost)
         }
@@ -112,26 +125,32 @@ class Arrival(
     /** How much of the hero is still there, from 1 to 0. */
     var hero by mutableFloatStateOf(if (becomesHero) 1f else 0f)
 
-    /** Its own way to come into play, if it has one. This is gone when it is over, or if it couldn't be loaded in time. */
-    var own by mutableStateOf(if (landing != null && card.scene != null) OwnEntrance() else null)
-
     /** Whether its sound can be played now, if there is any. */
     var hasSound by mutableStateOf(!waits)
 
-    /** Whether somebody doesn't want to wait. Then the card just lands, even if it could come into play in its own way. */
+    /** Whether somebody doesn't want to wait. Then the card is just there, even if it could come into play in its own way. */
     var isHurried by mutableStateOf(false)
 
-    /** Whether it may come down. Before that it hangs above its place, but not for long. */
+    /** Whether it may come down, or burn. Before that it hangs above its place, or glows there, but not for long. */
     val mayLand: Boolean get() = isHurried || (hasSound && own?.isReady != false)
 
     /** Where the card is on its page. It isn't known before that is there. */
     var to by mutableStateOf<Rect?>(null)
 
-    /** Whether it has come down. If it has its own way to come into play, that starts now. */
+    /** Whether it has come down, or its own way to come into play starts now. */
     var hasLanded by mutableStateOf(from == null)
 
     /** How much of the card is on its page, from 0 to 1. Before that there is what it looks like in play. */
-    val shown: Float get() = if (!hasLanded) 0f else own?.change ?: (1 - hero)
+    val shown: Float
+        get() =
+            when {
+                hasLanded -> own?.change ?: (1 - hero)
+                burns -> 1f
+                else -> 0f
+            }
+
+    /** Whether it is on its page and about to come into play in its own way. */
+    val isBurning: Boolean get() = burns && !hasLanded
 
     /** Whether nothing covers the card any longer, and nothing moves it. */
     val isOver: Boolean get() = hasLanded && own == null && hero == 0f
@@ -143,7 +162,7 @@ class Arrival(
     }
 
     /** Whether it can be seen between the library and its page. */
-    val isFlying: Boolean get() = !hasLanded && to != null
+    val isFlying: Boolean get() = !burns && !hasLanded && to != null
 
     /** Whether its place in the library is empty. When it has landed, the library can show it again. */
     val hasLeft: Boolean get() = hasTakenOff && !hasLanded
@@ -184,7 +203,6 @@ fun FlyingCard(
     val from = arrival.from ?: return
     val to = arrival.to ?: return
     var now by remember(arrival) { mutableStateOf(Flight.START) }
-    var gone by remember(arrival) { mutableFloatStateOf(0f) }
     var turned by remember(arrival) { mutableFloatStateOf(0f) }
     LaunchedEffect(arrival) {
         withFrameNanos {} // Now it is on the screen, right above the one in the library.
@@ -194,14 +212,9 @@ fun FlyingCard(
         } else {
             pass(Flight.RISES) { now = Flight.rise(it) }
             val hung = hang(arrival) { now = Flight.hang(it) }
-            if (arrival.own?.isReady == true && !arrival.isHurried) {
-                pass(GOES) { gone = it / GOES }
-            } else {
-                arrival.own = null
-                // It hangs there until it has turned around, and the other side shows the hero.
-                if (arrival.becomesHero) pass(TURNS) { turned = AROUND * it / TURNS }
-                pass(Flight.FALLS) { now = Flight.fall(it, hung) }
-            }
+            // It hangs there until it has turned around, and the other side shows the hero.
+            if (arrival.becomesHero) pass(TURNS) { turned = AROUND * it / TURNS }
+            pass(Flight.FALLS) { now = Flight.fall(it, hung) }
         }
         arrival.hasLanded = true
     }
@@ -213,9 +226,8 @@ fun FlyingCard(
         val middle = lerp(from.center, to.center, now.way) + aside * (now.height * unit)
         translationX = middle.x - to.center.x
         translationY = middle.y - to.center.y
-        scaleX = lerp(from.width / to.width, 1f, now.way) * lerp(1f, OwnEntrance.SMALL, gone)
+        scaleX = lerp(from.width / to.width, 1f, now.way)
         scaleY = scaleX
-        alpha = 1 - gone * gone
     }
     Box(
         Modifier
@@ -289,7 +301,7 @@ private suspend fun hang(
 ): Float {
     val start = withFrameNanos { it }
     var hung = 0f
-    while (!arrival.mayLand && hung < (if (arrival.own == null) Flight.HANGS else OwnEntrance.patience)) {
+    while (!arrival.mayLand && hung < Flight.HANGS) {
         withFrameNanos { hung = (it - start) / 1e9f }
         onTime(hung)
     }
@@ -306,10 +318,7 @@ private val shadow: ImageBitmap by lazy {
     picture.asImageBitmap()
 }
 
-/** So many seconds pass until a card is gone that comes into play in its own way. */
-private const val GOES = 0.2f
-
-/** The same for one that shows its other side, and half of the way around, in degrees. */
+/** How many seconds it takes to show the other side of a card, and half of the way around, in degrees. */
 private const val TURNS = 0.35f
 private const val AROUND = 180f
 
@@ -323,19 +332,19 @@ private const val LATE_MS = 150L
 private const val GLOWS = 2.5f
 
 /**
- * Waits until the card has landed, and then makes its page shake and stirs up the dust. Without a landing nothing happens,
- * and if it comes into play in its own way, that does all this.
+ * Waits until the card has landed, and then makes its page shake and stirs up the dust. If it comes into play in its own way,
+ * this lets it burn away instead when that can start. For other cards nothing happens.
  */
 suspend fun Arrival.land(
     app: App,
     index: CardIndex,
 ) = coroutineScope {
+    if (isBurning) burnAway()
     if (landing == null) return@coroutineScope
     // Usually the library has loaded these before.
     launch { clouds = runCatching { app.landings.dust(index).asImageBitmap() }.getOrNull() }
     launch { if (landing == Landing.HEAVY) cracks = runCatching { app.landings.cracks(index).asImageBitmap() }.getOrNull() }
     snapshotFlow { hasLanded }.first { it }
-    if (own != null) return@coroutineScope
     if (becomesHero) {
         launch {
             isHurried = false // That was about the waiting before.
@@ -358,6 +367,33 @@ suspend fun Arrival.land(
     }
 }
 
+/** Like in the game, the card glows until its entrance can start, and burns away then. */
+private suspend fun Arrival.burnAway() =
+    coroutineScope {
+        val glowing = launch { pass(HEATS) { heat = it / HEATS } }
+        withTimeoutOrNull((OwnEntrance.patience * 1000).toLong()) { snapshotFlow { mayLand }.first { it } }
+        glowing.cancelAndJoin()
+        if (own?.isReady == true && !isHurried) {
+            val before = heat
+            pass(BURNS) {
+                burnt = it / BURNS
+                heat = lerp(before, 1f, (burnt * 3).coerceAtMost(1f)) * (1 - burnt)
+            }
+        } else {
+            own = null
+            val before = heat
+            pass(COOLS) { heat = before * (1 - it / COOLS) }
+        }
+        hasLanded = true
+        burnt = 0f
+        heat = 0f
+    }
+
+/** So many seconds pass until such a card glows, until it doesn't any more, and until nothing is left of it. */
+private const val HEATS = 0.35f
+private const val COOLS = 0.2f
+private const val BURNS = 0.5f
+
 /** Whether something is there by now, or almost. Dust that comes later than that would look odd. */
 private suspend fun isInTime(what: () -> Any?): Boolean = withTimeoutOrNull(LATE_MS) { snapshotFlow(what).first { it != null } } != null
 
@@ -369,7 +405,7 @@ suspend fun App.prepareLandings(index: CardIndex) {
 }
 
 /**
- * Gives the card its place on the board, with a shadow. If it is just arriving, that is empty until it has landed.
+ * Gives the card its place on the board, with a shadow. If it is just flying there, that is empty until it has landed.
  *
  * @param isPortrait if this is a hero without a card around it, which has another shape
  */
@@ -396,7 +432,8 @@ fun Modifier.landingPlace(
             scaleX = lerp(if (arrival.becomesHero) ALMOST else OwnEntrance.SMALL, 1f, settled(shown))
             scaleY = scaleX
             transformOrigin = with(CardBox.CARD) { TransformOrigin(-left / width, 1 + bottom / height) }
-        }.then(lying)
+        }.then(if (arrival.isBurning) Modifier.burning(arrival) else Modifier)
+        .then(lying)
 }
 
 private const val ALMOST = 0.85f

@@ -81,6 +81,17 @@ class OwnEntranceTest : OutsideTest() {
     }
 
     @Test
+    fun aMinionBurstsThroughTheBoard() {
+        OwnEntrance.patience = 90f
+        open(slams = true) {
+            // The hole is a hidden picture, and another one says what shape it has.
+            val pictures = film("Ragnaros the Firelord", "56-hidden-pictures")
+            assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
+            assertThatItIsOver()
+        }
+    }
+
+    @Test
     fun aCardTurnsIntoItsHeroFirst() {
         open(slams = true) {
             val pictures = film("Lord Jaraxxus", "55-hero")

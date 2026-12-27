@@ -89,8 +89,9 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T05 | Read which sound belongs to which card from the game too, so nothing depends on Firestone. Merged as #4 | T02 |
 | T06 | Give each class its own page, add Blizzard's sort orders, and show the unofficial notice. Merged as #5 | |
 | T07 | Let people choose between art only and all the details, with golden and signature art. Merged as #6 | |
-| T08 | Show whole cards, normal and golden, in the library and on a card's page, and turn the About page into settings. In #7 | T07 |
-| T09 | Show diamond cards with their moving scenes. Not the particles, and not the twelve heroes that have one. In #8 | T08 |
-| T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. In #9 | T09 |
-| T12 | Let legendary minions come into play in their own way, and hero cards show their hero first. In #11 | T10 |
+| T08 | Show whole cards, normal and golden, in the library and on a card's page, and turn the About page into settings. Merged as #7 | T07 |
+| T09 | Show diamond cards with their moving scenes. Not the particles, and not the twelve heroes that have one. Merged as #8 | T08 |
+| T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. Merged as #9 | T09 |
+| T15 | Let legendary minions come into play in their own way, and hero cards show their hero first. Merged as #11 | T10 |
+| T16 | Open the page of a legendary minion on the board instead of flying its card there, and play the 14 entrances that were left out | T15 |
 | T03 | Release build and signing | T01, the owner's signing secrets |
