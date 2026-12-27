@@ -38,7 +38,7 @@ class Entrance(
     val things: List<EntranceThing>,
 ) : ModelParts {
     /** From then on there isn't much to see any longer, even if something is still burning out. */
-    val isOver: Float get() = min(lands + STAYS, length - ENDS).coerceAtLeast(lands)
+    val isOver: Float get() = min(lands + STAYS, length - ENDS).coerceAtLeast(lands + LEAST)
 
     /** When a new hero is where the one before was, for good. Until then that one is still there. */
     val replaces: Double
@@ -53,8 +53,9 @@ class Entrance(
     val usedMeshes: Set<Int> get() = things.mapNotNullTo(mutableSetOf()) { thing -> thing.mesh?.takeIf { it >= 0 } }
 }
 
-/** For so many seconds after it has landed, the minion stays, and so many are left then. */
+/** For so many seconds after it has landed, the minion stays, and so many are left then. It always stays for a moment. */
 private const val STAYS = 2f
+private const val LEAST = 0.8f
 private const val ENDS = 0.4f
 
 /** How far from its place a hero isn't there yet, and after how many seconds to look again. */

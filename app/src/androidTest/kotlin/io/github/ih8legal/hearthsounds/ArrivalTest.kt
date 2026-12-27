@@ -105,6 +105,9 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
     }
 
     @Test
+    fun aLocationHasAnotherFrameOnTheBoard() = film("Forge of Origination", "57-location")
+
+    @Test
     fun aSpellOnlyGoesToItsPage() = film("Fireball", "50-spell", lands = GLIDED)
 
     private fun change(what: () -> Unit) =
