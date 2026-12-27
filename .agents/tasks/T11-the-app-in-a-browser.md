@@ -81,29 +81,28 @@ Commit and push after each one. The Android app has to build after every step.
 
 ## Handoff
 
-**Done:** steps 1–4. CI generates the schema-6 card index and art list; shared data/resources are in place. The platform interfaces and browser adapters are pushed: card/drawing lists, relay-backed art and game files, Cache Storage, session/persistent settings, Ogg decoding, Web Audio playback, and browser sharing/download. The Ogg decoder writer fix is in `2371758`.
+Written by the manager on December 27, 2026, for whoever goes on with this.
 
-**Step 5–7 implementation:** shared library, class tabs, set/filter/sort sheets, card tiles and notice; browser card pages with art/facts/sounds and sharing; browser art loading and a session-backed library model; hash routes/title/back-forward; full screenshot matrix for library, no-results, card page and playing sound in phone/desktop and light/dark. Android whole-card rendering remains app-only. The compile fixes for browser notice propagation and composable class labels are pushed in `aec1a93`.
+**Done:** steps 1 to 7 are there and work: one set of screens in `shared`, the browser's halves of the interfaces in `shared/src/wasmJsMain`, addresses, titles and the back button, and the screenshots. Before the last merge, all jobs in CI were green (run 52042602251). `main` is in this branch up to #12, so this pull request goes into `main` directly.
 
-**Build status:** base revision `76f2864` passed Android build, browser build/smoke and on-device tests. The latest run for `aec1a93` failed only because the newly split Android `WholeCardTile` imported `WholeCardImage` from the old `cards` package; it actually remains in the Android `ui` package. The pure `WholeCard` key/model is now moved into `shared` as required by step 2, and the incorrect import is removed in the next commit.
+**Next step:** the first point of this list. Commit and push after each one.
 
-**Next step:** push the WholeCard model move/import correction, rerun CI, then fix all browser runtime/screenshot and Android screenshot differences. Mark this task `review` only when every "Done when" item is satisfied.
-
-**Tried and failed:** local `git clone` cannot resolve `github.com`; GitHub's connection and Actions are being used to update and test the branch.
-
-**From the manager, December 26, 23:25 UTC:** your last push (a185fa3) didn't compile for the browser, and there was no commit after it, so I fixed what CI found: `toSortedMap` isn't in Kotlin's common library, `AnnotatedString.fromHtml` only exists on Android (`withStyles` in `CardTiles.kt` does the same for the two tags that card texts have), and `toComposeImageBitmap` comes from `androidx.compose.ui.graphics`. Fetch before you go on. It compiles now, and the library looks like the app, on a phone and on a computer, in light and in dark. Compose turns a `testTag` into an `id`, and `fill` doesn't reach the canvas. So `web_shots.mjs` looks for ids, clicks where things are and types. When it misses something, it prints what screen readers get. The device tests crashed, because `RowState`, `Way` and `Place` existed in both modules with the same full name, and only one of each gets into the app. So the app and the website use the same `SoundRow` and `ShareSheet` from `shared` now, and the app's copies are gone. Keep it like that: one set of screens. The website cuts the empty bars off the art like the app. All of the app's device tests are green with that (1087eb9), and on the website a search, a card's page and its art work. In the phone's size, Compose stops with an exception when somebody selects all of the search with a keyboard and types over it, so the test uses the X instead. No sound was ever loaded there, because the relay answers with 200 and the page waited for 206. And that stopped the whole page, because the loads ran in a scope of Compose. Both are fixed, and the "web" job is green (6ca52be): the library, a search, a card's page and a sound that plays, on a phone and on a computer, in light and in dark.
-
-What is left, in this order:
-
-1. The facts on a card's page say "MINION" and "FREE", with labels written in the code. Use the app's `Facts` (`CardScreen.kt`) for both, with its texts and `Names`.
+1. The facts on a card's page on the website say "MINION" and "FREE", with labels written in the code (`CardPage.kt`). Use the app's `Facts` (`ui/CardScreen.kt` in `app`) for both, with its texts and `Names`. So `Facts` moves to `shared`.
 2. Reading the card list keeps the page busy for 1.1 seconds when it opens. Everything after that takes 0.2 seconds at most. Try if something can be shown before that.
-3. Go through "Done when" and compare the website with the app: filters, sort orders, the list view, sharing and saving a sound, and a sound that can't be loaded.
+3. Go through "Done when" and compare the website with the app: filters, sort orders, the list view, sharing and saving a sound, a sound that can't be loaded, and everything with only the keyboard.
 
-#7, #8, #9 and #11 are in `main` now, and `main` is merged into this branch (December 27, 02:30 UTC), so this pull request goes into `main` directly. New for the app are the legendary minions' own entrances. Their `entrances/` package paints with Android's OpenGL, like `models/`, so nothing of it has to work in the browser in this task.
+**Good to know:**
+
+- What the app and the website both show exists once, in `shared`. When `RowState`, `Way` and `Place` existed in both modules with the same full name, only one of each got into the app, and it crashed.
+- Android has things that the browser doesn't: `toSortedMap` isn't in Kotlin's common library, and `AnnotatedString.fromHtml` only exists on Android (`withStyles` in `CardTiles.kt` does the same for the two tags that card texts have).
+- Compose turns a `testTag` into an `id`, and `fill` doesn't reach the canvas. So `web_shots.mjs` looks for ids, clicks where things are, and types. When it misses something, it prints what screen readers get.
+- In the phone's size, Compose stops with an exception when somebody selects all of the search with a keyboard and types over it. The test uses the X instead.
+- The relay answers with 200 where Blizzard's server says 206.
+- Loads must not run in a scope of Compose, or one that fails stops the whole page.
+- New in the app are the legendary minions' own entrances (`entrances/`, `ui/OwnEntrance.kt`, `ui/Burning.kt`). They paint with Android's OpenGL, like `models/`, so nothing of them has to work in the browser in this task.
+- CI prints the screenshots into the log of the job "web", as base64 JPEGs between SHOT-BEGIN and SHOT-END lines.
 
 **Lesson for others:** none
-
-The branch also contains Claude's latest app changes. Keep future edits based on the branch head, not earlier copies. Do not merge or rebase; the manager handles that.
 
 ## Log
 

@@ -80,6 +80,7 @@ Newest first, with the reason, so nobody reopens them by accident.
 | Claude | yes | Manager |
 | Antigravity | yes | Free plan. Runs in Google's cloud, started by the owner at antigravity.google.com with the task's branch. How much it can do is counted per week. On December 26, 2026, that was enough for two steps of T11. |
 | Codex | yes | Comments on pull requests can't start it at the moment, so the owner does, with the task's branch. It only has internet and can only build in an environment of Codex Cloud where that is switched on. |
+| Grok | not yet | Grok Build has agents in the cloud. The owner starts them, with the task's branch. |
 
 ## Tasks
 
