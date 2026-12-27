@@ -48,7 +48,7 @@ class PartStore(
 }
 
 /** Writes a file so that nobody finds half of one. If the phone can't keep it, it is only downloaded again next time. */
-internal fun File.keep(bytes: ByteArray) {
+fun File.keep(bytes: ByteArray) {
     val folder = checkNotNull(parentFile)
     folder.mkdirs()
     try {
@@ -64,5 +64,5 @@ internal fun File.keep(bytes: ByteArray) {
     }
 }
 
-internal fun sha1(bytes: ByteArray): String =
+fun sha1(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-1").digest(bytes).joinToString("") { "%02x".format(it) }
