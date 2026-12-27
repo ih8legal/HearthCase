@@ -31,13 +31,15 @@ class Entrance(
     val shake: Numbers? = null,
     /** What everything around the minion is multiplied with: red, green and blue. */
     val shade: Numbers? = null,
-    /** What to paint, the first things first. */
+    /** What to take pictures of before anything is painted. Things have them as textures: the first one is number -1. */
+    val films: List<HiddenPicture> = emptyList(),
+    /** What to paint, the first things first. Those that are on hidden pictures come before all others. */
     val things: List<EntranceThing>,
 ) : ModelParts {
     /** From then on there isn't much to see any longer, even if something is still burning out. */
     val isOver: Float get() = min(lands + STAYS, length - ENDS).coerceAtLeast(lands)
 
-    val usedTextures: Set<Int> get() = things.flatMapTo(mutableSetOf()) { it.paint.textures }
+    val usedTextures: Set<Int> get() = things.flatMapTo(mutableSetOf()) { thing -> thing.paint.textures.filter { it >= 0 } }
 
     val usedMeshes: Set<Int> get() = things.mapNotNullTo(mutableSetOf()) { thing -> thing.mesh?.takeIf { it >= 0 } }
 }
@@ -82,6 +84,8 @@ class EntranceThing(
     val follows: Int? = null,
     /** The matrices of the bones that hold the mesh, or null for the ones that hold nothing. */
     val bones: List<Numbers?>? = null,
+    /** The number of the hidden picture that it is on, if it can't be seen otherwise. */
+    val film: Int? = null,
 ) {
     fun isThere(moment: Double): Boolean = times.has(moment)
 

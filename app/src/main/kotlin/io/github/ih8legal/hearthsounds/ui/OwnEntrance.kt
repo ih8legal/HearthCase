@@ -29,7 +29,6 @@ import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.entrances.EntranceScene
 import io.github.ih8legal.hearthsounds.entrances.EntranceStage
-import io.github.ih8legal.hearthsounds.landing.Flight
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -41,8 +40,8 @@ import java.util.concurrent.Executors
 import kotlin.math.min
 
 /**
- * How one of the best minions comes into play. This takes the place of its landing: first it looks like on the game's
- * board, and then the card takes its place.
+ * How one of the best minions comes into play. Its page opens for this: first it looks like on the game's board, and then
+ * the card takes the minion's place.
  */
 @Stable
 class OwnEntrance {
@@ -90,9 +89,9 @@ class OwnEntrance {
     val quake: Float get() = (scene?.entrance?.shake?.at(moment)?.first() ?: 0f) * (1 - change)
 
     companion object {
-        /** For how many seconds a card hangs in the air at most, until this is loaded. An emulator needs much longer than a phone. */
+        /** For how many seconds a card waits at most until this is loaded. An emulator needs much longer than a phone. */
         @VisibleForTesting
-        var patience = Flight.HANGS_LONGER
+        var patience = 8f
 
         /** So many seconds pass until the card is there. */
         const val CHANGES = 0.45
@@ -108,7 +107,7 @@ class OwnEntrance {
     }
 }
 
-/** Loads what the entrance needs. Without that, the card lands like any other. */
+/** Loads what the entrance needs. Without that, the card just stays on its page. */
 suspend fun App.prepareEntrance(
     arrival: Arrival,
     index: CardIndex,
@@ -185,7 +184,7 @@ private fun Rect.within(other: Rect): Pair<Float, Float>? {
 }
 
 /**
- * Gets everything ready, waits until the card is above its place, and then plays its entrance.
+ * Gets everything ready, waits until the card has burnt away, and then plays its entrance.
  *
  * @param size how large its part of the screen is now
  * @param middle where the minion lands in there
@@ -205,7 +204,7 @@ private suspend fun play(
             withContext(thread) { stage = EntranceStage(surface, scene) }
             own.isReady = true
             snapshotFlow { arrival.hasLanded }.first { it }
-            if (arrival.own !== own) return@use // It took too long, so the card has just landed.
+            if (arrival.own !== own) return@use // It took too long, so the card has just stayed.
             own.start(scene.entrance.isOver.toDouble())
             var last = withFrameNanos { it }
             while (own.change < 1) {

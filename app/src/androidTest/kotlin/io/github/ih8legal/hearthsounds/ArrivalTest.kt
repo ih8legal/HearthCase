@@ -5,12 +5,12 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect as PixelRect
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -22,16 +22,17 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.height
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.ih8legal.hearthsounds.ui.Arrival
 import io.github.ih8legal.hearthsounds.ui.FlyingCard
 import io.github.ih8legal.hearthsounds.ui.OwnEntrance
+import io.github.ih8legal.hearthsounds.ui.land
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -153,34 +154,74 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
             assertTrue(late.hasLanded)
         }
 
+    /** Lets cards come into play in their own way, and stops the time. `start` gets whether one waits for its sound. */
+    private fun onTheBoard(use: (start: (Boolean) -> Arrival) -> Unit) {
+        button("change set") // Now the list is there.
+        val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App
+        val index = runBlocking { app.repository.load().getOrThrow() }
+        var arrival by mutableStateOf<Arrival?>(null)
+        compose.runOnUiThread { compose.activity.setContent { arrival?.let { LaunchedEffect(it) { it.land(app, index) } } } }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        use { waits ->
+            Arrival(index.cards.first { it.name == "King Plush" }, Rect(0f, 900f, 300f, 1_320f), waits).also { change { arrival = it } }
+        }
+        compose.mainClock.autoAdvance = true
+    }
+
     @Test
-    fun aTapInTheAirLeavesOutTheEntrance() =
-        onlyFlying { start ->
-            for (isHurried in listOf(false, true)) {
-                val arrival = start("King Plush", false)
-                change {
-                    checkNotNull(arrival.own).isReady = true
-                    arrival.isHurried = isHurried
-                }
-                compose.mainClock.advanceTimeBy(LANDS)
-                assertTrue(arrival.hasLanded)
-                assertEquals(isHurried, arrival.own == null)
+    fun aCardWithItsOwnEntranceBurnsAwayOnTheBoard() =
+        onTheBoard { start ->
+            val arrival = start(false)
+            arrival.to = Rect(200f, 100f, 800f, 940f)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertFalse("It doesn't fly", arrival.isFlying)
+            assertNull("It doesn't slam", arrival.landing)
+            // It waits there until its entrance can start.
+            assertEquals(listOf(1f, 0f), listOf(arrival.shown, arrival.burnt))
+            change { checkNotNull(arrival.own).isReady = true }
+            compose.mainClock.advanceTimeBy(BURNS)
+            assertTrue("${arrival.burnt}", arrival.burnt in 0.1f..0.9f)
+            assertFalse(arrival.hasLanded)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertTrue(arrival.hasLanded)
+            assertEquals("Now there is only the minion", 0f, arrival.shown)
+        }
+
+    @Test
+    fun aCardStaysIfItsEntranceIsNotReadyInTime() =
+        onTheBoard { start ->
+            val late = start(false)
+            compose.mainClock.advanceTimeBy((OwnEntrance.patience * 1000).toLong() + LANDS)
+            val missing = start(true)
+            change { missing.own = null }
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertFalse("Its sound isn't there yet", missing.isOver)
+            change { missing.hasSound = true }
+            compose.mainClock.advanceTimeBy(LANDS)
+            for (arrival in listOf(late, missing)) {
+                assertTrue(arrival.isOver)
+                assertEquals(listOf(1f, 0f), listOf(arrival.shown, arrival.burnt))
             }
         }
 
     @Test
-    fun aTapWhileTheCardGoesAwayCountsToo() =
-        onlyFlying { start ->
+    fun aTapLeavesOutTheEntrance() =
+        onTheBoard { start ->
+            val waiting = start(true)
+            compose.mainClock.advanceTimeBy(LANDS)
+            change { waiting.skip() }
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertTrue("It just stays", waiting.isOver)
+            // Once it burns, it has to come back out of the minion.
             for (taps in listOf(false, true)) {
-                val arrival = start("King Plush", false)
+                val arrival = start(false)
                 val own = checkNotNull(arrival.own)
                 change { own.isReady = true }
-                compose.mainClock.advanceTimeBy(LEAVES)
-                assertFalse(arrival.hasLanded)
-                if (taps) compose.onRoot().performTouchInput { click() }
+                compose.mainClock.advanceTimeBy(BURNS)
+                if (taps) change { arrival.skip() }
                 compose.mainClock.advanceTimeBy(LANDS)
-                assertTrue(arrival.hasLanded)
-                assertSame("By then it's too late to land like others", own, arrival.own)
+                assertSame(own, arrival.own)
                 change {
                     own.start(isOver = 4.0)
                     repeat(6) { own.goOn(OwnEntrance.LONGEST) }
@@ -223,8 +264,8 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         const val FALLS = 330L
         const val GLIDED = 480L
 
-        /** By then a card that comes into play in its own way has risen, and gets smaller. */
-        const val LEAVES = 464L
+        /** By then a part of a card that comes into play in its own way has burnt. */
+        const val BURNS = 250L
 
         /** In milliseconds after the tap. */
         val THERE = listOf(32L, 112L, 208L, FLIES, 368L, 416L, 464L, 496L, 528L, 560L, 592L, 624L, 704L, 864L, 1_104L, 1_600L)

@@ -4,11 +4,13 @@ Asked for by the owner on December 25, 2026: "Another good idea is to replicate 
 
 It builds on [how a card lands](2026-12-25-card-landing-design.md).
 
+On December 26, 2026 the owner changed how it starts, after a video of Ragnaros: "for those special cards, instead of the card flying into the board view as the others do, the view should open and simulate the entrance as closely as possible to the game, in the case of Rag he burst through the board, so having the card slam and then burst through would be incompatible."
+
 ## What people see and hear
 
-- A tap on a minion with an entrance of its own lifts its card up, like any other. Then the card vanishes, and the minion comes into play on the board like in the game: with its fire, water, tentacles or whatever it has, and at its size on the board. When that is over, the card grows out of the minion while the rest fades.
+- A tap on a minion with an entrance of its own opens its page on the board. Nothing flies there and nothing slams. The card lies on the board and glows blue, like a card that is played in the game. Then it burns away, and the minion comes into play on the empty place: with its fire, water, tentacles or whatever it has, and at its size on the board. When that is over, the card grows out of the minion while the rest fades.
 - Its music, voice and effects are heard at the moments when the game plays them. "Entrance" on the card's page has all of that too.
-- While the entrance loads, the card hangs in the air for up to 4 seconds. If that isn't enough, it slams down like other minions do. The next time everything is there already.
+- The card glows for as long as the entrance loads, up to 8 seconds. If that isn't enough, it stops glowing and just stays. The next time everything is there already.
 - A tap skips the rest. If the phone is busy for a moment, the entrance waits for it and leaves nothing out.
 - A hero card turns around in the air and slams down as the hero. The hero stays for 1.6 seconds or until a tap, and then fades into the card.
 - It is under the same switch as the slam. Without the phone's animations the card is just there.
@@ -23,6 +25,7 @@ The game has a prefab for each of these minions (`m_CustomSummonSpellPath` in th
 |---|---|
 | `entrance_show.py` | Plays the machine and the timeline: when each thing is there, where it is, and what moves it. It also follows the minion, which hangs on different things on its way. |
 | `particles.py` | A particle system's numbers: how many, from where, how fast, how long, and how they look |
+| `hidden_pictures.py` | Pictures that an entrance takes of its own things all the time, and shows instead of them |
 | `mesh_points.py` | The points of meshes that are held by bones |
 | `model_paints.py` | What each material does, as the few steps that the app can mix. Diamond cards use the same. |
 | `entrances.py` | Puts all of that into one file for each entrance, with the places of its textures and meshes on Blizzard's server |
@@ -42,12 +45,29 @@ In the app, `entrances/` has what plays them. `Entrances` loads one, `EntranceSh
 - Materials that take their alpha from their colors ("ColorAsAlpha") can't be seen without any strength (`_Intensity`). Glows fade away like that, and particles hide of which only the trail should be seen.
 - `_VertexMask` is a window that slides over a mesh, so that one end of it appears first and goes first.
 - The colors of edges (`_FRESNEL_ON`) come after the colors were multiplied with the alpha. So an alpha of 0 there doesn't hide a thing: it makes it light, such as the flames of candles. Squares that lie flat on the board face away from us in the game, so all of each has the color of its edge.
+- A variable without a name in one of the game's actions means nothing, and not the minion. That matters for what an entrance leaves on the board while the minion flies away.
+- The board hides what is under it. Neptulon has a fish down there.
+- A machine starts before the game tells it anything. What its first state does counts too: it hides runes that light up later, for example.
+- Animations switch things on that are off at first, and scripts as well. One script holds the minion while it is on: Brann swings in on his vine that way, and Hadronox comes down on a thread.
+- An animation can also tell the machine to go on.
+- Playing a timeline doesn't hold a machine up, unless the action says that it waits for the end. Shaking the camera does, for as long as it shakes.
+- Rend Blackhand waits right under the camera before he falls. The app shows nothing of a minion that high, or he would cover the whole board. This is a guess.
 - Hero cards, weapons and one spell have entrances too, but those aren't on the board of minions, so the app doesn't use them.
+
+### Hidden pictures
+
+13 entrances take pictures of a few of their own things all the time (`RenderToTexture`), such as those of Ragnaros and The Lich King. A camera right above the board looks straight down, and a square or a part of the board shows what it sees. `EntranceStage` takes the same pictures before it paints everything else. We compared 12 of them with videos of the game:
+
+- Smoke is only light and dark in the picture, and gets its colors and its alpha from a strip. Its strength is for the alpha.
+- A hole has two pictures: what can be seen in it, and black rocks that fall away from something white. The second one says how much of the first can be seen, so the hole opens bit by bit.
+- The script replaces a material's color with its own tint. It only uses that material if its kind is 0. If it has none then, the thing that shows the picture keeps its own, with its color.
+- Rogues have a smoke of their own that gets dark purple from two colors instead of a strip.
+- The Lich King's frost is about twice as bright on videos as its numbers say. We don't know why, so that is a number of our own.
+
+`FX/DissolveFX` is only in the entrance of The Lurker Below. Its water is our own version, made from the names of its settings and a video.
 
 ## Left out
 
-- Entrances that take pictures of their own parts and show those on another part (`RenderToTexture`), such as those of Ragnaros and The Lich King. There are 13 of them. Their cards slam down like others.
-- The entrance of The Lurker Below. Nearly all of it is water made with `FX/DissolveFX`, a program that nothing else uses, and we don't know what it does.
 - The light around things that shine very brightly, because that would need several more passes.
 - How the other minions on the board react.
 

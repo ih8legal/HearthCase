@@ -29,7 +29,7 @@ Newest first, with the reason, so nobody reopens them by accident.
 - The sounds aren't kept in a private repo. The app couldn't read one without a password that anyone could take out of it, and CI can unpack the sounds again in about two minutes.
 - Don't use the Hearthstone Wiki (wiki.gg) for anything until its host answers the owner's message.
 - No Blizzard art, sounds or logos in this repo. They load at run time.
-- The app reads one index file made by `tools/build_index.py`, so changing a data source never touches app code. One is inside the app. The "Card list" job publishes newer ones on the `card-list` branch, and the app picks them up when it opens. An app only asks for the layout that it can read, which is the number in `index-6.json.gz`. How to draw golden and signature art is in a file for each set, how to draw whole cards in `frames.json`, and the scenes on diamond cards in `diamonds.json`. They are in `art-6` next to it and in `assets/art` in the app. The list has a mark (SHA-1) for each of these files, so the app notices when the one it has isn't the right one. Raise `SCHEMA` in that script if the layout changes in a way that installed apps can't read, or if the app starts to need something that older lists don't have. Once the app is released, also keep publishing the old layout for a while.
+- The app reads one index file made by `tools/build_index.py`, so changing a data source never touches app code. One is inside the app. The "Card list" job publishes newer ones on the `card-list` branch, and the app picks them up when it opens. An app only asks for the layout that it can read, which is the number in `index-7.json.gz`. How to draw golden and signature art is in a file for each set, how to draw whole cards in `frames.json`, and the scenes on diamond cards in `diamonds.json`. They are in `art-7` next to it and in `assets/art` in the app. The list has a mark (SHA-1) for each of these files, so the app notices when the one it has isn't the right one. Raise `SCHEMA` in that script if the layout changes in a way that installed apps can't read, or if the app starts to need something that older lists don't have. Once the app is released, also keep publishing the old layout for a while.
 - Android's standard font and stock Material 3. The owner tried a decorated look and turned it down.
 - The name "Hearthsounds" is a placeholder. It lives only in `strings.xml`.
 
@@ -67,7 +67,7 @@ Newest first, with the reason, so nobody reopens them by accident.
 ## Build and check
 
 - `python3 -m unittest discover -s tools` checks the tools. It needs only Python.
-- The app needs a card list in `app/src/main/assets/index.json`. CI makes it on every build: `tools/entrances.py`, `tools/game_sounds.py`, `tools/game_art.py`, `tools/game_frames.py` and `tools/diamond_models.py` read the game, and `tools/build_index.py` makes the list and the folders `art` and `entrances` next to it. After an update of the game, or a change in `tools`, that takes about 25 minutes, and most of it is for the entrances. To get one without reading 2 GB, take the published one: `mkdir -p app/src/main/assets && curl -s https://raw.githubusercontent.com/ih8legal/Hearthsounds/card-list/index-6.json.gz | gunzip > app/src/main/assets/index.json`. The app downloads what it needs of these folders by itself.
+- The app needs a card list in `app/src/main/assets/index.json`. CI makes it on every build: `tools/entrances.py`, `tools/game_sounds.py`, `tools/game_art.py`, `tools/game_frames.py` and `tools/diamond_models.py` read the game, and `tools/build_index.py` makes the list and the folders `art` and `entrances` next to it. After an update of the game, or a change in `tools`, that takes about 25 minutes, and most of it is for the entrances. To get one without reading 2 GB, take the published one: `mkdir -p app/src/main/assets && curl -s https://raw.githubusercontent.com/ih8legal/Hearthsounds/card-list/index-7.json.gz | gunzip > app/src/main/assets/index.json`. The app downloads what it needs of these folders by itself.
 - `./gradlew :app:testDebugUnitTest :app:assembleDebug` needs the Android SDK, so in most cloud sandboxes only CI can run it.
 - CI also runs the app on an emulator and prints small screenshots into that step's log as base64 JPEGs, between SHOT-BEGIN and SHOT-END lines. Pictures whose name ends with "-large" are printed larger. After REPORT come measurements from the tests, such as how long the card list takes to load.
 
@@ -89,8 +89,9 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T05 | Read which sound belongs to which card from the game too, so nothing depends on Firestone. Merged as #4 | T02 |
 | T06 | Give each class its own page, add Blizzard's sort orders, and show the unofficial notice. Merged as #5 | |
 | T07 | Let people choose between art only and all the details, with golden and signature art. Merged as #6 | |
-| T08 | Show whole cards, normal and golden, in the library and on a card's page, and turn the About page into settings. In #7 | T07 |
-| T09 | Show diamond cards with their moving scenes. Not the particles, and not the twelve heroes that have one. In #8 | T08 |
-| T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. In #9 | T09 |
-| T12 | Let legendary minions come into play in their own way, and hero cards show their hero first. In #11 | T10 |
+| T08 | Show whole cards, normal and golden, in the library and on a card's page, and turn the About page into settings. Merged as #7 | T07 |
+| T09 | Show diamond cards with their moving scenes. Not the particles, and not the twelve heroes that have one. Merged as #8 | T08 |
+| T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. Merged as #9 | T09 |
+| T15 | Let legendary minions come into play in their own way, and hero cards show their hero first. Merged as #11 | T10 |
+| T16 | Open the page of a legendary minion on the board instead of flying its card there, and play the 14 entrances that were left out. In pull request #12 | T15 |
 | T03 | Release build and signing | T01, the owner's signing secrets |

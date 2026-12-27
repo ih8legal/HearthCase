@@ -228,7 +228,7 @@ fun CardScreen(
 /** With the files' names, because a newer list can put another sound in the same row. */
 private fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
 
-/** Plays what the game plays when a card comes into play, as soon as the card has landed. The card waits a bit for that. */
+/** Plays what the game plays when a card comes into play, as soon as it does that. The card waits a bit for the sound. */
 private suspend fun App.playEntrance(
     arrival: Arrival,
     index: CardIndex,
@@ -242,11 +242,10 @@ private suspend fun App.playEntrance(
         arrival.hasSound = true
     }
     snapshotFlow { arrival.hasLanded }.first { it }
-    if (arrival.own == null) arrival.landing?.let { thuds.play(it, index) }
+    arrival.landing?.let { thuds.play(it, index) }
     if (key == null) return@coroutineScope
     player.want(key)
-    // Without a landing it can come at any time.
-    val loaded = if (arrival.landing == null) loading.await() else withTimeoutOrNull(LATE_MS) { loading.await() }
+    val loaded = if (arrival.needsSoundInTime) withTimeoutOrNull(LATE_MS) { loading.await() } else loading.await()
     when {
         player.waiting.value != key -> Unit // Its row was faster, or the person has picked another one.
         loaded == null -> player.forget(key)
@@ -299,7 +298,10 @@ private fun Pictures(
             val isShown by remember(pager, page) { derivedStateOf { pager.layoutInfo.visiblePagesInfo.any { it.index == page } } }
             val moving = if (isShown) movingArt(card, view, index) else null
             if (view.isWhole) {
-                CardItself(index, card, moving, onBoard = view == CardView.HERO, arrival.takeIf { page == 0 }) { onClick(view) }
+                CardItself(index, card, moving, onBoard = view == CardView.HERO, arrival.takeIf { page == 0 }) {
+                    // Before its entrance is over, a tap is for that.
+                    if (arrival?.isOver == false) arrival.skip() else onClick(view)
+                }
             } else {
                 CardArt(index, card, moving) { onClick(view) }
             }

@@ -35,7 +35,7 @@ class OwnEntranceTest : OutsideTest() {
         val end = SystemClock.uptimeMillis() + FILM_MS
         var changed = SystemClock.uptimeMillis()
         while (SystemClock.uptimeMillis() < end && (pictures.size < 2 || SystemClock.uptimeMillis() - changed < STILL_MS)) {
-            val screen = checkNotNull(phone.takeScreenshot()).copy(Bitmap.Config.ARGB_8888, false)
+            val screen = phone.takeScreenshot()?.copy(Bitmap.Config.ARGB_8888, false) ?: continue // It is busy.
             val picture = createBitmap(WIDTH, HEIGHT)
             Canvas(picture).drawBitmap(screen, Rect(0, 0, screen.width, screen.width * HEIGHT / WIDTH), Rect(0, 0, WIDTH, HEIGHT), null)
             if (pictures.isNotEmpty() && picture.isLike(pictures.last())) continue
@@ -75,6 +75,17 @@ class OwnEntranceTest : OutsideTest() {
         OwnEntrance.patience = 90f
         open(slams = true) {
             val pictures = film("King Plush", "54-own-entrance")
+            assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
+            assertThatItIsOver()
+        }
+    }
+
+    @Test
+    fun aMinionBurstsThroughTheBoard() {
+        OwnEntrance.patience = 90f
+        open(slams = true) {
+            // The hole is a hidden picture, and another one says what shape it has.
+            val pictures = film("Ragnaros the Firelord", "56-hidden-pictures")
             assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
             assertThatItIsOver()
         }

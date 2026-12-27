@@ -1,5 +1,6 @@
 import unittest
 
+from hidden_pictures import FILM
 from model_paints import CUTS, paint
 
 HALVES = [0, 0, 0.5, 0.5]
@@ -76,6 +77,84 @@ class Paints(unittest.TestCase):
     def test_a_texture_that_moves_with_the_timeline(self):
         own = material("VAT/Unlit_Transparent", ("_MainTex", 2, 2, 0, 0))
         self.assertEqual(paint(own, {"_MainTex_ST": {2: 0.5}})["main"]["part"], [2, 2, 0.5, 0])
+
+    def test_smoke_gets_its_colors_from_a_strip(self):
+        floats = {"_Intensity": 2, "_RampIntensity": 0.5, "_Alpha": 0.75}
+        own = material("Custom/FX/FX_AreaEffect_Render", "_MainTex", "_RampTex", floats=floats)
+        found = paint(own, {})
+        self.assertEqual(found["color"], [1, 1, 1, 1.5])
+        self.assertEqual(found["strip"], step("_RampTex", clamps=True, by=[0.5]))
+
+    def test_smoke_with_two_colors(self):
+        colors = {"_Color": [1, 0.5, 0, 1], "_SecondColor": [0, 0.5, 0, 0.5]}
+        found = paint(material("Custom/FX/FX_SneakySmoke", "_MainTex", colors=colors), {})
+        self.assertEqual((found["main"]["kind"], found["color"]), (1, [1, 1, 1, 1]))
+        self.assertEqual((found["ramp"]["dark"], found["ramp"]["light"]), ([0, 0.5, 0], [1, 0.5, 0]))
+        self.assertEqual((found["ramp"]["middle"], found["ramp"]["alphas"]), ([0.5, 0.5, 0], [0.5, 0.75, 1]))
+
+    def test_a_hidden_picture_with_sharper_edges(self):
+        own = material(FILM, "_MainTex", floats={"": 1.5, "Intensity": 2, "AlphaIntensity": 0.5})
+        found = paint(own | {"colors": {"_Color": [0.5, 0.25, 0, 1]}}, {})
+        self.assertEqual((found["color"], found["sharp"]), ([1, 0.5, 0, 0.5], [1.5, 0]))
+        self.assertNotIn("sharp", paint(material(FILM, "_MainTex"), {}))
+
+    def test_a_plain_color_needs_no_texture(self):
+        colors = {"_Color": [0, 0.5, 0, 0]}
+        self.assertEqual(
+            paint(material("Hero/Diffuse/DiffuseColor", colors=colors), {}), {"color": [0, 0.5, 0, 1], "solid": True}
+        )
+        self.assertIsNone(paint(material("Hero/Unlit/Unlit_TextureColor", colors=colors), {}))
+        self.assertIsNone(paint(material("Custom/FX/FX_LightningBoltFlipbook", "_MainTex"), {}))
+
+    def test_a_mask_can_be_only_its_green(self):
+        floats = {"_ScrollMainX": 20, "_ScaleMainY": 3, "_ScaleMaskX": 2, "_Intensity": 2}
+        name = "Hero/Unlit/Unlit_Transparent2uvScrollMaskScroll"
+        found = paint(material(name, "_MainTex", "_MaskTex", floats=floats), {})
+        self.assertEqual((found["main"], found["color"]), (step("_MainTex", (1, 3, 0, 0), (1, 0)), [2, 2, 2, 2]))
+        mask = step("_MaskTex", (2, 1, 0, 0), second=True, channels="g", fades=True)
+        self.assertEqual(found["mask"], mask)
+        changed = paint(material(name, "_MaskTex", floats={"_ModIntensity": 1}), {})
+        self.assertEqual(changed["mask"]["channels"], "rgb")
+        self.assertEqual(paint(material(name, "_MaskTex"), {}).keys(), {"color", "mask"})
+
+    def test_a_slash_only_shows_where_its_sweep_is(self):
+        found = paint(material("Custom/FX/FX_SneakySlash", "_MainTex", "_AlphaTex"), {})
+        self.assertEqual(found["mask"], step("_AlphaTex", whole=True, fades=True))
+
+    def test_a_tentacle_has_the_colors_that_it_glows_with(self):
+        colors = {"_EdgeColor": [0, 0, 1, 1], "_InnerGlowColor": [0.25, 0, 0.5, 1], "_GradientMaxColor": [1, 0.5, 1, 0]}
+        found = paint(
+            material("Custom/TentacleFX", "_InnerGlowTex", floats={"_InnerGlowIntensity": 2}, colors=colors), {}
+        )
+        self.assertEqual(found["ramp"], {"dark": [0, 0, 1], "middle": [0.5, 0, 1], "light": [1, 0.5, 1], "at": [0.5]})
+
+    def test_what_appears_where_its_alpha_is_highest(self):
+        def found(**floats):
+            return paint(material("Effects/AddMulDissolveSingleTex", "_MainTex", floats=floats), {})["dissolve"]
+
+        self.assertEqual([found(_DissolveIntensity=n)[0] for n in (0, 0.5)], [1, 0.4])
+        self.assertAlmostEqual(found(_DissolveIntensity=20)[0], -0.2)
+
+    def test_water(self):
+        floats = {
+            "_TextureType": 3,
+            "_ChannelPrimaryIntensity": 2,
+            "_DissolveAmount": 0,
+            "_ColorMul": 2,
+            "_Opacity": 0.5,
+        }
+        floats |= {"_RampFloor": 0.4, "_RampCeiling": 0.8, "_MiddlePointPos": 0.7, "_DistanceFadeout": 1}
+        floats |= {"_DistanceFadeoutPosY": 0.1, "_DistanceFadeoutDistance": 2}
+        colors = {"_LastColor": [0, 0, 1, 1], "_MidColor": [0, 0.5, 1, 0.5], "_WhiteColor": [1, 1, 1, 0]}
+        colors |= {"_ChannelPrimaryTransform": [2, 1, 0, 0.5]}
+        found = paint(material("FX/DissolveFX", "_MainTex", "_SecondTex", floats=floats, colors=colors), {})
+        self.assertEqual((found["main"]["kind"], found["color"], found["sinks"]), (3, [2, 2, 2, 0.5], [0.1, 2]))
+        self.assertEqual((found["with"]["part"], found["dissolve"][0]), ([2, 1, 0, 0.5], 1))
+        # The second one says where it is first, and nothing else.
+        self.assertEqual((found["with"]["by"], found["with"]["color"][3]), ([0, 0], 2))
+        self.assertEqual((found["ramp"]["range"], found["ramp"]["alphas"]), ([0.4, 0.8], [1, 0.5, 0]))
+        alone = paint(material("FX/DissolveFX", "_MainTex", floats={"_ChannelPrimaryChannel": 4}), {})
+        self.assertFalse({"with", "dissolve", "sinks"} & alone.keys())
 
     def test_light_on_top(self):
         floats = {"_FXIntensity": 0.5, "_FXRotate": 1, "_FXScrollX": 10}
