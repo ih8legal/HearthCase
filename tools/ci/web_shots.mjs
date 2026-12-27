@@ -115,8 +115,8 @@ for (const [name, options] of Object.entries(matrix)) {
   const nothing = await page.screenshot({ type: "jpeg", quality: 60 });
   print(`${name}-no-results`, nothing);
 
+  await press(page, page.getByRole("button", { name: "Clear search" }));
   await press(page, search);
-  await page.keyboard.press("ControlOrMeta+A");
   await write(page, CARD);
   if (nothing.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`Typing in the search field changed nothing on ${name}.`);
   const tile = tagged(page, "card-tile").filter({ hasText: CARD });
@@ -130,6 +130,10 @@ for (const [name, options] of Object.entries(matrix)) {
   const quiet = await page.screenshot({ type: "jpeg", quality: 60 });
   print(`${name}-card-page`, quiet);
 
+  // The sounds are below the art, which fills a computer's screen.
+  await page.mouse.move(options.viewport.width / 2, options.viewport.height / 2);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(1000);
   // While a sound plays, its waveform fills up. So the page looks different from one moment to the next.
   const row = tagged(page, "sound-row");
   if (await press(page, row)) {
