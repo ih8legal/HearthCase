@@ -235,8 +235,9 @@ def _bare(stuff):
 
 def _shadow(stuff):
     """It is only black, and its texture says where."""
-    color = [*stuff.vector("_Color")[:3], stuff.number("_Alpha", 1) * stuff.vector("_Color")[3]]
-    return {"main": stuff.texture("_MainTex", kind=1), "color": color}
+    color = stuff.vector("_Color")
+    strong = color[3] * stuff.number("_Alpha", 1) * stuff.number("_Intensity", 1)
+    return {"main": stuff.texture("_MainTex", kind=1), "color": [*color[:3], strong]}
 
 
 def _nothing(stuff):
