@@ -13,7 +13,7 @@ The owner wants the website "optimized for a web browser whether on screen or on
 
 ## Before you start
 
-T21 has to be merged, because this changes where things are on the pages. Then merge `origin/main` into this branch once, as the first commit. If something from the list above still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-23-hearthsounds-design.md`.
+T21 has to be merged, because this changes where things are on the pages. Then merge `origin/main` into this branch once, as the first commit. If what this task needs still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-23-hearthsounds-design.md`.
 
 ## Steps
 
