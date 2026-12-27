@@ -2,7 +2,7 @@
 id: T11
 title: The app in a browser
 agent: grok
-status: in-progress
+status: review
 ---
 
 # T11: The app in a browser
@@ -72,12 +72,12 @@ Commit and push after each one. The Android app has to build after every step.
 
 ## Done when
 
-- [ ] The Android app does everything it did before: the jobs "build" and "on-device" are green, and their screenshots look the same
-- [ ] The website has the library (sets, classes, search, filters, sort orders, grid and list), the card pages with art and facts, and the sounds, which play, pause and can be shared or saved
-- [ ] It looks like the app in the same size, in light and in dark
-- [ ] The notice about Blizzard is there. It says that the files come through our relay, which keeps none of them.
-- [ ] The job "web" is green and prints the screenshots from step 7
-- [ ] The texts, colors and sort orders exist only once
+- [x] The Android app does everything it did before: the jobs "build" and "on-device" are green, and their screenshots look the same
+- [x] The website has the library (sets, classes, search, filters, sort orders, grid and list), the card pages with art and facts, and the sounds, which play, pause and can be shared or saved
+- [x] It looks like the app in the same size, in light and in dark
+- [x] The notice about Blizzard is there. It says that the files come through our relay, which keeps none of them.
+- [x] The job "web" is green and prints the screenshots from step 7
+- [x] The texts, colors and sort orders exist only once
 
 ## Handoff
 
@@ -91,13 +91,13 @@ The website draws its loading screen, then reads the card list. The list comes b
 
 Compared with the app, filters, sort orders and the list view are the same screens in `shared`. A sound that cannot be loaded still says "Couldn't load. Tap to try again." and the row plays it again. Sharing a sound uses the browser's share sheet when it can take a file, and downloads otherwise. Saving downloads the wav. The website used to say "Save to phone" and, if the list failed, "Install the app again." It now says "Save sound file" and `load_failed_web`. Keyboard: the library controls, cards, sounds and the back button are buttons, so Tab reaches them. The web job already checks that Tab lands on one.
 
-**Next step:** read jobs "build", "web" and "on-device" on the commit that waits before searching. If they are green and the web screenshots still match the app, check "Done when" and set `status: review`.
+**Next step:** none. This is ready for review.
 
-The earlier push is on [pull request #10](https://github.com/ih8legal/HearthCase/pull/10). The repository is now `ih8legal/HearthCase`. Run 52171462624: "build" succeeded, "web" failed, "on-device" was still running. The web failure was one viewport: the computer in light mode typed "War Golem" and the field showed "War Goeml", so the card was not found. The page has one thread, and filtering every card on each letter blocked it. The website now waits 300 ms after the last letter before it filters. The 404 for `index-7.json.gz` is the published list being schema 8 while this page still has schema 7. Refresh ignores that, and the page keeps the list it was built with.
+Run [52172809436](https://github.com/ih8legal/HearthCase/actions/runs/52172809436) on `742bd85`: "build", "web" and "on-device" all succeeded. The website waits 300 ms after the last letter before it filters, so a search for "War Golem" opens that card. The repository is `ih8legal/HearthCase`, and this branch is [pull request #10](https://github.com/ih8legal/HearthCase/pull/10).
 
 1. Done. `Facts` is in `shared` and both card pages use it.
 2. Done, as far as this machine can check. The loading screen is drawn before the list is read, and the list is no longer copied byte by byte. CI's "web" log still has to show whether the long task at open got shorter.
-3. Done in code. The differences found were the save label and the failure text. CI has not run on these commits.
+3. Done. The differences found were the save label and the failure text. CI is green on `742bd85`.
 
 **Good to know:**
 
