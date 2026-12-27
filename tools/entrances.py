@@ -77,6 +77,9 @@ MOST_PROCESSES = 5  # Each takes about 3 GB of memory.
 LYING, ONLY_TRAILS = 2, 5  # Unity's numbers for squares flat on the board, and for particles that aren't painted
 AROUND = [0, 0, 0], [1, 1, 1]  # of particles
 LOCAL_SCALE = 1
+# The board itself. It only keeps what is under it from being painted, a bit deeper than what lies on it.
+BOARD = {"mesh": BIG_SQUARE, "piece": 0, "at": [3, 0, 0, 0, 0, 1, 0, -0.12, 0, 0, 3, 0], "paint": {"cuts": True}}
+DEEP = -0.3  # What has its middle below this counts as under the board.
 # Unity's numbers for ways of blending: how much of the new color, and how much of the one that is there.
 ZERO, ONE, OLD_COLOR, NEW_COLOR, ONE_MINUS_NEW_COLOR, ONE_MINUS_ALPHA = 0, 1, 2, 3, 6, 10
 DARKENING = [[OLD_COLOR, ZERO], [ZERO, NEW_COLOR], [OLD_COLOR, NEW_COLOR]]
@@ -98,9 +101,6 @@ def with_scale(at, size):
     """The same place and turn with another size."""
     lengths = [math.hypot(*at[column:11:4]) or 1 for column in range(3)]
     return [n if i % 4 == 3 else n / lengths[i % 4] * size[i % 4] for i, n in enumerate(at)]
-
-
-NOT_EXPLAINED = "FX/DissolveFX"  # Only The Lurker Below needs this program, for nearly everything in its entrance.
 
 
 class LeftOut(Exception):
@@ -125,7 +125,7 @@ class Entrances(Models):
         found, subs = [], self._subs(show)
         started = {j for some in subs.values() for j, _ in some}
         for i, node in enumerate(show.nodes):
-            if not node.materials or not (node.mesh or node.system) or not (node.drawn or i in show.visible):
+            if not node.materials or not (node.mesh or node.system):
                 continue
             for made in (
                 self._particles(show, i, length, i in started) if node.system else self._meshes(show, i, length)
@@ -135,6 +135,8 @@ class Entrances(Models):
                 else:
                     on_board(made)
                 found.append((inside.get(i, len(films)), *self._order(show, i, made), i, len(found), made))
+        if self._goes_below(show, found, length):
+            found.append((len(films), False, -math.inf, 0, 0, -1, -1, {**BOARD, "queue": 0, "order": 0}))
         found.sort(key=lambda one: one[:-1])
         numbers = {i: at for at, (*_, i, _, made) in enumerate(found) if "system" in made}
         placed = {id(made): at for at, (*_, made) in enumerate(found)}
@@ -174,6 +176,18 @@ class Entrances(Models):
         out |= {"pieces": self.lists.pieces}
         out |= {"files": [dict(zip(("key", "start"), file)) for file in self.lists.files]}
         return out, heard(show.stage), rounded([show.stage.voice], 3)[0]
+
+    def _goes_below(self, show, found, length):
+        """Whether anything goes under the board, where nobody sees it. Entrances that have a hole make that on their own."""
+        shown = [(i, made) for *_, i, _, made in found if "film" not in made]
+        if any(made["paint"].get("cuts") for _, made in shown):
+            return False
+        for time in moments(length):
+            if show.actor.shows(time) and show.matrix(ACTOR, time)[7] < DEEP:
+                return True
+            if any("system" not in made and show.at(i, time)[7] < DEEP and show.draws(i, time) for i, made in shown):
+                return True
+        return False
 
     def _films(self, show, length):
         """What the app needs to know about each hidden picture, and {thing: the number of the one that it is in}."""
@@ -322,8 +336,6 @@ class Entrances(Models):
             material = self.materials[key] if film is None or film.paint else None
             if film:
                 material = film.material(material, number)
-            if material["shader"] == NOT_EXPLAINED:
-                raise LeftOut(f"nobody knows what {NOT_EXPLAINED} does")
             made = self._thing(show, i, piece, material, times if show.changes(i) else times[:1])
         except (ValueError, KeyError) as e:
             self.odd[f"left out: {e!r}"[:70]] += 1

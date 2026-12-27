@@ -13,7 +13,8 @@ the ones that show. The app does them in this order:
   its place about like push does ("by": [right, up]). If it "fades", only the alphas are multiplied. Its "least" alpha
   stands for 0 then, and 1 stays 1.
 - ramp: three colors one after the other, for dark, for the place "at", and for light. The main texture's red says
-  which.
+  which, and it can have a "range" for that: what is dark and what is light. Each can also hide less of what is behind it:
+  the alpha is multiplied with one of three numbers, "hides", once it is in the colors.
 - strip: a texture whose colors and alpha take the place of the main one's, from its left end for dark to its right end
   for light. The main texture's red says which, times "by".
 - color: what all of that is multiplied with.
@@ -87,6 +88,8 @@ COLORED = {
     "FX/CommonFX",
 }
 DISSOLVES = "dissolve", "dissolvesWithSecond"
+SOFT = 0.2  # how much of a texture's alpha it takes from nothing to everything where it isn't said
+WATER_WIDTH, WATER_EDGE = 0.15, 4
 CUTS = "VAT/Depth_Mask"  # Paints nothing, but nothing behind it can be painted after it.
 
 
@@ -539,6 +542,45 @@ def _tentacle(stuff):
     return {"main": stuff.texture("_InnerGlowTex"), "ramp": ramp | {"at": [0.5]}, "color": stuff.vector("_Color")}
 
 
+def _water(stuff):
+    """Only The Lurker Below has this program. Its water has the shape of one texture, and another one says where it is
+    first. The brighter both are, the lighter it is, and the less it hides."""
+    kind, amount = round(stuff.number("_TextureType")), stuff.number("_DissolveAmount", 1)
+    strong = stuff.number("_MainTexIntensity", 1)
+    color = stuff.vector("_Color")
+    alpha = min(color[3] * stuff.number("_Opacity", 1), 1)
+    out = {
+        "main": stuff.texture("_MainTex", kind=3 if kind == 3 else 0, clamps=stuff.on("_MainTexClampUV")),
+        "color": [*times(color[:3], stuff.number("_ColorMul", 1)), alpha],
+        "sharp": [WATER_EDGE],
+        "ready": True,
+    }
+    second = stuff.texture("_SecondTex", kind=1)
+    if second and stuff.number("_ChannelPrimaryChannel") < 1:
+        strong *= stuff.number("_ChannelPrimaryIntensity", 1)
+        out["with"] = second | {"part": stuff.vector("_ChannelPrimaryTransform", [1, 1, 0, 0])}
+        out |= {"dissolve": [1 - amount * (1 + WATER_WIDTH), WATER_WIDTH], "dissolvesWithSecond": True}
+    low, high = stuff.number("_RampFloor"), stuff.number("_RampCeiling", 1)
+    dark, middle, light = (stuff.vector(name) for name in ("_LastColor", "_MidColor", "_WhiteColor"))
+    out["ramp"] = {
+        "dark": dark[:3],
+        "middle": middle[:3],
+        "light": light[:3],
+        "at": [stuff.number("_MiddlePointPos", 0.5)],
+        "range": [low / strong, max(high, low + 0.01) / strong],
+        "hides": [dark[3], middle[3], light[3]] if dark[3] or middle[3] or light[3] else [1, 1, 1],
+    }
+    if stuff.on("_DistanceFadeout"):
+        out["sinks"] = [stuff.number("_DistanceFadeoutPosY"), stuff.number("_DistanceFadeoutDistance", 0.3)]
+    return out
+
+
+def _add_and_multiply_growing(stuff):
+    """The texture's alpha says where it is first."""
+    amount = min(stuff.number("_DissolveIntensity", 1), 1)
+    return _add_and_multiply(stuff) | {"dissolve": [1 - amount * (1 + SOFT), SOFT]}
+
+
 def _own_blending(stuff):
     """Unity's program for particles, whose materials say how they are blended."""
     slot = "_BaseMap" if stuff.texture("_BaseMap") else "_MainTex"
@@ -738,7 +780,7 @@ SHADERS = {
     "Hero/Self-Illumin_Diffuse": _plain,
     "Hero/Self-Illumin_DiffuseTransparent": _colored,
     "Effects/AddMul": _add_and_multiply,
-    "Effects/AddMulDissolveSingleTex": _add_and_multiply,
+    "Effects/AddMulDissolveSingleTex": _add_and_multiply_growing,
     "Effects/AddMulDissolve": _add_and_multiply_dissolving,
     "Hero/Particle/Particle_AddMultiply_Cull": _add_and_multiply,
     "Hero/Particle/FX Particle Additive Alpha 2Layer": _adding_with_noise,
@@ -763,6 +805,7 @@ SHADERS = {
     "Custom/FX/FX_SneakySmoke": _clear,
     "Custom/FX/FX_SneakySlash": _slash,
     "Custom/TentacleFX": _tentacle,
+    "FX/DissolveFX": _water,
     "Custom/FX/FX_AreaEffect_Render": _smoke,
     FILM: _hidden_picture,
     "Custom/FX/FX_LightningBoltFlipbook": _nothing,

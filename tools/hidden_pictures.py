@@ -20,6 +20,7 @@ SHARPENED = SHARP, SHARP_AND_GLOWING
 SHARPNESS = "", "Intensity", "AlphaIntensity"
 SQUARE = -2  # Unity's own one that lies on the board, ten units wide
 STRAIGHT = 0.01
+BRIGHTER = 2
 
 
 class Film:
@@ -78,6 +79,11 @@ class Film:
             "queue": self.tree["m_RenderQueueOffset"] + self.tree["m_RenderQueue"],
         }
         if own:
+            if (
+                "_TintColor" in own["colors"]
+            ):  # On videos of the game, frost that covers the board is as bright as this.
+                strong = {name: own["floats"].get(name, 1) * BRIGHTER for name in ("_Intensity", "_Alpha")}
+                own = own | {"floats": own["floats"] | strong}
             return own | {name: own[name] | step if name != "queue" else step for name, step in made.items()}
         kind, numbers = self.tree["m_RenderMaterial"], {}
         if kind in SHARPENED:
