@@ -14,6 +14,8 @@ the ones that show. The app does them in this order:
   stands for 0 then, and 1 stays 1.
 - ramp: three colors one after the other, for dark, for the place "at", and for light. The main texture's red says
   which.
+- strip: a texture whose colors take the place of the main one's, from its left end for dark to its right end for light.
+  The main texture's red says which, times "by".
 - color: what all of that is multiplied with.
 - rim: {color, alpha, width} or {color, front, power} for the edges of a mesh, where it turns away from us. With "width"
   the color and alpha are added there, on so much of what can be seen of it. With "front", everything is multiplied with
@@ -23,6 +25,7 @@ the ones that show. The app does them in this order:
 - points: the mesh's points have colors. Multiply with those too.
 - glow: a texture with light that is added, as much as the alpha says that is there so far.
 - mask: multiply with this texture's red, or with everything it has if "whole". If it "fades", only the alpha counts.
+- sharp: the alpha is this many times as much, but never more than 1. That leaves less of its soft edges.
 - dissolve: [start, width] of what the texture's own alpha has to be to be seen, or the second texture's if it
   "dissolvesWithSecond".
 - window: only what is in the middle of it can be seen. "part" is how wide and high it is on the mesh's texture places,
@@ -66,6 +69,7 @@ Some materials are the same as golden art's. They have a "look" instead of all t
 """
 
 from art_looks import EFFECTS, Material, look
+from hidden_pictures import FILM
 
 PACE = 1 / 20  # the game counts time in units of 20 seconds here
 WHITE = [1, 1, 1, 1]
@@ -481,6 +485,24 @@ def _scrolling_with_rim(stuff):
     }
 
 
+def _hidden_picture(stuff):
+    """What a script in the game shows a hidden picture with, see hidden_pictures.py."""
+    color, strong = stuff.vector("_Color"), stuff.number("Intensity", 1)
+    out = {
+        "main": stuff.texture("_MainTex"),
+        "color": [*times(color[:3], strong), color[3] * stuff.number("AlphaIntensity", 1)],
+    }
+    return out | ({"sharp": [stuff.number("")]} if stuff.number("") else {})
+
+
+def _smoke(stuff):
+    """A hidden picture says how much smoke there is, and the colors are on a strip."""
+    strip = stuff.texture("_RampTex", clamps=True)
+    color = [*times(stuff.vector("_Color")[:3], stuff.number("_Intensity", 1)), stuff.number("_Alpha", 1)]
+    out = {"main": stuff.texture("_MainTex"), "color": color}
+    return _with(out, strip=strip and strip | {"by": [stuff.number("_RampIntensity", 1)]})
+
+
 def _own_blending(stuff):
     """Unity's program for particles, whose materials say how they are blended."""
     slot = "_BaseMap" if stuff.texture("_BaseMap") else "_MainTex"
@@ -701,6 +723,8 @@ SHADERS = {
     "Standard": _lit,
     "Custom/Card/Unlit_2Texture2uv": _bare,
     "Custom/FX/FX_SneakySmoke": _clear,
+    "Custom/FX/FX_AreaEffect_Render": _smoke,
+    FILM: _hidden_picture,
     "Custom/FX/FX_LightningBoltFlipbook": _nothing,
     "Custom/BlendShape/Additive": _clear,
     "Legacy Shaders/Particles/Multiply (Double)": _darkening,

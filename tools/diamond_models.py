@@ -715,7 +715,7 @@ class Models:
         out = {}
         for name, step in made.items():
             if name in ("texture", "flow", "mask", "main") and isinstance(step, (tuple, list)):
-                out[name] = self.lists.texture(tuple(step))
+                out[name] = self._texture(tuple(step))
             elif isinstance(step, dict):
                 out[name] = self._listed(step)
             elif isinstance(step, list) and step and all(isinstance(one, dict) for one in step):
@@ -723,6 +723,10 @@ class Models:
             else:
                 out[name] = step
         return out
+
+    def _texture(self, which):
+        """The number of a texture in our list."""
+        return self.lists.texture(which)
 
     def _numbers(self, mesh):
         """Which of Unity's places on textures says what point of the recording it is."""

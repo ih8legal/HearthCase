@@ -23,10 +23,14 @@ and places on Blizzard's server, and no picture or model.
 - card: where the minion is: "at" is like for things, and "when" like there.
 - shake: how far the camera is moved about, as moments with [second, how far].
 - shade: the color that everything around the minion is multiplied with, as moments with [second, red, green, blue].
+- films: hidden pictures that have to be taken again for each moment, see hidden_pictures.py. Where a texture's number is
+  less than 0, it is one of these: -1 is the first. "size" is how many pixels wide and high it is, "wide" the same in the
+  game's units, "middle" what it shows the middle of, and "heights" the highest and the lowest place that can be seen.
+  "clear" is what is there before anything is painted: red, green, blue, and maybe alpha. Without that, it has none.
 - things: like in diamond_models.py, in the order in which they are painted. Things with "system" are particles, see
   particles.py. They have no mesh, or the one that each of the particles is. "plays" has [from, until it makes no new
   ones, until all are gone], and the last two are null if that never happens. "subs" has other systems that start at a
-  particle. Those have no "plays". A thing that "follows" another one is the ribbons that this one's particles leave
+  particle. Those have no "plays". Things with "film" are only in the hidden picture with that number. A thing that "follows" another one is the ribbons that this one's particles leave
   behind. "bones" has the places of the bones that hold a mesh, or null for the ones that hold nothing.
 
 All places are around the middle of the minion's place on the board: to the right, up from the board, and away from us.
@@ -51,6 +55,7 @@ from diamond_models import Models, changes, corners_with, digits, moments, windo
 from entrance_show import ACTOR, AMBIENT, LONGEST, Show
 from game_files import Game, check, unpack
 from game_parts import Lists, Parts
+from hidden_pictures import FILM
 from mesh_points import NORMAL, PLACE, columns, corners_of, held, scattered
 from model_paints import is_known
 from unity_file import Reader, UnityFile
@@ -116,8 +121,7 @@ class Entrances(Models):
         self.lists = Lists(self.parts, self._unity)
         self.odd.update({f"{what}" for what in show.odd} | {f"action {what}" for what in show.stage.unknown})
         length = min(LONGEST, show.lands + AFTER)
-        if any(show.shows(i, time) for i in show.films for time in moments(length)):
-            raise LeftOut("it shows pictures of its own parts")
+        films, inside = self._films(show, length)
         found, subs = [], self._subs(show)
         started = {j for some in subs.values() for j, _ in some}
         for i, node in enumerate(show.nodes):
@@ -126,7 +130,11 @@ class Entrances(Models):
             for made in (
                 self._particles(show, i, length, i in started) if node.system else self._meshes(show, i, length)
             ):
-                found.append((*self._order(show, i, made), i, len(found), made))
+                if i in inside:
+                    made["film"] = inside[i]
+                else:
+                    on_board(made)
+                found.append((inside.get(i, len(films)), *self._order(show, i, made), i, len(found), made))
         found.sort(key=lambda one: one[:-1])
         numbers = {i: at for at, (*_, i, _, made) in enumerate(found) if "system" in made}
         placed = {id(made): at for at, (*_, made) in enumerate(found)}
@@ -153,6 +161,7 @@ class Entrances(Models):
             "length": rounded([self._ends(things, length)], 3)[0],
             "lands": rounded([show.lands], 3)[0],
             "card": card | ({"when": seen} if seen is not None else {}),
+            **({"films": films} if films else {}),
             "things": things,
         }
         shakes = [[self._shake(show, time)] for time in times]
@@ -165,6 +174,22 @@ class Entrances(Models):
         out |= {"pieces": self.lists.pieces}
         out |= {"files": [dict(zip(("key", "start"), file)) for file in self.lists.files]}
         return out, heard(show.stage), rounded([show.stage.voice], 3)[0]
+
+    def _films(self, show, length):
+        """What the app needs to know about each hidden picture, and {thing: the number of the one that it is in}."""
+        out, inside, self._shown = [], {}, {}
+        for film in show.films:
+            seen = next((time for time in moments(length) if show.shows(film.thing, time)), None)
+            if seen is None:
+                continue
+            if film.of is None:
+                raise LeftOut("nobody knows what is in its hidden picture")
+            self._shown[film.on] = film, len(out)
+            for number, taken in enumerate((film.of, film.mask), len(out)):
+                if taken is not None:  # The mask is often a part of the other one.
+                    inside |= dict.fromkeys(show.below(taken), number)
+            out += film.pictures(show.at(film.thing, seen))
+        return out, inside
 
     def _subs(self, show):
         """{thing: [(another thing, about that)]} for particles that start others."""
@@ -293,7 +318,10 @@ class Entrances(Models):
     def _made(self, show, i, piece, key, times):
         """The paint of a thing and its mesh, or None if it can't be seen."""
         try:
-            material = self.materials[key]
+            film, number = self._shown.get(i, (None, 0))
+            material = self.materials[key] if film is None or film.paint else None
+            if film:
+                material = film.material(material, number)
             if material["shader"] == NOT_EXPLAINED:
                 raise LeftOut(f"nobody knows what {NOT_EXPLAINED} does")
             made = self._thing(show, i, piece, material, times if show.changes(i) else times[:1])
@@ -306,8 +334,12 @@ class Entrances(Models):
             self.odd[f"paint {material['shader']}"] += 1
         if made["mesh"] is None:
             del made["mesh"]
-        on_board(made)
+        if film and film.mask is not None:
+            made["paint"]["mask"] = made["paint"]["main"] | {"texture": film_texture(number + 1), "fades": True}
         return made | {"queue": material["queue"], "order": show.nodes[i].order}
+
+    def _texture(self, which):
+        return film_texture(which[1]) if which[0] == FILM else super()._texture(which)
 
     def _mesh(self, mesh, fields):
         return mesh if mesh is None or isinstance(mesh, int) else super()._mesh(mesh, fields)
@@ -343,6 +375,11 @@ class Entrances(Models):
             else:
                 ends = max(ends, max(to for _, to in made["when"]) if "when" in made else length)
         return min(ends, length)
+
+
+def film_texture(number):
+    """What stands for a hidden picture where there usually is the number of a texture."""
+    return -1 - number
 
 
 def to_the_end(spans, length):

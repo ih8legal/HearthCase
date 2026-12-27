@@ -1,2 +1,2 @@
-import film2_probe
-if __name__ == "__main__": film2_probe.main()
+import taken_probe
+if __name__ == "__main__": taken_probe.main()

@@ -14,7 +14,7 @@ fun main(args: Array<String>) {
         val (from, to, times) = arg.split("|")
         val entrance = json.decodeFromString<Entrance>(File(from).readText())
         val began = System.nanoTime()
-        val programs = entrance.things.map { ModelProgram(it.paint) { n -> entrance.texture(n).let { t -> t.tilesAcross to t.tilesUp } } }
+        val programs = entrance.things.map { ModelProgram(it.paint) { n -> if (n < 0) false to false else entrance.texture(n).let { t -> t.tilesAcross to t.tilesUp } } }
         val floats = java.io.ByteArrayOutputStream()
         var offset = 0
         val show = EntranceShow(entrance, Random(7))
@@ -45,6 +45,7 @@ fun main(args: Array<String>) {
             put("vertex", ModelProgram.VERTEX); put("vertexWithBones", ModelProgram.VERTEX_WITH_BONES)
             putJsonArray("programs") { for (p in programs) addJsonObject { put("fragment", p.fragment); putJsonObject("textures") { p.textures.forEach { (k, v) -> put(k, v) } } } }
             put("frames", frames)
+            putJsonArray("films") { for (f in entrance.films) addJsonObject { put("width", f.pixels.first); put("height", f.pixels.second); put("clear", JsonArray(f.clear.map(::JsonPrimitive))); with(f.lens) { for ((k, v) in listOf("view" to view, "near" to near, "raised" to raised, "deep" to deep)) put(k, JsonArray(v.map(::JsonPrimitive))) } } }
         }
         File("$to.json").writeText(out.toString()); File("$to.bin").writeBytes(floats.toByteArray())
         println("PLAYED $from ${moments.size} moments, $most squares, ${(System.nanoTime() - began) / 1000000} ms")

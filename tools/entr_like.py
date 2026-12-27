@@ -82,7 +82,12 @@ class Shower:
         """[(time, picture)]"""
         self.raw = []; self.load(path); g = self.gl; p = json.loads(pathlib.Path(played + ".json").read_text()); floats = np.fromfile(played + ".bin", "<f4"); progs = {}; out = []; vert = p["vertex"]
         if token is not None: pic_ = g.texture((token.shape[1], token.shape[0]), 4, np.ascontiguousarray(token[::-1]).tobytes()); pic_.build_mipmaps()
+        films = []
+        for q in p.get("films", []):
+            size_ = q["width"], q["height"]; t_ = g.texture(size_, 4 if len(q["clear"]) > 3 else 3); t_.repeat_x = t_.repeat_y = False; films.append((q, t_, g.framebuffer([t_], g.depth_renderbuffer(size_))))
+        board_ = {"view": self.view, "near": [1 / 32], "raised": [0.0], "deep": [40.0]}; self.taken = []
         for f in p["frames"]:
+            for q, _, fb in films: fb.use(); fb.color_mask = (True,) * 4; fb.depth_mask = True; fb.clear(*q["clear"][:3], q["clear"][3] if len(q["clear"]) > 3 else 1.0)
             self.fbo.use(); self.fbo.color_mask = (True,) * 4; self.fbo.depth_mask = True; self.fbo.clear(0, 0, 0, 0); g.enable(moderngl.DEPTH_TEST); g.depth_func = "<="; g.front_face = "cw"
             if f["card"]:
                 g.disable(moderngl.BLEND); g.disable(moderngl.CULL_FACE); m = f["card"]
@@ -100,16 +105,19 @@ class Shower:
                     except Exception as e: print("PROGRAM", i, repr(e)[:600]); progs[i] = None
                 prog = progs[i]
                 if not prog: continue
+                lens, _, fb = films[t["film"]] if t.get("film") is not None else (board_, None, self.fbo)
+                fb.use(); g.enable(moderngl.DEPTH_TEST); g.depth_func = "<="
                 place = d.get("place") or [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
                 for k in range(3): self.set(prog, f"place{k}", place[k * 4:k * 4 + 4])
-                self.set(prog, "view", self.view); self.set(prog, "near", [1 / 32]); self.set(prog, "tone", d.get("tone") or [1, 1, 1, 1]); self.set(prog, "tape", [0, 1, 1, 1]); self.set(prog, "frames", [0, 0])
+                for name in board_: self.set(prog, name, lens[name])
+                self.set(prog, "tone", d.get("tone") or [1, 1, 1, 1]); self.set(prog, "tape", [0, 1, 1, 1]); self.set(prog, "frames", [0, 0])
                 for name, v in d["numbers"].items(): self.set(prog, name, v)
                 if d.get("bones") and "bones" in prog:
                     b = np.zeros(900, "f4"); b[:len(d["bones"])] = d["bones"]; prog["bones"].write(b.tobytes()); prog["held"].value = self.d["meshes"][t["mesh"]]["holders"][3]
                 for unit, (name, n) in enumerate(p["programs"][i]["textures"].items()): 
-                    if name in prog: self.texture(n).use(unit); prog[name].value = unit
+                    if name in prog: (films[-1 - n][1] if n < 0 else self.texture(n)).use(unit); prog[name].value = unit
                 if "recording" in prog: prog["recording"].value = 15
-                self.fbo.depth_mask = not t.get("flat", False); self.fbo.color_mask = (not paint.get("cuts", False),) * 4
+                fb.depth_mask = not t.get("flat", False); fb.color_mask = (not paint.get("cuts", False),) * 4
                 if "blend" in t: g.enable(moderngl.BLEND); g.blend_func = tuple(FACTORS[b] for b in t["blend"])
                 else: g.disable(moderngl.BLEND)
                 cull = t.get("cull", 2)
@@ -121,6 +129,7 @@ class Shower:
                 else:
                     va, pieces = self.mesh(t["mesh"], prog); a, n = pieces[min(t.get("piece", 0), len(pieces) - 1)]
                     va.render(moderngl.TRIANGLES, n, first=a)
+            self.taken.append([(q, np.frombuffer(t_.read(), np.uint8).reshape(q["height"], q["width"], -1)[::-1].copy()) for q, t_, _ in films])
             self.fbo.color_mask = (True,) * 4; self.fbo.depth_mask = True; g.copy_framebuffer(self.flat, self.fbo); im = np.frombuffer(self.flat.read(components=4), np.uint8).reshape(self.size[1], self.size[0], 4)[::-1].astype("f4") / 255; self.raw.append(im)
             board = np.array(backdrop, "f4")[None, None] * np.array(f.get("shade") or [1, 1, 1], "f4") * (1 - .12 * ((np.indices(self.size[::-1]).sum(0) // 24) % 2))[..., None]; pic = np.clip(im[..., :3] + board * (1 - im[..., 3:]), 0, 1); out.append((f["time"], Image.fromarray((pic * 255).astype("u1"))))
         for t in self.tex.values() if not getattr(self, 'keep', False) else (): t.release()
