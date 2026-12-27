@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.await
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlin.js.JsAny
@@ -51,7 +53,7 @@ private external fun writeSession(key: String, value: String)
 class BrowserLibraryModel(
     private val repository: CardIndexRepository,
     private val settings: LibrarySettings,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
 ) : LibraryModel {
     private val indexState = MutableStateFlow<IndexState>(IndexState.Loading)
     override val index: StateFlow<IndexState> = indexState.asStateFlow()
@@ -128,9 +130,18 @@ class BrowserLibraryModel(
         writeSession(KEY_PAGE, page)
     }
 
+    /** Filtering every card blocks the only thread, and letters then land out of order. */
+    private var pendingSearch: Job? = null
+
     override fun search(text: String) {
         writeSession(KEY_QUERY, text)
-        choiceState.value = choiceState.value?.copy(query = text)
+        pendingSearch?.cancel()
+        pendingSearch =
+            scope.launch {
+                delay(300)
+                val current = choiceState.value ?: return@launch
+                choiceState.value = current.copy(query = text)
+            }
     }
 
     override fun filter(filters: Filters) {

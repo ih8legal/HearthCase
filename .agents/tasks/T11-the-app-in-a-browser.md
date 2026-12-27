@@ -2,7 +2,7 @@
 id: T11
 title: The app in a browser
 agent: grok
-status: blocked
+status: in-progress
 ---
 
 # T11: The app in a browser
@@ -91,9 +91,9 @@ The website draws its loading screen, then reads the card list. The list comes b
 
 Compared with the app, filters, sort orders and the list view are the same screens in `shared`. A sound that cannot be loaded still says "Couldn't load. Tap to try again." and the row plays it again. Sharing a sound uses the browser's share sheet when it can take a file, and downloads otherwise. Saving downloads the wav. The website used to say "Save to phone" and, if the list failed, "Install the app again." It now says "Save sound file" and `load_failed_web`. Keyboard: the library controls, cards, sounds and the back button are buttons, so Tab reaches them. The web job already checks that Tab lands on one.
 
-**Next step:** push the three local commits, then read jobs "build", "web" and "on-device". If they are green and the web screenshots still match the app, check "Done when" and set `status: review`.
+**Next step:** read jobs "build", "web" and "on-device" on the commit that waits before searching. If they are green and the web screenshots still match the app, check "Done when" and set `status: review`.
 
-Blocked: `git push` to `task/T11-the-app-in-a-browser` returns 403, "Permission to ih8legal/Hearthsounds.git denied to ih8legal" and the Git Data API returns "Resource not accessible by integration". Reconnecting GitHub did not change that. The three commits are only in this checkout (`4ba8a8a`, `7f02bee`, `3926afb`). Question: can the GitHub connection be given permission to push, or can these commits be pushed another way?
+The earlier push is on [pull request #10](https://github.com/ih8legal/HearthCase/pull/10). The repository is now `ih8legal/HearthCase`. Run 52171462624: "build" succeeded, "web" failed, "on-device" was still running. The web failure was one viewport: the computer in light mode typed "War Golem" and the field showed "War Goeml", so the card was not found. The page has one thread, and filtering every card on each letter blocked it. The website now waits 300 ms after the last letter before it filters. The 404 for `index-7.json.gz` is the published list being schema 8 while this page still has schema 7. Refresh ignores that, and the page keeps the list it was built with.
 
 1. Done. `Facts` is in `shared` and both card pages use it.
 2. Done, as far as this machine can check. The loading screen is drawn before the list is read, and the list is no longer copied byte by byte. CI's "web" log still has to show whether the long task at open got shorter.
