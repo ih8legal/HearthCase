@@ -1,7 +1,6 @@
 package io.github.ih8legal.hearthsounds.cards
 
 import android.graphics.Bitmap
-import android.opengl.GLES30
 import android.opengl.GLUtils
 import io.github.ih8legal.hearthsounds.art.TextureSource
 import java.nio.Buffer
@@ -106,13 +105,13 @@ internal class CardPainter(
     /** Lets go of every mesh and texture. */
     fun close() = gl.close()
 
-    private fun place(name: String): Int = places.getOrPut(name) { GLES30.glGetUniformLocation(program, name) }
+    private fun place(name: String): Int = places.getOrPut(name) { Gl.glGetUniformLocation(program, name) }
 
     private fun set(
         name: String,
         numbers: List<Float>,
         from: Int = 0,
-    ) = GLES30.glUniform4f(place(name), numbers[from], numbers[from + 1], numbers[from + 2], numbers[from + 3])
+    ) = Gl.glUniform4f(place(name), numbers[from], numbers[from + 1], numbers[from + 2], numbers[from + 3])
 
     fun texture(
         source: TextureSource,
@@ -127,22 +126,22 @@ internal class CardPainter(
         pixels: ByteBuffer,
     ): GlTexture =
         newTexture(tilesAcross, tilesUp, width * height, startsAtTop = false) {
-            GLES30.glTexImage2D(
-                GLES30.GL_TEXTURE_2D,
+            Gl.glTexImage2D(
+                Gl.GL_TEXTURE_2D,
                 0,
-                GLES30.GL_RGBA8,
+                Gl.GL_RGBA8,
                 width,
                 height,
                 0,
-                GLES30.GL_RGBA,
-                GLES30.GL_UNSIGNED_BYTE,
-                pixels,
+                Gl.GL_RGBA,
+                Gl.GL_UNSIGNED_BYTE,
+                pixels.glBytes(),
             )
         }
 
     fun texture(picture: Bitmap): GlTexture =
         newTexture(tilesAcross = false, tilesUp = false, picture.width * picture.height, startsAtTop = true) {
-            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, picture, 0)
+            GLUtils.texImage2D(Gl.GL_TEXTURE_2D, 0, picture, 0)
         }
 
     private fun newTexture(
@@ -152,21 +151,21 @@ internal class CardPainter(
         startsAtTop: Boolean,
         fill: () -> Unit,
     ): GlTexture {
-        fun edge(tiles: Boolean) = if (tiles) GLES30.GL_REPEAT else GLES30.GL_CLAMP_TO_EDGE
-        val name = glName(GLES30::glGenTextures)
-        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, name)
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, edge(tilesAcross))
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, edge(tilesUp))
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR_MIPMAP_LINEAR)
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+        fun edge(tiles: Boolean) = if (tiles) Gl.GL_REPEAT else Gl.GL_CLAMP_TO_EDGE
+        val name = glName(Gl::glGenTextures)
+        Gl.glBindTexture(Gl.GL_TEXTURE_2D, name)
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_WRAP_S, edge(tilesAcross))
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_WRAP_T, edge(tilesUp))
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_MIN_FILTER, Gl.GL_LINEAR_MIPMAP_LINEAR)
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_MAG_FILTER, Gl.GL_LINEAR)
         fill()
-        GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
+        Gl.glGenerateMipmap(Gl.GL_TEXTURE_2D)
         checkGl()
         return GlTexture(name, pixels * 4L * 4 / 3, startsAtTop) // Smaller copies take another third.
     }
 
     fun delete(texture: GlTexture) {
-        if (!texture.isGone) GLES30.glDeleteTextures(1, intArrayOf(texture.name), 0)
+        if (!texture.isGone) Gl.glDeleteTextures(1, intArrayOf(texture.name), 0)
         texture.isGone = true
     }
 
@@ -176,16 +175,16 @@ internal class CardPainter(
         points: ByteBuffer,
         corners: ByteBuffer,
     ): GlMesh {
-        val name = glName(GLES30::glGenVertexArrays)
-        GLES30.glBindVertexArray(name)
-        val buffers = listOf(fill(GLES30.GL_ARRAY_BUFFER, points), fill(GLES30.GL_ELEMENT_ARRAY_BUFFER, corners))
+        val name = glName(Gl::glGenVertexArrays)
+        Gl.glBindVertexArray(name)
+        val buffers = listOf(fill(Gl.GL_ARRAY_BUFFER, points), fill(Gl.GL_ELEMENT_ARRAY_BUFFER, corners))
         numbers(AT, 3, 4, source.pointSize, 0)
         for ((place, about) in listOf(UV to source.uv, UV2 to source.uv2)) {
             if (about != null) numbers(place, 2, about[1], source.pointSize, about[0])
         }
-        GLES30.glBindVertexArray(0)
+        Gl.glBindVertexArray(0)
         checkGl()
-        val kind = if (source.cornerSize == 4) GLES30.GL_UNSIGNED_INT else GLES30.GL_UNSIGNED_SHORT
+        val kind = if (source.cornerSize == 4) Gl.GL_UNSIGNED_INT else Gl.GL_UNSIGNED_SHORT
         return GlMesh(name, buffers, kind, source.cornerSize, source::piece)
     }
 
@@ -199,17 +198,17 @@ internal class CardPainter(
         }
 
     fun delete(mesh: GlMesh) {
-        GLES30.glDeleteVertexArrays(1, intArrayOf(mesh.name), 0)
-        GLES30.glDeleteBuffers(mesh.buffers.size, mesh.buffers.toIntArray(), 0)
+        Gl.glDeleteVertexArrays(1, intArrayOf(mesh.name), 0)
+        Gl.glDeleteBuffers(mesh.buffers.size, mesh.buffers.toIntArray(), 0)
     }
 
     private fun fill(
         kind: Int,
         bytes: ByteBuffer,
     ): Int {
-        val name = glName(GLES30::glGenBuffers)
-        GLES30.glBindBuffer(kind, name)
-        GLES30.glBufferData(kind, bytes.remaining(), bytes, GLES30.GL_STATIC_DRAW)
+        val name = glName(Gl::glGenBuffers)
+        Gl.glBindBuffer(kind, name)
+        Gl.glBufferData(kind, bytes.glBytes(), Gl.GL_STATIC_DRAW)
         return name
     }
 
@@ -220,9 +219,9 @@ internal class CardPainter(
         stride: Int,
         start: Int,
     ) {
-        GLES30.glEnableVertexAttribArray(place)
-        val kind = if (size == 4) GLES30.GL_FLOAT else GLES30.GL_HALF_FLOAT
-        GLES30.glVertexAttribPointer(place, count, kind, false, stride, start)
+        Gl.glEnableVertexAttribArray(place)
+        val kind = if (size == 4) Gl.GL_FLOAT else Gl.GL_HALF_FLOAT
+        Gl.glVertexAttribPointer(place, count, kind, false, stride, start)
     }
 
     private fun square(): GlMesh {
@@ -249,21 +248,21 @@ internal class CardPainter(
         if (layers.any { it.first?.isGone == true || it.second?.isGone == true || it.right?.isGone == true }) return null
         val height = Math.round(width / CardBox.RATIO)
         val sheet = sheet?.takeIf { it.width == width && it.height == height } ?: newSheet(width, height)
-        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, sheet.smooth)
-        GLES30.glViewport(0, 0, width, height)
-        GLES30.glDepthMask(true)
-        GLES30.glColorMask(true, true, true, true)
-        GLES30.glClearColor(0f, 0f, 0f, 0f)
-        GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
-        GLES30.glUseProgram(program)
-        TEXTURES.forEachIndexed { i, name -> GLES30.glUniform1i(place(name), i) }
+        Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, sheet.smooth)
+        Gl.glViewport(0, 0, width, height)
+        Gl.glDepthMask(true)
+        Gl.glColorMask(true, true, true, true)
+        Gl.glClearColor(0f, 0f, 0f, 0f)
+        Gl.glClear(Gl.GL_COLOR_BUFFER_BIT or Gl.GL_DEPTH_BUFFER_BIT)
+        Gl.glUseProgram(program)
+        TEXTURES.forEachIndexed { i, name -> Gl.glUniform1i(place(name), i) }
         // The first row of the result is the lowest one for OpenGL, but the upper one for Android. So up is down here.
         val across = 2 / box.width
         val up = -2 / box.height
         set("view", listOf(across, -across * (box.left + box.width / 2), up, -up * (box.bottom + box.height / 2)))
         layers.forEach(::paint)
-        GLES30.glColorMask(true, true, true, true)
-        GLES30.glBindVertexArray(0)
+        Gl.glColorMask(true, true, true, true)
+        Gl.glBindVertexArray(0)
         val picture = sheet.read()
         checkGl()
         return picture
@@ -273,38 +272,38 @@ internal class CardPainter(
         for (row in 0 until 3) set("place$row", layer.at, row * 4)
         val textures = listOf(layer.first ?: white, layer.right ?: layer.first ?: white, layer.second ?: white)
         textures.forEachIndexed { i, texture ->
-            GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + i)
-            GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texture.name)
+            Gl.glActiveTexture(Gl.GL_TEXTURE0 + i)
+            Gl.glBindTexture(Gl.GL_TEXTURE_2D, texture.name)
         }
         set("firstPart", layer.firstPart.on(layer.first))
         set("secondPart", layer.secondPart.on(layer.second))
         set("color", layer.color)
         set("secondColor", layer.secondColor)
-        GLES30.glUniform1f(place("split"), layer.split)
-        GLES30.glUniform1i(place("halves"), if (layer.halves) 1 else 0)
-        GLES30.glUniform1i(place("brush"), layer.brush.ordinal)
+        Gl.glUniform1f(place("split"), layer.split)
+        Gl.glUniform1i(place("halves"), if (layer.halves) 1 else 0)
+        Gl.glUniform1i(place("brush"), layer.brush.ordinal)
 
-        enable(GLES30.GL_DEPTH_TEST, layer.brush != Brush.TEXT)
-        enable(GLES30.GL_BLEND, layer.brush.isSeeThrough)
-        GLES30.glDepthMask(!layer.brush.isSeeThrough)
+        enable(Gl.GL_DEPTH_TEST, layer.brush != Brush.TEXT)
+        enable(Gl.GL_BLEND, layer.brush.isSeeThrough)
+        Gl.glDepthMask(!layer.brush.isSeeThrough)
         val shows = layer.brush != Brush.WINDOW
-        GLES30.glColorMask(shows, shows, shows, shows)
+        Gl.glColorMask(shows, shows, shows, shows)
         when (layer.brush) {
             Brush.SHADOW, Brush.STAIN ->
-                GLES30.glBlendFuncSeparate(GLES30.GL_DST_COLOR, GLES30.GL_ZERO, GLES30.GL_ZERO, GLES30.GL_ONE)
+                Gl.glBlendFuncSeparate(Gl.GL_DST_COLOR, Gl.GL_ZERO, Gl.GL_ZERO, Gl.GL_ONE)
             // The colors of the game's textures don't have their alpha in them yet, but Android's pictures do.
             Brush.CLEAR ->
-                GLES30.glBlendFuncSeparate(
-                    GLES30.GL_SRC_ALPHA,
-                    GLES30.GL_ONE_MINUS_SRC_ALPHA,
-                    GLES30.GL_ONE,
-                    GLES30.GL_ONE_MINUS_SRC_ALPHA,
+                Gl.glBlendFuncSeparate(
+                    Gl.GL_SRC_ALPHA,
+                    Gl.GL_ONE_MINUS_SRC_ALPHA,
+                    Gl.GL_ONE,
+                    Gl.GL_ONE_MINUS_SRC_ALPHA,
                 )
-            else -> GLES30.glBlendFunc(GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA)
+            else -> Gl.glBlendFunc(Gl.GL_ONE, Gl.GL_ONE_MINUS_SRC_ALPHA)
         }
         val (from, count) = layer.mesh.piece(layer.piece)
-        GLES30.glBindVertexArray(layer.mesh.name)
-        GLES30.glDrawElements(GLES30.GL_TRIANGLES, count, layer.mesh.cornerKind, from * layer.mesh.cornerSize)
+        Gl.glBindVertexArray(layer.mesh.name)
+        Gl.glDrawElements(Gl.GL_TRIANGLES, count, layer.mesh.cornerKind, from * layer.mesh.cornerSize)
     }
 
     /** The same part of a texture that is upside down. */
@@ -314,7 +313,7 @@ internal class CardPainter(
     private fun enable(
         what: Int,
         on: Boolean,
-    ) = if (on) GLES30.glEnable(what) else GLES30.glDisable(what)
+    ) = if (on) Gl.glEnable(what) else Gl.glDisable(what)
 
     private fun newSheet(
         width: Int,
@@ -331,39 +330,41 @@ internal class CardPainter(
         val height: Int,
     ) {
         private val buffers = mutableListOf<Int>()
-        val smooth = frame(samples = 4, GLES30.GL_COLOR_ATTACHMENT0 to GLES30.GL_RGBA8, GLES30.GL_DEPTH_ATTACHMENT to GLES30.GL_DEPTH_COMPONENT24)
-        private val flat = frame(samples = 0, GLES30.GL_COLOR_ATTACHMENT0 to GLES30.GL_RGBA8)
+        val smooth = frame(samples = 4, Gl.GL_COLOR_ATTACHMENT0 to Gl.GL_RGBA8, Gl.GL_DEPTH_ATTACHMENT to Gl.GL_DEPTH_COMPONENT24)
+        private val flat = frame(samples = 0, Gl.GL_COLOR_ATTACHMENT0 to Gl.GL_RGBA8)
 
         private fun frame(
             samples: Int,
             vararg parts: Pair<Int, Int>,
         ): Int {
-            val frame = glName(GLES30::glGenFramebuffers)
-            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, frame)
+            val frame = glName(Gl::glGenFramebuffers)
+            Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, frame)
             for ((place, kind) in parts) {
-                val buffer = glName(GLES30::glGenRenderbuffers).also { buffers += it }
-                GLES30.glBindRenderbuffer(GLES30.GL_RENDERBUFFER, buffer)
-                GLES30.glRenderbufferStorageMultisample(GLES30.GL_RENDERBUFFER, samples, kind, width, height)
-                GLES30.glFramebufferRenderbuffer(GLES30.GL_FRAMEBUFFER, place, GLES30.GL_RENDERBUFFER, buffer)
+                val buffer = glName(Gl::glGenRenderbuffers).also { buffers += it }
+                Gl.glBindRenderbuffer(Gl.GL_RENDERBUFFER, buffer)
+                Gl.glRenderbufferStorageMultisample(Gl.GL_RENDERBUFFER, samples, kind, width, height)
+                Gl.glFramebufferRenderbuffer(Gl.GL_FRAMEBUFFER, place, Gl.GL_RENDERBUFFER, buffer)
             }
-            val state = GLES30.glCheckFramebufferStatus(GLES30.GL_FRAMEBUFFER)
-            check(state == GLES30.GL_FRAMEBUFFER_COMPLETE) { "Can't paint a card of $width by $height: $state" }
+            val state = Gl.glCheckFramebufferStatus(Gl.GL_FRAMEBUFFER)
+            check(state == Gl.GL_FRAMEBUFFER_COMPLETE) { "Can't paint a card of $width by $height: $state" }
             return frame
         }
 
         fun read(): Bitmap {
-            GLES30.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, smooth)
-            GLES30.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, flat)
-            GLES30.glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, GLES30.GL_COLOR_BUFFER_BIT, GLES30.GL_NEAREST)
-            GLES30.glBindFramebuffer(GLES30.GL_READ_FRAMEBUFFER, flat)
-            val pixels = ByteBuffer.allocateDirect(width * height * 4)
-            GLES30.glReadPixels(0, 0, width, height, GLES30.GL_RGBA, GLES30.GL_UNSIGNED_BYTE, pixels)
-            return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { it.copyPixelsFromBuffer(pixels) }
+            Gl.glBindFramebuffer(Gl.GL_READ_FRAMEBUFFER, smooth)
+            Gl.glBindFramebuffer(Gl.GL_DRAW_FRAMEBUFFER, flat)
+            Gl.glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, Gl.GL_COLOR_BUFFER_BIT, Gl.GL_NEAREST)
+            Gl.glBindFramebuffer(Gl.GL_READ_FRAMEBUFFER, flat)
+            val pixels = ByteArray(width * height * 4)
+            Gl.glReadPixels(0, 0, width, height, Gl.GL_RGBA, Gl.GL_UNSIGNED_BYTE, pixels)
+            val buffer = ByteBuffer.allocateDirect(pixels.size).order(ByteOrder.nativeOrder()).put(pixels)
+            (buffer as Buffer).rewind()
+            return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { it.copyPixelsFromBuffer(buffer) }
         }
 
         fun delete() {
-            GLES30.glDeleteFramebuffers(2, intArrayOf(smooth, flat), 0)
-            GLES30.glDeleteRenderbuffers(buffers.size, buffers.toIntArray(), 0)
+            Gl.glDeleteFramebuffers(2, intArrayOf(smooth, flat), 0)
+            Gl.glDeleteRenderbuffers(buffers.size, buffers.toIntArray(), 0)
         }
     }
 
@@ -427,4 +428,12 @@ void main() {
 }
 """
     }
+}
+
+/** The bytes [Gl] takes. The buffer itself is left where it was. */
+private fun ByteBuffer.glBytes(): ByteArray {
+    val copy = duplicate()
+    val out = ByteArray(copy.remaining())
+    copy.get(out)
+    return out
 }
