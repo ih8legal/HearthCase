@@ -13,7 +13,7 @@ Diamond cards are little moving 3D scenes from the game. The app draws them live
 
 ## Before you start
 
-T18 has to be merged. T20 doesn't have to be, but should be if one agent does all of this. Then merge `origin/main` into this branch once, as the first commit. If something from the list above still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-25-diamond-cards-design.md`.
+T18 has to be merged. T20 doesn't have to be, but should be if one agent does all of this. Then merge `origin/main` into this branch once, as the first commit. If what this task needs still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-25-diamond-cards-design.md`.
 
 ## Steps
 
