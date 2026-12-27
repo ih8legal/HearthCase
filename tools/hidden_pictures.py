@@ -72,8 +72,9 @@ class Film:
         """What paints the thing that shows the picture with this number. `own` is its material, if it has one."""
         placed = ([-1, -1], [1, 1]) if self.has_square else ([1, 1], [0, 0])
         textures = {"_MainTex": ((FILM, number), *placed)}
+        queue = self.tree["m_RenderQueueOffset"] + self.tree["m_RenderQueue"]
         if own:
-            return own | {"textures": own["textures"] | textures}
+            return own | {"textures": own["textures"] | textures, "queue": queue}
         kind, numbers = self.tree["m_RenderMaterial"], {}
         if kind in SHARPENED:
             numbers = {name: self.tree[f"m_AlphaClip{name}"] for name in SHARPNESS}
@@ -81,7 +82,7 @@ class Film:
         return {
             "shader": FILM,
             "keywords": set(),
-            "queue": self.tree["m_RenderQueueOffset"] + self.tree["m_RenderQueue"],
+            "queue": queue,
             "floats": numbers,
             "colors": {"_Color": [self.tree["m_TintColor"][c] for c in "rgba"]},
             "defaults": {},
