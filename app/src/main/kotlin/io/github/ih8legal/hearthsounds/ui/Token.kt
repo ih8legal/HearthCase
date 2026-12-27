@@ -31,10 +31,7 @@ import kotlin.math.roundToInt
 internal const val SHADE = 0.45f
 
 /** The middle of a card isn't the middle of its picture, because more sticks out of it at some sides. */
-internal fun middleOfCard(size: Size): Offset {
-    val unit = size.width / CardBox.CARD.width
-    return with(CardBox.CARD) { Offset(-left * unit, (bottom + height) * unit) }
-}
+internal fun middleOfCard(size: Size): Offset = with(CardBox.CARD) { Offset(-left / width * size.width, (1 + bottom / height) * size.height) }
 
 /** Where something lies on the board that is as large as the card. */
 internal fun placeOnBoard(size: Size): Offset = middleOfCard(size) - Offset(0f, BoardLook.MIDDLE * size.width / CardBox.CARD.width)
@@ -45,9 +42,12 @@ internal fun placeOnBoard(size: Size): Offset = middleOfCard(size) - Offset(0f, 
  *
  * @param change 0 on the board, and 1 when it is a card
  */
-internal fun cardShows(change: Float): Float = soft(change / 0.6f)
+internal fun cardShows(change: Float): Float = soft((change - 0.15f) / 0.5f)
 
-internal fun tokenShows(change: Float): Float = 1 - soft((change - 0.4f) / 0.6f)
+internal fun tokenShows(change: Float): Float = 1 - soft((change - 0.5f) / 0.5f)
+
+/** How far both have gone to where the card belongs. Most of the way is over by the time that much of it can be seen. */
+internal fun moves(change: Float): Float = soft(change / 0.65f)
 
 /** From 0 to 1, but it starts and ends slowly. */
 internal fun soft(share: Float): Float = share.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
@@ -58,7 +58,7 @@ internal fun GraphicsLayerScope.asCard(
     change: Float,
 ) {
     alpha = cardShows(change)
-    lie(look.card(soft(change)), CardBox.CARD)
+    lie(look.card(moves(change)), CardBox.CARD)
 }
 
 /** Shows what it turns into. */
@@ -67,7 +67,7 @@ internal fun GraphicsLayerScope.asToken(
     change: Float,
 ) {
     alpha = tokenShows(change)
-    lie(look.at(soft(change)), look.box)
+    lie(look.at(moves(change)), look.box)
 }
 
 /** Puts a picture somewhere on the board. Without this, it is as large as the card's own one. */

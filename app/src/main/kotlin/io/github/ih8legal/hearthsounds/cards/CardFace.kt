@@ -49,7 +49,8 @@ fun Card.face(
     val faction = look.traits.find { it == it.uppercase() }
     val types = kinds.map { if (it == "ALL") "All" else Names.of(Names.kinds, it) }
     val spell = type == "SPELL"
-    val numbers = mapOf("cost" to cost, "attack" to attack, "health" to health, "armor" to armor).filterValues { it != null }
+    // What is on the board was paid for already.
+    val numbers = mapOf("cost" to cost.takeUnless { onBoard }, "attack" to attack, "health" to health, "armor" to armor).filterValues { it != null }
     // Of these and of cards without a class there is only a neutral version. This is what tells them apart.
     val several = classes.size > 2
     val has =

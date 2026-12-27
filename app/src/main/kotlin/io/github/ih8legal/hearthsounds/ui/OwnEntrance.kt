@@ -205,7 +205,7 @@ private class Stand(
     ): Pair<Pair<Float, Float>, Float> {
         val sight = camera.at(moment)
         // While it turns into the card, both have to be in the same place.
-        val spot = scene.look.at(soft(change))
+        val spot = scene.look.at(moves(change))
         val wide = sight.wide * size / spot.size
         val right = (middle.x + spot.right * unit) / window.width - sight.right / wide
         val up = (middle.y + spot.up * unit - sight.up / wide * window.width) / window.height
