@@ -16,7 +16,7 @@ import java.util.zip.GZIPInputStream
 private val json = Json { ignoreUnknownKeys = true }
 
 /** Where this repo's "Card list" job puts what it makes. */
-const val PUBLISHED = "https://raw.githubusercontent.com/ih8legal/Hearthsounds/card-list"
+const val PUBLISHED = "https://raw.githubusercontent.com/ih8legal/HearthCase/card-list"
 
 /**
  * Gets the card list: the one inside the app, or a newer one published since. This repo's "Card list" job publishes one

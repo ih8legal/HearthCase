@@ -6,7 +6,7 @@ Work in progress. Nothing is released yet.
 
 ## Try it
 
-Every push builds a test version. Open the newest green run under [Actions](https://github.com/ih8legal/Hearthsounds/actions/workflows/build.yml), download `hearthcase-apk`, unzip it and install the APK. It needs Android 11 or later.
+Every push builds a test version. Open the newest green run under [Actions](https://github.com/ih8legal/HearthCase/actions/workflows/build.yml), download `hearthcase-apk`, unzip it and install the APK. It needs Android 11 or later.
 
 ## Where things come from
 
