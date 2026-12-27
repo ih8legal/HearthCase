@@ -4,6 +4,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.yield
 
 /**
  * Fetches parts of the game's files. Android asks Blizzard directly; the browser asks our same-origin relay.
@@ -54,6 +55,8 @@ class GameServers(
     private suspend fun download(server: String, place: GamePlace): ByteArray {
         try {
             val bytes = fetchRange(server, place.path, place.range)
+            // A packed texture is unpacked on this same thread. Let a frame in first.
+            yield()
             val unpacked = place.unpack(bytes)
             silenceLock.withLock { silentSince.remove(server) }
             return unpacked

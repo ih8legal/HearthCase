@@ -16,9 +16,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeViewport
+import io.github.ih8legal.hearthsounds.art.BrowserArtStore
 import io.github.ih8legal.hearthsounds.platform.BrowserHearthsoundsPlatform
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.ui.AppTheme
+import io.github.ih8legal.hearthsounds.ui.BrowserCardPicture
 import io.github.ih8legal.hearthsounds.ui.BrowserLibraryModel
 import io.github.ih8legal.hearthsounds.ui.CardPage
 import io.github.ih8legal.hearthsounds.ui.IndexState
@@ -69,6 +71,7 @@ fun main() {
 @Composable
 private fun BrowserApp() {
     val platform = remember { BrowserHearthsoundsPlatform(scope) }
+    val looks = remember { BrowserArtStore(scope) }
     val library = remember(platform) { BrowserLibraryModel(platform.cardList, platform.librarySettings, scope) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
 
@@ -128,6 +131,9 @@ private fun BrowserApp() {
                     // Whole and diamond cards are later tasks. Their views stay off until something can draw them.
                     views = card.views(asked == true).filter { !it.isWhole },
                     webNotice = true,
+                    picture = { view, shown ->
+                        BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks) {}
+                    },
                 )
             asked == null && !cardRoute ->
                 WelcomeScreen(index, library::showDetails) { example, cards ->
