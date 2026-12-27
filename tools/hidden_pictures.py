@@ -34,12 +34,16 @@ class Film:
 
         self.thing, self.tree = thing, tree
         self.of, self.mask = thing_in("m_ObjectToRender"), thing_in("m_AlphaObjectToRender")
-        has_paint = tree["m_RenderMaterial"] == OWN and tree["m_Material"]["m_PathID"]
-        self.paint = show.parts.follow(show.file, tree["m_Material"]) if has_paint else None
         self.on = thing_in("m_RenderToObject")
         self.has_square = self.on is None
         if self.has_square:
             self.on = show.add(thing, [[0, 0, 0], [0, 0, 0, 1], [self.wide / 10, 1, self.high / 10]], SQUARE)
+        self.paint = None
+        if tree["m_RenderMaterial"] == OWN:
+            # Without a material here, what shows the picture keeps the one that it has.
+            has_paint = tree["m_Material"]["m_PathID"]
+            its = [] if self.has_square else show.nodes[self.on].materials
+            self.paint = show.parts.follow(show.file, tree["m_Material"]) if has_paint else next(iter(its), None)
         show.nodes[self.on].drawn = True  # The script switches it on.
         show.nodes[self.on].materials = [self.paint or (FILM, thing)]
 
