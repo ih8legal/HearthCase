@@ -14,8 +14,10 @@ Battlegrounds, tokens, other languages, favorites, accounts, in-app messages, iP
 
 Newest first, with the reason, so nobody reopens them by accident.
 
-- Minions that have an animation of their own in the game come into play with it, and hero cards turn into their hero first. The owner asked for both. They are under the switch for the slam. What looked wrong or can't be shown is left out, and those cards just slam: `LeftOut` in `tools/entrances.py`.
+- Minions that have an animation of their own in the game come into play with it, and so do cards that replace the hero. The owner asked for both. They are under the switch for the slam. What looked wrong or can't be shown is left out, and those cards just slam: `LeftOut` in `tools/entrances.py`.
 - Only minions and locations slam, because the game doesn't put anything else on its board. Whole cards lie on the board that came with their set, by day and by night: the owner didn't like the dust on a dark page. A new set needs its board in `tools/sets.json`, or it gets the first one.
+- What is put on the board turns into its token in the air, lands like that, and turns back into the card after a moment. The owner wanted tokens as large as the card, and to see no seam: `BoardLook` says where both have their art. It is also what own entrances are painted with, from much closer than the game's camera, so `Camera` goes back or follows when something isn't in its place yet.
+- A hero without a card says hello when its page opens, under the same switch as the entrances.
 - Spells have a sound "Cast" that is put together like the game does it, with every whoosh and bang at its time. It also plays when a spell opens, under the same switch as the entrances of minions.
 - A card that is played to become another hero also has the view "Hero", with the frame that heroes have on the board and the card's own art.
 - A card from the library slams down on its page like a minion in the game, and its music and voice can be heard then. The owner wanted both, with a way to turn them off, so there is a switch for each. Only whole cards do this, so nothing changes with "Art only".
@@ -93,5 +95,6 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T09 | Show diamond cards with their moving scenes. Not the particles, and not the twelve heroes that have one. Merged as #8 | T08 |
 | T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. Merged as #9 | T09 |
 | T15 | Let legendary minions come into play in their own way, and hero cards show their hero first. Merged as #11 | T10 |
-| T16 | Open the page of a legendary minion on the board instead of flying its card there, and play the 14 entrances that were left out. In pull request #12 | T15 |
+| T16 | Open the page of a legendary minion on the board instead of flying its card there, and play the 14 entrances that were left out. Merged as #12 | T15 |
+| T17 | Show tokens as large as the card, let everything that is put on the board land as its token and turn back into the card, play the animations of cards that replace the hero, and greet with heroes that have no card. On `feat/tokens` | T16 |
 | T03 | Release build and signing | T01, the owner's signing secrets |
