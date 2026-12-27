@@ -2,7 +2,6 @@ package io.github.ih8legal.hearthsounds.ui
 
 import io.github.ih8legal.hearthsounds.resources.*
 import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -45,8 +44,6 @@ import io.github.ih8legal.hearthsounds.art.canDrawLooks
 import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.cards.GoldenCardPainter
 import io.github.ih8legal.hearthsounds.cards.WholeCardFetcher
-import io.github.ih8legal.hearthsounds.cards.becomesHero
-import io.github.ih8legal.hearthsounds.cards.isSkin
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.models.DiamondScene
@@ -58,37 +55,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
-
-/** The ways to look at a card, in the order in which they are offered. */
-enum class CardView(
-    val version: ArtVersion,
-    /** The card itself, or only its art. */
-    val isWhole: Boolean,
-    val label: StringResource,
-) {
-    CARD(ArtVersion.NORMAL, isWhole = true, Res.string.whole_card),
-    GOLDEN_CARD(ArtVersion.GOLDEN, isWhole = true, Res.string.golden_card),
-    DIAMOND_CARD(ArtVersion.DIAMOND, isWhole = true, Res.string.diamond_card),
-
-    /** What someone who plays it looks like then. */
-    HERO(ArtVersion.NORMAL, isWhole = true, Res.string.hero),
-    ART(ArtVersion.NORMAL, isWhole = false, Res.string.art),
-    GOLDEN_ART(ArtVersion.GOLDEN, isWhole = false, Res.string.golden_art),
-    SIGNATURE_ART(ArtVersion.SIGNATURE, isWhole = false, Res.string.signature_art),
-}
-
-/** What there is to see of a card on this phone. */
-fun Card.views(details: Boolean): List<CardView> {
-    if (!details) return listOf(CardView.ART)
-    val versions = ArtVersion.of(this).filter { canDrawLooks || it == ArtVersion.NORMAL || it == ArtVersion.DIAMOND }
-    return CardView.entries.filter {
-        when (it) {
-            CardView.GOLDEN_CARD -> it.version in versions && !isSkin
-            CardView.HERO -> becomesHero
-            else -> it.version in versions
-        }
-    }
-}
 
 /** Something that moves. */
 sealed interface Moving {

@@ -1,6 +1,7 @@
 package io.github.ih8legal.hearthsounds.art
 
 import io.github.ih8legal.hearthsounds.data.IOException
+import kotlinx.coroutines.yield
 
 /** The formats that the game's textures have, with Unity's numbers for them. */
 object TextureFormat {
@@ -35,6 +36,36 @@ object TextureFormat {
             throw IOException("Too few bytes", e)
         }
 
+    /**
+     * The same pixels as [decode], but it lets the page draw between rows of a packed texture. A browser has one
+     * thread, and one of these can be most of a picture.
+     */
+    suspend fun decodePausing(
+        bytes: ByteArray,
+        width: Int,
+        height: Int,
+        format: Int,
+    ): ByteArray {
+        if (format != DXT1 && format != DXT5) {
+            yield()
+            return decode(bytes, width, height, format)
+        }
+        return try {
+            val out = ByteArray(width * height * 4)
+            val colors = IntArray(4 * 4)
+            val alphas = IntArray(8)
+            val cursor = Cursor(0)
+            var rows = 0
+            for (top in 0 until height step SIDE) {
+                writeRow(bytes, cursor, top, width, height, format == DXT5, out, colors, alphas)
+                if (++rows % 8 == 0) yield()
+            }
+            out
+        } catch (e: IndexOutOfBoundsException) {
+            throw IOException("Too few bytes", e)
+        }
+    }
+
     private fun rgb(
         bytes: ByteArray,
         pixels: Int,
@@ -57,30 +88,45 @@ object TextureFormat {
         val out = ByteArray(width * height * 4)
         val colors = IntArray(4 * 4)
         val alphas = IntArray(8)
-        var at = 0
-        for (top in 0 until height step SIDE) {
-            for (left in 0 until width step SIDE) {
-                var alphaBits = 0L
-                if (withAlpha) {
-                    readAlphas(bytes, at, alphas)
-                    for (i in 0 until 6) alphaBits = alphaBits or (bytes.u(at + 2 + i).toLong() shl 8 * i)
-                    at += 8
-                }
-                readColors(bytes, at, colors, withAlpha)
-                val bits = bytes.u(at + 4) or (bytes.u(at + 5) shl 8) or (bytes.u(at + 6) shl 16) or (bytes.u(at + 7) shl 24)
-                at += 8
-                for (i in 0 until SIDE * SIDE) {
-                    val x = left + i % SIDE
-                    val y = top + i / SIDE
-                    if (x >= width || y >= height) continue
-                    val color = (bits ushr 2 * i and 3) * 4
-                    val pixel = (y * width + x) * 4
-                    for (part in 0 until 4) out[pixel + part] = colors[color + part].toByte()
-                    if (withAlpha) out[pixel + 3] = alphas[(alphaBits ushr 3 * i and 7).toInt()].toByte()
-                }
+        val cursor = Cursor(0)
+        for (top in 0 until height step SIDE) writeRow(bytes, cursor, top, width, height, withAlpha, out, colors, alphas)
+        return out
+    }
+
+    private class Cursor(var at: Int)
+
+    /** One row of four-by-four squares. [cursor] moves on to the next row. */
+    private fun writeRow(
+        bytes: ByteArray,
+        cursor: Cursor,
+        top: Int,
+        width: Int,
+        height: Int,
+        withAlpha: Boolean,
+        out: ByteArray,
+        colors: IntArray,
+        alphas: IntArray,
+    ) {
+        for (left in 0 until width step SIDE) {
+            var alphaBits = 0L
+            if (withAlpha) {
+                readAlphas(bytes, cursor.at, alphas)
+                for (i in 0 until 6) alphaBits = alphaBits or (bytes.u(cursor.at + 2 + i).toLong() shl 8 * i)
+                cursor.at += 8
+            }
+            readColors(bytes, cursor.at, colors, withAlpha)
+            val bits = bytes.u(cursor.at + 4) or (bytes.u(cursor.at + 5) shl 8) or (bytes.u(cursor.at + 6) shl 16) or (bytes.u(cursor.at + 7) shl 24)
+            cursor.at += 8
+            for (i in 0 until SIDE * SIDE) {
+                val x = left + i % SIDE
+                val y = top + i / SIDE
+                if (x >= width || y >= height) continue
+                val color = (bits ushr 2 * i and 3) * 4
+                val pixel = (y * width + x) * 4
+                for (part in 0 until 4) out[pixel + part] = colors[color + part].toByte()
+                if (withAlpha) out[pixel + 3] = alphas[(alphaBits ushr 3 * i and 7).toInt()].toByte()
             }
         }
-        return out
     }
 
     private fun readColors(
