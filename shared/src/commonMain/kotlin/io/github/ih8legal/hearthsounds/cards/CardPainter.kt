@@ -1,11 +1,20 @@
 package io.github.ih8legal.hearthsounds.cards
 
-import android.graphics.Bitmap
-import android.opengl.GLUtils
 import io.github.ih8legal.hearthsounds.art.TextureSource
-import java.nio.Buffer
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import kotlin.math.roundToInt
+
+/** What the next drawing goes to. The phone has one of these per thread, and the website has the page's only one. */
+interface GlSession {
+    fun use()
+    fun close()
+}
+
+/** Pixels of a painted card. The first stored row is the top, the same order a phone's bitmap uses. */
+class Painted(
+    val width: Int,
+    val height: Int,
+    val pixels: ByteArray,
+)
 
 /** A texture on the graphics chip. */
 class GlTexture(
@@ -81,8 +90,8 @@ enum class Brush {
 }
 
 /** Paints cards with OpenGL. */
-internal class CardPainter(
-    private val gl: GlContext,
+class CardPainter(
+    private val gl: GlSession,
 ) {
     private val program: Int
     private val places = HashMap<String, Int>()
@@ -94,7 +103,7 @@ internal class CardPainter(
 
     init {
         program = glProgram(VERTEX, FRAGMENT)
-        white = texture(1, 1, tilesAcross = false, tilesUp = false, directBuffer(ByteArray(4) { -1 }))
+        white = texture(1, 1, tilesAcross = false, tilesUp = false, ByteArray(4) { -1 })
         square = square()
         checkGl()
     }
@@ -115,7 +124,7 @@ internal class CardPainter(
 
     fun texture(
         source: TextureSource,
-        pixels: ByteBuffer,
+        pixels: ByteArray,
     ): GlTexture = texture(source.width, source.height, source.tilesAcross, source.tilesUp, pixels)
 
     private fun texture(
@@ -123,7 +132,7 @@ internal class CardPainter(
         height: Int,
         tilesAcross: Boolean,
         tilesUp: Boolean,
-        pixels: ByteBuffer,
+        pixels: ByteArray,
     ): GlTexture =
         newTexture(tilesAcross, tilesUp, width * height, startsAtTop = false) {
             Gl.glTexImage2D(
@@ -135,14 +144,16 @@ internal class CardPainter(
                 0,
                 Gl.GL_RGBA,
                 Gl.GL_UNSIGNED_BYTE,
-                pixels.glBytes(),
+                pixels,
             )
         }
 
-    fun texture(picture: Bitmap): GlTexture =
-        newTexture(tilesAcross = false, tilesUp = false, picture.width * picture.height, startsAtTop = true) {
-            GLUtils.texImage2D(Gl.GL_TEXTURE_2D, 0, picture, 0)
-        }
+    /** A picture whose first row is the top. [fill] uploads it, the way the phone's bitmaps do. */
+    internal fun upload(
+        width: Int,
+        height: Int,
+        fill: () -> Unit,
+    ): GlTexture = newTexture(tilesAcross = false, tilesUp = false, width * height, startsAtTop = true, fill)
 
     private fun newTexture(
         tilesAcross: Boolean,
@@ -172,8 +183,8 @@ internal class CardPainter(
     /** A mesh from the bytes of its points and corners, just like they are in the game's files. */
     fun mesh(
         source: Mesh,
-        points: ByteBuffer,
-        corners: ByteBuffer,
+        points: ByteArray,
+        corners: ByteArray,
     ): GlMesh {
         val name = glName(Gl::glGenVertexArrays)
         Gl.glBindVertexArray(name)
@@ -188,15 +199,6 @@ internal class CardPainter(
         return GlMesh(name, buffers, kind, source.cornerSize, source::piece)
     }
 
-    fun mesh(loaded: LoadedMesh): GlMesh =
-        with(loaded.mesh) {
-            mesh(
-                source = this,
-                points = directBuffer(loaded.points, pointsStart, pointCount * pointSize),
-                corners = directBuffer(loaded.corners, cornersStart, cornerCount * cornerSize),
-            )
-        }
-
     fun delete(mesh: GlMesh) {
         Gl.glDeleteVertexArrays(1, intArrayOf(mesh.name), 0)
         Gl.glDeleteBuffers(mesh.buffers.size, mesh.buffers.toIntArray(), 0)
@@ -204,11 +206,11 @@ internal class CardPainter(
 
     private fun fill(
         kind: Int,
-        bytes: ByteBuffer,
+        bytes: ByteArray,
     ): Int {
         val name = glName(Gl::glGenBuffers)
         Gl.glBindBuffer(kind, name)
-        Gl.glBufferData(kind, bytes.glBytes(), Gl.GL_STATIC_DRAW)
+        Gl.glBufferData(kind, bytes, Gl.GL_STATIC_DRAW)
         return name
     }
 
@@ -225,12 +227,15 @@ internal class CardPainter(
     }
 
     private fun square(): GlMesh {
-        val points = ByteBuffer.allocateDirect(4 * SQUARE_POINT).order(ByteOrder.nativeOrder())
+        val points = ByteArray(4 * SQUARE_POINT)
+        var at = 0
         for ((x, y) in listOf(0f to 0f, 1f to 0f, 0f to 1f, 1f to 1f)) {
-            for (number in listOf(x - 0.5f, y - 0.5f, 0f, x, y)) points.putFloat(number)
+            for (number in listOf(x - 0.5f, y - 0.5f, 0f, x, y)) {
+                putFloat(points, at, number)
+                at += 4
+            }
         }
-        (points as Buffer).rewind()
-        val corners = directBuffer(byteArrayOf(0, 0, 1, 0, 2, 0, 2, 0, 1, 0, 3, 0))
+        val corners = byteArrayOf(0, 0, 1, 0, 2, 0, 2, 0, 1, 0, 3, 0)
         val about = Mesh(listOf(0, 0, 4, SQUARE_POINT), listOf(0, 0, 2), listOf(listOf(0, 6)), uv = listOf(12, 4))
         return mesh(about, points, corners)
     }
@@ -244,9 +249,9 @@ internal class CardPainter(
         layers: List<GlLayer>,
         box: CardBox,
         width: Int,
-    ): Bitmap? {
+    ): Painted? {
         if (layers.any { it.first?.isGone == true || it.second?.isGone == true || it.right?.isGone == true }) return null
-        val height = Math.round(width / CardBox.RATIO)
+        val height = (width / CardBox.RATIO).roundToInt()
         val sheet = sheet?.takeIf { it.width == width && it.height == height } ?: newSheet(width, height)
         Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, sheet.smooth)
         Gl.glViewport(0, 0, width, height)
@@ -265,7 +270,7 @@ internal class CardPainter(
         Gl.glBindVertexArray(0)
         val picture = sheet.read()
         checkGl()
-        return picture
+        return Painted(width, height, picture)
     }
 
     private fun paint(layer: GlLayer) {
@@ -350,16 +355,14 @@ internal class CardPainter(
             return frame
         }
 
-        fun read(): Bitmap {
+        fun read(): ByteArray {
             Gl.glBindFramebuffer(Gl.GL_READ_FRAMEBUFFER, smooth)
             Gl.glBindFramebuffer(Gl.GL_DRAW_FRAMEBUFFER, flat)
             Gl.glBlitFramebuffer(0, 0, width, height, 0, 0, width, height, Gl.GL_COLOR_BUFFER_BIT, Gl.GL_NEAREST)
             Gl.glBindFramebuffer(Gl.GL_READ_FRAMEBUFFER, flat)
-            val pixels = ByteArray(width * height * 4)
-            Gl.glReadPixels(0, 0, width, height, Gl.GL_RGBA, Gl.GL_UNSIGNED_BYTE, pixels)
-            val buffer = ByteBuffer.allocateDirect(pixels.size).order(ByteOrder.nativeOrder()).put(pixels)
-            (buffer as Buffer).rewind()
-            return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { it.copyPixelsFromBuffer(buffer) }
+            return ByteArray(width * height * 4).also {
+                Gl.glReadPixels(0, 0, width, height, Gl.GL_RGBA, Gl.GL_UNSIGNED_BYTE, it)
+            }
         }
 
         fun delete() {
@@ -430,10 +433,11 @@ void main() {
     }
 }
 
-/** The bytes [Gl] takes. The buffer itself is left where it was. */
-private fun ByteBuffer.glBytes(): ByteArray {
-    val copy = duplicate()
-    val out = ByteArray(copy.remaining())
-    copy.get(out)
-    return out
+/** Little-endian, which is the order of the game's files and of every phone this runs on. */
+private fun putFloat(out: ByteArray, at: Int, value: Float) {
+    val bits = value.toRawBits()
+    out[at] = bits.toByte()
+    out[at + 1] = (bits ushr 8).toByte()
+    out[at + 2] = (bits ushr 16).toByte()
+    out[at + 3] = (bits ushr 24).toByte()
 }

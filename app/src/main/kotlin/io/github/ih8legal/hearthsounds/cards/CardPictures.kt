@@ -26,6 +26,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.nio.Buffer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.Executors
@@ -279,7 +280,7 @@ class CardPictures(
         private suspend fun texture(number: Int): GlTexture =
             textures.get(number) {
                 val source = list.texture(number)
-                val pixels = parts.load(source.place, list.servers) { directBuffer(source.pixels(it)) }
+                val pixels = parts.load(source.place, list.servers) { source.pixels(it) }
                 paint { texture(source, pixels) }
             }
 
@@ -347,7 +348,7 @@ class CardPictures(
                         val given =
                             mapOf(
                                 CardLayer.ART to art?.let(::texture)?.also { pictures += it },
-                                CardLayer.BACKDROP to backdrop?.let { texture(it.source, it.pixels.duplicate()) }?.also { pictures += it },
+                                CardLayer.BACKDROP to backdrop?.let { texture(it.source, it.pixels.bytes()) }?.also { pictures += it },
                             )
                         val painted = layers.map { it.on(meshes.getValue(it.mesh), textures[it.first] ?: given[it.first], textures) }
                         val writing =
@@ -355,7 +356,7 @@ class CardPictures(
                                 val texture = texture(picture).also { pictures += it }
                                 GlLayer(meshes.getValue(room.mesh ?: CardLayer.SQUARE), 0, room.place(), Brush.TEXT, texture)
                             }
-                        paint(painted + writing, box, width)
+                        paint(painted + writing, box, width)?.bitmap()
                     } finally {
                         pictures.forEach(::delete)
                         ownMeshes.values.forEach(::delete)
@@ -409,7 +410,7 @@ class CardPictures(
             width: Int,
         ): Bitmap {
             val shape = GlLayer(mesh(layer.mesh), layer.piece, layer.at, Brush.SHAPE)
-            return paint { checkNotNull(paint(listOf(shape), box, width)) }
+            return paint { checkNotNull(paint(listOf(shape), box, width)).bitmap() }
         }
 
         /**
@@ -481,3 +482,25 @@ class CardPictures(
         }
     }
 }
+
+/** The same bytes the painter used to hand to a bitmap, the first row at the top. */
+private fun Painted.bitmap(): Bitmap {
+    val buffer = ByteBuffer.allocateDirect(pixels.size).order(ByteOrder.nativeOrder()).put(pixels)
+    (buffer as Buffer).rewind()
+    return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { it.copyPixelsFromBuffer(buffer) }
+}
+
+/** What is left to read, without moving the buffer. */
+private fun ByteBuffer.bytes(): ByteArray {
+    val copy = duplicate()
+    return ByteArray(copy.remaining()).also { copy.get(it) }
+}
+
+private fun CardPainter.mesh(loaded: LoadedMesh): GlMesh =
+    with(loaded.mesh) {
+        mesh(
+            source = this,
+            points = loaded.points.copyOfRange(pointsStart, pointsStart + pointCount * pointSize),
+            corners = loaded.corners.copyOfRange(cornersStart, cornersStart + cornerCount * cornerSize),
+        )
+    }
