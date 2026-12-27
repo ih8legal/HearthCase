@@ -5,9 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -33,6 +35,29 @@ private fun withoutBars(bytes: ByteArray): ImageBitmap {
 
 @Composable
 actual fun CardArtImage(url: String, modifier: Modifier, contentScale: ContentScale, thumbnail: Boolean) {
+    val bitmap = rememberArt(url)
+    if (bitmap == null) Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+    else Image(bitmap, contentDescription = null, modifier = modifier, contentScale = contentScale)
+}
+
+/** The same picture, fitted, and its size so the full screen can zoom around it. */
+@Composable
+fun BrowserFittedArt(
+    url: String,
+    modifier: Modifier,
+    onSize: (Size) -> Unit,
+) {
+    val bitmap = rememberArt(url)
+    if (bitmap == null) {
+        Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+    } else {
+        SideEffect { onSize(Size(bitmap.width.toFloat(), bitmap.height.toFloat())) }
+        Image(bitmap, contentDescription = null, modifier = modifier, contentScale = ContentScale.Fit)
+    }
+}
+
+@Composable
+private fun rememberArt(url: String): ImageBitmap? {
     val bytesState = produceState<ByteArray?>(null, url) {
         val key = "pictures/" + url.substringAfter("/art/")
         value = try {
@@ -47,9 +72,7 @@ actual fun CardArtImage(url: String, modifier: Modifier, contentScale: ContentSc
             null
         }
     }
-    val bitmap: ImageBitmap? = remember(bytesState.value) {
+    return remember(bytesState.value) {
         bytesState.value?.let { bytes -> runCatching { withoutBars(bytes) }.getOrNull() }
     }
-    if (bitmap == null) Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
-    else Image(bitmap, contentDescription = null, modifier = modifier, contentScale = contentScale)
 }

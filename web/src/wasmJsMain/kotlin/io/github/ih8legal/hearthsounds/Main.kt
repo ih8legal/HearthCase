@@ -21,6 +21,7 @@ import io.github.ih8legal.hearthsounds.platform.BrowserHearthsoundsPlatform
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.ui.AppTheme
 import io.github.ih8legal.hearthsounds.ui.BrowserCardPicture
+import io.github.ih8legal.hearthsounds.ui.BrowserFullArt
 import io.github.ih8legal.hearthsounds.ui.BrowserLibraryModel
 import io.github.ih8legal.hearthsounds.ui.CardPage
 import io.github.ih8legal.hearthsounds.ui.IndexState
@@ -33,6 +34,7 @@ import io.github.ih8legal.hearthsounds.ui.Opening
 import io.github.ih8legal.hearthsounds.ui.SettingsScreen
 import io.github.ih8legal.hearthsounds.ui.WelcomeScreen
 import io.github.ih8legal.hearthsounds.ui.views
+import io.github.ih8legal.hearthsounds.ui.CardView
 import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.app_name
 import org.jetbrains.compose.resources.stringResource
@@ -94,9 +96,16 @@ private fun BrowserApp() {
     val state by library.index.collectAsState()
     val asked by library.details.collectAsState()
     val index = (state as? IndexState.Ready)?.index
-    val cardRoute = hash.startsWith("#card/")
-    val cardId = hash.removePrefix("#card/").takeIf { cardRoute }
+    val artRoute = hash.startsWith("#art/")
+    val cardRoute = hash.startsWith("#card/") || artRoute
+    val cardId =
+        when {
+            artRoute -> hash.removePrefix("#art/").substringBefore("/")
+            hash.startsWith("#card/") -> hash.removePrefix("#card/").substringBefore("/")
+            else -> null
+        }
     val card = index?.cards?.firstOrNull { it.id == cardId }
+    val artView = hash.removePrefix("#art/").substringAfter("/", "")
 
     val name = stringResource(Res.string.app_name)
     LaunchedEffect(card?.id, name) {
@@ -119,6 +128,20 @@ private fun BrowserApp() {
                     },
                     showOpening = false,
                 )
+            card != null && index != null && artRoute -> {
+                val offered = card.views(asked == true).filter { !it.isWhole }
+                BrowserFullArt(
+                    card,
+                    offered.find { it.name == artView } ?: CardView.ART,
+                    index,
+                    platform.artUrl(index, card.id),
+                    looks,
+                ) {
+                    val back = "#card/${card.id}"
+                    navigateHash(back)
+                    hash = back
+                }
+            }
             card != null && index != null ->
                 CardPage(
                     index,
@@ -132,7 +155,11 @@ private fun BrowserApp() {
                     views = card.views(asked == true).filter { !it.isWhole },
                     webNotice = true,
                     picture = { view, shown ->
-                        BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks) {}
+                        BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks) {
+                            val route = "#art/${card.id}/${view.name}"
+                            navigateHash(route)
+                            hash = route
+                        }
                     },
                 )
             asked == null && !cardRoute ->

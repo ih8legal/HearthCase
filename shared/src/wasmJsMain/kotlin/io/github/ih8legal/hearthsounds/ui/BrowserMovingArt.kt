@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
@@ -43,6 +44,7 @@ import io.github.ih8legal.hearthsounds.art.BrowserArtStore
 import io.github.ih8legal.hearthsounds.art.BrowserLookPainter
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.platform.BrowserFittedArt
 import io.github.ih8legal.hearthsounds.platform.CardArtImage
 import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.couldnt_load
@@ -157,4 +159,51 @@ private fun movingLook(
 
 private fun BrowserLookPainter.goToSeconds(nanos: Long) {
     seconds = art.seconds(nanos)
+}
+
+/** The picture on its own. The address is the caller's. Back closes it. */
+@Composable
+fun BrowserFullArt(
+    card: Card,
+    view: CardView,
+    index: CardIndex,
+    artUrl: String,
+    looks: BrowserArtStore,
+    onBack: () -> Unit,
+) {
+    val moving = if (view.version == ArtVersion.NORMAL) null else movingLook(looks, card, view, index, onScreen = true)
+    FullScreenArt(
+        onBack,
+        overlay = {
+            if (moving != null && moving.painter == null) {
+                if (moving.failed) {
+                    Surface({ moving.retry() }, shape = CircleShape, color = extraColors.card) {
+                        Row(
+                            Modifier.heightIn(min = 48.dp).padding(start = 16.dp, end = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(painterResource(Res.drawable.ic_retry), null)
+                            Text(stringResource(Res.string.couldnt_load))
+                        }
+                    }
+                } else {
+                    Box(
+                        Modifier.testTag("loading art").size(56.dp).background(Color.Black.copy(alpha = 0.5f), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator(Modifier.size(32.dp), color = Color.White)
+                    }
+                }
+            }
+        },
+    ) { zoomable, reportSize ->
+        val painter = moving?.painter
+        if (painter != null) {
+            SideEffect { reportSize(painter.intrinsicSize) }
+            Image(painter, card.name, zoomable, contentScale = ContentScale.Fit)
+        } else {
+            BrowserFittedArt(artUrl, zoomable, reportSize)
+        }
+    }
 }
