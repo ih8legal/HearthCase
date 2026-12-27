@@ -13,7 +13,7 @@ About 800 minion cards and all 36 cards that replace the hero come into play in 
 
 ## Before you start
 
-T19 and T20 have to be merged. Then merge `origin/main` into this branch once, as the first commit. If something from the list above still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-26-entrances-design.md`.
+T19 and T20 have to be merged. Then merge `origin/main` into this branch once, as the first commit. If what this task needs still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `docs/superpowers/specs/2026-12-26-entrances-design.md`.
 
 ## Steps
 
