@@ -9,7 +9,7 @@ from game_files import Game
 from game_parts import Parts
 from unity_file import Reader
 CARDS = "CORE_EX1_298 CORE_OG_229 GVG_042 LOOT_541 CORE_ICC_314 CS3_036 KAR_044 OG_300 SCH_159 BOT_243 BOT_411 BOT_700 CORE_ULD_178".split()
-def main(cards=CARDS, frames=16, size=(300, 345), moments=None, films=6, wide=8.0, raw=True):
+def main(cards=CARDS, frames=16, size=(300, 345), moments=None, films=6, wide=8.0, raw=True, variants=None):
     game = Game(); reader = Reader(game); P = Parts(game, reader); out = pathlib.Path("/tmp/taken"); out.mkdir(exist_ok=True); jobs = []; names = {}
     by = {n: c for c, n in P.cards.items() if c in cards}; wanted = {}
     for _, found in reader.many("Card definitions", set(by), P.where, summons_in): wanted |= {by[n]: x for n, x in found.items() if n in by}
@@ -20,11 +20,20 @@ def main(cards=CARDS, frames=16, size=(300, 345), moments=None, films=6, wide=8.
         (out / f"{c}.json").write_text(json.dumps({"servers": game.servers} | made)); m = (moments or {}).get(c) or [made["length"] * (k + .5) / frames for k in range(frames)]
         jobs.append((out / f"{c}.json", out / f"{c}-played", ",".join(f"{t:.3f}" for t in m))); print("MADE", c, "lands", made["lands"], "length", made["length"], "films", json.dumps(made.get("films")))
         for i, t in enumerate(made["things"]): print("  T", i, t.get("film"), t.get("about"), t.get("q"), "blend", t.get("blend"), "when", t.get("when"), "plays", t.get("plays"), str({a: b for a, b in t["paint"].items()})[:330])
-    print("ODD", makes.odd.most_common(40)); entr_like.play(jobs); s = entr_like.Shower(size=size, wide=wide); tokens = token_like.Tokens(token_like.make(game, reader, P), 260)
+    print("ODD", makes.odd.most_common(40)); entr_like.play(jobs); tokens = token_like.Tokens(token_like.make(game, reader, P), 260); looks = {}
+    for path, _, _ in jobs:
+        try: looks[path.stem] = np.array(tokens.picture(path.stem, 8, 8), copy=True)
+        except Exception as e: print("NO TOKEN", path.stem, repr(e)[:90])
+    s = entr_like.Shower(size=size, wide=wide)
     for path, played, _ in jobs:
         c = path.stem
         try:
-            token = tokens.picture(c, 8, 8); shown = s.frames(path, str(played), token=token); pic = entr_like.sheet(shown, 8, c); taken = s.taken; n = len(taken[0]) if taken else 0
+            shown = s.frames(path, str(played), token=looks.get(c)); keep = s.taken
+            for name, (a, b) in (variants or {}).items():
+                q = json.loads(pathlib.Path(str(played) + ".json").read_text()); hit = 0
+                for x in q["programs"]: hit += a in x["fragment"]; x["fragment"] = x["fragment"].replace(a, b)
+                if hit: (out / "v.json").write_text(json.dumps(q)); (out / "v.bin").write_bytes(pathlib.Path(str(played) + ".bin").read_bytes()); shown += s.frames(path, str(out / "v"), token=looks.get(c)); print("VARIANT", name, c, hit)
+            s.taken = keep; pic = entr_like.sheet(shown, 8, c); taken = s.taken; n = len(taken[0]) if taken else 0
             if raw and n:
                 w, h = size[0] * 8 // films, 0; rows = []
                 for k in range(n):

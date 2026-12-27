@@ -14,8 +14,8 @@ the ones that show. The app does them in this order:
   stands for 0 then, and 1 stays 1.
 - ramp: three colors one after the other, for dark, for the place "at", and for light. The main texture's red says
   which.
-- strip: a texture whose colors take the place of the main one's, from its left end for dark to its right end for light.
-  The main texture's red says which, times "by".
+- strip: a texture whose colors and alpha take the place of the main one's, from its left end for dark to its right end
+  for light. The main texture's red says which, times "by".
 - color: what all of that is multiplied with.
 - rim: {color, alpha, width} or {color, front, power} for the edges of a mesh, where it turns away from us. With "width"
   the color and alpha are added there, on so much of what can be seen of it. With "front", everything is multiplied with
@@ -496,9 +496,10 @@ def _hidden_picture(stuff):
 
 
 def _smoke(stuff):
-    """A hidden picture says how much smoke there is, and the colors are on a strip."""
+    """A hidden picture says how much smoke there is, and the colors are on a strip. They are just like that in the game, so
+    its strength must be for the alpha."""
     strip = stuff.texture("_RampTex", clamps=True)
-    color = [*times(stuff.vector("_Color")[:3], stuff.number("_Intensity", 1)), stuff.number("_Alpha", 1)]
+    color = [*stuff.vector("_Color")[:3], stuff.number("_Alpha", 1) * stuff.number("_Intensity", 1)]
     out = {"main": stuff.texture("_MainTex"), "color": color}
     return _with(out, strip=strip and strip | {"by": [stuff.number("_RampIntensity", 1)]})
 

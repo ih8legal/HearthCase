@@ -11,7 +11,7 @@ class Named(Entrances):
     """Says what everything is called."""
     def _made(self, show, i, piece, key, times):
         made = super()._made(show, i, piece, key, times)
-        if made: q = self.materials[key]; made["about"] = [show.nodes[i].name, q["tree"]["m_Name"], q["shader"]]; made["q"] = [q["queue"], show.nodes[i].order]
+        if made and key[0] != 'hidden picture': q = self.materials[key]; made["about"] = [show.nodes[i].name, q["tree"]["m_Name"], q["shader"]]; made["q"] = [q["queue"], show.nodes[i].order]
         return made
 CARDS = {"KingKrush": "CORE_EX1_543", "Ragnaros": "CORE_EX1_298", "LichKing": "ICC_314", "Sargeras": "TTN_960", "Reska": "WW_373", "Deathwing": "CORE_EX1_572"}
 def main(cards=CARDS, frames=12, wide=8.0, apart=()):
