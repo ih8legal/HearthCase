@@ -9,12 +9,15 @@ import java.nio.ByteBuffer
 /**
  * What OpenGL keeps of a scene's textures and meshes, and the programs that paint with them. It belongs to the thread and
  * the context that make it.
+ *
+ * @param own OpenGL's names of textures that someone else paints. They have numbers of their own.
  */
 internal class GlThings(
     private val textures: Map<Int, LoadedPixels>,
     private val meshes: Map<Int, ModelPoints>,
+    own: Map<Int, Int> = emptyMap(),
 ) {
-    private val pictures = textures.mapValues { (_, texture) -> upload(texture) }
+    private val pictures = textures.mapValues { (_, texture) -> upload(texture) } + own
     private val points = meshes.mapValues { (_, mesh) -> upload(mesh) }
     private val programs = HashMap<Pair<String, Boolean>, GlProgram>()
 
@@ -23,7 +26,8 @@ internal class GlThings(
     fun mesh(number: Int): ModelMesh = meshes.getValue(number).mesh
 
     /** What paints a thing. */
-    fun paints(paint: ModelPaint) = ModelProgram(paint) { number -> source(number).let { it.tilesAcross to it.tilesUp } }
+    fun paints(paint: ModelPaint) =
+        ModelProgram(paint) { number -> textures[number]?.source.let { (it?.tilesAcross == true) to (it?.tilesUp == true) } }
 
     fun program(
         paints: ModelProgram,

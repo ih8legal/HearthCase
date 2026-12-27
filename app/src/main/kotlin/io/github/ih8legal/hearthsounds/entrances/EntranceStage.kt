@@ -24,24 +24,31 @@ internal class EntranceStage(
 ) {
     private val gl = GlContext(window, isDeep = true)
     private val show = EntranceShow(scene.entrance)
+    private val films: List<HiddenCanvas>
     private val things: GlThings
     private val painted: List<PaintedThing>
     private val squares: Squares
     private val minion: Minion
 
     /** Everything from here on can be seen through, so the minion comes right before that. */
-    private val firstClear = scene.entrance.things.indexOfFirst { it.blend != null }.let { if (it < 0) scene.entrance.things.size else it }
+    private val firstClear =
+        scene.entrance.things.indexOfFirst { it.film == null && it.blend != null }.let { if (it < 0) scene.entrance.things.size else it }
 
     /** For the picture that is painted now. */
     private var moment = 0.0
-    private var view = floatArrayOf(1f, 0f, 1f, 0f)
+    private var size = 1 to 1
+    private var board = floatArrayOf(1f, 0f, 1f, 0f).asLens()
     private var last: PaintedThing? = null
+
+    /** The hidden picture that everything goes onto at the time, or null for the screen. */
+    private var film: HiddenCanvas? = null
     private var hasMinion = false
     private val painter = Painter()
 
     init {
         try {
-            things = GlThings(scene.textures, scene.meshes + UnityMeshes.all)
+            films = scene.entrance.films.map(::HiddenCanvas)
+            things = GlThings(scene.textures, scene.meshes + UnityMeshes.all, films.withIndex().associate { (i, film) -> -1 - i to film.texture })
             painted = scene.entrance.things.map(::PaintedThing)
             squares = Squares()
             minion = Minion()
@@ -55,7 +62,7 @@ internal class EntranceStage(
 
     /** Paints everything once where nobody sees it. A phone needs longer for the first time, and this isn't the time for that. */
     private fun rehearse() {
-        GLES30.glViewport(0, 0, 1, 1)
+        clear()
         things.begin()
         minion.paint(HERE)
         for ((i, thing) in painted.withIndex()) {
@@ -67,9 +74,18 @@ internal class EntranceStage(
         gl.show()
     }
 
+    /** Makes everything empty, and lets the next things go onto the screen. */
     private fun clear() {
+        films.forEach(HiddenCanvas::clean)
+        useScreen()
         GLES30.glClearColor(0f, 0f, 0f, 0f)
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
+    }
+
+    private fun useScreen() {
+        film = null
+        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
+        GLES30.glViewport(0, 0, size.first, size.second)
     }
 
     /**
@@ -86,10 +102,10 @@ internal class EntranceStage(
     ) {
         show.goTo(moment)
         this.moment = moment
-        view = floatArrayOf(2 / WIDE, middle.first * 2 - 1, 2 / WIDE * width / height, middle.second * 2 - 1)
+        size = width to height
+        board = floatArrayOf(2 / WIDE, middle.first * 2 - 1, 2 / WIDE * width / height, middle.second * 2 - 1).asLens()
         last = null
         hasMinion = false
-        GLES30.glViewport(0, 0, width, height)
         clear()
         things.begin()
         show.paint(painter)
@@ -129,8 +145,10 @@ internal class EntranceStage(
         }
 
         private fun begin(thing: Int): PaintedThing {
-            if (thing >= firstClear) paintMinion()
             val next = painted[thing]
+            if (next.film !== film) next.film?.use() ?: useScreen()
+            film = next.film
+            if (thing >= firstClear) paintMinion()
             // Particles that are meshes are painted one by one, but they only differ in their places and colors.
             if (last !== next) next.begin()
             last = next
@@ -142,6 +160,7 @@ internal class EntranceStage(
         val about: EntranceThing,
     ) {
         val mesh = about.mesh
+        val film = about.film?.let(films::get)
         private val paints = things.paints(about.paint)
         private val program = things.program(paints, hasBones = about.bones != null)
         private val points = mesh?.let { things.mesh(it) }
@@ -151,8 +170,7 @@ internal class EntranceStage(
 
         fun begin() {
             program.use()
-            program.set("view", view)
-            program.set("near", NEAR)
+            program.look(film?.lens ?: board)
             things.fill(program, paints, moment, moment)
             about.bones?.let { bones ->
                 val rows = FloatArray(bones.size * ROWS)
@@ -239,8 +257,7 @@ internal class EntranceStage(
                 val moved = there + (x * right + z * up) * MINION
                 program.set("place$row", floatArrayOf(x * CardBox.TOKEN.width / 10 * MINION, y, z * CardBox.TOKEN.height / 10 * MINION, moved))
             }
-            program.set("view", view)
-            program.set("near", NEAR)
+            program.look(board)
             program.set("raised", TOP)
             program.set("tone", WHITE)
             program.texture("picture", 0, picture)
@@ -250,12 +267,19 @@ internal class EntranceStage(
         }
     }
 
+    private fun GlProgram.look(lens: Lens) {
+        set("view", lens.view)
+        set("near", lens.near)
+        set("raised", lens.raised)
+        set("deep", lens.deep)
+    }
+
     companion object {
         /** How many units of the game's board fit next to each other. */
         const val WIDE = 8f
 
         /** The game's camera is 32 units above the board, and looks almost straight down. */
-        private val NEAR = floatArrayOf(1 / 32f)
+        private fun FloatArray.asLens() = Lens(this, near = 1 / 32f, raised = 0f, deep = 40f)
 
         /** A minion isn't flat in the game. What lies on the board, such as cracks, is a bit lower than its picture. */
         private val TOP = floatArrayOf(0.1f)

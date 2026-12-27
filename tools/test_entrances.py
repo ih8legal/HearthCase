@@ -50,12 +50,12 @@ class Places(unittest.TestCase):
 class Files(unittest.TestCase):
     """An entrance with a square that comes down, and with sparks."""
 
+    PAINT = {"shader": "Hero/Particle/Particle Additive", "queue": 3000, "blend": [], "cull": 0, "writes": 0}
+
     def made(self, *nodes, lands=1, paint=None, **more):
         parts = mock.Mock()
         makes = e.Entrances(parts, "6000")
-        makes.materials = collections.defaultdict(
-            lambda: {"shader": "Hero/Particle/Particle Additive", "queue": 3000, "blend": [], "cull": 0, "writes": 0}
-        )
+        makes.materials = collections.defaultdict(lambda: self.PAINT)
         usual = {
             "drawn": True,
             "bones": [],
@@ -76,6 +76,7 @@ class Files(unittest.TestCase):
             stage=types.SimpleNamespace(unknown={}, heard=[], voice=0),
             actor=types.SimpleNamespace(shows=lambda time: time >= 0.5),
             shows=lambda i, time: True,
+            draws=lambda i, time: True,
             matrix=lambda thing, time: NOWHERE,
             at=lambda i, time: matrix([i, max(1 - time, 0), 0], [0, 0, 0, 1], [1] * 3),
             moves=lambda i: True,
@@ -145,12 +146,57 @@ class Files(unittest.TestCase):
 
     def test_some_cannot_be_shown(self):
         square = {"mesh": 10210}
-        for nodes, more in (([], {}), ([square], {"films": [0]})):
+        unknown = types.SimpleNamespace(thing=0, of=None)
+        for nodes, more in (([], {}), ([square], {"films": [unknown]})):
             with self.assertRaises(e.LeftOut):
                 self.made(*nodes, **more)
-        self.made(square, films=[0], shows=lambda i, time: False)  # This one is never on.
-        with mock.patch.object(e, "NOT_EXPLAINED", "Hero/Particle/Particle Additive"), self.assertRaises(e.LeftOut):
-            self.made(square)
+        self.made(square, films=[unknown], shows=lambda i, time: False)  # This one is never on.
+
+    def test_nobody_sees_what_is_under_the_board(self):
+        def deep(i, time):
+            return matrix([0, -0.5 if i else 0, 0], [0, 0, 0, 1], [1] * 3)
+
+        nodes = [{"mesh": -1}] * 2
+        self.assertEqual(len(self.made(*nodes)[0]["things"]), 2)
+        made, *_ = self.made(*nodes, at=deep)
+        self.assertEqual((made["things"][0]["paint"], len(made["things"])), ({"cuts": True}, 3))
+        self.assertEqual(len(self.made(*nodes, at=deep, draws=lambda i, time: False)[0]["things"]), 2)
+        # The minion can be there too. An entrance with a hole of its own hides everything else.
+        low = {"matrix": lambda thing, time: matrix([0, time - 1, 0], [0, 0, 0, 1], [1] * 3)}
+        self.assertEqual(len(self.made(*nodes, **low)[0]["things"]), 3)
+        self.assertEqual(len(self.made(*nodes, **low, paint={"cuts": True})[0]["things"]), 2)
+
+    def test_an_animation_can_switch_a_thing_on(self):
+        made, *_ = self.made({"mesh": -1, "drawn": False}, seen=lambda i, length: [[1, 2]])
+        self.assertEqual(made["things"][0]["when"], [[1, 2]])
+        with self.assertRaises(e.LeftOut):
+            self.made({"mesh": -1, "drawn": False}, seen=lambda i, length: [])
+
+    def test_things_in_a_hidden_picture(self):
+        # The second thing is the script's, the first shows what is in it, and the last is the mask for that.
+        film = types.SimpleNamespace(thing=1, of=2, mask=3, on=0, paint=None, material=lambda own, number: self.PAINT)
+        film.pictures = lambda at: [{"middle": at[3::4]}, {"clear": [0, 0, 0]}]
+        below = lambda i: range(i, 4)  # noqa: E731
+        made, *_ = self.made(*[{"mesh": -1}] * 4, films=[film], below=below)
+        self.assertEqual(made["films"], [{"middle": [1, 1, 0]}, {"clear": [0, 0, 0]}])
+        # They are painted first, and the game's way, because nothing has to be seen through them.
+        found = [(thing.get("film"), thing["at"][-1][4], thing["blend"]) for thing in made["things"]]
+        self.assertEqual(found[:2], [(0, 2, [5, 1, 5, 1]), (1, 3, [5, 1, 5, 1])])
+        self.assertEqual(sorted(found[2:]), [(None, 0, [5, 1, 0, 1]), (None, 1, [5, 1, 0, 1])])
+        [shown] = [thing for thing in made["things"][2:] if "mask" in thing["paint"]]
+        self.assertEqual(shown["paint"]["mask"], {"texture": -2, "part": [1, 1, 0, 0], "fades": True})
+
+    def test_the_second_place_on_textures_of_a_square(self):
+        paint = {"mask": {"texture": 1, "part": [1, 1, 0, 0], "second": True}, "solid": True}
+        made, *_ = self.made({"mesh": -1}, paint=paint)
+        self.assertEqual(made["things"][0]["paint"]["mask"], {"texture": 1, "part": [1, 1, 0, 0]})
+
+    def test_the_numbers_of_hidden_pictures(self):
+        makes = e.Entrances(mock.Mock(), "6000")
+        makes.lists = mock.Mock(texture=lambda which: 7)
+        self.assertEqual(
+            [makes._texture((e.FILM, 0)), makes._texture((e.FILM, 2)), makes._texture(("a", 1))], [-1, -3, 7]
+        )
 
     def test_the_camera_and_the_board(self):
         shakes = [(0.5, 1, 0.4, lambda share: 1 - share)]

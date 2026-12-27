@@ -7,6 +7,7 @@ import entrance_show as e
 from card_frames import NOWHERE, matrix
 from diamond_models import turned
 from test_game_frames import Things, placed, some_parts, thing
+from test_hidden_pictures import script
 from test_model_motion import animation, clip, key, part
 
 
@@ -137,6 +138,14 @@ class Minions(unittest.TestCase):
         found = show(machine(INIT, in_hand(), circle))
         self.assertEqual(close(found.matrix(e.ACTOR, 1)), NOWHERE)
 
+    def test_a_variable_without_a_name_is_nothing(self):
+        # Many actions name nothing where they could name something. That isn't the minion.
+        init = "SpellInitActorVariables", {"m_actorObject": MINION, "m_rootObject": {"variable": ""}}
+        lets_go = "SetParent", {"gameObject": ("", 3), "parent": {"variable": ""}, "worldPositionStays": True}
+        found = show(machine(init, lets_go, ("GetPosition", {"gameObject": MINION, "vector": {"variable": ""}})))
+        self.assertEqual(found.hung[1], [(0, (e.ORIGIN, True))])
+        self.assertEqual(found.stage.value({"variable": ""}, 7)(1), 7)
+
     def test_the_game_takes_it_out_when_the_entrance_is_over(self):
         # The animation leaves the hand somewhere else, but the minion doesn't care.
         far = "SetPosition", {"gameObject": ("", 5), "y": 7.0, "space": 1}
@@ -223,6 +232,17 @@ class OldAnimations(unittest.TestCase):
         found = e.OldAnimation({"m_FloatCurves": floats}).material(e.crc(""), names, 1)
         self.assertEqual(found, {"_TintColor": {3: 0.5}, "_MainTex_ST": {3: 2}, "_Strength": 3})
 
+    def test_a_machine_can_change_how_fast_they_are(self):
+        half = self.animation.faster(0.5)
+        self.assertEqual([half.at(e.crc("arm"), e.TRANSFORM, e.PLACE, t) for t in (1, 2)], [[1, 0, 0], [2, 0, 0]])
+        self.assertEqual((half.ends, half.repeats), (4, True))
+        self.assertEqual(half.material(e.crc(""), {1: ("_Color", True)}, 1), {"_Color": {3: 0.5}})
+        slows = "SetAnimationSpeed", {"gameObject": ("", 3), "animName": "falls", "speed": 0.5}
+        plays = "PlayAnimation", {"gameObject": ("", 3), "animName": "falls"}
+        with mock.patch.object(e.Show, "old_animation", return_value=self.animation):
+            [(at, animation)] = show(machine(slows, plays)).started[1]
+        self.assertEqual((at, animation.ends), (0, 4))
+
     def test_one_that_is_over_lets_go(self):
         actor = e.Actor(mock.Mock(posed=e.Show.posed, matrix=lambda *_: NOWHERE))
         self.animation.repeats = False
@@ -234,16 +254,21 @@ class OldAnimations(unittest.TestCase):
 
 
 class Films(unittest.TestCase):
-    def test_what_takes_pictures_of_other_things(self):
-        def shown(script, is_on=1):
-            things = {1: thing("root", 2, 3), 2: placed(1), 3: ("MonoBehaviour", {}), 4: ("MonoScript", script)}
+    def test_what_takes_hidden_pictures(self):
+        def shown(name, is_on=1):
+            things = {1: thing("root", 2, 3), 2: placed(1), 3: ("MonoBehaviour", script(of=1)), 4: ("MonoScript", name)}
             raw = {3: (struct.pack("<iqiiq", 0, 1, is_on, 0, 4), 0)}
             effect = {"name": "one", "machine": None, "wait": 0, "sounds": {}, "parts": {}}
             with mock.patch.object(e.Reading, "effect", return_value=effect):
-                return e.Show(some_parts({"one": Things(things, raw=raw)}), ("one", 1)).films
+                return e.Show(some_parts({"one": Things(things, raw=raw)}), ("one", 1))
 
         films, other = {"m_ClassName": "RenderToTexture"}, {"m_ClassName": "Spell"}
-        self.assertEqual([shown(films), shown(films, is_on=0), shown(other)], [[0], [], []])
+        found = shown(films)
+        [film] = found.films
+        # The game makes a square for it, which moves with the script's thing.
+        self.assertEqual((film.thing, film.of, film.on, found.below(0)), (0, 0, 1, [0, 1]))
+        self.assertTrue(found.draws(1, 1))
+        self.assertEqual([shown(films, is_on=0).films, shown(other).films], [[], []])
 
 
 if __name__ == "__main__":
