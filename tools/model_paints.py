@@ -27,7 +27,8 @@ the ones that show. The app does them in this order:
 - glow: a texture with light that is added, as much as the alpha says that is there so far.
 - mask: multiply with this texture's red, or with everything it has if "whole". If it has other "channels", such as "rgb",
   multiply with each of these. If it "fades", only the alpha is multiplied, and of a "whole" one only the alpha counts.
-- sharp: the alpha is this many times as much, but never more than 1. That leaves less of its soft edges.
+- sharp: the alpha is this many times as much, but never more than 1. That leaves less of its soft edges. The second number
+  is taken away before that.
 - dissolve: [start, width] of what the texture's own alpha has to be to be seen, or the second texture's if it
   "dissolvesWithSecond".
 - window: only what is in the middle of it can be seen. "part" is how wide and high it is on the mesh's texture places,
@@ -89,7 +90,7 @@ COLORED = {
 }
 DISSOLVES = "dissolve", "dissolvesWithSecond"
 SOFT = 0.2  # how much of a texture's alpha it takes from nothing to everything where it isn't said
-WATER_WIDTH, WATER_EDGE = 0.15, 4
+WATER_WIDTH, WATER_EDGE = 0.15, [4, 0.2]
 CUTS = "VAT/Depth_Mask"  # Paints nothing, but nothing behind it can be painted after it.
 
 
@@ -506,7 +507,7 @@ def _hidden_picture(stuff):
         "main": stuff.texture("_MainTex"),
         "color": [*times(color[:3], strong), color[3] * stuff.number("AlphaIntensity", 1)],
     }
-    return out | ({"sharp": [stuff.number("")]} if stuff.number("") else {})
+    return out | ({"sharp": [stuff.number(""), 0]} if stuff.number("") else {})
 
 
 def _smoke(stuff):
@@ -516,6 +517,18 @@ def _smoke(stuff):
     color = [*stuff.vector("_Color")[:3], stuff.number("_Alpha", 1) * stuff.number("_Intensity", 1)]
     out = {"main": stuff.texture("_MainTex"), "color": color}
     return _with(out, strip=strip and strip | {"by": [stuff.number("_RampIntensity", 1)]})
+
+
+def _sneaky_smoke(stuff):
+    """A hidden picture says how much smoke there is. The game has a color for little and one for a lot of it."""
+    light, dark = stuff.vector("_Color"), stuff.vector("_SecondColor")
+    middle = [(a + b) / 2 for a, b in zip(light, dark)]
+    colors = {"dark": dark[:3], "middle": middle[:3], "light": light[:3], "at": [0.5]}
+    return {
+        "main": stuff.texture("_MainTex", kind=1),
+        "color": [1, 1, 1, stuff.number("_Intensity", 1)],
+        "ramp": colors | {"hides": [dark[3], middle[3], light[3]]},
+    }
 
 
 def _masked_by_green(stuff):
@@ -544,7 +557,7 @@ def _tentacle(stuff):
 
 def _water(stuff):
     """Only The Lurker Below has this program. Its water has the shape of one texture, and another one says where it is
-    first. The brighter both are, the lighter it is, and the less it hides."""
+    first. The brighter it is, the lighter it is, and the less it hides. On videos of the game its edges are sharp."""
     kind, amount = round(stuff.number("_TextureType")), stuff.number("_DissolveAmount", 1)
     strong = stuff.number("_MainTexIntensity", 1)
     color = stuff.vector("_Color")
@@ -552,13 +565,15 @@ def _water(stuff):
     out = {
         "main": stuff.texture("_MainTex", kind=3 if kind == 3 else 0, clamps=stuff.on("_MainTexClampUV")),
         "color": [*times(color[:3], stuff.number("_ColorMul", 1)), alpha],
-        "sharp": [WATER_EDGE],
+        "sharp": WATER_EDGE,
         "ready": True,
     }
     second = stuff.texture("_SecondTex", kind=1)
     if second and stuff.number("_ChannelPrimaryChannel") < 1:
-        strong *= stuff.number("_ChannelPrimaryIntensity", 1)
-        out["with"] = second | {"part": stuff.vector("_ChannelPrimaryTransform", [1, 1, 0, 0])}
+        part = stuff.vector("_ChannelPrimaryTransform", [1, 1, 0, 0])
+        out["with"] = second | {"part": part, "by": [0, 0]}
+        if stuff.number("_ChannelPrimaryIntensity", 1) != 1:
+            out["with"]["color"] = [1, 1, 1, stuff.number("_ChannelPrimaryIntensity", 1)]
         out |= {"dissolve": [1 - amount * (1 + WATER_WIDTH), WATER_WIDTH], "dissolvesWithSecond": True}
     low, high = stuff.number("_RampFloor"), stuff.number("_RampCeiling", 1)
     dark, middle, light = (stuff.vector(name) for name in ("_LastColor", "_MidColor", "_WhiteColor"))
@@ -807,6 +822,7 @@ SHADERS = {
     "Custom/TentacleFX": _tentacle,
     "FX/DissolveFX": _water,
     "Custom/FX/FX_AreaEffect_Render": _smoke,
+    "Custom/FX/FX_SneakySmoke": _sneaky_smoke,
     FILM: _hidden_picture,
     "Custom/FX/FX_LightningBoltFlipbook": _nothing,
     "Custom/BlendShape/Additive": _clear,
