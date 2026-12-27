@@ -13,7 +13,7 @@ The last task before the website goes online. The owner wants it to do everythin
 
 ## Before you start
 
-T13, T21 and T22 have to be merged. Then merge `origin/main` into this branch once, as the first commit. If something from the list above still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and all of the designs in `docs/superpowers/specs/`.
+T13, T21 and T22 have to be merged. Then merge `origin/main` into this branch once, as the first commit. If what this task needs still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and all of the designs in `docs/superpowers/specs/`.
 
 ## Steps
 
