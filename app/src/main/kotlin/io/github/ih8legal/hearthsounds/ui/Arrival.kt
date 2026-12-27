@@ -7,6 +7,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
@@ -55,6 +57,7 @@ import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
 import io.github.ih8legal.hearthsounds.App
 import io.github.ih8legal.hearthsounds.cards.CardBox
+import io.github.ih8legal.hearthsounds.cards.becomesHero
 import io.github.ih8legal.hearthsounds.cards.isSkin
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
@@ -67,6 +70,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -82,11 +86,12 @@ private const val SHADE = 0.45f
 private const val CRACKS = 6.6f
 
 /**
- * A card that was just picked in the library. Like in the game, minions rise and then come down hard on their page. Other
- * cards only go there.
+ * A card that was just picked in the library. Like in the game, minions rise and then come down hard on their page, or
+ * come into play in their own way. A card that makes someone another hero turns into that one on the way, and comes back
+ * once the hero is gone. Other cards only go there.
  *
  * @property from its place in the library, on the whole screen, or null if it should just be there
- * @param waits if something has to be loaded before it can land
+ * @param waits if its sound has to be loaded before it can land
  */
 @Stable
 class Arrival(
@@ -94,16 +99,48 @@ class Arrival(
     val from: Rect?,
     waits: Boolean = false,
 ) {
+    val becomesHero = from != null && card.becomesHero
+
     /** How it lands, if it does. */
-    val landing = if (from != null) Landing.of(card.type, card.cost) else null
+    val landing =
+        when {
+            from == null -> null
+            becomesHero -> Landing.HEAVY
+            else -> Landing.of(card.type, card.cost)
+        }
+
+    /** How much of the hero is still there, from 1 to 0. */
+    var hero by mutableFloatStateOf(if (becomesHero) 1f else 0f)
+
+    /** Its own way to come into play, if it has one. This is gone when it is over, or if it couldn't be loaded in time. */
+    var own by mutableStateOf(if (landing != null && card.scene != null) OwnEntrance() else null)
+
+    /** Whether its sound can be played now, if there is any. */
+    var hasSound by mutableStateOf(!waits)
+
+    /** Whether somebody doesn't want to wait. Then the card just lands, even if it could come into play in its own way. */
+    var isHurried by mutableStateOf(false)
 
     /** Whether it may come down. Before that it hangs above its place, but not for long. */
-    var mayLand by mutableStateOf(!waits)
+    val mayLand: Boolean get() = isHurried || (hasSound && own?.isReady != false)
 
     /** Where the card is on its page. It isn't known before that is there. */
     var to by mutableStateOf<Rect?>(null)
 
+    /** Whether it has come down. If it has its own way to come into play, that starts now. */
     var hasLanded by mutableStateOf(from == null)
+
+    /** How much of the card is on its page, from 0 to 1. Before that there is what it looks like in play. */
+    val shown: Float get() = if (!hasLanded) 0f else own?.change ?: (1 - hero)
+
+    /** Whether nothing covers the card any longer, and nothing moves it. */
+    val isOver: Boolean get() = hasLanded && own == null && hero == 0f
+
+    /** Somebody has seen enough. */
+    fun skip() {
+        isHurried = true
+        own?.skip()
+    }
 
     /** Whether it can be seen between the library and its page. */
     val isFlying: Boolean get() = !hasLanded && to != null
@@ -127,6 +164,12 @@ class Arrival(
 
     /** The most that it can be pushed away now. */
     var quake by mutableFloatStateOf(0f)
+
+    /** Pushes the page somewhere else, but not farther than this, in dp. */
+    fun pushAbout(most: Float) {
+        quake = most
+        shake = if (most > 0) Offset(Random.nextFloat() * 2 - 1, Random.nextFloat() * 2 - 1) * most else Offset.Zero
+    }
 }
 
 /** The place of something on the whole screen, even if a part of it is cut off. */
@@ -141,6 +184,8 @@ fun FlyingCard(
     val from = arrival.from ?: return
     val to = arrival.to ?: return
     var now by remember(arrival) { mutableStateOf(Flight.START) }
+    var gone by remember(arrival) { mutableFloatStateOf(0f) }
+    var turned by remember(arrival) { mutableFloatStateOf(0f) }
     LaunchedEffect(arrival) {
         withFrameNanos {} // Now it is on the screen, right above the one in the library.
         arrival.hasTakenOff = true
@@ -149,7 +194,14 @@ fun FlyingCard(
         } else {
             pass(Flight.RISES) { now = Flight.rise(it) }
             val hung = hang(arrival) { now = Flight.hang(it) }
-            pass(Flight.FALLS) { now = Flight.fall(it, hung) }
+            if (arrival.own?.isReady == true && !arrival.isHurried) {
+                pass(GOES) { gone = it / GOES }
+            } else {
+                arrival.own = null
+                // It hangs there until it has turned around, and the other side shows the hero.
+                if (arrival.becomesHero) pass(TURNS) { turned = AROUND * it / TURNS }
+                pass(Flight.FALLS) { now = Flight.fall(it, hung) }
+            }
         }
         arrival.hasLanded = true
     }
@@ -161,8 +213,9 @@ fun FlyingCard(
         val middle = lerp(from.center, to.center, now.way) + aside * (now.height * unit)
         translationX = middle.x - to.center.x
         translationY = middle.y - to.center.y
-        scaleX = lerp(from.width / to.width, 1f, now.way)
+        scaleX = lerp(from.width / to.width, 1f, now.way) * lerp(1f, OwnEntrance.SMALL, gone)
         scaleY = scaleX
+        alpha = 1 - gone * gone
     }
     Box(
         Modifier
@@ -172,7 +225,7 @@ fun FlyingCard(
                 awaitPointerEventScope {
                     while (true) {
                         val changes = awaitPointerEvent().changes
-                        if (changes.any { it.changedToDown() }) arrival.mayLand = true
+                        if (changes.any { it.changedToDown() }) arrival.skip()
                         changes.forEach { it.consume() }
                     }
                 }
@@ -197,24 +250,28 @@ fun FlyingCard(
                         // The more a card is tilted, the less light it stops.
                         scaleX *= cos(now.roll * PI.toFloat() / 180)
                         scaleY *= cos(now.pitch * PI.toFloat() / 180)
-                        alpha = SHADE * now.way
+                        alpha *= SHADE * now.way
                     },
                     contentScale = ContentScale.FillBounds,
                 )
             }
-            WholeCardImage(
-                arrival.card,
-                index,
-                Modifier.fillMaxSize().graphicsLayer {
-                    fly(Offset.Zero)
-                    scaleX *= EYE / (EYE - now.height)
-                    scaleY = scaleX
-                    rotationX = -now.pitch
-                    rotationY = now.roll
-                    cameraDistance = EYE * unit / 72 // Android counts it in 72 pixels.
-                },
-                large = true,
-            )
+            for (side in if (arrival.becomesHero) 0..1 else 0..0) {
+                WholeCardImage(
+                    arrival.card,
+                    index,
+                    Modifier.fillMaxSize().graphicsLayer {
+                        fly(Offset.Zero)
+                        scaleX *= EYE / (EYE - now.height)
+                        scaleY = scaleX
+                        rotationX = -now.pitch
+                        rotationY = now.roll + turned - AROUND * side
+                        cameraDistance = EYE * unit / 72 // Android counts it in 72 pixels.
+                        if (abs(rotationY) > AROUND / 2) alpha = 0f // We see the other side.
+                    },
+                    large = true,
+                    onBoard = side == 1,
+                )
+            }
         }
     }
 }
@@ -232,7 +289,7 @@ private suspend fun hang(
 ): Float {
     val start = withFrameNanos { it }
     var hung = 0f
-    while (!arrival.mayLand && hung < Flight.HANGS) {
+    while (!arrival.mayLand && hung < (if (arrival.own == null) Flight.HANGS else OwnEntrance.patience)) {
         withFrameNanos { hung = (it - start) / 1e9f }
         onTime(hung)
     }
@@ -249,12 +306,26 @@ private val shadow: ImageBitmap by lazy {
     picture.asImageBitmap()
 }
 
+/** So many seconds pass until a card is gone that comes into play in its own way. */
+private const val GOES = 0.2f
+
+/** The same for one that shows its other side, and half of the way around, in degrees. */
+private const val TURNS = 0.35f
+private const val AROUND = 180f
+
+/** For how many seconds a hero stays, and how many it takes until its card is back. */
+private const val HERO_STAYS = 1.6f
+private const val HERO_FADES = 0.45f
+
 private const val LATE_MS = 150L
 
 /** How many seconds it takes until the cracks in the board are dark again. */
 private const val GLOWS = 2.5f
 
-/** Waits until the card has landed, and then makes its page shake and stirs up the dust. Without a landing nothing happens. */
+/**
+ * Waits until the card has landed, and then makes its page shake and stirs up the dust. Without a landing nothing happens,
+ * and if it comes into play in its own way, that does all this.
+ */
 suspend fun Arrival.land(
     app: App,
     index: CardIndex,
@@ -264,15 +335,18 @@ suspend fun Arrival.land(
     launch { clouds = runCatching { app.landings.dust(index).asImageBitmap() }.getOrNull() }
     launch { if (landing == Landing.HEAVY) cracks = runCatching { app.landings.cracks(index).asImageBitmap() }.getOrNull() }
     snapshotFlow { hasLanded }.first { it }
-    launch {
-        if (landing.shake > 0) {
-            pass(landing.shakes) {
-                quake = landing.shake * (1 - it / landing.shakes)
-                shake = Offset(Random.nextFloat() * 2 - 1, Random.nextFloat() * 2 - 1) * quake
-            }
+    if (own != null) return@coroutineScope
+    if (becomesHero) {
+        launch {
+            isHurried = false // That was about the waiting before.
+            withTimeoutOrNull((HERO_STAYS * 1000).toLong()) { snapshotFlow { isHurried }.first { it } }
+            pass(HERO_FADES) { hero = 1 - it / HERO_FADES }
+            hero = 0f
         }
-        quake = 0f
-        shake = Offset.Zero
+    }
+    launch {
+        if (landing.shake > 0) pass(landing.shakes) { pushAbout(landing.shake * (1 - it / landing.shakes)) }
+        pushAbout(0f)
     }
     launch {
         if (isInTime { cracks }) pass(GLOWS) { glow = 1 - it / GLOWS }
@@ -315,9 +389,51 @@ fun Modifier.landingPlace(
         .drawBehind {
             arrival.cracks?.let { if (arrival.glow > 0) cracks(it, arrival.glow) }
             arrival.clouds?.let { dust(it, arrival.puffs) }
-        }.graphicsLayer { alpha = if (arrival.hasLanded) 1f else 0f }
-        .then(lying)
+        }.graphicsLayer {
+            val shown = arrival.shown
+            alpha = (shown * 3).coerceAtMost(1f)
+            // It grows out of the minion on the board. A hero is about as large as the card.
+            scaleX = lerp(if (arrival.becomesHero) ALMOST else OwnEntrance.SMALL, 1f, settled(shown))
+            scaleY = scaleX
+            transformOrigin = with(CardBox.CARD) { TransformOrigin(-left / width, 1 + bottom / height) }
+        }.then(lying)
 }
+
+private const val ALMOST = 0.85f
+
+/** Shows the hero that somebody becomes with the card, until that is there itself. It has to be in the same place. */
+@Composable
+fun HeroForNow(
+    arrival: Arrival?,
+    index: CardIndex,
+    modifier: Modifier,
+) {
+    if (arrival == null || !arrival.becomesHero || !arrival.hasLanded || arrival.isOver) return
+    WholeCardImage(
+        arrival.card,
+        index,
+        modifier
+            .pointerInput(arrival) { detectTapGestures { arrival.skip() } }
+            .graphicsLayer {
+                alpha = arrival.hero
+                scaleX = lerp(CLOSE, 1f, arrival.hero)
+                scaleY = scaleX
+            },
+        large = true,
+        onBoard = true,
+    )
+}
+
+/** How large the hero is when it is gone. */
+private const val CLOSE = 1.15f
+
+/** From 0 to 1, but it goes a bit too far before it ends there. */
+private fun settled(share: Float): Float {
+    val rest = share - 1
+    return 1 + rest * rest * ((OVERSHOOTS + 1) * rest + OVERSHOOTS)
+}
+
+private const val OVERSHOOTS = 1.2f
 
 /** The middle of a card isn't the middle of its picture, because more sticks out of it at some sides. */
 private fun DrawScope.middle(unit: Float): Offset = with(CardBox.CARD) { Offset(-left * unit, (bottom + height) * unit) }

@@ -115,8 +115,28 @@ class CardSounds(unittest.TestCase):
         cards = [{"id": card, "name": card, "type": "MINION"} for card in "AB"]
         sounds = b.Sounds(found, cards)
         self.assertEqual(
-            [sounds.starts(card, sounds.of(card)) for card in cards], [{"VO_Play": [0.25, 1], "Horns": [0, 0.8]}, {}]
+            [sounds.starts(card, sounds.of(card)) for card in cards], [[["VO_Play", 0.25, 1], ["Horns", 0, 0.8]], []]
         )
+
+    def test_a_minion_that_comes_into_play_in_its_own_way(self):
+        found = game({"A": [one("play", "VO_Play"), one("music", "Horns")], "B": []}, "crash", "roar")
+        clip = {sound[0]: number for number, sound in found["sounds"].items()}
+        found["starts"] = {"A": {clip["VO_Play"]: [0.25, 0.9]}}
+        found["entrances"] = {
+            "A": {"voice": 1.5, "heard": [[clip["crash"], 0, 1], [clip["roar"], 0.7, 0.5, 2]]},
+            "B": {"voice": 0, "heard": [[clip["crash"], 0, 1]]},
+            "C": {"voice": 0, "heard": [[clip["crash"], 0, 1], [clip["roar"], 0, 1], [clip["crash"], 1.1, 0.5]]},
+        }
+        cards = [{"id": card, "name": card, "type": "MINION"} for card in "ABC"]
+        sounds = b.Sounds(found, cards)
+        rows = [sounds.of(card) for card in cards]
+        self.assertEqual(rows[0][0][1:], ("Entrance", ["VO_Play", "Horns", "crash", "roar"]))
+        self.assertEqual(rows[1][0][1:], ("Entrance", ["crash"]))
+        starts = [sounds.starts(card, own) for card, own in zip(cards, rows)]
+        self.assertEqual(starts[:2], [[["VO_Play", 1.75, 0.9], ["Horns", 1.5, 1], ["roar", 0.7, 0.5, 2]], []])
+        # Something can also be heard more than once.
+        self.assertEqual(rows[2][0][1:], ("Entrance", ["crash", "roar"]))
+        self.assertEqual(starts[2], [["crash", 0, 1], ["crash", 1.1, 0.5]])
 
     def test_a_spell_has_what_is_heard_when_it_is_cast(self):
         found = game({"A": [one("music", "Horns")]}, "whoosh", "bang", "Lost", "A_Effect")
@@ -135,7 +155,7 @@ class CardSounds(unittest.TestCase):
         rows = sounds.of(card)
         self.assertEqual([label for _, label, _ in rows], ["Cast", "Music"])
         self.assertEqual(rows[0][2], ["Horns", "whoosh", "bang", "A_Effect"])
-        self.assertEqual(sounds.starts(card, rows), {"bang": [1.4, 0.7], "A_Effect": [2, 1, 0.5]})
+        self.assertEqual(sounds.starts(card, rows), [["bang", 1.4, 0.7], ["A_Effect", 2, 1, 0.5]])
 
     def test_what_belongs_to_the_same_moment_plays_together(self):
         found = game({"A": [one("attack", "VO_Attack"), one("attack", "1H_Staff_Underlay_Attack")]})

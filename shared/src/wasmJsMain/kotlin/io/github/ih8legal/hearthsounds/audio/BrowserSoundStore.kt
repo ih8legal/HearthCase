@@ -38,8 +38,7 @@ class BrowserSoundStore(
         index: CardIndex,
     ): Result<BrowserLoadedSound> {
         val signature = sound.files.joinToString("|") { file ->
-            val start = sound.starts[file]
-            listOf(file, start?.seconds.toString(), start?.volume.toString(), start?.lasts.toString()).joinToString(":")
+            file + sound.starts[file].orEmpty().joinToString("") { ":${it.seconds}:${it.volume}:${it.lasts}" }
         }
         val key = browserSha1(signature.encodeToByteArray())
         val result = runCatching { sounds.get(key) { make(sound, index, key) } }
@@ -79,7 +78,7 @@ class BrowserSoundStore(
         val together =
             (sound.files zip loaded)
                 .filter { (_, part) -> part.exceptionOrNull() !is NotOnServer }
-                .map { (file, part) -> part.getOrThrow() to (sound.starts[file] ?: SoundStart()) }
+                .flatMap { (file, part) -> (sound.starts[file] ?: listOf(SoundStart())).map { part.getOrThrow() to it } }
         val wav = WavWriter.bytes(PcmMixer.mix(together))
         runCatching { cache.put(cacheKey, wav) }
         return BrowserPcmDecoder.fromWav(wav)

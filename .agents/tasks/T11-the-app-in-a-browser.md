@@ -99,7 +99,7 @@ What is left, in this order:
 2. Reading the card list keeps the page busy for 1.1 seconds when it opens. Everything after that takes 0.2 seconds at most. Try if something can be shown before that.
 3. Go through "Done when" and compare the website with the app: filters, sort orders, the list view, sharing and saving a sound, and a sound that can't be loaded.
 
-Pull request #11 (`feat/entrances`) gives legendary minions their own entrances. Its `entrances/` package paints with Android's OpenGL, like `models/`, so nothing of it has to work in the browser in this task. I'll merge it into this branch once it is in `main`.
+#7, #8, #9 and #11 are in `main` now, and `main` is merged into this branch (December 27, 02:30 UTC), so this pull request goes into `main` directly. New for the app are the legendary minions' own entrances. Their `entrances/` package paints with Android's OpenGL, like `models/`, so nothing of it has to work in the browser in this task.
 
 **Lesson for others:** none
 

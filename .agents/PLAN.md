@@ -4,7 +4,7 @@ Manager: Claude
 
 ## Goal
 
-A free, unofficial Android app for browsing Hearthstone card art, hearing each card's sounds and sharing them. Design: `docs/superpowers/specs/2026-12-23-hearthsounds-design.md`, for the sounds `docs/superpowers/specs/2026-12-24-game-sounds-design.md`, for golden art `docs/superpowers/specs/2026-12-25-details-and-golden-art-design.md`, for whole cards `docs/superpowers/specs/2026-12-25-whole-cards-design.md`, for diamond cards `docs/superpowers/specs/2026-12-25-diamond-cards-design.md`, and for how a card lands on its page `docs/superpowers/specs/2026-12-25-card-landing-design.md`. First build: `docs/superpowers/plans/2026-12-23-first-build.md`.
+A free, unofficial Android app for browsing Hearthstone card art, hearing each card's sounds and sharing them. Design: `docs/superpowers/specs/2026-12-23-hearthsounds-design.md`, for the sounds `docs/superpowers/specs/2026-12-24-game-sounds-design.md`, for golden art `docs/superpowers/specs/2026-12-25-details-and-golden-art-design.md`, for whole cards `docs/superpowers/specs/2026-12-25-whole-cards-design.md`, for diamond cards `docs/superpowers/specs/2026-12-25-diamond-cards-design.md`, for how a card lands on its page `docs/superpowers/specs/2026-12-25-card-landing-design.md`, and for how legendary minions come into play `docs/superpowers/specs/2026-12-26-entrances-design.md`. First build: `docs/superpowers/plans/2026-12-23-first-build.md`.
 
 ## Out of scope
 
@@ -14,6 +14,7 @@ Battlegrounds, tokens, other languages, favorites, accounts, in-app messages, an
 
 Newest first, with the reason, so nobody reopens them by accident.
 
+- Minions that have an animation of their own in the game come into play with it, and hero cards turn into their hero first. The owner asked for both. They are under the switch for the slam. What looked wrong or can't be shown is left out, and those cards just slam: `LeftOut` in `tools/entrances.py`.
 - Only minions and locations slam, because the game doesn't put anything else on its board. Whole cards lie on the board that came with their set, by day and by night: the owner didn't like the dust on a dark page. A new set needs its board in `tools/sets.json`, or it gets the first one.
 - Spells have a sound "Cast" that is put together like the game does it, with every whoosh and bang at its time. It also plays when a spell opens, under the same switch as the entrances of minions.
 - A card that is played to become another hero also has the view "Hero", with the frame that heroes have on the board and the card's own art.
@@ -42,6 +43,8 @@ Newest first, with the reason, so nobody reopens them by accident.
 - A whole card comes from a "prefab", a tree of things with meshes and materials. `tools/card_frames.py` explains how the tools read it. The numbers of the prefabs are in `tools/game_frames.py`. If one is missing after an update of the game, look for a new prefab of the same name (`Card_Hand_Ally`, `Card_Hand_Ability_Premium` and so on) in the manifest.
 - The scene on a diamond card is a prefab too, but numbers in the game's newer files can stand for several things in one file. `Parts.numbered` picks the one with the right kind. `tools/diamond_models.py` explains the rest.
 - Thirteen of the oldest scenes on diamond cards are run by a state machine (PlayMaker), and the others by a timeline. `tools/model_machine.py` and `tools/model_motion.py` explain them.
+- How a legendary minion comes into play is a prefab as well ("…_CustomSummon"). `tools/entrance_show.py` plays its machine and its timeline, and `tools/particles.py` reads its particles. The spec says how we found out what the settings of its materials mean.
+- What can be seen through needs an alpha here that says how much of the board it hides, because the app paints entrances on a see-through surface over it. The game paints right on its board, so some of its programs never cared.
 - The figures on diamond cards have no bones. A texture has the place of each point in every few frames ("VAT"). Its pixels are numbers, so it must not be smoothed or made smaller.
 - The game changes some numbers of its texts for each language (`m_LocaleAdjustments`). Without them, the names of locations are too large.
 - Only the front of a card has the texture of its class. The other parts keep the one from the prefab, even if it says another class.
@@ -66,7 +69,7 @@ Newest first, with the reason, so nobody reopens them by accident.
 ## Build and check
 
 - `python3 -m unittest discover -s tools` checks the tools. It needs only Python.
-- The app needs a card list in `app/src/main/assets/index.json`. CI makes it on every build: `tools/game_sounds.py`, `tools/game_art.py`, `tools/game_frames.py` and `tools/diamond_models.py` read the game, and `tools/build_index.py` makes the list and the `art` folder next to it. To get one without reading 2 GB, take the published one: `mkdir -p app/src/main/assets && curl -s https://raw.githubusercontent.com/ih8legal/Hearthsounds/card-list/index-6.json.gz | gunzip > app/src/main/assets/index.json`. The app downloads what it needs of the `art` folder by itself.
+- The app needs a card list in `app/src/main/assets/index.json`. CI makes it on every build: `tools/entrances.py`, `tools/game_sounds.py`, `tools/game_art.py`, `tools/game_frames.py` and `tools/diamond_models.py` read the game, and `tools/build_index.py` makes the list and the folders `art` and `entrances` next to it. After an update of the game, or a change in `tools`, that takes about 25 minutes, and most of it is for the entrances. To get one without reading 2 GB, take the published one: `mkdir -p app/src/main/assets && curl -s https://raw.githubusercontent.com/ih8legal/Hearthsounds/card-list/index-6.json.gz | gunzip > app/src/main/assets/index.json`. The app downloads what it needs of these folders by itself.
 - `./gradlew :app:testDebugUnitTest :app:assembleDebug` needs the Android SDK, so in most cloud sandboxes only CI can run it.
 - CI also runs the app on an emulator and prints small screenshots into that step's log as base64 JPEGs, between SHOT-BEGIN and SHOT-END lines. Pictures whose name ends with "-large" are printed larger. After REPORT come measurements from the tests, such as how long the card list takes to load.
 
@@ -90,11 +93,12 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T05 | Read which sound belongs to which card from the game too, so nothing depends on Firestone. Merged as #4 | T02 |
 | T06 | Give each class its own page, add Blizzard's sort orders, and show the unofficial notice. Merged as #5 | |
 | T07 | Let people choose between art only and all the details, with golden and signature art. Merged as #6 | |
-| T08 | Show whole cards, normal and golden, in the library and on a card's page, and turn the About page into settings. In #7 | T07 |
-| T09 | Show diamond cards with their moving scenes. Not the particles, and not the twelve heroes that have one. In #8 | T08 |
-| T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. In #9 | T09 |
+| T08 | Show whole cards, normal and golden, in the library and on a card's page, and turn the About page into settings. Merged as #7 | T07 |
+| T09 | Show diamond cards with their moving scenes. Not the particles, and not the twelve heroes that have one. Merged as #8 | T08 |
+| T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. Merged as #9 | T09 |
 | T11 | The website: library, card pages with art, and sounds, from the same code as the app | T10 |
 | T12 | The website: whole, golden, signature and diamond cards, and what happens when one is opened | T11 |
 | T13 | The website: a layout for large screens, mouse and keyboard | T11 |
 | T14 | Publish the website and its relay, and again after every change on `main`. Set a limit per visitor for the relay | T11, and the owner's word on where |
+| T15 | Let legendary minions come into play in their own way, and hero cards show their hero first. Merged as #11 | T10 |
 | T03 | Release build and signing | T01, the owner's signing secrets |

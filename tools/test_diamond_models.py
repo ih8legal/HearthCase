@@ -179,6 +179,20 @@ class Paints(unittest.TestCase):
         self.assertEqual([round(abs(n), 5) for n in back], [0, 0, 0, 1])
 
 
+class Glows(unittest.TestCase):
+    def test_a_picture_of_light_on_black_has_black_edges(self):
+        def found(edge, kind=10):
+            colors = [0xFFFF if x in (5, 6, 9, 10) else edge for x in range(16)]
+            data = b"".join(struct.pack("<2HI", color, 0, 0) for color in colors)
+            tree = {"m_TextureFormat": kind, "m_Width": 16, "m_Height": 16, "m_StreamData": {"path": "a", "offset": 0}}
+            parts = types.SimpleNamespace(tree=lambda _: tree, apart=lambda _, where: data[: where["size"]])
+            return d.Materials(parts)._is_glow("a texture")
+
+        self.assertEqual(
+            [found(0), found(1 << 11 | 2 << 5), found(0x1F), found(0, kind=12)], [True, True, False, False]
+        )
+
+
 class Models(unittest.TestCase):
     """What is in and behind the opening of a card's frame. Few cards have meshes of their own for that, and not all have
     a texture for what is behind the scene."""
