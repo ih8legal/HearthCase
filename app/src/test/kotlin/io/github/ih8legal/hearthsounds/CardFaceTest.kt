@@ -74,10 +74,13 @@ class CardFaceTest {
     }
 
     @Test
-    fun `a hero card also has the frame that its hero has on the board`() {
+    fun `what is put on the board has another frame there`() {
         val hero = card("HERO", armor = 5)
         assertTrue(hero.becomesHero)
         assertEquals(listOf("HERO", "SKIN"), listOf(false, true).map { hero.face(CardLook(), onBoard = it).kind })
+        val others = listOf("MINION", "LOCATION", "WEAPON", "SPELL").map { card(it).face(CardLook(), onBoard = true).kind }
+        assertEquals(listOf("TOKEN", "SITE", "WEAPON", "SPELL"), others)
+        assertEquals(setOf("health"), card(health = 4).face(CardLook(), onBoard = true).has.intersect(setOf("cost", "health")))
         assertFalse(card().becomesHero)
     }
 

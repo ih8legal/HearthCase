@@ -488,8 +488,9 @@ class Build(unittest.TestCase):
         expected = {"files": [{"key": "aa11", "start": 10}], "cards": {"A": cards["A"]}}
         self.assertEqual(json.loads(text), frames | expected)
         frames["frames"] |= dict.fromkeys(["HERO", "LOCATION", "SPELL", "WEAPON"], {"normal": {}, "golden": {}})
+        frames["frames"] |= {"SKIN": {"normal": {}}, "TOKEN": {"normal": {}}}
         index["cards"][1]["type"] = "SOMETHING_NEW"
-        problems = ["no golden frame for a minion", "no diamond frame for a minion"]
+        problems = ["no golden frame for a minion", "no diamond frame for a minion", "no frame for a site"]
         self.assertEqual(b.check_frames(index, frames), [*problems, "only 1 cards with the icon of their set"])
 
     def test_the_file_for_models(self):
@@ -502,6 +503,12 @@ class Build(unittest.TestCase):
         versions = {card["id"]: card.get("versions") for card in index["cards"]}
         self.assertEqual(versions, {"A": ["golden", "diamond"], "B": None})
         self.assertEqual(b.check_models(index), ["only 1 diamond cards"])
+
+    def test_there_have_to_be_enough_entrances_of_both_kinds(self):
+        minion, hero = ({"type": kind, "scene": "aa11"} for kind in ("MINION", "HERO"))
+        self.assertEqual(b.check_scenes({"cards": [minion] * 500 + [hero] * 25}), [])
+        found = b.check_scenes({"cards": [minion] * 499 + [hero] * 24 + [{"type": "MINION"}]})
+        self.assertEqual(found, [f"only {n} cards with an entrance of their own" for n in ("499 minion", "24 hero")])
 
     def test_flavor_text_is_cleaned(self):
         self.assertEqual(b.clean("[x]One\n<i>two</i>\u00a0three "), "One two three")

@@ -1,9 +1,9 @@
 package io.github.ih8legal.hearthsounds.entrances
 
+import android.graphics.Bitmap
 import android.opengl.GLES30
 import android.opengl.GLUtils
 import android.view.Surface
-import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.cards.GlContext
 import io.github.ih8legal.hearthsounds.cards.checkGl
 import io.github.ih8legal.hearthsounds.cards.glName
@@ -29,6 +29,8 @@ internal class EntranceStage(
     private val painted: List<PaintedThing>
     private val squares: Squares
     private val minion: Minion
+    private val before: Minion?
+    private val replaces = scene.entrance.replaces
 
     /** Everything from here on can be seen through, so the minion comes right before that. */
     private val firstClear =
@@ -51,7 +53,8 @@ internal class EntranceStage(
             things = GlThings(scene.textures, scene.meshes + UnityMeshes.all, films.withIndex().associate { (i, film) -> -1 - i to film.texture })
             painted = scene.entrance.things.map(::PaintedThing)
             squares = Squares()
-            minion = Minion()
+            minion = Minion(scene.minion)
+            before = scene.before?.let(::Minion)
             rehearse()
             checkGl()
         } catch (e: IllegalStateException) {
@@ -65,6 +68,7 @@ internal class EntranceStage(
         clear()
         things.begin()
         minion.paint(HERE)
+        before?.paint(HERE)
         for ((i, thing) in painted.withIndex()) {
             if (thing.mesh == null) painter.squares(i, FloatArray(4 * EntrancePainter.CORNER), 1) else painter.mesh(i, HERE, WHITE)
         }
@@ -93,17 +97,19 @@ internal class EntranceStage(
      *
      * @param width of the window, in pixels
      * @param middle where the minion lands in the window, both from 0 to 1 and from its lower left corner
+     * @param wide how many units of the game's board fit next to each other
      */
     fun draw(
         width: Int,
         height: Int,
         middle: Pair<Float, Float>,
+        wide: Float,
         moment: Double,
     ) {
         show.goTo(moment)
         this.moment = moment
         size = width to height
-        board = floatArrayOf(2 / WIDE, middle.first * 2 - 1, 2 / WIDE * width / height, middle.second * 2 - 1).asLens()
+        board = floatArrayOf(2 / wide, middle.first * 2 - 1, 2 / wide * width / height, middle.second * 2 - 1).asLens()
         last = null
         hasMinion = false
         clear()
@@ -119,6 +125,7 @@ internal class EntranceStage(
         if (hasMinion) return
         hasMinion = true
         if (film != null) useScreen() // Nothing on the board may have come after the hidden pictures yet.
+        if (moment < replaces) before?.paint(HERE)
         if (scene.entrance.card.isThere(moment)) minion.paint(scene.entrance.card.place(moment))
         last = null
     }
@@ -236,7 +243,9 @@ internal class EntranceStage(
     }
 
     /** What the card looks like on the board. */
-    private inner class Minion {
+    private inner class Minion(
+        bitmap: Bitmap,
+    ) {
         private val program = GlProgram(ModelProgram.VERTEX, PICTURE)
         private val picture = glName(GLES30::glGenTextures)
 
@@ -245,18 +254,20 @@ internal class EntranceStage(
             GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
             GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
             GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR_MIPMAP_LINEAR)
-            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, scene.minion, 0)
+            GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, bitmap, 0)
             GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
         }
 
         fun paint(place: FloatArray) {
             program.use()
             // The square is ten units wide and high, and its middle is where the picture's middle isn't.
-            val (right, up) = with(CardBox.TOKEN) { left + width / 2 to bottom + height / 2 }
+            val box = scene.look.box
+            val size = scene.look.inScenes
+            val (right, up) = with(box) { left + width / 2 to bottom + height / 2 }
             for (row in 0 until 3) {
                 val (x, y, z, there) = place.copyOfRange(row * 4, row * 4 + 4)
-                val moved = there + (x * right + z * up) * MINION
-                program.set("place$row", floatArrayOf(x * CardBox.TOKEN.width / 10 * MINION, y, z * CardBox.TOKEN.height / 10 * MINION, moved))
+                val moved = there + (x * right + z * up) * size
+                program.set("place$row", floatArrayOf(x * box.width / 10 * size, y, z * box.height / 10 * size, moved))
             }
             program.look(board)
             program.set("raised", TOP)
@@ -276,17 +287,10 @@ internal class EntranceStage(
     }
 
     companion object {
-        /** How many units of the game's board fit next to each other. */
-        const val WIDE = 8f
-
-        /** The game's camera is 32 units above the board, and looks almost straight down. */
-        private fun FloatArray.asLens() = Lens(this, near = 1 / 32f, raised = 0f, deep = 40f)
+        private fun FloatArray.asLens() = Lens(this, near = 1 / Camera.HIGH, raised = 0f, deep = 40f)
 
         /** A minion isn't flat in the game. What lies on the board, such as cracks, is a bit lower than its picture. */
         private val TOP = floatArrayOf(0.1f)
-
-        /** How large minions are in these scenes, compared with what they are made of. */
-        private const val MINION = 0.92f
 
         private const val ROWS = 12
         private const val FEW = 256

@@ -2,17 +2,21 @@
 
 Asked for by the owner on December 25, 2026: "Another good idea is to replicate the awesome entrance animations of the legendary cards, not all of them have them I don't think." And about hero cards: "I was thinking of having the animation transition to its hero form as in the game to complete the animation then fading away and being replaced by the card, Lord jaraxxus is a good example."
 
+On December 26 he asked for this: "I'd like the token art to be the same size as the card and when the animation is done fade into the card. I'd actually like that for all cards to simulate how playing a card on the board actually looks like, the card fades into a token then slams on the board with corresponding weight. Then have the token fade back into the card seemlessly". And cards that replace the hero should come with "their own animation as they replace the original hero".
+
 It builds on [how a card lands](2026-12-25-card-landing-design.md).
 
 On December 26, 2026 the owner changed how it starts, after a video of Ragnaros: "for those special cards, instead of the card flying into the board view as the others do, the view should open and simulate the entrance as closely as possible to the game, in the case of Rag he burst through the board, so having the card slam and then burst through would be incompatible."
 
 ## What people see and hear
 
-- A tap on a minion with an entrance of its own opens its page on the board. Nothing flies there and nothing slams. The card lies on the board and glows blue, like a card that is played in the game. Then it burns away, and the minion comes into play on the empty place: with its fire, water, tentacles or whatever it has, and at its size on the board. When that is over, the card grows out of the minion while the rest fades.
+- A tap on a minion with an entrance of its own opens its page on the board. Nothing flies there and nothing slams. The card lies on the board and glows blue, like a card that is played in the game. Then it burns away, and the minion comes into play on the empty place: with its fire, water, tentacles or whatever it has. It is about as large as the card there, so we see its entrance from much closer than in the game. When that is over, the minion turns into the card.
 - Its music, voice and effects are heard at the moments when the game plays them. "Entrance" on the card's page has all of that too.
 - The card glows for as long as the entrance loads, up to 8 seconds. If that isn't enough, it stops glowing and just stays. The next time everything is there already.
 - A tap skips the rest. If the phone is busy for a moment, the entrance waits for it and leaves nothing out.
-- A hero card turns around in the air and slams down as the hero. The hero stays for 1.6 seconds or until a tap, and then fades into the card.
+- A card that replaces the hero does the same with its own animation. The hero that its class usually starts with lies there, until the new one has taken its place.
+- All other minions and locations turn into their tokens while they rise from the library. They slam down like that, with dust, thud and cracks for what they cost, stay for a second or until a tap, and turn back into the card. A hero card without an animation would land like that as well. If one can't be loaded, the card just stays, like a minion's.
+- While a token and its card turn into each other, both have their art in the same place and at the same size. `BoardLook` has the numbers for that, which come from the meshes of the frames: where the whole square of the art would be.
 - It is under the same switch as the slam. Without the phone's animations the card is just there.
 
 ## Where it comes from
@@ -36,7 +40,7 @@ In the app, `entrances/` has what plays them. `Entrances` loads one, `EntranceSh
 
 ## What we found out
 
-- The game's camera is 32 units above its board, and the minion is 0.92 of the size that it was made with.
+- The game's camera is 32 units above its board, and the minion is 0.92 of the size that it was made with. Ours sees about 2.7 units from side to side once everything is in its place, and up to 2.3 times as much while something is still on its way. `Camera` finds out when that has to be, from where the minion is.
 - A machine takes its first steps before any animation moves something. After it says that the minion has landed, the minion is at rest, whatever still moves its old place.
 - Particles are random. They have the same seed each time here, so an entrance always looks the same.
 - The oldest animations name each part of a color by itself (`_TintColor.a`), and belong to the material instead of to what paints it.
@@ -52,7 +56,9 @@ In the app, `entrances/` has what plays them. `Entrances` loads one, `EntranceSh
 - An animation can also tell the machine to go on.
 - Playing a timeline doesn't hold a machine up, unless the action says that it waits for the end. Shaking the camera does, for as long as it shakes.
 - Rend Blackhand waits right under the camera before he falls. The app shows nothing of a minion that high, or he would cover the whole board. This is a guess.
-- Hero cards, weapons and one spell have entrances too, but those aren't on the board of minions, so the app doesn't use them.
+- The prefab that a hero card names only has a script, `HeroCustomSummonSpell`, and `m_NewHeroFX` in there is the one with the animation. All 36 can be played. The hero before isn't a part of them. That it goes once the new one is in its place for good is a guess, and it looks right.
+- Weapons and one spell have entrances too, but those aren't on the board of minions, so the app doesn't use them.
+- A shadow (`Custom/ContactShadow`) has no alpha: its texture is bright where it is dark. Some textures of `FX/CommonFX` have an alpha that only says when a part of them dissolves, and their colors say where something is.
 
 ### Hidden pictures
 

@@ -1,6 +1,5 @@
 package io.github.ih8legal.hearthsounds
 
-import android.app.UiAutomation
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
@@ -137,7 +136,7 @@ class ScreensTest : ScreenTest(details = false) {
     @Test
     fun onItsSide() {
         waitForPage("All")
-        Phone.turn(UiAutomation.ROTATION_FREEZE_90)
+        Phone.layOnItsSide()
         Thread.sleep(PICTURES_MS)
         waitForPage("All")
         shot("22-on-its-side")

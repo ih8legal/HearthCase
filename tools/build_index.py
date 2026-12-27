@@ -36,7 +36,7 @@ SETS_FILE = pathlib.Path(__file__).with_name("sets.json")
 
 # The number of the index's layout. It goes up when apps made for the old layout can't read the new one, or
 # when apps need something that older lists don't have.
-SCHEMA = 7
+SCHEMA = 8
 
 # The names of the files for whole cards and for the models on diamond cards. The others are named after sets.
 FRAMES, MODELS = "frames", "diamonds"
@@ -570,7 +570,7 @@ def build(cards, table, now, game, art, scenes=None):
             ("flavor", clean(c.get("flavor"))),
             ("artist", c.get("artist")),
             ("versions", list(art["cards"].get(c["id"], ()))),
-            ("scene", c["type"] == "MINION" and (scenes or {}).get(c["id"])),
+            ("scene", c["type"] in ("MINION", "HERO") and (scenes or {}).get(c["id"])),
         ):
             if value:
                 entry[key] = value
@@ -658,6 +658,7 @@ def fetch(url):
 
 
 TYPES = ["HERO", "LOCATION", "MINION", "SPELL", "WEAPON"]
+ON_BOARD = ["SITE", "SKIN", "TOKEN"]
 
 
 def check_frames(index, frames):
@@ -669,6 +670,9 @@ def check_frames(index, frames):
         for kind in TYPES
         for version in ("normal", "golden", *([DIAMOND] if kind == "MINION" else []))
         if version not in frames["frames"].get(kind, {})
+    ]
+    problems += [
+        f"no frame for a {kind.lower()}" for kind in ON_BOARD if "normal" not in frames["frames"].get(kind, {})
     ]
     marked = sum(1 for c in cards if "mark" in frames["cards"].get(c["id"], {}))
     if marked < len(cards) * 0.7:
@@ -683,9 +687,13 @@ def check_models(index):
 
 
 def check_scenes(index):
-    """The same for minions that come into play in their own way."""
-    scenes = sum("scene" in c for c in index["cards"])
-    return [] if scenes >= 500 else [f"only {scenes} cards with an entrance of their own"]
+    """The same for minions that come into play in their own way, and for heroes that replace another one."""
+    problems = []
+    for kind, least in (("MINION", 500), ("HERO", 25)):
+        scenes = sum("scene" in c and c["type"] == kind for c in index["cards"])
+        if scenes < least:
+            problems.append(f"only {scenes} {kind.lower()} cards with an entrance of their own")
+    return problems
 
 
 def copy_scenes(index, source, folder):

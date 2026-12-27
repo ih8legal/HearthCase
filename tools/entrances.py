@@ -61,6 +61,7 @@ from model_paints import is_known
 from unity_file import Reader, UnityFile
 
 SUMMON = "m_CustomSummonSpellPath"
+NEW_HERO = "m_NewHeroFX"
 AFTER = 3  # how many seconds of it still matter when the minion is in its place
 FINE = 0.008  # the app shows about 140 pixels for each unit
 SEE_THROUGH = 2500  # The game paints everything with a higher number after the solid things, the farthest first.
@@ -115,9 +116,22 @@ class Entrances(Models):
         self._unity, self.odd = unity, collections.Counter()
         self.ambient = [AMBIENT[c] for c in "rgb"]
 
+    def of_a_hero(self, thing):
+        """The entrance of a card that replaces the hero has another one in it, for the new hero. That one is like those of
+        minions."""
+        file = self.parts.file(thing[0])
+        for part in file.tree(thing[1])["m_Component"]:
+            place = part["component"]["m_PathID"]
+            new = file.tree(place).get(NEW_HERO) if file.kind(place) == "MonoBehaviour" else None
+            if new and new["m_PathID"]:
+                name, inner = self.parts.follow(thing[0], new)
+                file = self.parts.file(name)
+                return name, inner if file.kind(inner) == "GameObject" else file.owner(inner)
+        return None
+
     def entrance(self, thing):
         """(what is in the file, what can be heard, when the minion's own sounds begin)"""
-        show = Show(self.parts, thing)
+        show = Show(self.parts, self.of_a_hero(thing) or thing)
         self.lists = Lists(self.parts, self._unity)
         self.odd.update({f"{what}" for what in show.odd} | {f"action {what}" for what in show.stage.unknown})
         length = min(LONGEST, show.lands + AFTER)

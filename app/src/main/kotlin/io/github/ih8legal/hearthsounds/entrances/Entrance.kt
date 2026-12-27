@@ -8,10 +8,11 @@ import io.github.ih8legal.hearthsounds.models.ModelThing
 import io.github.ih8legal.hearthsounds.models.Numbers
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlin.math.hypot
 import kotlin.math.min
 
 /**
- * How one of the best minions comes into play. Made by tools/entrances.py, which explains what is in here. Its times are
+ * How one of the best minions comes into play, or a card that makes someone another hero. Made by tools/entrances.py, which explains what is in here. Its times are
  * in seconds, and its places are around the middle of the minion's place: to the right, up from the board, and away from
  * us.
  */
@@ -37,16 +38,29 @@ class Entrance(
     val things: List<EntranceThing>,
 ) : ModelParts {
     /** From then on there isn't much to see any longer, even if something is still burning out. */
-    val isOver: Float get() = min(lands + STAYS, length - ENDS).coerceAtLeast(lands)
+    val isOver: Float get() = min(lands + STAYS, length - ENDS).coerceAtLeast(lands + LEAST)
+
+    /** When a new hero is where the one before was, for good. Until then that one is still there. */
+    val replaces: Double
+        get() =
+            generateSequence(0.0) { it + STEP }
+                .takeWhile { it < length }
+                .lastOrNull { !card.isThere(it) || card.place(it).let { place -> hypot(place[3], place[11]) } > ASIDE }
+                ?.let { it + STEP } ?: 0.0
 
     val usedTextures: Set<Int> get() = things.flatMapTo(mutableSetOf()) { thing -> thing.paint.textures.filter { it >= 0 } }
 
     val usedMeshes: Set<Int> get() = things.mapNotNullTo(mutableSetOf()) { thing -> thing.mesh?.takeIf { it >= 0 } }
 }
 
-/** For so many seconds after it has landed, the minion stays, and so many are left then. */
+/** For so many seconds after it has landed, the minion stays, and so many are left then. It always stays for a moment. */
 private const val STAYS = 2f
+private const val LEAST = 0.8f
 private const val ENDS = 0.4f
+
+/** How far from its place a hero isn't there yet, and after how many seconds to look again. */
+private const val ASIDE = 0.7f
+private const val STEP = 1 / 30.0
 
 /** Where the minion is. */
 @Serializable

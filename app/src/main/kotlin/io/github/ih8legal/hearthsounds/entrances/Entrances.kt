@@ -1,8 +1,11 @@
 package io.github.ih8legal.hearthsounds.entrances
 
 import android.graphics.Bitmap
+import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.CardPictures
 import io.github.ih8legal.hearthsounds.cards.LoadedPixels
+import io.github.ih8legal.hearthsounds.cards.boardLook
+import io.github.ih8legal.hearthsounds.cards.heroBefore
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Loads
@@ -23,10 +26,14 @@ import java.io.InputStream
  * Everything it takes to show how a card comes into play.
  *
  * @property minion what the card looks like on the board
+ * @property look what kind of thing that is
+ * @property before the hero that has to go for this one, if it is one
  */
 class EntranceScene(
     val entrance: Entrance,
+    val look: BoardLook,
     val minion: Bitmap,
+    val before: Bitmap?,
     val textures: Map<Int, LoadedPixels>,
     val meshes: Map<Int, ModelPoints>,
 )
@@ -56,13 +63,23 @@ class Entrances(
         card: Card,
         index: CardIndex,
     ): EntranceScene {
-        val name = card.scene ?: throw IOException("${card.id} has no entrance of its own")
+        val name = card.scene
+        val look = card.boardLook
+        if (name == null || look == null) throw IOException("${card.id} has no entrance of its own")
         return scenes.get("${card.id} ${index.built}") {
             coroutineScope {
                 val minion = async { pictures.draw(card, index, WIDTH, onBoard = true) }
+                val before = async { index.heroBefore(card)?.let { pictures.draw(it, index, WIDTH, onBoard = true) } }
                 val entrance = find(name, index.schema)
                 parts.loadScene(entrance, entrance.usedTextures, entrance.usedMeshes) { loads ->
-                    EntranceScene(entrance, minion.await(), entrance.usedTextures.loadedWith(loads::texture), entrance.usedMeshes.loadedWith(loads::points))
+                    EntranceScene(
+                        entrance,
+                        look,
+                        minion.await(),
+                        before.await(),
+                        entrance.usedTextures.loadedWith(loads::texture),
+                        entrance.usedMeshes.loadedWith(loads::points),
+                    )
                 }
             }
         }
@@ -86,7 +103,7 @@ class Entrances(
     }
 
     private companion object {
-        /** So many pixels are enough for the minion, which is only a part of the picture. */
-        const val WIDTH = 480
+        /** So many pixels are enough for what is about as large as a card. */
+        const val WIDTH = 900
     }
 }
