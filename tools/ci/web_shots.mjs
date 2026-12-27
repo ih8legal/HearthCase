@@ -115,6 +115,28 @@ async function openNamedCard(page, label) {
   return isAtCard(page, true);
 }
 
+async function waitForTag(page, tag, ms = 180_000) {
+  return tagged(page, tag)
+    .first()
+    .waitFor({ state: "attached", timeout: ms })
+    .then(() => true)
+    .catch(() => false);
+}
+
+async function scrollToText(page, label) {
+  for (let i = 0; i < 14; i++) {
+    const found = page.getByText(label);
+    if ((await found.count()) > 0) {
+      await found.first().scrollIntoViewIfNeeded().catch(() => null);
+      return true;
+    }
+    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height / 2);
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(250);
+  }
+  return false;
+}
+
 /** The pictures the app names the same way. Phone and computer, in the light theme. */
 async function detailsShots(page, name) {
   if (await isAtCard(page, true)) await page.goBack().catch(() => null);
@@ -129,6 +151,10 @@ async function detailsShots(page, name) {
   print(`${name}-25-settings`, await page.screenshot({ type: "jpeg", quality: 60 }));
   await pressNamed(page, "Back");
   await page.waitForTimeout(400);
+  if (!(await waitForTag(page, "whole card"))) fail(`No whole card was painted on ${name}`);
+  await page.waitForTimeout(800);
+  print(`${name}-26-whole-cards`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  console.log(`${name} whole cards, busy: ${(await page.evaluate(() => window.busy)).slice(-8).join(", ")}`);
   await pressNamed(page, "Switch to list view");
   await page.waitForTimeout(300);
   const search = page.getByRole("textbox");
@@ -139,6 +165,24 @@ async function detailsShots(page, name) {
     print(`${name}-27-details-list`, await page.screenshot({ type: "jpeg", quality: 60 }));
   }
   if (await openNamedCard(page, "Dark Deacon")) {
+    if (!(await waitForTag(page, "whole card"))) fail(`Dark Deacon's card was not painted on ${name}`);
+    print(`${name}-28-whole-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    if (await pressNamed(page, "Golden card")) {
+      if (!(await waitForTag(page, "moving art"))) fail(`Golden card did not start moving on ${name}`);
+      await page.waitForTimeout(600);
+      print(`${name}-29-golden-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+      if (await press(page, tagged(page, "picture"))) {
+        await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
+        if (!(await waitForTag(page, "moving art"))) fail(`The golden card did not keep moving in full screen on ${name}`);
+        print(`${name}-30-golden-card-full-screen`, await page.screenshot({ type: "jpeg", quality: 60 }));
+        await pressNamed(page, "Close");
+      } else {
+        fail(`The golden card could not be opened on ${name}`);
+      }
+    } else {
+      fail(`Golden card was not offered on ${name}`);
+    }
+    if (!(await pressNamed(page, "Art"))) fail(`Art was not offered on ${name}`);
     await page.waitForTimeout(800);
     print(`${name}-31-normal-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
     if (await pressNamed(page, "Signature art")) {
@@ -149,11 +193,24 @@ async function detailsShots(page, name) {
     } else {
       fail(`Signature art was not offered on ${name}`);
     }
+    if (await pressNamed(page, "Card")) {
+      if (await press(page, tagged(page, "picture"))) {
+        await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
+        if (!(await waitForTag(page, "whole card"))) fail(`The card was not painted in full screen on ${name}`);
+        print(`${name}-37-card-full-screen`, await page.screenshot({ type: "jpeg", quality: 60 }));
+        await pressNamed(page, "Close");
+      } else {
+        fail(`The card could not be opened on ${name}`);
+      }
+    } else {
+      fail(`Card was not offered again on ${name}`);
+    }
     await pressNamed(page, "Back");
   } else {
     fail(`Dark Deacon was not found on ${name}`);
   }
   if (await openNamedCard(page, "Ritual of Excess")) {
+    if (!(await pressNamed(page, "Art"))) fail(`Art was not offered for Ritual of Excess on ${name}`);
     if (await press(page, tagged(page, "picture"))) {
       await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
       await page.waitForTimeout(800);
@@ -167,17 +224,49 @@ async function detailsShots(page, name) {
     fail(`Ritual of Excess was not found on ${name}`);
   }
   if (await openNamedCard(page, "Deathstalker Rexxar")) {
-    await page.waitForTimeout(800);
+    if (!(await waitForTag(page, "whole card"))) fail(`Deathstalker Rexxar's card was not painted on ${name}`);
     print(`${name}-33-hero-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
     await pressNamed(page, "Back");
   } else {
     fail(`Deathstalker Rexxar was not found on ${name}`);
   }
   if (await openNamedCard(page, "Magni Bronzebeard")) {
-    await page.waitForTimeout(800);
+    if (!(await waitForTag(page, "whole card"))) fail(`Magni Bronzebeard's card was not painted on ${name}`);
     print(`${name}-38-hero-skin`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    await pressNamed(page, "Back");
   } else {
     fail(`Magni Bronzebeard was not found on ${name}`);
+  }
+  if (await openNamedCard(page, "Illidan Stormrage")) {
+    if (!(await scrollToText(page, "Start against Jaraxxus"))) fail(`Illidan's line about another hero was not found on ${name}`);
+    await page.waitForTimeout(400);
+    print(`${name}-14-hero-against-others`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  } else {
+    fail(`Illidan Stormrage was not found on ${name}`);
+  }
+}
+
+/** Whole cards on a dark page. The app's night screenshots use the same names. */
+async function darkWholeShots(page, name) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(400);
+  if (!(await pressNamed(page, "Settings"))) {
+    fail(`Settings was not found on ${name}`);
+    return;
+  }
+  if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
+  await pressNamed(page, "Back");
+  if (!(await waitForTag(page, "whole card"))) fail(`No whole card was painted in the dark on ${name}`);
+  print(`${name}-39-dark-whole-cards`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  if (await openNamedCard(page, "Dark Deacon")) {
+    if (!(await pressNamed(page, "Golden card"))) {
+      fail(`Golden card was not offered in the dark on ${name}`);
+      return;
+    }
+    if (!(await waitForTag(page, "moving art"))) fail(`The dark golden card did not start moving on ${name}`);
+    print(`${name}-34-dark-golden-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  } else {
+    fail(`Dark Deacon was not found in the dark on ${name}`);
   }
 }
 
@@ -258,6 +347,7 @@ for (const [name, options] of Object.entries(matrix)) {
   await page.goForward().catch(() => null);
   if (!(await isAtCard(page, true))) fail(`The browser's forward button did not open the card again on ${name}.`);
   if (name.endsWith("-light")) await detailsShots(page, name);
+  else await darkWholeShots(page, name);
   await context.close();
 }
 await browser.close();

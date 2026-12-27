@@ -71,6 +71,9 @@ private external fun jsDeleteVertexArray(gl: WebGLRenderingContext, array: JsAny
 @JsFun("(gl, target, levels, internalformat, width, height) => gl.texStorage2D(target, levels, internalformat, width, height)")
 private external fun jsTexStorage2D(gl: WebGLRenderingContext, target: Int, levels: Int, internalformat: Int, width: Int, height: Int)
 
+@JsFun("(gl) => gl.getParameter(0x8D57) | 0")
+private external fun jsMaxSamples(gl: WebGLRenderingContext): Int
+
 @JsFun("(gl, target, samples, internalformat, width, height) => gl.renderbufferStorageMultisample(target, samples, internalformat, width, height)")
 private external fun jsRenderbufferStorageMultisample(
     gl: WebGLRenderingContext,
@@ -382,8 +385,10 @@ actual object Gl {
     actual fun glRenderbufferStorageMultisample(target: Int, samples: Int, internalformat: Int, width: Int, height: Int) {
         val gl = context()
         // WebGL rejects zero samples. GLES treats that as one copy, which is renderbufferStorage.
-        if (samples <= 0) gl.renderbufferStorage(target, internalformat, width, height)
-        else jsRenderbufferStorageMultisample(gl, target, samples, internalformat, width, height)
+        // SwiftShader may allow fewer samples than the phone, so stay inside what this context has.
+        val allowed = if (samples <= 0) 0 else minOf(samples, jsMaxSamples(gl))
+        if (allowed <= 0) gl.renderbufferStorage(target, internalformat, width, height)
+        else jsRenderbufferStorageMultisample(gl, target, allowed, internalformat, width, height)
     }
 
     actual fun glDeleteRenderbuffers(n: Int, renderbuffers: IntArray, offset: Int) =
