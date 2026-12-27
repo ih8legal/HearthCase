@@ -272,10 +272,10 @@ class OldAnimations(unittest.TestCase):
 
 class Films(unittest.TestCase):
     def test_what_takes_hidden_pictures(self):
-        def shown(name, is_on=1):
+        def shown(name, is_on=1, machine=None):
             things = {1: thing("root", 2, 3), 2: placed(1), 3: ("MonoBehaviour", script(of=1)), 4: ("MonoScript", name)}
             raw = {3: (struct.pack("<iqiiq", 0, 1, is_on, 0, 4), 0)}
-            effect = {"name": "one", "machine": None, "wait": 0, "sounds": {}, "parts": {}}
+            effect = {"name": "one", "machine": machine, "wait": 0, "sounds": {}, "parts": {}}
             with mock.patch.object(e.Reading, "effect", return_value=effect):
                 return e.Show(some_parts({"one": Things(things, raw=raw)}), ("one", 1))
 
@@ -285,7 +285,17 @@ class Films(unittest.TestCase):
         # The game makes a square for it, which moves with the script's thing.
         self.assertEqual((film.thing, film.of, film.on, found.below(0)), (0, 0, 1, [0, 1]))
         self.assertTrue(found.draws(1, 1))
-        self.assertEqual(len(shown(films, is_on=0).films), 1)  # Something switches it on later.
+        # Something can switch it on later, in two ways, and off again.
+        first = "EnableBehaviour", {"gameObject": ("", 1), "behaviour": "RenderToTexture", "enable": 1}
+        enabled = {"TargetObject": ("", 3), "TargetTypeName": "RenderToTexture", "PropertyName": "enabled"}
+        second, third = (("SetProperty", {"targetProperty": enabled | {"BoolParameter": on}}) for on in (1, 0))
+        for switch in (first, second):
+            does = machine(waits(1), Next=([switch, waits(1)], {"FINISHED": "Last"}), Last=([third], {}))
+            later = shown(films, is_on=0, machine=does)
+            self.assertEqual([later.draws(1, time) for time in (0.5, 1.5, 2.5)], [False, True, False])
+            self.assertEqual(later.seen(1, 4), [[1, 2]])
+        # If nobody knows what does that, it is on.
+        self.assertEqual(shown(films, is_on=0).seen(1, 4), None)
         self.assertEqual(shown(other).films, [])
 
 
@@ -332,7 +342,7 @@ class Machines(unittest.TestCase):
         def found(events, animations=(), turn=(0, 0, 0)):
             with mock.patch.object(e.Show, "_component", lambda *_: None):
                 there = show(machine(INIT, ("SpellFinishAction", {"m_Delay": 9})), turn=turn, animations=animations)
-            there.holds[2] = events
+            there.holds, there.switches[2] = [2], events
             there._known.clear()
             return there
 

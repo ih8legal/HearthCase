@@ -520,15 +520,16 @@ class Stage(Cast):
     def do_EnableBehaviour(self, given, now):
         """An animator that is switched on starts with what it does first."""
         thing = self.thing(given.get("component") or given.get("gameObject"))
-        if thing in self.show.holds and given.get("behaviour") == HOLDS:
-            self.show.holds[thing].append((now, bool(self.now(given.get("enable"), now))))
+        if thing in self.show.switches and given.get("behaviour") in (HOLDS, hidden_pictures.SCRIPT):
+            self.show.switches[thing].append((now, bool(self.now(given.get("enable"), now))))
         if isinstance(thing, int) and self.now(given.get("enable"), now) and self._is_animator(given.get("component")):
             self.show.start_animator(thing, now)
 
     def do_SetProperty(self, given, now):
         what = given.get("targetProperty") or {}
-        if what.get("PropertyName") == "enabled" and what.get("BoolParameter"):
-            self.do_EnableBehaviour({"component": what.get("TargetObject"), "enable": True}, now)
+        if what.get("PropertyName") == "enabled":
+            about = {"behaviour": what.get("TargetTypeName"), "enable": bool(what.get("BoolParameter"))}
+            self.do_EnableBehaviour({"component": what.get("TargetObject")} | about, now)
 
     def _is_animator(self, given):
         return isinstance(given, tuple) and not given[0] and self.show.kind(given[1]) == "Animator"
@@ -775,9 +776,11 @@ class Show(Scene):
         self.nodes, self._by_place = [], {}
         self.timeline, self.actor, self.odd = Timeline(), Actor(self), collections.Counter()
         self._scripts = []  # [(thing, component)] for the ones that take hidden pictures
-        self.holds = {}  # {thing: [(when, whether it holds the minion)]}
+        self.holds = []  # the things that can hold the minion
+        self.switches = {}  # {thing: [(when, whether its script is on)]} for both kinds
         self._walk(thing[1], None, "")
         self.films = [Film(self, i, parts.file(self.file).tree(place)) for i, place in self._scripts]
+        self._shows_film = {film.on: film.thing for film in self.films}
 
         def events():
             return collections.defaultdict(list)
@@ -808,6 +811,9 @@ class Show(Scene):
             for wakes in self.wakes(i)[:1]:
                 self.start_timeline(i, wakes)
         self._settled = True
+        for film in self.films:
+            if not any(self._runs_script(film.thing, time) for time in moments(LONGEST)):
+                self.switches[film.thing] = [(-math.inf, True)]  # Nobody knows what switches it on.
         self.lands = self.actor.rests = self._landing()
 
     def _heard_there(self, thing, effect):
@@ -830,10 +836,13 @@ class Show(Scene):
     def _component(self, node, kind, place):
         if kind == "MonoBehaviour":
             name, is_on = self._script(place)
-            if name == hidden_pictures.SCRIPT:  # If it is off, something switches it on.
-                self._scripts.append((self.nodes.index(node), place))
-            elif name == HOLDS:
-                self.holds[self.nodes.index(node)] = [(-math.inf, is_on)]
+            if name in (HOLDS, hidden_pictures.SCRIPT):
+                thing = self.nodes.index(node)
+                self.switches[thing] = [(-math.inf, is_on)]
+                if name == HOLDS:
+                    self.holds.append(thing)
+                else:
+                    self._scripts.append((thing, place))
             elif name == TELLS and is_on:
                 node.tells = self.parts.file(self.file).tree(place)["eventName"]
         if kind not in READ:
@@ -1217,10 +1226,10 @@ class Show(Scene):
 
     def holder(self, time):
         """The thing that holds the minion."""
-        for i, events in self.holds.items():
-            if self._switched(i, (SCRIPT,), last(events, time), time) and self.shows(i, time):
-                return i
-        return None
+        return next((i for i in self.holds if self._runs_script(i, time) and self.shows(i, time)), None)
+
+    def _runs_script(self, i, time):
+        return self._switched(i, (SCRIPT,), last(self.switches[i], time), time)
 
     def _switched(self, i, kinds, on, time):
         """Whether a part of a thing is on, if it is `on` without its animations."""
@@ -1233,6 +1242,8 @@ class Show(Scene):
     def draws(self, i, time):
         """Whether a thing is painted."""
         on = last(self.visible.get(i, ()), time, self.nodes[i].drawn)
+        if i in self._shows_film and not self._runs_script(self._shows_film[i], time):
+            return False
         return self._switched(i, RENDERERS, on, time) and self.shows(i, time)
 
     def seen(self, i, length):
@@ -1240,7 +1251,8 @@ class Show(Scene):
         edges = {0, *(at for at, _ in self.visible.get(i, ())), *self._edges(i)}
         moving = [a for node in self._up(i) for _, a in self.started.get(node, ())]
         moving += [a for node in self._up(i) for _, a in self.timeline.animations.get(node, ())]
-        if any(kind in RENDERERS and what == crc("m_Enabled") for a in moving for _, kind, what in a.moved()):
+        switched = any(kind in RENDERERS and what == crc("m_Enabled") for a in moving for _, kind, what in a.moved())
+        if switched or i in self._shows_film:
             edges |= set(moments(length))
         edges = [*sorted(edge for edge in edges if 0 <= edge < length), length]
         out = []

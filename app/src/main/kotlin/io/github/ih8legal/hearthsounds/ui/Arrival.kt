@@ -122,6 +122,9 @@ class Arrival(
             else -> Landing.of(card.type, card.cost)
         }
 
+    /** Whether its sound belongs to a moment on the screen. It would seem odd much later than that. */
+    val needsSoundInTime = landing != null || burns
+
     /** How much of the hero is still there, from 1 to 0. */
     var hero by mutableFloatStateOf(if (becomesHero) 1f else 0f)
 

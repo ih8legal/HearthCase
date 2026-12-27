@@ -245,8 +245,7 @@ private suspend fun App.playEntrance(
     arrival.landing?.let { thuds.play(it, index) }
     if (key == null) return@coroutineScope
     player.want(key)
-    // Without a landing it can come at any time.
-    val loaded = if (arrival.landing == null) loading.await() else withTimeoutOrNull(LATE_MS) { loading.await() }
+    val loaded = if (arrival.needsSoundInTime) withTimeoutOrNull(LATE_MS) { loading.await() } else loading.await()
     when {
         player.waiting.value != key -> Unit // Its row was faster, or the person has picked another one.
         loaded == null -> player.forget(key)

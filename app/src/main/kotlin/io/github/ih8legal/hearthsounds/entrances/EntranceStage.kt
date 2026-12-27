@@ -118,6 +118,7 @@ internal class EntranceStage(
     private fun paintMinion() {
         if (hasMinion) return
         hasMinion = true
+        if (film != null) useScreen() // Nothing on the board may have come after the hidden pictures yet.
         if (scene.entrance.card.isThere(moment)) minion.paint(scene.entrance.card.place(moment))
         last = null
     }
