@@ -2,7 +2,7 @@
 id: T22
 title: "Website: share a clip with art"
 agent: grok
-status: waiting
+status: ready
 ---
 
 # T22: Website: share a clip with art
@@ -13,7 +13,7 @@ In the app, a sound can be shared as a sound file or as a "Clip with art", a sho
 
 ## Before you start
 
-T11 has to be merged. Nothing else is needed for this. Then merge `origin/main` into this branch once, as the first commit. If what this task needs still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `app/src/main/kotlin/io/github/ih8legal/hearthsounds/share/`.
+`.agents/WEBSITE.md` on the branch `task/T11-the-app-in-a-browser` says how this goes on without anybody merging in between, and it goes first. Check that T21 has `status: review`, then merge its branch into this one once: `git merge origin/task/T21-website-own-entrances-of-minions-and-her`. That also brings `main` as far as it is needed. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `app/src/main/kotlin/io/github/ih8legal/hearthsounds/share/`.
 
 ## Steps
 
@@ -35,7 +35,7 @@ T11 has to be merged. Nothing else is needed for this. Then merge `origin/main` 
 - One set of screens. Move code from `app` to `shared/src/commonMain` with `git mv` and keep its package. Never write a second copy for the website. Only what talks to the phone or to the browser exists twice, behind an interface or `expect`/`actual`.
 - The Android app has to look and work as before. Move first, in a commit that changes nothing else but what the move needs, and change things after that. Don't tidy up on the way.
 - Move unit tests along with their code to `shared/src/commonTest` if they don't need Android.
-- Only merge `main` where it says so above. Never rebase or force-push, and don't merge this branch into anything.
+- Only merge the branch from above, and later fixes to it. Never rebase or force-push, and don't merge this branch into anything.
 - Don't change `.github/workflows` or `.agents/PLAN.md`. The job "web" stops after 30 minutes, so keep `tools/ci/web.sh` well below that.
 - Nothing of Blizzard's goes into the repo: no art, sounds, fonts or logos, also not in tests. Don't take anything from Firestone or the Hearthstone Wiki, and don't decompile the game's code.
 - Don't publish the website anywhere, and don't set up anything at Cloudflare.
@@ -52,7 +52,7 @@ T11 has to be merged. Nothing else is needed for this. Then merge `origin/main` 
 ## Handoff
 
 **Done:** nothing yet
-**Next step:** wait until T11 is merged, then start with step 1
+**Next step:** when T21 has `status: review`, merge its branch and start with step 1
 **Tried and failed:** nothing
 **Lesson for others:** none
 
