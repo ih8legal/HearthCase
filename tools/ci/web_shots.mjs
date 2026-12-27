@@ -94,10 +94,93 @@ async function openPage(context, name) {
     console.log(`Nothing was drawn on ${name}: ${await page.content()}`);
   }
   await page.waitForTimeout(2500);
-  // The first visit asks how much to show. The library checks come after that answer.
-  const artOnly = page.getByRole("button", { name: "Art only" });
-  if ((await artOnly.count()) > 0) await press(page, artOnly);
   return page;
+}
+
+async function pressNamed(page, label) {
+  if (await press(page, page.getByRole("button", { name: label }))) return true;
+  if (await press(page, page.getByRole("radio", { name: label }))) return true;
+  return press(page, page.getByText(label));
+}
+
+/** Clears the search and opens one card. The phone's page throws if the field is selected and then typed over. */
+async function openNamedCard(page, label) {
+  const search = page.getByRole("textbox");
+  if (!(await press(page, search))) return false;
+  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await press(page, search);
+  await write(page, label);
+  if (!(await press(page, tagged(page, "card-tile").filter({ hasText: label })))) return false;
+  await page.waitForTimeout(1500);
+  return isAtCard(page, true);
+}
+
+/** The pictures the app names the same way. Phone and computer, in the light theme. */
+async function detailsShots(page, name) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(600);
+  if (!(await pressNamed(page, "Settings"))) {
+    fail(`Settings was not found on ${name}`);
+    return;
+  }
+  await page.waitForTimeout(400);
+  if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
+  await page.waitForTimeout(500);
+  print(`${name}-25-settings`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await pressNamed(page, "Back");
+  await page.waitForTimeout(400);
+  await pressNamed(page, "Switch to list view");
+  await page.waitForTimeout(300);
+  const search = page.getByRole("textbox");
+  if (await press(page, search)) {
+    await press(page, page.getByRole("button", { name: "Clear search" }));
+    await press(page, search);
+    await write(page, "Dark Deacon");
+    print(`${name}-27-details-list`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  }
+  if (await openNamedCard(page, "Dark Deacon")) {
+    await page.waitForTimeout(800);
+    print(`${name}-31-normal-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    if (await pressNamed(page, "Signature art")) {
+      await page
+        .waitForFunction(() => document.getElementById("moving art"), null, { timeout: 45_000 })
+        .catch(() => null);
+      await page.waitForTimeout(600);
+      if ((await tagged(page, "moving art").count()) === 0) fail(`Signature art did not start moving on ${name}`);
+      print(`${name}-32-signature-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    } else {
+      fail(`Signature art was not offered on ${name}`);
+    }
+    await pressNamed(page, "Back");
+  } else {
+    fail(`Dark Deacon was not found on ${name}`);
+  }
+  if (await openNamedCard(page, "Ritual of Excess")) {
+    if (await press(page, tagged(page, "picture"))) {
+      await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
+      await page.waitForTimeout(800);
+      print(`${name}-9-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
+      await pressNamed(page, "Close");
+    } else {
+      fail(`The picture could not be opened on ${name}`);
+    }
+    await pressNamed(page, "Back");
+  } else {
+    fail(`Ritual of Excess was not found on ${name}`);
+  }
+  if (await openNamedCard(page, "Deathstalker Rexxar")) {
+    await page.waitForTimeout(800);
+    print(`${name}-33-hero-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    await pressNamed(page, "Back");
+  } else {
+    fail(`Deathstalker Rexxar was not found on ${name}`);
+  }
+  if (await openNamedCard(page, "Magni Bronzebeard")) {
+    await page.waitForTimeout(800);
+    print(`${name}-38-hero-skin`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  } else {
+    fail(`Magni Bronzebeard was not found on ${name}`);
+  }
 }
 
 const matrix = {
@@ -110,6 +193,13 @@ const matrix = {
 for (const [name, options] of Object.entries(matrix)) {
   const context = await browser.newContext(options);
   const page = await openPage(context, name);
+  const artOnly = page.getByRole("button", { name: "Art only" });
+  if ((await artOnly.count()) > 0) {
+    print(`${name}-24-first-start`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    await press(page, artOnly);
+  } else {
+    fail(`The first question was not shown on ${name}`);
+  }
   if (!(await page.title()).includes("HearthCase")) {
     problems++;
     console.log(`Unexpected page title on ${name}: ${await page.title()}`);
@@ -169,6 +259,7 @@ for (const [name, options] of Object.entries(matrix)) {
   if (!(await isAtCard(page, false))) fail(`The browser's back button did not leave the card on ${name}.`);
   await page.goForward().catch(() => null);
   if (!(await isAtCard(page, true))) fail(`The browser's forward button did not open the card again on ${name}.`);
+  if (name.endsWith("-light")) await detailsShots(page, name);
   await context.close();
 }
 await browser.close();
