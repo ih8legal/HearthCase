@@ -1,42 +1,22 @@
-"""Scratch: materials that look like squares."""
-import json, pathlib, numpy as np
-from PIL import Image, ImageDraw
-import entr_like
-from dia import shot
-from entr_probe2 import Named
-from entrances import summons_in
-from entrance_show import Show
-from game_files import Game
-from game_parts import Parts
-from unity_file import Reader
-WANT = {"CORE_EX1_543": ("Shadow",), "OG_340": ("Shadow",), "DRG_600": ("RuneRing",), "AV_206": ("Border", "Backer_Blue", "Glows"), "AV_316": ("Border", "Cover", "Portrait")}
-def main():
-    game = Game(); reader = Reader(game); P = Parts(game, reader); by = {n: c for c, n in P.cards.items() if c in WANT}; done = set(); s = entr_like.Shower(size=(100, 100)); makes = Named(P, reader.unity)
-    for _, found in reader.many("Card definitions", set(by), P.where, summons_in):
-        for n, x in found.items():
-            if n not in by: continue
-            c = by[n]; thing = P.numbered(x, "GameObject"); thing = makes.of_a_hero(thing) or thing; show = Show(P, thing)
-            for i, node in enumerate(show.nodes):
-                for key in node.materials or []:
-                    if not key: continue
-                    tree = P.tree(key); prog = P.follow(key[0], tree["m_Shader"])
-                    if not prog: continue
-                    name = P.tree(prog)["m_ParsedForm"]["m_Name"]
-                    if not any(w in tree["m_Name"] or w in name for w in WANT[c]): continue
-                    if prog not in done and "Contact" in name:
-                        done.add(prog); form = P.tree(prog)["m_ParsedForm"]
-                        for p in form["m_PropInfo"]["m_Props"]: print("  PROP", name, p["m_Name"], "|", p["m_Description"], p["m_Attributes"], p["m_Type"], [round(p[f"m_DefValue[{i}]"], 3) for i in range(4)], p["m_DefTexture"]["m_DefaultName"])
-                    if (c, key) in done: continue
-                    done.add((c, key)); sp = tree["m_SavedProperties"]; f = {k: round(v, 3) for k, v in sp["m_Floats"] if v}; cc = {k: [round(x, 3) for x in v.values()] for k, v in sp["m_Colors"]}; tx = {k: (P.tree(P.follow(key[0], v["m_Texture"]))["m_Name"], list(v["m_Scale"].values()) + list(v["m_Offset"].values())) for k, v in sp["m_TexEnvs"] if v["m_Texture"]["m_PathID"]}
-                    print("MAT", c, node.path[-40:], node.mesh, tree["m_Name"], name, "KW", tree.get("m_ValidKeywords"), "F", json.dumps(f), "C", json.dumps(cc), "T", json.dumps(tx))
-            made, *_ = makes.entrance(thing); path = pathlib.Path(f"/tmp/{c}.json"); path.write_text(json.dumps({"servers": game.servers} | made)); s.load(path); tiles = []
-            for t in made["things"]:
-                if any(w in str(t.get("about")) for w in WANT[c]): print("PAINT", c, t["about"], t.get("blend"), t.get("when"), json.dumps(t["paint"])[:1500])
-            for k in range(len(made["textures"])):
-                try:
-                    g = s.texture(k); im = np.frombuffer(g.read(), np.uint8).reshape(g.height, g.width, 4); a = Image.fromarray(im[..., :3].copy()).resize((170, 170)); b = Image.fromarray(im[..., 3].copy()).convert("RGB").resize((170, 170)); t = Image.new("RGB", (344, 172)); t.paste(a, (0, 0)); t.paste(b, (172, 0)); ImageDraw.Draw(t).text((3, 3), f"{k} {g.width}x{g.height}", fill="red"); tiles.append(t)
-                except Exception as e: print("TEX", c, k, repr(e)[:100])
-            sheet = Image.new("RGB", (344 * 4, 172 * ((len(tiles) + 3) // 4)))
-            for k, t in enumerate(tiles): sheet.paste(t, (k % 4 * 344, k // 4 * 172))
-            shot(f"tex-{c}", sheet, 82)
-if __name__ == "__main__": main()
+"""Scratch: heroes with their portraits, from closer, and where the art is on each frame."""
+import json, traceback, numpy as np
+from pathlib import Path
+import zoom_probe, token_like
+from app_like import Painter
+def art_of(path, kind):
+    p = Painter(path, (64, 64), (-1, 1, -1, 1)); f = p.d["frames"][kind]["normal"]
+    for part in f["parts"]:
+        if "art" not in part.get("use", ()): continue
+        file, *rest = p.d["pieces"][p.d["meshes"][part["mesh"]]["points"][0]] if part["mesh"] >= 0 else (None,); m = p.d["meshes"][part["mesh"]]
+        piece, start, size, count = m["points"]; raw = np.frombuffer(p.piece(piece), np.uint8)[start:start + size]; got = {}
+        for name, many in (("at", 3), ("uv", 2)):
+            b, s, each = m[name][:3]; idx = b + np.arange(count)[:, None] * each + np.arange(s * many)[None]; v = raw[idx].copy(); got[name] = v.view("<f4") if s == 4 else v.view("<f2").astype("f4")
+        at = np.array(part["at"]).reshape(3, 4); pos = got["at"] @ at[:, :3].T + at[:, 3]; t = part["textures"][0]; uv = got["uv"] * np.array(t[1:3]) + np.array(t[3:5]) if t else got["uv"]
+        A = np.c_[uv, np.ones(len(uv))]; X, *_ = np.linalg.lstsq(A, pos[:, [0, 2]], rcond=None); err = np.abs(A @ X - pos[:, [0, 2]]).max()
+        print("ART", kind, part.get("only"), "box", [round(float(v), 3) for v in (*pos[:, 0][[pos[:, 0].argmin(), pos[:, 0].argmax()]], pos[:, 2].min(), pos[:, 2].max())], "u", np.round(X[0], 3).tolist(), "v", np.round(X[1], 3).tolist(), "0", np.round(X[2], 3).tolist(), "err", round(float(err), 3))
+if __name__ == "__main__":
+    zoom_probe.main("ICC_833 DRG_600 CORE_EX1_323 AV_200 TOY_829 WW_0700 AV_206".split(), views=((8.0, False), (2.7, True)), hero=True)
+    zoom_probe.main("CORE_LOE_077 CORE_EX1_543 CS3_036 AV_145 EDR_819".split(), views=((2.7, True),))
+    for path, kind in (("/tmp/cache/hero-frames.json", "SKIN"), ("/tmp/cache/token-frames.json", "TOKEN"), ("/tmp/cache/game-frames.json", "MINION"), ("/tmp/cache/game-frames.json", "HERO"), ("/tmp/cache/game-frames.json", "LOCATION")):
+        try: art_of(path, kind)
+        except Exception: print("NOART", kind); traceback.print_exc()
