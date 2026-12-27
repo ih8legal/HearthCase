@@ -13,7 +13,7 @@ In the app, a sound can be shared as a sound file or as a "Clip with art", a sho
 
 ## Before you start
 
-T11 has to be merged. Nothing else is needed for this. Then merge `origin/main` into this branch once, as the first commit. If something from the list above still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `app/src/main/kotlin/io/github/ih8legal/hearthsounds/share/`.
+T11 has to be merged. Nothing else is needed for this. Then merge `origin/main` into this branch once, as the first commit. If what this task needs still isn't there, set `status: blocked` and say so. `.agents/setup.sh` gets a fresh machine ready, and `source .agents/env.sh` comes after it. Read the lessons in `.agents/PLAN.md`, the "Traps" and "Good to know" in T11's brief, and `app/src/main/kotlin/io/github/ih8legal/hearthsounds/share/`.
 
 ## Steps
 
