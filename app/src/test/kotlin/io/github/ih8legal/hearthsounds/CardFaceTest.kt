@@ -80,6 +80,7 @@ class CardFaceTest {
         assertEquals(listOf("HERO", "SKIN"), listOf(false, true).map { hero.face(CardLook(), onBoard = it).kind })
         val others = listOf("MINION", "LOCATION", "WEAPON", "SPELL").map { card(it).face(CardLook(), onBoard = true).kind }
         assertEquals(listOf("TOKEN", "SITE", "WEAPON", "SPELL"), others)
+        assertEquals(setOf("health"), card(health = 4).face(CardLook(), onBoard = true).has.intersect(setOf("cost", "health")))
         assertFalse(card().becomesHero)
     }
 

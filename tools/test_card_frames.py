@@ -94,6 +94,9 @@ class Frames(unittest.TestCase):
         self.assertEqual(f._paint("two", material(TWO, second="b") | about)["colors"], [[1, 1, 1, 1], [1, 1, 1, 0.4]])
         darker = material(f.ONLY_DARKER, second="b") | about
         self.assertEqual(f._paint("two", darker)["colors"][1], [0.5, 0.5, 0.5, 0.4])
+        # Minions on the board are as bright as on their cards.
+        half = darker | {"colors": {"_SecondTint": (0.5, 0.5, 0.5, 0.5)}}
+        self.assertEqual(f._paint("two", half)["colors"][1], [0.5, 0.5, 0.5, 0.25])
 
     def test_what_some_cards_have_comes_with_its_condition(self):
         gem = thing("gem", 3, mesh="gem", materials=["gem"], drawn=False, active=False)
