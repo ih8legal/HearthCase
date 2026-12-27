@@ -360,6 +360,8 @@ class Cast:
             return seconds("delay") + seconds("time"), True
         if name == "SpellFinishAction":
             return seconds("m_Delay"), True
+        if name.endswith("CameraShakerAction"):
+            return seconds("m_Delay") + seconds("m_Time"), True
         if name == "AudioPlaythroughAction":
             _, clips, _ = self.sound(key, given, variables)
             known = [self.lengths[clip] for clip in clips if clip in self.lengths]
