@@ -38,12 +38,13 @@ class Film:
         self.has_square = self.on is None
         if self.has_square:
             self.on = show.add(thing, [[0, 0, 0], [0, 0, 0, 1], [self.wide / 10, 1, self.high / 10]], SQUARE)
-        self.paint = None
+        self.paint, self.has_color = None, False
         if tree["m_RenderMaterial"] == OWN:
             # Without a material here, what shows the picture keeps the one that it has.
             has_paint = tree["m_Material"]["m_PathID"]
             its = [] if self.has_square else show.nodes[self.on].materials
             self.paint = show.parts.follow(show.file, tree["m_Material"]) if has_paint else next(iter(its), None)
+            self.has_color = not has_paint and self.paint is not None
         show.nodes[self.on].drawn = True  # The script switches it on.
         show.nodes[self.on].materials = [self.paint or (FILM, thing)]
 
@@ -83,6 +84,8 @@ class Film:
             "queue": self.tree["m_RenderQueueOffset"] + self.tree["m_RenderQueue"],
         }
         if own:
+            if self.has_color:
+                del made["colors"]
             if "_TintColor" in own["colors"]:
                 # On videos of the game, the frost that covers the board is as bright as this.
                 strong = {name: own["floats"].get(name, 1) * BRIGHTER for name in ("_Intensity", "_Alpha")}

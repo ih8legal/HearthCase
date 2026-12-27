@@ -13,8 +13,8 @@ the ones that show. The app does them in this order:
   its place about like push does ("by": [right, up]). If it "fades", only the alphas are multiplied. Its "least" alpha
   stands for 0 then, and 1 stays 1.
 - ramp: three colors one after the other, for dark, for the place "at", and for light. The main texture's red says
-  which, and it can have a "range" for that: what is dark and what is light. Each can also hide less of what is behind it:
-  the alpha is multiplied with one of three numbers, "hides", once it is in the colors.
+  which, and it can have a "range" for that: what is dark and what is light. They can have three
+  "alphas" too, which the texture's is multiplied with.
 - strip: a texture whose colors and alpha take the place of the main one's, from its left end for dark to its right end
   for light. The main texture's red says which, times "by".
 - color: what all of that is multiplied with.
@@ -527,7 +527,7 @@ def _sneaky_smoke(stuff):
     return {
         "main": stuff.texture("_MainTex", kind=1),
         "color": [1, 1, 1, stuff.number("_Intensity", 1)],
-        "ramp": colors | {"hides": [dark[3], middle[3], light[3]]},
+        "ramp": colors | {"alphas": [dark[3], middle[3], light[3]]},
     }
 
 
@@ -583,7 +583,7 @@ def _water(stuff):
         "light": light[:3],
         "at": [stuff.number("_MiddlePointPos", 0.5)],
         "range": [low / strong, max(high, low + 0.01) / strong],
-        "hides": [dark[3], middle[3], light[3]] if dark[3] or middle[3] or light[3] else [1, 1, 1],
+        "alphas": [dark[3], middle[3], light[3]] if dark[3] or middle[3] or light[3] else [1, 1, 1],
     }
     if stuff.on("_DistanceFadeout"):
         out["sinks"] = [stuff.number("_DistanceFadeoutPosY"), stuff.number("_DistanceFadeoutDistance", 0.3)]
