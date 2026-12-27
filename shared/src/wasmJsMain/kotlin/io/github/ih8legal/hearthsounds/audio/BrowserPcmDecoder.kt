@@ -179,7 +179,7 @@ object BrowserPcmDecoder {
         return fromEncoded(encoded, sound.rate)
     }
 
-    suspend fun fromPcm(pcm: Pcm): BrowserLoadedSound = fromEncoded(WavWriter.bytes(pcm), pcm.rate)
+    suspend fun fromPcm(pcm: Pcm): BrowserLoadedSound = fromEncoded(WavWriter.bytes(pcm), pcm.sampleRate)
 
     suspend fun fromWav(bytes: ByteArray): BrowserLoadedSound = fromEncoded(bytes, bytes.getIntLE(WAV_RATE_AT))
 
