@@ -96,5 +96,5 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T10 | Let a card slam down on its page like in the game, with dust, thud and entrance, and add "Entrance" as a sound. Merged as #9 | T09 |
 | T15 | Let legendary minions come into play in their own way, and hero cards show their hero first. Merged as #11 | T10 |
 | T16 | Open the page of a legendary minion on the board instead of flying its card there, and play the 14 entrances that were left out. Merged as #12 | T15 |
-| T17 | Show tokens as large as the card, let everything that is put on the board land as its token and turn back into the card, play the animations of cards that replace the hero, and greet with heroes that have no card. On `feat/tokens` | T16 |
+| T17 | Show tokens as large as the card, let everything that is put on the board land as its token and turn back into the card, play the animations of cards that replace the hero, and greet with heroes that have no card. In pull request #13 | T16 |
 | T03 | Release build and signing | T01, the owner's signing secrets |
