@@ -6,6 +6,7 @@ import io.github.ih8legal.hearthsounds.data.IOException
 object TextureFormat {
     private const val RGB = 3
     private const val RGBA = 4
+    private const val ARGB = 5
     private const val DXT1 = 10
     private const val DXT5 = 12
     private const val SIDE = 4
@@ -25,6 +26,7 @@ object TextureFormat {
             when (format) {
                 RGB -> rgb(bytes, width * height)
                 RGBA -> bytes.copyOfRange(0, width * height * 4)
+                ARGB -> ByteArray(width * height * 4) { bytes[if (it % 4 == 3) it - 3 else it + 1] }
                 DXT1 -> blocks(bytes, width, height, withAlpha = false)
                 DXT5 -> blocks(bytes, width, height, withAlpha = true)
                 else -> throw IOException("Unknown texture format $format")

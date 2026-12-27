@@ -40,8 +40,8 @@ VERSIONS = {
     ),
 }
 NORMAL = "m_PortraitTexturePath"
-# The formats that the app can read, as the size of a block's side and the bytes in a block. RGB, RGBA, DXT1, DXT5.
-FORMATS = {3: (1, 3), 4: (1, 4), 10: (4, 8), 12: (4, 16)}
+# The formats that the app can read, as the size of a block's side and the bytes in a block. RGB, RGBA, ARGB, DXT1, DXT5.
+FORMATS = {3: (1, 3), 4: (1, 4), 5: (1, 4), 10: (4, 8), 12: (4, 16)}
 LARGEST = 1024  # A texture has smaller copies of itself behind it. No phone needs a larger one than this.
 
 Start = collections.namedtuple("Start", "file first blocks files name inside")

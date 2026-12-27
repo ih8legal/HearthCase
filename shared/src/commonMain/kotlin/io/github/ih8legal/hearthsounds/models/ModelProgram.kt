@@ -38,15 +38,15 @@ class ModelProgram(
             for (name in steps.keys) appendLine("uniform sampler2D ${name}Texture;\nuniform vec3 ${name}X, ${name}Y;")
             if (paint.effect?.flow != null) appendLine("uniform sampler2D flowTexture;\nuniform vec3 flowX, flowY;")
             appendLine("uniform vec4 color, effectColor, effectHow, withColor;")
-            appendLine("uniform vec3 glowColor, rampDark, rampMiddle, rampLight;")
-            appendLine("uniform vec2 effectPush, withBy, fade, dissolve;")
-            appendLine("uniform float pushBy, pushMaskBy, effectBy, maskBy, withLeast, rampAt, light;")
+            appendLine("uniform vec3 glowColor, rampDark, rampMiddle, rampLight, rampAlphas;")
+            appendLine("uniform vec2 effectPush, withBy, fade, sharp, dissolve, rampRange;")
+            appendLine("uniform float pushBy, pushMaskBy, effectBy, maskBy, withLeast, rampAt, stripBy, light;")
             if (paint.rim != null) appendLine("uniform vec4 rimColor, rimFront;\nuniform float rimWidth, rimAlpha, rimPower;")
             if (paint.window != null) appendLine("uniform vec4 windowPart, windowCorners;\nuniform float windowBy;")
             if (paint.sinks != null) appendLine("uniform vec2 sinks;")
             append(SPOT)
             if (paint.window != null) append(INSIDE)
-            if (steps.values.any { it.clamps }) append(WITHIN)
+            if (paint.strip != null || steps.values.any { it.clamps }) append(WITHIN)
             if (paint.effect != null) append(PAINT)
         }
 
@@ -68,30 +68,8 @@ class ModelProgram(
     private fun steps() =
         buildString {
             appendLine("void main() {")
-            appendLine("  vec2 p = ${spot("main")};")
-            if (paint.push != null) {
-                appendLine("  vec2 d = (${sample("push")}.rg - 0.5) * pushBy;")
-                if (paint.push.mask != null) appendLine("  d *= ${sample("pushMask")}.r * pushMaskBy;")
-                appendLine("  p += d;")
-            }
-            val second = paint.with
-            if (second?.by != null) appendLine("  p += (${sample("with")}.rg - 0.5) * withBy;")
-            val effect = paint.effect
-            if (effect?.flow != null) {
-                appendLine("  vec4 w = texture(flowTexture, a);")
-                appendLine("  vec4 e = texture(effectTexture, spot(spot(w.xy, flowX, flowY), effectX, effectY)) * effectColor;")
-                appendLine("  p += (e.xy - 0.5) * effectPush * w.z;")
-            } else if (effect != null) {
-                appendLine("  vec4 e = ${sample("effect")} * effectColor;")
-                appendLine("  p += (e.xy - 0.5) * effectPush;")
-            }
-            if (paint.fade != null) {
-                appendLine("  p.y *= fade.x;")
-                appendLine("  vec4 t = mix(texture(mainTexture, p), texture(mainTexture, p + vec2(0.0, fade.x)), fade.y);")
-            } else {
-                appendLine("  vec4 t = texture(mainTexture, ${within("main", "p")});")
-            }
-            kind("t", steps.getValue("main").kind)
+            if (paint.main == null) appendLine("  vec4 t = vec4(1.0);") else mainTexture()
+            val (second, effect) = paint.with to paint.effect
             if (paint.dissolve != null && !paint.dissolvesWithSecond) appendLine("  float k = t.a;")
             val hides = second?.fades == true
             if (second != null && (second.by == null || paint.dissolvesWithSecond)) {
@@ -103,10 +81,16 @@ class ModelProgram(
                 if (second.by == null) appendLine(if (second.adds) "  t.rgb += s.rgb;" else if (hides) "  t.a *= s.a;" else "  t *= s;")
             }
             if (paint.ramp != null) {
-                appendLine("  float v = clamp(t.r, 0.0, 1.0);")
+                val light = if ("range" in paint.ramp) "(t.r - rampRange.x) / (rampRange.y - rampRange.x)" else "t.r"
+                appendLine("  float v = clamp($light, 0.0, 1.0);")
                 appendLine("  t.rgb = v < rampAt ? mix(rampDark, rampMiddle, v / max(rampAt, 0.001))")
                 appendLine("    : mix(rampMiddle, rampLight, (v - rampAt) / max(1.0 - rampAt, 0.001));")
+                if ("alphas" in paint.ramp) {
+                    appendLine("  float h = v < rampAt ? mix(rampAlphas.x, rampAlphas.y, v / max(rampAt, 0.001))")
+                    appendLine("    : mix(rampAlphas.y, rampAlphas.z, (v - rampAt) / max(1.0 - rampAt, 0.001));")
+                }
             }
+            if (paint.strip != null) appendLine("  t = texture(stripTexture, within(vec2(t.r * stripBy, 0.5), stripTexture));")
             // How much of it there is, whatever its texture says about that.
             if (paint.mixed) {
                 val others = listOfNotNull("color.a".takeIf { paint.color != null }, "tinted.a".takeIf { paint.points }, "s.a".takeIf { hides })
@@ -141,15 +125,16 @@ class ModelProgram(
                 appendLine("  t.rgb = paint(t.rgb, e, effectHow, $share);")
             }
             if (paint.mask != null && effect?.share != "mask") {
-                val part = if (paint.mask.whole) (if (paint.mask.fades) ".a" else "") else ".r"
-                appendLine("  t${if (paint.mask.fades) ".a" else ""} *= ${sample("mask")}$part;")
+                val parts = if (!paint.mask.whole) paint.mask.channels.map { ".$it" } else listOf(if (paint.mask.fades) ".a" else "")
+                for (part in parts) appendLine("  t${if (paint.mask.fades) ".a" else ""} *= ${sample("mask")}$part;")
             }
+            if (paint.sharp != null) appendLine("  t.a = clamp((t.a - sharp.y) * sharp.x, 0.0, 1.0);")
             if (paint.dissolve != null) {
                 appendLine("  float still = smoothstep(dissolve.x, dissolve.x + dissolve.y, k);")
                 appendLine("  t.a *= still;")
                 if (paint.mixed) appendLine("  all *= still;")
             }
-            for (share in shares()) {
+            for (share in shares() + listOfNotNull("h".takeIf { paint.ramp?.contains("alphas") == true })) {
                 appendLine("  t.a *= $share;")
                 if (paint.mixed) appendLine("  all *= $share;")
             }
@@ -170,6 +155,34 @@ class ModelProgram(
             appendLine("  o = t;")
             appendLine("}")
         }
+
+    /** What the main texture has here. Others can push it. */
+    private fun StringBuilder.mainTexture() {
+        appendLine("  vec2 p = ${spot("main")};")
+        if (paint.push != null) {
+            appendLine("  vec2 d = (${sample("push")}.rg - 0.5) * pushBy;")
+            if (paint.push.mask != null) appendLine("  d *= ${sample("pushMask")}.r * pushMaskBy;")
+            appendLine("  p += d;")
+        }
+        val second = paint.with
+        if (second?.by != null) appendLine("  p += (${sample("with")}.rg - 0.5) * withBy;")
+        val effect = paint.effect
+        if (effect?.flow != null) {
+            appendLine("  vec4 w = texture(flowTexture, a);")
+            appendLine("  vec4 e = texture(effectTexture, spot(spot(w.xy, flowX, flowY), effectX, effectY)) * effectColor;")
+            appendLine("  p += (e.xy - 0.5) * effectPush * w.z;")
+        } else if (effect != null) {
+            appendLine("  vec4 e = ${sample("effect")} * effectColor;")
+            appendLine("  p += (e.xy - 0.5) * effectPush;")
+        }
+        if (paint.fade != null) {
+            appendLine("  p.y *= fade.x;")
+            appendLine("  vec4 t = mix(texture(mainTexture, p), texture(mainTexture, p + vec2(0.0, fade.x)), fade.y);")
+        } else {
+            appendLine("  vec4 t = texture(mainTexture, ${within("main", "p")});")
+        }
+        kind("t", steps.getValue("main").kind)
+    }
 
     /** What else says how much of a thing can be seen, wherever its texture is. */
     private fun shares() =
@@ -211,9 +224,8 @@ class ModelProgram(
             else ->
                 buildMap {
                     for ((name, step) in steps) numbers(name, step, moment, seconds)
-                    for ((name, numbers) in listOf("color" to paint.color, "fade" to paint.fade, "dissolve" to paint.dissolve)) {
-                        if (numbers != null) put(name, numbers.at(moment))
-                    }
+                    val own = listOf("color" to paint.color, "fade" to paint.fade, "sharp" to paint.sharp, "dissolve" to paint.dissolve)
+                    for ((name, numbers) in own) if (numbers != null) put(name, numbers.at(moment))
                     put("light", paint.light?.at(moment) ?: NOTHING)
                     paint.sinks?.let { put("sinks", it.at(moment)) }
                     paint.window?.let {
@@ -354,7 +366,8 @@ class ModelProgram(
          *
          * `near` is how much larger something gets for each unit that it is closer to us, and 0 if that doesn't matter.
          *
-         * `raised` is how much closer it counts as when only one of two things can be seen.
+         * `raised` is how much closer it counts as when only one of two things can be seen. What is more than `deep`
+         * units above or below the middle after that can't be seen at all.
          */
         val VERTEX by lazy { SCENE.replace(BONES_BELONG_HERE, "").replace(THEY_MOVE_IT_HERE, "") }
 
@@ -392,7 +405,7 @@ class ModelProgram(
             precision highp float;
             precision highp int;
             uniform vec4 place0, place1, place2, view, tone;
-            uniform float near, raised;
+            uniform float near, raised, deep;
             uniform highp sampler2D recording;
             uniform ivec4 tape;
             uniform ivec2 frames;
@@ -433,7 +446,7 @@ class ModelProgram(
               vec3 n = vec3(dot(place0.xyz, face), dot(place1.xyz, face), dot(place2.xyz, face));
               faces = abs(n.y) / max(length(n), 0.0001);
               float w = 1.0 - q.y * near;
-              gl_Position = vec4(q.x * view.x + view.y * w, q.z * view.z + view.w * w, -(q.y + raised) / (near > 0.0 ? 40.0 : 16.0) * w, w);
+              gl_Position = vec4(q.x * view.x + view.y * w, q.z * view.z + view.w * w, -(q.y + raised) / deep * w, w);
             }
 
             """.trimIndent()

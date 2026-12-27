@@ -305,7 +305,7 @@ class Cast:
             if state in named:
                 told.setdefault(named[state], now)
             self.entered(now)
-            does, onward = machine["states"][state]["does"], machine["states"][state]["ways"]
+            does, onward = machine["states"][state]["does"], self.onward(machine, state)
             for name, given in does:
                 self.hear(key, name, given, machine["variables"], now)
             ends = self.ends(key, does, machine["variables"])
@@ -317,6 +317,10 @@ class Cast:
                 self.guessed.append((key, state))
             now += lasts
         return told | {"End": now}
+
+    def onward(self, machine, state):
+        """{event: the next state} for a state."""
+        return machine["states"][state]["ways"]
 
     def entered(self, now):
         """A machine has come to another state."""
@@ -356,10 +360,14 @@ class Cast:
             return seconds("delay") + seconds("time"), True
         if name == "SpellFinishAction":
             return seconds("m_Delay"), True
+        if name.endswith("CameraShakerAction"):
+            return seconds("m_Delay") + seconds("m_Time"), True
         if name == "AudioPlaythroughAction":
             _, clips, _ = self.sound(key, given, variables)
             known = [self.lengths[clip] for clip in clips if clip in self.lengths]
             return (max(known) if known else UNKNOWN), bool(known)
+        if name == "TimelinePlay" and not given.get("finishOnTimelineStopped"):
+            return 0, True
         if "Playthrough" in name or name in ("PlayAnimation", "TimelinePlay"):
             return UNKNOWN, False
         return 0, True

@@ -183,6 +183,39 @@ class ModelTest {
     }
 
     @Test
+    fun `smoke gets its colors from a strip, and a mask can have sharper edges`() {
+        val texture = """"texture": 1, "part": [1, 1, 0, 0]"""
+        val smoke = program(""""strip": {$texture, "clamps": true, "by": [0.95]}, "mask": {$texture, "fades": true}, "sharp": [1.5, 0.2]""")
+        val order = listOf("t = texture(stripTexture, within(vec2(t.r * stripBy, 0.5), stripTexture));", "t *= color;", "t.a *= texture(mask", "(t.a - sharp.y) * sharp.x")
+        assertEquals(order.map { smoke.fragment.indexOf(it) }.sorted(), order.map { smoke.fragment.indexOf(it) })
+        assertTrue(order.all { it in smoke.fragment })
+        assertTrue("vec2 within(" in smoke.fragment)
+        val numbers = smoke.numbers(0.0, 0.0)
+        assertEquals(listOf(0.95f, 1.5f, 0.2f), listOf("stripBy", "sharp").flatMap { numbers.getValue(it).toList() })
+        assertEquals(setOf(0, 1), smoke.textures.values.toSet())
+    }
+
+    @Test
+    fun `the colors of a ramp can have alphas`() {
+        val colors = """"dark": [0, 0, 1], "middle": [0, 0.5, 1], "light": [1, 1, 1], "at": [0.7]"""
+        val water = program(""""ramp": {$colors, "range": [0.2, 0.8], "alphas": [1, 0.5, 0]}, "ready": true""")
+        assertTrue("clamp((t.r - rampRange.x) / (rampRange.y - rampRange.x), 0.0, 1.0)" in water.fragment)
+        assertTrue(water.fragment.indexOf("t.a *= h;") in 0..<water.fragment.indexOf("t.rgb = (t.rgb + light) * t.a;"))
+        assertArrayEquals(floatArrayOf(1f, 0.5f, 0f), water.numbers(0.0, 0.0).getValue("rampAlphas"), 0f)
+        assertFalse("rampRange.x" in program(""""ramp": {$colors}""").fragment)
+    }
+
+    @Test
+    fun `without a texture everything is white, and a mask can have other colors`() {
+        val paint = """{"color": [0, 0, 0, 1], "mask": {"texture": 1, "part": [1, 1, 0, 0], "channels": "gb", "fades": true}}"""
+        val program = ModelProgram(Json.decodeFromString<ModelPaint>(paint)) { true to true }
+        assertTrue("vec4 t = vec4(1.0);" in program.fragment)
+        assertFalse("mainTexture" in program.fragment)
+        for (color in "gb") assertTrue("t.a *= texture(maskTexture, spot(a, maskX, maskY)).$color;" in program.fragment)
+        assertFalse("maskY)).r;" in program.fragment)
+    }
+
+    @Test
     fun `the color of the edges can hide less without being darker`() {
         fun rim(more: String) = program(""""rim": {"color": [1, 0, 0, 0], "front": [1, 1, 1, 1], "power": [1]$more}, "ready": true""")
         // An alpha of 0 there makes it light that hides nothing. So this comes after the colors were multiplied with the alpha.

@@ -150,6 +150,7 @@ class ModelPaint(
     val fade: Numbers? = null,
     val with: PaintTexture? = null,
     val ramp: Map<String, Numbers>? = null,
+    val strip: PaintTexture? = null,
     val color: Numbers? = null,
     val points: Boolean = false,
     val rim: Rim? = null,
@@ -158,6 +159,8 @@ class ModelPaint(
     val window: Window? = null,
     /** It fades where it comes close to the board: how high it is gone, and how much higher all of it is there. */
     val sinks: Numbers? = null,
+    /** Its alpha is so many times as much, which makes its edges sharper. The second number is taken away before that. */
+    val sharp: Numbers? = null,
     val dissolve: Numbers? = null,
     val dissolvesWithSecond: Boolean = false,
     val light: Numbers? = null,
@@ -174,9 +177,8 @@ class ModelPaint(
     val steps: Map<String, PaintTexture>
         get() =
             buildMap {
-                for ((name, step) in listOf("main" to main, "push" to push, "effect" to effect, "with" to with, "glow" to glow, "mask" to mask)) {
-                    if (step != null) put(name, step)
-                }
+                val own = listOf("main" to main, "push" to push, "effect" to effect, "with" to with, "strip" to strip, "glow" to glow, "mask" to mask)
+                for ((name, step) in own) if (step != null) put(name, step)
                 push?.mask?.let { put("pushMask", it) }
             }
 
@@ -228,6 +230,8 @@ class PaintTexture(
     /** Its edge goes on, instead of repeating it. */
     val clamps: Boolean = false,
     val whole: Boolean = false,
+    /** Which of its colors count, if this is a mask: each of these letters of "rgba". */
+    val channels: String = "r",
     /** Only its alpha counts. */
     val fades: Boolean = false,
     /** The alpha it has instead of 0. Everything else that it has is then nearer to 1. */

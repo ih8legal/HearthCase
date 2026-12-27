@@ -43,6 +43,7 @@ internal class ModelPainter(
             program.set("view", floatArrayOf(2 / size, -2 * middle / size, 2 / size, -2 * height / size))
             program.set("tone", WHITE)
             program.set("near", floatArrayOf(0f))
+            program.set("deep", DEEP)
             gl.fill(program, paints, moment, seconds, recording?.texture)
             if (recording != null) {
                 val source = gl.source(recording.texture)
@@ -59,5 +60,8 @@ internal class ModelPainter(
 
     private companion object {
         val WHITE = floatArrayOf(1f, 1f, 1f, 1f)
+
+        /** No scene is higher or deeper than this. */
+        val DEEP = floatArrayOf(16f)
     }
 }

@@ -29,6 +29,8 @@ class TextureFormatTest {
     fun `plain colors are taken as they are`() {
         assertEquals(listOf("0A141EFF", "28323CFF"), pixels(bytes(10, 20, 30, 40, 50, 60), 2, 1, 3))
         assertEquals(listOf("0A141E28"), pixels(bytes(10, 20, 30, 40), 1, 1, 4))
+        // This one has its alpha first.
+        assertEquals(listOf("141E280A", "3C465032"), pixels(bytes(10, 20, 30, 40, 50, 60, 70, 80), 2, 1, 5))
     }
 
     @Test
@@ -67,7 +69,7 @@ class TextureFormatTest {
 
     @Test
     fun `too few bytes are noticed`() {
-        for (format in listOf(3, 4, 10, 12)) {
+        for (format in listOf(3, 4, 5, 10, 12)) {
             assertThrows(IOException::class.java) { TextureFormat.decode(ByteArray(20), 8, 8, format) }
         }
         assertThrows(IOException::class.java) { TextureFormat.decode(ByteArray(64), 4, 4, 25) }

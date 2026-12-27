@@ -69,6 +69,27 @@ class EntranceShowTest {
     }
 
     @Test
+    fun `things can have hidden pictures instead of textures`() {
+        val film = """{"size": [300, 150], "middle": [1, 0.5, -2], "wide": [-4, -2], "heights": [2.5, -1.5], "clear": [0, 0, 0, 0]}"""
+        val shows = """{"mesh": -2, "at": $here, "paint": {"main": {"texture": -1, "part": [1, 1, 0, 0]}}}"""
+        val entrance = entrance("""{"mesh": 0, "at": $here, "paint": $plain, "film": 0}, $shows""", """"length": 5, "lands": 2, "films": [$film]""")
+        assertEquals(setOf(1), entrance.usedTextures)
+        assertEquals(listOf(0, null), entrance.things.map { it.film })
+        val lens = entrance.films.single().lens
+
+        fun place(
+            x: Float,
+            y: Float,
+            z: Float,
+        ) = with(lens) { listOf(x * view[0] + view[1], z * view[2] + view[3], -(y + raised[0]) / deep[0]).map { it + 0f } }
+        // It is turned half around here, so what is on the right is on the left.
+        assertEquals(listOf(0f, 0f, 0f), place(1f, 0.5f, -2f))
+        assertEquals(listOf(-1f, -1f, -1f), place(3f, 2.5f, -1f))
+        assertEquals(listOf(1f, 1f, 1f), place(-1f, -1.5f, -3f))
+        assertEquals(0f, lens.near[0])
+    }
+
+    @Test
     fun `the card doesn't wait until the last spark is gone`() {
         assertEquals(4f, entrance("", """"length": 6, "lands": 2""").isOver, 0.001f)
         assertEquals("nothing is left", 2.6f, entrance("", """"length": 3, "lands": 2""").isOver, 0.001f)
