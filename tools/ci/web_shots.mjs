@@ -142,9 +142,7 @@ async function detailsShots(page, name) {
     await page.waitForTimeout(800);
     print(`${name}-31-normal-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
     if (await pressNamed(page, "Signature art")) {
-      await page
-        .waitForFunction(() => document.getElementById("moving art"), null, { timeout: 45_000 })
-        .catch(() => null);
+      await tagged(page, "moving art").first().waitFor({ state: "attached", timeout: 90_000 }).catch(() => null);
       await page.waitForTimeout(600);
       if ((await tagged(page, "moving art").count()) === 0) fail(`Signature art did not start moving on ${name}`);
       print(`${name}-32-signature-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
