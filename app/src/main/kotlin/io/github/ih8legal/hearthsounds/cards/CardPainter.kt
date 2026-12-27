@@ -81,39 +81,6 @@ enum class Brush {
     val isSeeThrough get() = this == SHADOW || this == STAIN || this == CLEAR || this == ADD || this == TEXT
 }
 
-/** The part of the game's space that a picture of a card shows. */
-class CardBox private constructor(
-    val left: Float,
-    val bottom: Float,
-    val width: Float,
-) {
-    val height = width / RATIO
-
-    companion object {
-        /** The width of a picture compared with its height. */
-        const val RATIO = 0.714f
-
-        /** Every kind of card fits in here with everything that sticks out of it, except for diamond cards. */
-        val CARD = CardBox(-1.2f, -1.5f, 2.42f)
-
-        /** Their frame reaches further down, and what stands out of it not as far up. */
-        val DIAMOND = CardBox(-1.2f, -1.61f, 2.42f)
-
-        /** The frames around heroes on the board are smaller. */
-        val PORTRAIT = CardBox(-1.03f, -1.13f, 2.02f)
-
-        /** So are minions and locations on the board. */
-        val TOKEN = CardBox(-1.1f, -1.5f, 2.2f)
-
-        fun of(kind: String): CardBox =
-            when (kind) {
-                CardFace.PORTRAIT -> PORTRAIT
-                CardFace.TOKEN, CardFace.SITE -> TOKEN
-                else -> CARD
-            }
-    }
-}
-
 /** Paints cards with OpenGL. */
 internal class CardPainter(
     private val gl: GlContext,
