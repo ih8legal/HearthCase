@@ -82,6 +82,7 @@ class Animation:
         muscle = tree["m_MuscleClip"]
         self.begins, self.ends = muscle["m_StartTime"], muscle["m_StopTime"]
         self.repeats = bool(muscle["m_LoopTime"])
+        self.events = sorted(event["time"] for event in tree.get("m_Events") or ())  # when it tells its thing something
         clip = muscle["m_Clip"]
         clip = clip.get("data", clip)
         slots = []

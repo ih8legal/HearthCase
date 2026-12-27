@@ -159,7 +159,7 @@ class ModelPaint(
     val window: Window? = null,
     /** It fades where it comes close to the board: how high it is gone, and how much higher all of it is there. */
     val sinks: Numbers? = null,
-    /** Its alpha is so many times as much, which makes its edges sharper. */
+    /** Its alpha is so many times as much, which makes its edges sharper. The second number is taken away before that. */
     val sharp: Numbers? = null,
     val dissolve: Numbers? = null,
     val dissolvesWithSecond: Boolean = false,

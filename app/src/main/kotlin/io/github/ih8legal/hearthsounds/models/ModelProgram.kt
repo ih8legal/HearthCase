@@ -37,9 +37,9 @@ class ModelProgram(
             for (name in steps.keys) appendLine("uniform sampler2D ${name}Texture;\nuniform vec3 ${name}X, ${name}Y;")
             if (paint.effect?.flow != null) appendLine("uniform sampler2D flowTexture;\nuniform vec3 flowX, flowY;")
             appendLine("uniform vec4 color, effectColor, effectHow, withColor;")
-            appendLine("uniform vec3 glowColor, rampDark, rampMiddle, rampLight, rampHides;")
-            appendLine("uniform vec2 effectPush, withBy, fade, dissolve, rampRange;")
-            appendLine("uniform float pushBy, pushMaskBy, effectBy, maskBy, withLeast, rampAt, stripBy, sharp, light;")
+            appendLine("uniform vec3 glowColor, rampDark, rampMiddle, rampLight, rampAlphas;")
+            appendLine("uniform vec2 effectPush, withBy, fade, sharp, dissolve, rampRange;")
+            appendLine("uniform float pushBy, pushMaskBy, effectBy, maskBy, withLeast, rampAt, stripBy, light;")
             if (paint.rim != null) appendLine("uniform vec4 rimColor, rimFront;\nuniform float rimWidth, rimAlpha, rimPower;")
             if (paint.window != null) appendLine("uniform vec4 windowPart, windowCorners;\nuniform float windowBy;")
             if (paint.sinks != null) appendLine("uniform vec2 sinks;")
@@ -84,9 +84,9 @@ class ModelProgram(
                 appendLine("  float v = clamp($light, 0.0, 1.0);")
                 appendLine("  t.rgb = v < rampAt ? mix(rampDark, rampMiddle, v / max(rampAt, 0.001))")
                 appendLine("    : mix(rampMiddle, rampLight, (v - rampAt) / max(1.0 - rampAt, 0.001));")
-                if ("hides" in paint.ramp) {
-                    appendLine("  float h = v < rampAt ? mix(rampHides.x, rampHides.y, v / max(rampAt, 0.001))")
-                    appendLine("    : mix(rampHides.y, rampHides.z, (v - rampAt) / max(1.0 - rampAt, 0.001));")
+                if ("alphas" in paint.ramp) {
+                    appendLine("  float h = v < rampAt ? mix(rampAlphas.x, rampAlphas.y, v / max(rampAt, 0.001))")
+                    appendLine("    : mix(rampAlphas.y, rampAlphas.z, (v - rampAt) / max(1.0 - rampAt, 0.001));")
                 }
             }
             if (paint.strip != null) appendLine("  t = texture(stripTexture, within(vec2(t.r * stripBy, 0.5), stripTexture));")
@@ -127,13 +127,13 @@ class ModelProgram(
                 val parts = if (!paint.mask.whole) paint.mask.channels.map { ".$it" } else listOf(if (paint.mask.fades) ".a" else "")
                 for (part in parts) appendLine("  t${if (paint.mask.fades) ".a" else ""} *= ${sample("mask")}$part;")
             }
-            if (paint.sharp != null) appendLine("  t.a = min(t.a * sharp, 1.0);")
+            if (paint.sharp != null) appendLine("  t.a = clamp((t.a - sharp.y) * sharp.x, 0.0, 1.0);")
             if (paint.dissolve != null) {
                 appendLine("  float still = smoothstep(dissolve.x, dissolve.x + dissolve.y, k);")
                 appendLine("  t.a *= still;")
                 if (paint.mixed) appendLine("  all *= still;")
             }
-            for (share in shares()) {
+            for (share in shares() + listOfNotNull("h".takeIf { paint.ramp?.contains("alphas") == true })) {
                 appendLine("  t.a *= $share;")
                 if (paint.mixed) appendLine("  all *= $share;")
             }
@@ -145,7 +145,6 @@ class ModelProgram(
             if (paint.mixed) appendLine("  t.rgb = (t.rgb + light * t.a) * all;")
             // The colors have their alpha in them by now. So without this one, they are light that hides nothing.
             if (paint.rim?.front != null && !paint.rim.adds) appendLine("  t.a *= r.a;")
-            if (paint.ramp?.contains("hides") == true) appendLine("  t.a *= h;")
             if (paint.glow?.free == true) appendLine("  t.rgb += ${sample("glow")}.rgb * glowColor${if (paint.points) " * tinted.a" else ""};")
             if (paint.darkens) appendLine("  t.rgb = mix(vec3(1.0), t.rgb, clamp(t.a, 0.0, 1.0));")
             if (paint.shades) appendLine("  t.a = 1.0 - dot(clamp(t.rgb, 0.0, 1.0), vec3(0.299, 0.587, 0.114));")

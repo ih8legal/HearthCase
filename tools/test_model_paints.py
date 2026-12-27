@@ -85,10 +85,17 @@ class Paints(unittest.TestCase):
         self.assertEqual(found["color"], [1, 1, 1, 1.5])
         self.assertEqual(found["strip"], step("_RampTex", clamps=True, by=[0.5]))
 
+    def test_smoke_with_two_colors(self):
+        colors = {"_Color": [1, 0.5, 0, 1], "_SecondColor": [0, 0.5, 0, 0.5]}
+        found = paint(material("Custom/FX/FX_SneakySmoke", "_MainTex", colors=colors), {})
+        self.assertEqual((found["main"]["kind"], found["color"]), (1, [1, 1, 1, 1]))
+        self.assertEqual((found["ramp"]["dark"], found["ramp"]["light"]), ([0, 0.5, 0], [1, 0.5, 0]))
+        self.assertEqual((found["ramp"]["middle"], found["ramp"]["alphas"]), ([0.5, 0.5, 0], [0.5, 0.75, 1]))
+
     def test_a_hidden_picture_with_sharper_edges(self):
         own = material(FILM, "_MainTex", floats={"": 1.5, "Intensity": 2, "AlphaIntensity": 0.5})
         found = paint(own | {"colors": {"_Color": [0.5, 0.25, 0, 1]}}, {})
-        self.assertEqual((found["color"], found["sharp"]), ([1, 0.5, 0, 0.5], [1.5]))
+        self.assertEqual((found["color"], found["sharp"]), ([1, 0.5, 0, 0.5], [1.5, 0]))
         self.assertNotIn("sharp", paint(material(FILM, "_MainTex"), {}))
 
     def test_a_plain_color_needs_no_texture(self):
@@ -143,7 +150,9 @@ class Paints(unittest.TestCase):
         found = paint(material("FX/DissolveFX", "_MainTex", "_SecondTex", floats=floats, colors=colors), {})
         self.assertEqual((found["main"]["kind"], found["color"], found["sinks"]), (3, [2, 2, 2, 0.5], [0.1, 2]))
         self.assertEqual((found["with"]["part"], found["dissolve"][0]), ([2, 1, 0, 0.5], 1))
-        self.assertEqual((found["ramp"]["range"], found["ramp"]["hides"]), ([0.2, 0.4], [1, 0.5, 0]))
+        # The second one says where it is first, and nothing else.
+        self.assertEqual((found["with"]["by"], found["with"]["color"][3]), ([0, 0], 2))
+        self.assertEqual((found["ramp"]["range"], found["ramp"]["alphas"]), ([0.4, 0.8], [1, 0.5, 0]))
         alone = paint(material("FX/DissolveFX", "_MainTex", floats={"_ChannelPrimaryChannel": 4}), {})
         self.assertFalse({"with", "dissolve", "sinks"} & alone.keys())
 

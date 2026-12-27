@@ -244,7 +244,7 @@ class OldAnimations(unittest.TestCase):
         self.assertEqual((at, animation.ends), (0, 4))
 
     def test_one_that_is_over_lets_go(self):
-        actor = e.Actor(mock.Mock(posed=e.Show.posed, matrix=lambda *_: NOWHERE))
+        actor = e.Actor(mock.Mock(posed=e.Show.posed, matrix=lambda *_: NOWHERE, holder=lambda _: None))
         self.animation.repeats = False
         actor.playing.append((0, self.animation))
         self.assertEqual([actor.at(t)[3] for t in (1, 3)], [2, 4])
@@ -268,7 +268,63 @@ class Films(unittest.TestCase):
         # The game makes a square for it, which moves with the script's thing.
         self.assertEqual((film.thing, film.of, film.on, found.below(0)), (0, 0, 1, [0, 1]))
         self.assertTrue(found.draws(1, 1))
-        self.assertEqual([shown(films, is_on=0).films, shown(other).films], [[], []])
+        self.assertEqual(len(shown(films, is_on=0).films), 1)  # Something switches it on later.
+        self.assertEqual(shown(other).films, [])
+
+
+class Machines(unittest.TestCase):
+    """What a machine does by itself, and what it is told by the things of the entrance."""
+
+    hides = "ActivateGameObject", {"gameObject": ("", 5), "activate": False}
+    appears = "ActivateGameObject", {"gameObject": ("", 5), "activate": True}
+
+    def test_it_does_something_before_the_game_tells_it_anything(self):
+        def found(start, **states):
+            does = machine(INIT, waits(1), Next=([self.appears], {}), **states)
+            there = show(does | {"start": start})
+            return [there.shows(2, t) for t in (0, 0.9, 1.1)]
+
+        self.assertEqual(found("Birth"), [True, True, True])
+        self.assertEqual(found("Asleep", Asleep=([self.hides, ("SpellFinishAction", {})], {})), [False, False, True])
+        goes_on = {"Asleep": ([], {"FINISHED": "Hides"}), "Hides": ([self.hides], {})}
+        self.assertEqual(found("Asleep", **goes_on), [False, False, True])
+        goes_on["Asleep"] = [waits(1)], {"FINISHED": "Hides"}
+        self.assertEqual(found("Asleep", **goes_on), [True, True, True])  # The game doesn't wait for that.
+
+    def test_an_animation_tells_it_to_go_on(self):
+        plays = "AnimatorPlay", {"gameObject": ("", 5), "stateName": "Play"}
+        turns = animation([part(0, e.TRANSFORM, e.TURN)], still=[0, 0, 0, 1])
+        does = machine(INIT, self.hides, plays, Shows=([self.appears], {}))
+        does["ways"]["Show"] = "Shows"
+        begin = e.Show._component
+
+        def component(self, node, kind, place):
+            node.tells = "Show" if node.path == "arm/hand" else None
+            begin(self, node, kind, place)
+
+        def found(*events):
+            turns.events = [*events]
+            changed = {"state": lambda *_: turns, "_component": component}
+            with mock.patch.multiple(e.Show, **changed):
+                there = show(does)
+            return [there.shows(2, t) for t in (0.4, 0.6)]
+
+        self.assertEqual([found(), found(0.5)], [[False, False], [False, True]])
+
+    def test_a_script_holds_the_minion(self):
+        def found(events, animations=(), turn=(0, 0, 0)):
+            with mock.patch.object(e.Show, "_component", lambda *_: None):
+                there = show(machine(INIT, ("SpellFinishAction", {"m_Delay": 9})), turn=turn, animations=animations)
+            there.holds[2] = events
+            there._known.clear()
+            return there
+
+        self.assertEqual(found([(-math.inf, False)]).actor.at(1), NOWHERE)
+        held = found([(-math.inf, False), (0.5, True), (2, False)])
+        self.assertEqual([held.actor.at(t)[3] for t in (0.4, 0.6, 2.1)], [0, 1, 0])
+        self.assertEqual(held.actor.at(1, still=True), NOWHERE)
+        switch = animation([part(0, e.SCRIPT, e.crc("m_Enabled"))], still=[1])
+        self.assertEqual(found([(-math.inf, False)], [(2, switch)]).actor.at(0.5)[3], 1)
 
 
 if __name__ == "__main__":

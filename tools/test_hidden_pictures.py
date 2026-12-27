@@ -45,6 +45,10 @@ class Films(unittest.TestCase):
         self.assertEqual((found.of, found.mask, found.on, len(nodes)), (1, 2, 3, 4))
         self.assertTrue(nodes[3].drawn)
         self.assertEqual(nodes[3].materials, [("one", 7)])
+        # Without a material it uses what is there.
+        found, nodes = film(on=13, m_RenderMaterial=h.OWN)
+        self.assertEqual((found.paint, nodes[3].materials), ("own", ["own"]))
+        self.assertIsNone(film(m_RenderMaterial=h.OWN)[0].paint)
         # It can also have a material without using it.
         self.assertIsNone(film(on=13, material=7, m_RenderMaterial=h.LIGHT)[0].paint)
 
@@ -74,6 +78,8 @@ class Materials(unittest.TestCase):
         self.assertEqual(made["textures"], {"_MainTex": ((h.FILM, 2), [-1, -1], [1, 1]), "_RampTex": "strip"})
         self.assertEqual(film(on=13)[0].material(own, 0)["textures"]["_MainTex"], ((h.FILM, 0), [1, 1], [0, 0]))
         self.assertEqual(own["textures"]["_MainTex"], "white")
+        # The material of the thing itself keeps its color too.
+        self.assertEqual(film(on=13, m_RenderMaterial=h.OWN)[0].material(own, 0)["colors"], {"_Color": 1})
         frost = {"textures": {}, "colors": {"_TintColor": 1}, "floats": {"_Alpha": 0.5}}
         self.assertEqual(film()[0].material(frost, 0)["floats"], {"_Intensity": 2, "_Alpha": 1})
 

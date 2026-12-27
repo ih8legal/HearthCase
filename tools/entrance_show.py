@@ -40,7 +40,7 @@ from model_motion import (
     moments,
 )
 from particles import gradient
-from spell_effects import Cast, Heard, Reading, read_things, references
+from spell_effects import MOST_STATES, Cast, Heard, Reading, read_things, references
 
 ACTOR, ORIGIN = "actor", "origin"
 LONGEST = 9  # seconds
@@ -71,13 +71,13 @@ def ease(kind, x):
     if kind > 20:
         return x
     if base in powers:
-        begins = lambda t: t ** powers[base]  # noqa: E731
+        begins = lambda t: t ** powers[base]
     elif base == 12:
-        begins = lambda t: 1 - math.cos(t * math.pi / 2)  # noqa: E731
+        begins = lambda t: 1 - math.cos(t * math.pi / 2)
     elif base == 15:
-        begins = lambda t: 2 ** (10 * (t - 1)) if t > 0 else 0  # noqa: E731
+        begins = lambda t: 2 ** (10 * (t - 1)) if t > 0 else 0
     else:
-        begins = lambda t: 1 - math.sqrt(max(1 - t * t, 0))  # noqa: E731
+        begins = lambda t: 1 - math.sqrt(max(1 - t * t, 0))
     if way == 0:
         return begins(x)
     if way == 1:
@@ -244,6 +244,29 @@ class Stage(Cast):
 
     # What happens
 
+    def play(self, key, at):
+        self._wakes(key, at)
+        super().play(key, at)
+
+    def _wakes(self, key, at):
+        """Does what a machine does by itself, before the game tells it anything: it hides things, for example."""
+        kind, effect = self.things.get(key, (None, None))
+        self.machine = machine = kind == "effect" and effect["machine"]
+        state = machine and machine["start"]
+        for _ in range(MOST_STATES):
+            if not machine or state not in machine["states"] or state == machine["ways"].get(self.guess(key)):
+                break
+            self.entered(at)
+            does, onward = machine["states"][state]["does"], self.onward(machine, state)
+            for name, given in does:
+                if name != "SpellFinishAction":
+                    self._act(name, given, at)
+            ends = [(lasts, onward[e]) for lasts, e, _ in self.ends(key, does, machine["variables"]) if e in onward]
+            lasts, state = min(ends, default=(1, None))
+            if lasts:
+                break
+        self.entered(at)
+
     def run(self, key, event, at):
         self.machine = self.things[key][1]["machine"] or {"variables": {}}
         return super().run(key, event, at)
@@ -269,7 +292,21 @@ class Stage(Cast):
                 event = given.get("equal")
             if isinstance(event, str) and event:
                 out.append((waits, event, True))
+            tells = self._tells(name, given)
+            if tells:
+                out.append(tells)
         return out
+
+    def _tells(self, name, given):
+        """What a thing tells the machine once the animation that an action starts is at that point."""
+        thing = self.thing(given.get("gameObject")) if name.startswith("AnimatorPlay") else None
+        event = self.show.nodes[thing].tells if isinstance(thing, int) else None
+        animation = event and self.animation(name, given)
+        return (animation.events[0] - animation.begins, event, True) if animation and animation.events else None
+
+    def onward(self, machine, state):
+        """Where a state goes after an event. Some events lead somewhere from every state."""
+        return machine["ways"] | super().onward(machine, state)
 
     def lasts(self, key, name, given, variables):
         if name in ("AnimationPlaythroughAction", "AnimatorPlaythroughAction", "PlayAnimation", "AnimationPlayAction"):
@@ -292,6 +329,9 @@ class Stage(Cast):
 
     def hear(self, key, name, given, variables, now):
         super().hear(key, name, given, variables, now)
+        self._act(name, given, now)
+
+    def _act(self, name, given, now):
         act = getattr(self, f"do_{name}", None)
         if act:
             act(given, now)
@@ -471,7 +511,9 @@ class Stage(Cast):
 
     def do_EnableBehaviour(self, given, now):
         """An animator that is switched on starts with what it does first."""
-        thing = self.thing(given.get("component"))
+        thing = self.thing(given.get("component") or given.get("gameObject"))
+        if thing in self.show.holds and given.get("behaviour") == HOLDS:
+            self.show.holds[thing].append((now, bool(self.now(given.get("enable"), now))))
         if isinstance(thing, int) and self.now(given.get("enable"), now) and self._is_animator(given.get("component")):
             self.show.start_animator(thing, now)
 
@@ -670,6 +712,10 @@ class Actor:
             if path is not None:
                 moved = posed(animation, path, inside)
                 place, turn, size = (x or y for x, y in zip(moved, (place, turn, size)))
+        holds = None if still else self.show.holder(time)
+        if holds is not None:
+            place, turn, _ = taken_apart(self.show.matrix(holds, time))
+            return matrix(place, turn, size)
         return put_in(self.show.matrix(last(self.held, time), time, still), matrix(place, unit(turn), size))
 
     def _is_over(self, begins, animation, time):
@@ -697,6 +743,9 @@ READ = {
 
 # Where a script's component says if it is on, and then which script it is. Before that comes the thing it belongs to.
 ENABLED = 12
+HOLDS = "SnapActorToGameObject"  # the script that keeps the minion where a thing is, for as long as it is on
+TELLS = "SendPMEvent"
+SCRIPT = 114  # the kind of thing that a script is for an animation
 
 
 class Thing(Node):
@@ -707,6 +756,7 @@ class Thing(Node):
         self.system = self.face = None
         self.old, self.starts_with = [], None
         self.fudge = 0
+        self.tells = None  # what it tells the machine when its animation says so
 
 
 class Show(Scene):
@@ -717,6 +767,7 @@ class Show(Scene):
         self.nodes, self._by_place = [], {}
         self.timeline, self.actor, self.odd = Timeline(), Actor(self), collections.Counter()
         self._scripts = []  # [(thing, component)] for the ones that take hidden pictures
+        self.holds = {}  # {thing: [(when, whether it holds the minion)]}
         self._walk(thing[1], None, "")
         self.films = [Film(self, i, parts.file(self.file).tree(place)) for i, place in self._scripts]
 
@@ -769,8 +820,14 @@ class Show(Scene):
         return Thing(*about)
 
     def _component(self, node, kind, place):
-        if kind == "MonoBehaviour" and self._script(place) == hidden_pictures.SCRIPT:
-            self._scripts.append((self.nodes.index(node), place))
+        if kind == "MonoBehaviour":
+            name, is_on = self._script(place)
+            if name == hidden_pictures.SCRIPT:  # If it is off, something switches it on.
+                self._scripts.append((self.nodes.index(node), place))
+            elif name == HOLDS:
+                self.holds[self.nodes.index(node)] = [(-math.inf, is_on)]
+            elif name == TELLS and is_on:
+                node.tells = self.parts.file(self.file).tree(place)["eventName"]
         if kind not in READ:
             return
         tree = self.parts.file(self.file).tree(place)
@@ -802,11 +859,11 @@ class Show(Scene):
         return len(self.nodes) - 1
 
     def _script(self, place):
-        """The name of a component's script if it is on. There are large ones, so this doesn't read the rest of it."""
+        """The name of a component's script, and whether it is on. There are large ones, so this doesn't read the rest."""
         raw, _ = self.parts.file(self.file).raw(place)
         is_on, *reference = struct.unpack_from("<iiq", raw, ENABLED)
-        about = is_on and self.parts.follow(self.file, dict(zip(("m_FileID", "m_PathID"), reference)))
-        return self.parts.tree(about)["m_ClassName"] if about else None
+        about = self.parts.follow(self.file, dict(zip(("m_FileID", "m_PathID"), reference)))
+        return about and self.parts.tree(about)["m_ClassName"], bool(is_on)
 
     def mesh(self, reference):
         """A mesh, or the number of one of Unity's own."""
@@ -1148,14 +1205,25 @@ class Show(Scene):
             yield from (animation for _, animation in self.started.get(node, ()))
             yield from (animation for _, animation in self.timeline.animations.get(node, ()))
 
+    def holder(self, time):
+        """The thing that holds the minion."""
+        for i, events in self.holds.items():
+            if self._switched(i, (SCRIPT,), last(events, time), time) and self.shows(i, time):
+                return i
+        return None
+
+    def _switched(self, i, kinds, on, time):
+        """Whether a part of a thing is on, if it is `on` without its animations."""
+        for animation, now, path in self.playing(i, time):
+            for kind in kinds:
+                value = animation.at(path, kind, crc("m_Enabled"), now)
+                on = value[0] > 0.5 if value else on
+        return on
+
     def draws(self, i, time):
         """Whether a thing is painted."""
         on = last(self.visible.get(i, ()), time, self.nodes[i].drawn)
-        for animation, now, path in self.playing(i, time):
-            for kind in RENDERERS:
-                value = animation.at(path, kind, crc("m_Enabled"), now)
-                on = value[0] > 0.5 if value else on
-        return on and self.shows(i, time)
+        return self._switched(i, RENDERERS, on, time) and self.shows(i, time)
 
     def seen(self, i, length):
         """[[from, to], ...] for when a thing is painted, or None if that is always."""
