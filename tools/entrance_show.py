@@ -40,7 +40,7 @@ from model_motion import (
     moments,
 )
 from particles import gradient
-from spell_effects import Cast, Heard, Reading, read_things, references
+from spell_effects import MOST_STATES, Cast, Heard, Reading, read_things, references
 
 ACTOR, ORIGIN = "actor", "origin"
 LONGEST = 9  # seconds
@@ -244,6 +244,29 @@ class Stage(Cast):
 
     # What happens
 
+    def play(self, key, at):
+        self._wakes(key, at)
+        super().play(key, at)
+
+    def _wakes(self, key, at):
+        """Does what a machine does by itself, before the game tells it anything: it hides things, for example."""
+        kind, effect = self.things.get(key, (None, None))
+        self.machine = machine = kind == "effect" and effect["machine"]
+        state = machine and machine["start"]
+        for _ in range(MOST_STATES):
+            if not machine or state not in machine["states"] or state == machine["ways"].get(self.guess(key)):
+                break
+            self.entered(at)
+            does, onward = machine["states"][state]["does"], machine["states"][state]["ways"]
+            for name, given in does:
+                if name != "SpellFinishAction":
+                    self._act(name, given, at)
+            ends = [(lasts, onward[e]) for lasts, e, _ in self.ends(key, does, machine["variables"]) if e in onward]
+            lasts, state = min(ends, default=(1, None))
+            if lasts:
+                break
+        self.entered(at)
+
     def run(self, key, event, at):
         self.machine = self.things[key][1]["machine"] or {"variables": {}}
         return super().run(key, event, at)
@@ -292,6 +315,9 @@ class Stage(Cast):
 
     def hear(self, key, name, given, variables, now):
         super().hear(key, name, given, variables, now)
+        self._act(name, given, now)
+
+    def _act(self, name, given, now):
         act = getattr(self, f"do_{name}", None)
         if act:
             act(given, now)
