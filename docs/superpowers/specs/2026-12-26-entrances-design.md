@@ -50,6 +50,8 @@ In the app, `entrances/` has what plays them. `Entrances` loads one, `EntranceSh
 - A machine starts before the game tells it anything. What its first state does counts too: it hides runes that light up later, for example.
 - Animations switch things on that are off at first, and scripts as well. One script holds the minion while it is on: Brann swings in on his vine that way, and Hadronox comes down on a thread.
 - An animation can also tell the machine to go on.
+- Playing a timeline doesn't hold a machine up, unless the action says that it waits for the end. Shaking the camera does, for as long as it shakes.
+- Rend Blackhand waits right under the camera before he falls. The app shows nothing of a minion that high, or he would cover the whole board. This is a guess.
 - Hero cards, weapons and one spell have entrances too, but those aren't on the board of minions, so the app doesn't use them.
 
 ### Hidden pictures

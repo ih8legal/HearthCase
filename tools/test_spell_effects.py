@@ -75,6 +75,19 @@ class Casts(unittest.TestCase):
         )
         self.assertEqual(found, [["hum", 0, 1], ["bang", s.AIMS, 1]])
 
+    def test_a_timeline_only_counts_if_it_has_to_stop_first(self):
+        def found(stops):
+            starts = "TimelinePlay", {"finishOnTimelineStopped": stops}
+            does = machine(Action=([plays("hum"), starts], {"FINISHED": "Next"}), Next=([plays("bang")], {}))
+            return self.heard(effect(machine=does))[-1]
+
+        self.assertEqual([found(False), found(True)], [["bang", 0, 1], ["bang", s.UNKNOWN, 1]])
+
+    def test_the_camera_takes_its_time_to_shake(self):
+        shakes = "MainCameraShakerAction", {"m_Delay": 1.7, "m_Time": 1.0, "m_FinishedEvent": "FINISHED"}
+        does = machine(Action=([plays("hum"), shakes], {"FINISHED": "Next"}), Next=([plays("bang")], {}))
+        self.assertEqual(self.heard(effect(machine=does))[-1], ["bang", 2.7, 1])
+
     def test_the_effect_at_the_caster_is_over_when_the_missile_leaves(self):
         hum = "AudioPlaythroughAction", {"m_GameObject": 5}
         ends = "AudioVolumeFadeAction", {"m_GameObject": 5, "m_TargetVolume": 0, "m_FadeTime": 0.4}
