@@ -141,90 +141,39 @@ fun CardScreen(
 ) {
     val app = LocalContext.current.applicationContext as App
     val views = card.views(details)
-    val pager = rememberPagerState { views.size }
-    val scope = rememberCoroutineScope()
-    var sharing by remember { mutableStateOf<ShareRequest?>(null) }
-    DisposableEffect(card.id) { onDispose { app.player.stop() } }
     if (arrival != null) {
         LaunchedEffect(arrival) { arrival.land(app, index) }
         LaunchedEffect(arrival) { app.prepareEntrance(arrival, index) }
         if (hasEntrance) LaunchedEffect(arrival) { app.playEntrance(arrival, index) }
     }
-
-    Box(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val scroll = rememberLazyListState()
-        LazyColumn(
-            Modifier.widthIn(max = widest).fillMaxSize().graphicsLayer {
-                val shake = arrival?.shake ?: Offset.Zero
-                translationX = shake.x.dp.toPx()
-                translationY = shake.y.dp.toPx()
-                // It comes a bit closer, so that nothing can be seen next to it.
-                scaleX = 1 + 2 * (arrival?.quake ?: 0f).dp.toPx() / size.width
-                scaleY = scaleX
-                transformOrigin = TransformOrigin(0.5f, size.width / WHOLE / 2 / size.height)
+    CardPage(
+        index,
+        card,
+        details,
+        onBack,
+        onPicture,
+        views = views,
+        pagingEnabled = arrival?.isOver != false,
+        nudge = arrival?.shake ?: Offset.Zero,
+        quake = arrival?.quake ?: 0f,
+        backdrop =
+            if (views.any(CardView::isWhole)) {
+                { Board(card, index, Modifier.asHighAsForACard().shadedBy(arrival)) }
+            } else {
+                null
             },
-            state = scroll,
-            contentPadding = PaddingValues(bottom = bottom + 24.dp),
-        ) {
-            item(contentType = "picture") { Pictures(index, card, views, pager, arrival, onPicture) }
-            if (views.size > 1) {
-                item(contentType = "views") {
-                    Views(views, pager.targetPage, onChoose = { scope.launch { pager.animateScrollToPage(it) } })
+        overlay = if (arrival != null) { { EntranceOnBoard(arrival, Modifier.asHighAsForACard()) } } else null,
+        picture = { view, shown ->
+            val moving = if (shown) movingArt(card, view, index) else null
+            if (view.isWhole) {
+                CardItself(index, card, moving, onBoard = view == CardView.HERO, arrival.takeIf { view == views.first() }) {
+                    if (arrival?.isOver == false) arrival.skip() else onPicture(view)
                 }
+            } else {
+                CardArt(index, card, moving) { onPicture(view) }
             }
-            item(contentType = "title") { Title(card, details) }
-            if (card.sounds.isEmpty()) {
-                item(contentType = "heading") { Heading(stringResource(Res.string.sounds)) }
-                item(contentType = "note") {
-                    Text(
-                        stringResource(Res.string.no_sounds),
-                        Modifier.padding(horizontal = 20.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            for ((group, sounds) in card.sounds.groupBy { it.group }.toSortedMap()) {
-                item(contentType = "heading") {
-                    Heading(index.groups.getOrNull(group) ?: stringResource(Res.string.sounds))
-                }
-                itemsIndexed(sounds, contentType = { _, _ -> "sound" }) { i, sound ->
-                    SoundRow(
-                        key = card.keyOf(sound),
-                        sound = sound,
-                        index = index,
-                        small = card.sounds.size > FEW_SOUNDS,
-                        shape = rowShape(first = i == 0, last = i == sounds.lastIndex),
-                        onShare = {
-                            sharing =
-                                ShareRequest(card.name, sound.label, index.artUrl(card.id), it) {
-                                    app.soundRepository.load(sound, index).getOrThrow()
-                                }
-                        },
-                    )
-                }
-            }
-            item(contentType = "heading") { Heading(stringResource(Res.string.about_this_card)) }
-            item(contentType = "facts") { Facts(index, card, details) }
-            item(contentType = "notice") { Notice(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp)) }
-        }
-        ClockShade(scroll)
-        RoundButton(
-            Res.drawable.ic_back,
-            stringResource(Res.string.back),
-            onBack,
-            Modifier
-                .align(Alignment.TopStart)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-                .padding(8.dp),
-        )
-    }
-
-    sharing?.let { ShareSheet(it, onDismiss = { sharing = null }) }
+        },
+    )
 }
 
 /** With the files' names, because a newer list can put another sound in the same row. */
@@ -260,88 +209,6 @@ private suspend fun App.playEntrance(
         else -> player.toggle(key, loaded)
     }
 }
-
-/** Keeps the clock and battery readable, over the picture and over the rest of the page. */
-@Composable
-private fun ClockShade(scroll: LazyListState) {
-    val pictureIsGone by remember(scroll) { derivedStateOf { scroll.firstVisibleItemIndex > 0 } }
-    if (pictureIsGone) {
-        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(extraColors.bar))
-    } else {
-        Box(
-            Modifier
-                .widthIn(max = widest)
-                .fillMaxWidth()
-                .height(80.dp)
-                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent))),
-        )
-    }
-}
-
-private fun rowShape(
-    first: Boolean,
-    last: Boolean,
-): RoundedCornerShape {
-    val top = if (first) 20.dp else 6.dp
-    val bottom = if (last) 20.dp else 6.dp
-    return RoundedCornerShape(top, top, bottom, bottom)
-}
-
-/** The top of the page. There is one picture for each way to look at the card, and a swipe goes to the next one. */
-@Composable
-private fun Pictures(
-    index: CardIndex,
-    card: Card,
-    views: List<CardView>,
-    pager: PagerState,
-    arrival: Arrival?,
-    onClick: (CardView) -> Unit,
-) {
-    Box(Modifier.testTag("picture").fillMaxWidth().fitting(views, pager).clip(pictureShape)) {
-        // The cards change, but the board stays.
-        if (views.any(CardView::isWhole)) Board(card, index, Modifier.asHighAsForACard().shadedBy(arrival))
-        HorizontalPager(pager, Modifier.fillMaxSize(), key = views::get, userScrollEnabled = arrival?.isOver != false) { page ->
-            val view = views[page]
-            // The next one is made ahead of time, but it shouldn't load something that nobody may want to see.
-            val isShown by remember(pager, page) { derivedStateOf { pager.layoutInfo.visiblePagesInfo.any { it.index == page } } }
-            val moving = if (isShown) movingArt(card, view, index) else null
-            if (view.isWhole) {
-                CardItself(index, card, moving, onBoard = view == CardView.HERO, arrival.takeIf { page == 0 }) {
-                    // Before its entrance is over, a tap is for that.
-                    if (arrival?.isOver == false) arrival.skip() else onClick(view)
-                }
-            } else {
-                CardArt(index, card, moving) { onClick(view) }
-            }
-        }
-        if (arrival != null) EntranceOnBoard(arrival, Modifier.asHighAsForACard())
-    }
-}
-
-/** How wide the picture is for its height. */
-private val CardView.proportions: Float
-    get() =
-        when {
-            isWhole -> WHOLE
-            version == ArtVersion.SIGNATURE -> TALL
-            else -> WIDE
-        }
-
-/** What has to do with whole cards keeps its size while there is less room for it, on the way to or from only the art. */
-private fun Modifier.asHighAsForACard(): Modifier = wrapContentHeight(Alignment.Top, unbounded = true).fillMaxWidth().aspectRatio(WHOLE)
-
-/** Makes it as high as the picture that is shown needs it. On the way to the next one it gets there step by step. */
-private fun Modifier.fitting(
-    views: List<CardView>,
-    pager: PagerState,
-): Modifier =
-    layout { content, room ->
-        val place = (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, views.lastIndex.toFloat())
-        val (before, after) = views[place.toInt()] to views[ceil(place).toInt()]
-        val height = (room.maxWidth / lerp(before.proportions, after.proportions, place % 1)).roundToInt()
-        val placed = content.measure(Constraints.fixed(room.maxWidth, height))
-        layout(placed.width, placed.height) { placed.place(0, 0) }
-    }
 
 @Composable
 private fun CardItself(
@@ -417,103 +284,4 @@ private fun CardArt(
         }
         if (moving != null) MovingArtStatus(moving, Modifier.align(Alignment.Center))
     }
-}
-
-/** Switches between the ways to look at the card. There can be more of them than fit next to each other. */
-@Composable
-private fun Views(
-    views: List<CardView>,
-    chosen: Int,
-    onChoose: (Int) -> Unit,
-) {
-    val scroll = rememberScrollState()
-    val side = with(LocalDensity.current) { 20.dp.toPx() }
-    val middles = remember { FloatArray(CardView.entries.size) }
-    // After a swipe on the picture, its button may still be next to the screen.
-    LaunchedEffect(chosen) { scroll.animateScrollTo((side + middles[chosen] - scroll.viewportSize / 2f).roundToInt()) }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .horizontalScroll(scroll)
-            .padding(start = 20.dp, end = 20.dp, top = 12.dp)
-            .selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        views.forEachIndexed { i, view ->
-            FilterChip(
-                selected = i == chosen,
-                onClick = { onChoose(i) },
-                label = { Text(stringResource(view.label), maxLines = 1) },
-                modifier = Modifier.onPlaced { middles[i] = it.boundsInParent().center.x },
-            )
-        }
-    }
-}
-
-@Composable
-private fun Title(
-    card: Card,
-    details: Boolean,
-) {
-    Column(
-        Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(
-            card.name,
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Medium,
-        )
-        if (details) {
-            Numbers(listOfNotNull(card.mana(), card.strength(), card.endurance()))
-            card.plainText?.let {
-                Text(cardText(it), Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-        val flavor = card.flavor
-        if (!flavor.isNullOrBlank()) {
-            Text(
-                flavor,
-                style = MaterialTheme.typography.bodyLarge,
-                fontStyle = FontStyle.Italic,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Numbers(numbers: List<Pair<NumberKind, Int>>) {
-    if (numbers.isEmpty()) return
-    FlowRow(
-        Modifier.padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (number in numbers) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                NumberBadge(number, size = 36.dp)
-                // The badge already says what it is to a screen reader.
-                Text(
-                    stringResource(number.first.label),
-                    Modifier.clearAndSetSemantics {},
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun Heading(text: String) {
-    Text(
-        text,
-        Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 10.dp).semantics { heading() },
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = extraColors.heading,
-    )
 }

@@ -54,9 +54,9 @@ The website may not offer anything yet that comes with a later task: whole cards
 
 ## Handoff
 
-**Done:** T11 is merged. The page title and a saved sound's fallback name come from `app_name`, and the built script is `hearthcase.js`. `WelcomeScreen` and `SettingsScreen` are in `shared`. The website asks once, keeps the answer in `localStorage` under `details`, and opens settings at `#settings`. A `#card/` link skips the question. The opening switches are hidden until a later task can do them. The details example on the website is the art tile, because whole cards are T18. The web test answers "Art only" before it looks at the library.
-**Next step:** make one card page in `shared` from `CardScreen`, with the app's views, numbers, text and facts. Leave out views the browser cannot draw yet.
-**Tried and failed:** nothing
+**Done:** T11 is merged. The page title and a saved sound's fallback name come from `app_name`, and the built script is `hearthcase.js`. `WelcomeScreen` and `SettingsScreen` are in `shared`. The website asks once, keeps the answer in `localStorage` under `details`, and opens settings at `#settings`. A `#card/` link skips the question. The opening switches are hidden until a later task can do them. The details example on the website is the art tile, because whole cards are T18. The web test answers "Art only" before it looks at the library. There is one card page, `CardPage` in `shared`. The app's `CardScreen` only adds the landing and the pictures it can draw. The website asks for the same page and drops every view with `isWhole`, so whole, hero and diamond cards stay off. With `canDrawLooks` still false on the website, golden and signature views are not offered yet. Numbers, card text and facts show when the visitor chose all the details.
+**Next step:** golden and signature art. Draw it with Skia's `RuntimeEffect.makeForShader` from `LookShader`, load each set's list from `lists/art/` (already `BrowserDrawingLists`) and the textures through the relay. Unpack in small parts so the page can still draw. Stop the motion when the picture is off to the side, and when the browser asks for less motion. Then set `canDrawLooks` to true on the website.
+**Tried and failed:** The website compile could not see `Card.views` until `Main.kt` imported it. It lives in `ui`, and the page's file is in the parent package.
 **Lesson for others:** none
 
 ## Log

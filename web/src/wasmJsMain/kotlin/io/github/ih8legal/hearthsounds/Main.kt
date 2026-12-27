@@ -30,6 +30,7 @@ import io.github.ih8legal.hearthsounds.ui.CardTile
 import io.github.ih8legal.hearthsounds.ui.Opening
 import io.github.ih8legal.hearthsounds.ui.SettingsScreen
 import io.github.ih8legal.hearthsounds.ui.WelcomeScreen
+import io.github.ih8legal.hearthsounds.ui.views
 import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.app_name
 import org.jetbrains.compose.resources.stringResource
@@ -116,10 +117,18 @@ private fun BrowserApp() {
                     showOpening = false,
                 )
             card != null && index != null ->
-                CardPage(index, card) {
-                    navigateHash("#library")
-                    hash = "#library"
-                }
+                CardPage(
+                    index,
+                    card,
+                    details = asked == true,
+                    onBack = {
+                        navigateHash("#library")
+                        hash = "#library"
+                    },
+                    // Whole and diamond cards are later tasks. Their views stay off until something can draw them.
+                    views = card.views(asked == true).filter { !it.isWhole },
+                    webNotice = true,
+                )
             asked == null && !cardRoute ->
                 WelcomeScreen(index, library::showDetails) { example, cards ->
                     CardTile(example, platform.artUrl(cards, example.id), Stat.MANA, onClick = {}, enabled = false)
