@@ -1,6 +1,5 @@
 package io.github.ih8legal.hearthsounds
 
-import android.app.UiAutomation
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect as PixelRect
@@ -263,9 +262,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
     @Test
     fun aCardThatIsHigherThanTheScreenKeepsItsSize() {
         button("change set") // Now the list is there.
-        // The emulator sometimes loses the screen for good if it is turned while the app is still opening.
-        Thread.sleep(PICTURES_MS / 2)
-        Phone.turn(UiAutomation.ROTATION_FREEZE_90)
+        Phone.layOnItsSide()
         button("change set")
         val search = compose.onNode(hasSetTextAction())
         search.performTextReplacement("Chillwind Yeti")
