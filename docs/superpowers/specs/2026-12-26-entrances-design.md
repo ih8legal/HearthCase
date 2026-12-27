@@ -47,6 +47,9 @@ In the app, `entrances/` has what plays them. `Entrances` loads one, `EntranceSh
 - The colors of edges (`_FRESNEL_ON`) come after the colors were multiplied with the alpha. So an alpha of 0 there doesn't hide a thing: it makes it light, such as the flames of candles. Squares that lie flat on the board face away from us in the game, so all of each has the color of its edge.
 - A variable without a name in one of the game's actions means nothing, and not the minion. That matters for what an entrance leaves on the board while the minion flies away.
 - The board hides what is under it. Neptulon has a fish down there.
+- A machine starts before the game tells it anything. What its first state does counts too: it hides runes that light up later, for example.
+- Animations switch things on that are off at first, and scripts as well. One script holds the minion while it is on: Brann swings in on his vine that way, and Hadronox comes down on a thread.
+- An animation can also tell the machine to go on.
 - Hero cards, weapons and one spell have entrances too, but those aren't on the board of minions, so the app doesn't use them.
 
 ### Hidden pictures
@@ -55,7 +58,8 @@ In the app, `entrances/` has what plays them. `Entrances` loads one, `EntranceSh
 
 - Smoke is only light and dark in the picture, and gets its colors and its alpha from a strip. Its strength is for the alpha.
 - A hole has two pictures: what can be seen in it, and black rocks that fall away from something white. The second one says how much of the first can be seen, so the hole opens bit by bit.
-- The script replaces a material's color with its own tint. It only uses that material if its kind is 0.
+- The script replaces a material's color with its own tint. It only uses that material if its kind is 0. If it has none then, the thing that shows the picture keeps its own, with its color.
+- Rogues have a smoke of their own that gets dark purple from two colors instead of a strip.
 - The Lich King's frost is about twice as bright on videos as its numbers say. We don't know why, so that is a number of our own.
 
 `FX/DissolveFX` is only in the entrance of The Lurker Below. Its water is our own version, made from the names of its settings and a video.

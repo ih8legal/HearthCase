@@ -103,11 +103,28 @@ class Minions(unittest.TestCase):
         found = show(machine(INIT, in_hand()), turn=(0, 90, 0), animations=[rises()])
         self.assertEqual(close(found.matrix(e.ACTOR, 0.5)), [1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0])
 
+    def test_right_under_the_camera_nobody_sees_it(self):
+        def high(y):
+            return "SetPosition", {"gameObject": MINION, "y": y}
+
+        found = show(
+            machine(INIT, high(26.0), waits(1), Next=([high(24.0), ("SpellFinishAction", {"m_Delay": 9})], {}))
+        )
+        self.assertEqual([found.actor.shows(t) for t in (0.5, 1.5)], [False, True])
+
     def test_some_of_its_place_can_be_reset(self):
         far = "SetPosition", {"gameObject": MINION, "x": 5.0}
         for resets, x in ((True, 1), (False, 5)):
             found = show(machine(INIT, far, in_hand(resetLocalPosition=resets), ("SpellFinishAction", {"m_Delay": 9})))
             self.assertEqual(close(found.matrix(e.ACTOR, 0.5))[3::4], [x, 0, 0])
+
+    def test_it_turns_bit_by_bit(self):
+        turns = "iTweenRotateTo", {"gameObject": MINION, "vectorRotation": {"x": 0, "y": 90, "z": 0}, "time": 1.0}
+        turns[1].update(easeType=21)
+        found = show(machine(INIT, turns, ("SpellFinishAction", {"m_Delay": 9})))
+        half = matrix([0] * 3, turned([0, 45, 0]), [1] * 3)
+        self.assertEqual(close(found.matrix(e.ACTOR, 0.5)), close(half))
+        self.assertEqual(close(found.matrix(e.ACTOR, 2)), close(matrix([0] * 3, turned([0, 90, 0]), [1] * 3)))
 
     def test_what_moves_it_last_counts(self):
         there = "iTweenMoveTo", {"gameObject": MINION, "vectorPosition": {"x": 2, "y": 0, "z": 0}, "time": 1.0}
