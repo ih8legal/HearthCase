@@ -52,8 +52,8 @@ A texture is {"texture": which, "part": [width, height, right, up]}, and maybe w
 - swap: right and up are swapped after that
 - turn: [angle, angle for each second], around its middle
 - roll: how far it moves in a second
-- kind: 1 if red is the alpha too, 2 if the alpha is everything, 3 if its brightness is everything, and 4 if the
-  brightest of its colors is the alpha
+- kind: 1 if red is the alpha too, 2 if the alpha is everything, 3 if its brightness is everything, and 4 or 5 if the
+  brightest of its colors is the alpha. With 5, "dissolve" still goes by the texture's own one.
 - clamps: it isn't repeated. Its edge goes on instead.
 - free: only for "glow". It is added everywhere, and not only where something is.
 - global: it lies on the board, and doesn't move with the thing. "part" is for places on the board then.
@@ -231,6 +231,12 @@ def _or_white(made):
 
 def _bare(stuff):
     return {"main": stuff.texture("_MainTex"), "solid": True}
+
+
+def _shadow(stuff):
+    """It is only black, and its texture says where."""
+    color = [*stuff.vector("_Color")[:3], stuff.number("_Alpha", 1) * stuff.vector("_Color")[3]]
+    return {"main": stuff.texture("_MainTex", kind=1), "color": color}
 
 
 def _nothing(stuff):
@@ -694,6 +700,10 @@ def _common(stuff):
             "light": colors[2],
             "at": [stuff.number("_MiddlePointPos")],
         }
+        dissolves = pick("Dissolve", ("NONE", "MAINALPHA", "SECONDALPHA")) == 1
+        if main and not main["kind"] and dissolves:
+            if stuff.on("_PremultipliedRGBTexture") or stuff.is_glow("_MainTex"):
+                main["kind"] = 5  # Its alpha only says when a part of it goes, and not where something is.
     if "ramp" not in out and stuff.on("_PremultipliedRGBTexture"):
         del out["ready"]
         out["mixed"] = True
@@ -821,6 +831,7 @@ SHADERS = {
     "Custom/FX/FX_SneakySlash": _slash,
     "Custom/TentacleFX": _tentacle,
     "FX/DissolveFX": _water,
+    "Custom/ContactShadow": _shadow,
     "Custom/FX/FX_AreaEffect_Render": _smoke,
     "Custom/FX/FX_SneakySmoke": _sneaky_smoke,
     FILM: _hidden_picture,

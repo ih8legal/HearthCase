@@ -8,6 +8,7 @@ from unittest import mock
 import entrances as e
 from card_frames import NOWHERE, matrix
 from spell_effects import Heard
+from test_game_frames import Things, link, placed, some_parts, thing
 from test_particles import const, fields
 
 
@@ -89,8 +90,23 @@ class Files(unittest.TestCase):
         vars(show).update(more)
         paint = {"main": {"texture": 0, "part": [1, 1, 0, 0]}} | (paint or {})
         thing = lambda show, i, *_: {"mesh": show.nodes[i].mesh, "paint": dict(paint), "blend": [5, 1, 5, 1]}  # noqa: E731
+        makes.of_a_hero = lambda _: None
         with mock.patch.object(e, "Show", return_value=show), mock.patch.object(makes, "_thing", thing):
             return makes.entrance("thing")
+
+    def test_the_one_for_a_hero_is_inside_of_another(self):
+        def script(place, **more):
+            return {place: ("MonoBehaviour", {"m_GameObject": {"m_PathID": 5}, "m_Script": {}} | more)}
+
+        def found(**fields):
+            things = {1: thing("root", 2, 3), 2: placed(1), 5: thing("new hero", 6, 7), 6: placed(5)}
+            things |= script(3, **fields) | script(7)
+            return e.Entrances(some_parts({"one": Things(things)}), "6000").of_a_hero(("one", 1))
+
+        self.assertEqual(found(m_NewHeroFX=link(7)), ("one", 5))  # A script on the thing stands for it.
+        self.assertEqual(found(m_NewHeroFX=link(5)), ("one", 5))
+        self.assertIsNone(found(m_NewHeroFX=link(0)))
+        self.assertIsNone(found())
 
     FACE = {"m_RenderMode": 0, "m_RenderAlignment": 0, "m_MaxParticleSize": 0.5}
     FACE |= {name: dict.fromkeys("xyz", 0) for name in ("m_Pivot", "m_Flip")}
