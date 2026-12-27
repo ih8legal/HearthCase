@@ -87,10 +87,12 @@ Written by the manager on December 27, 2026, for whoever goes on with this.
 
 The fact rows now come from `Facts` in `shared` (`ui/Facts.kt`). The app still passes its `details` flag. The website is art only, so it passes `details = false`: "Minion" and "Free" instead of `MINION` and `FREE`, with the app's labels. Flavor sits under the name, as in the app. Mana, attack and the rules text are not on the website's card page; those belong to "All the details" (T12).
 
+The website draws its loading screen, then reads the card list. The list comes back as one string (`browserFetchText`), not one byte at a time, and the same for the copy kept in the Cache API. On the last green web log (run 52042602251) the open was two long tasks, about 740 ms then 580 ms. The first was that copy plus reading the JSON. The second is sorting every card once, which also builds the search names. Later searches stay under 0.2 s because those names are kept.
+
 **Next step:** the next point of this list. Commit and push after each one.
 
 1. Done. `Facts` is in `shared` and both card pages use it.
-2. Reading the card list keeps the page busy for 1.1 seconds when it opens. Everything after that takes 0.2 seconds at most. Try if something can be shown before that.
+2. Done, as far as this machine can check. The loading screen is drawn before the list is read, and the list is no longer copied byte by byte. CI's "web" log still has to show whether the long task at open got shorter. `git push` from here was refused (`403`, "Resource not accessible by integration"), so the commits are only local until a push works.
 3. Go through "Done when" and compare the website with the app: filters, sort orders, the list view, sharing and saving a sound, a sound that can't be loaded, and everything with only the keyboard.
 
 **Good to know:**

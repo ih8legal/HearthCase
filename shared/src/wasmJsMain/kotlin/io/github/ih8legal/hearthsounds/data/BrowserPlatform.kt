@@ -30,6 +30,16 @@ private external interface FetchRead : JsAny {
     val bytes: JsBytes
 }
 
+private external interface FetchText : JsAny {
+    val status: Int
+    val text: String
+}
+
+private external interface CacheTextRead : JsAny {
+    val found: Boolean
+    val text: String
+}
+
 @JsFun("(size) => new Uint8Array(size)")
 private external fun newUint8Array(size: Int): JsAny
 
@@ -60,6 +70,26 @@ private external fun cacheWrite(name: String, key: String, bytes: JsAny): Promis
     """async (name, key) => {
         const cache = await caches.open(name);
         const url = new URL('/__hearthsounds_cache__/' + encodeURIComponent(key), location.origin);
+        const response = await cache.match(url);
+        return { found: !!response, text: response ? await response.text() : '' };
+    }"""
+)
+private external fun cacheReadText(name: String, key: String): Promise<CacheTextRead>
+
+@JsFun(
+    """async (name, key, text) => {
+        const cache = await caches.open(name);
+        const url = new URL('/__hearthsounds_cache__/' + encodeURIComponent(key), location.origin);
+        await cache.put(url, new Response(text, { headers: { 'Content-Type': 'application/json; charset=utf-8' } }));
+        return { ok: true };
+    }"""
+)
+private external fun cacheWriteText(name: String, key: String, text: String): Promise<CacheMutation>
+
+@JsFun(
+    """async (name, key) => {
+        const cache = await caches.open(name);
+        const url = new URL('/__hearthsounds_cache__/' + encodeURIComponent(key), location.origin);
         return { ok: await cache.delete(url) };
     }"""
 )
@@ -72,6 +102,28 @@ private external fun cacheDelete(name: String, key: String): Promise<CacheMutati
     }"""
 )
 private external fun fetchBytes(url: String): Promise<FetchRead>
+
+@JsFun(
+    """async (url) => {
+        const response = await fetch(url, { cache: 'no-cache' });
+        return { status: response.status, text: response.ok ? await response.text() : '' };
+    }"""
+)
+private external fun fetchText(url: String): Promise<FetchText>
+
+@JsFun(
+    """async (url) => {
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (!response.ok || !response.body) return { status: response.status, text: '' };
+        try {
+            const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+            return { status: response.status, text: await new Response(stream).text() };
+        } catch (_) {
+            return { status: response.status, text: '' };
+        }
+    }"""
+)
+private external fun fetchGunzipText(url: String): Promise<FetchText>
 
 @JsFun(
     """async (bytes) => {
@@ -111,11 +163,30 @@ class BrowserCache(
     suspend fun delete(key: String) {
         cacheDelete(name, key).await()
     }
+
+    /** The card list is text. Reading it this way avoids copying every byte across from JavaScript. */
+    suspend fun getText(key: String): String? {
+        val result = cacheReadText(name, key).await()
+        if (!result.found || result.text.isEmpty()) return null
+        return result.text
+    }
+
+    suspend fun putText(
+        key: String,
+        value: String,
+    ) {
+        cacheWriteText(name, key, value).await()
+    }
 }
 
 data class BrowserFetchResult(
     val status: Int,
     val bytes: ByteArray,
+)
+
+data class BrowserTextResult(
+    val status: Int,
+    val text: String,
 )
 
 /** Fetches same-origin files and CORS-enabled public lists. */
@@ -129,6 +200,27 @@ suspend fun browserFetch(url: String): BrowserFetchResult {
             throw IOException("Couldn't fetch $url", e)
         }
     return BrowserFetchResult(response.status, ByteArray(response.bytes.length) { response.bytes[it].toByte() })
+}
+
+/** The card list, as one string. A byte-by-byte copy of it kept the page busy. */
+suspend fun browserFetchText(url: String): BrowserTextResult = fetchTextResult(url, ::fetchText)
+
+/** A published list is gzip. The browser unpacks it and hands back the text. */
+suspend fun browserFetchGunzipText(url: String): BrowserTextResult = fetchTextResult(url, ::fetchGunzipText)
+
+private suspend fun fetchTextResult(
+    url: String,
+    fetch: (String) -> Promise<FetchText>,
+): BrowserTextResult {
+    val response =
+        try {
+            fetch(url).await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            throw IOException("Couldn't fetch $url", e)
+        }
+    return BrowserTextResult(response.status, response.text)
 }
 
 /** The published card and drawing lists are gzip files; browsers can unpack them with DecompressionStream. */

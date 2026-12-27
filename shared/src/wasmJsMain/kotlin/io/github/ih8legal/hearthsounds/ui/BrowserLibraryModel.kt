@@ -23,8 +23,23 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.await
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+import kotlin.js.JsAny
+import kotlin.js.Promise
+
+/** Lets the loading screen paint. One frame runs before the callback, so the page is on screen first. */
+@JsFun("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve({ ok: true }))))")
+private external fun afterNextPaint(): Promise<PaintTick>
+
+private external interface PaintTick : JsAny {
+    val ok: Boolean
+}
+
+private suspend fun letThePageDraw() {
+    afterNextPaint().await()
+}
 
 @JsFun("(key) => { try { return sessionStorage.getItem(key); } catch (_) { return null; } }")
 private external fun readSession(key: String): String?
@@ -71,6 +86,8 @@ class BrowserLibraryModel(
 
     init {
         scope.launch {
+            // The list is large. Draw the loading screen before reading it, or the page stays blank.
+            letThePageDraw()
             repository.load().fold(
                 onSuccess = { loaded ->
                     choiceState.value =
