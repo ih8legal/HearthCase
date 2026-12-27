@@ -125,6 +125,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         use { card, waits ->
             val new = Arrival(index.cards.first { it.name == card }, Rect(0f, 900f, 300f, 1_320f), waits)
             new.to = Rect(200f, 100f, 800f, 940f)
+            new.hasToken = true // It can be painted in time, however slow the emulator is.
             change { arrival = new }
             new
         }
@@ -155,7 +156,10 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         }
 
     /** Lets cards come into play in their own way, and stops the time. `start` gets whether one waits for its sound. */
-    private fun onTheBoard(use: (start: (Boolean) -> Arrival) -> Unit) {
+    private fun onTheBoard(
+        card: String = "King Plush",
+        use: (start: (Boolean) -> Arrival) -> Unit,
+    ) {
         button("change set") // Now the list is there.
         val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App
         val index = runBlocking { app.repository.load().getOrThrow() }
@@ -164,7 +168,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         use { waits ->
-            Arrival(index.cards.first { it.name == "King Plush" }, Rect(0f, 900f, 300f, 1_320f), waits).also { change { arrival = it } }
+            Arrival(index.cards.first { it.name == card }, Rect(0f, 900f, 300f, 1_320f), waits).also { change { arrival = it } }
         }
         compose.mainClock.autoAdvance = true
     }
@@ -178,14 +182,37 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
             assertFalse("It doesn't fly", arrival.isFlying)
             assertNull("It doesn't slam", arrival.landing)
             // It waits there until its entrance can start.
-            assertEquals(listOf(1f, 0f), listOf(arrival.shown, arrival.burnt))
+            assertEquals(listOf(1f, 0f), listOf(arrival.change, arrival.burnt))
             change { checkNotNull(arrival.own).isReady = true }
             compose.mainClock.advanceTimeBy(BURNS)
             assertTrue("${arrival.burnt}", arrival.burnt in 0.1f..0.9f)
             assertFalse(arrival.hasLanded)
             compose.mainClock.advanceTimeBy(LANDS)
             assertTrue(arrival.hasLanded)
-            assertEquals("Now there is only the minion", 0f, arrival.shown)
+            assertEquals("Now there is only the minion", 0f, arrival.change)
+        }
+
+    @Test
+    fun whatLandsTurnsBackIntoTheCard() =
+        onTheBoard("Chillwind Yeti") { start ->
+            val arrival = start(false)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertFalse("It hasn't come down yet", arrival.hasLanded || arrival.isOver)
+            change { arrival.hasLanded = true }
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertEquals("It stays for a moment", 0f, arrival.change)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertTrue("${arrival.change}", arrival.change in 0.1f..0.99f)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertTrue(arrival.isOver)
+
+            // Whoever has seen enough of it doesn't have to wait.
+            val hurried = start(false)
+            change { hurried.hasLanded = true }
+            compose.mainClock.advanceTimeBy(FALLS)
+            change { hurried.skip() }
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertTrue(hurried.isOver)
         }
 
     @Test
@@ -201,7 +228,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
             compose.mainClock.advanceTimeBy(LANDS)
             for (arrival in listOf(late, missing)) {
                 assertTrue(arrival.isOver)
-                assertEquals(listOf(1f, 0f), listOf(arrival.shown, arrival.burnt))
+                assertEquals(listOf(1f, 0f), listOf(arrival.change, arrival.burnt))
             }
         }
 
@@ -258,7 +285,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         const val FLIES = 304L
 
         /** Its page has to be there before it can start, and the flight takes a bit more than half a second. */
-        const val LANDS = 650L
+        const val LANDS = 750L
 
         /** It takes less than this from above its place, and for a card that doesn't land. */
         const val FALLS = 330L
@@ -268,7 +295,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         const val BURNS = 250L
 
         /** In milliseconds after the tap. */
-        val THERE = listOf(32L, 112L, 208L, FLIES, 368L, 416L, 464L, 496L, 528L, 560L, 592L, 624L, 704L, 864L, 1_104L, 1_600L)
+        val THERE = listOf(32L, 160L, 208L, 256L, FLIES, 368L, 464L, 528L, 592L, 704L, 1_104L, 1_696L, 1_840L, 1_984L, 2_128L, 2_608L)
 
         /** The same on the way back to the library, but each after the one before. */
         val BACK = listOf(48L, 48L, 48L, 48L, 48L, 48L, 48L, 200L)

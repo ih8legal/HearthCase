@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.math.abs
 
-/** The best minions come into play in their own way, and some cards turn into a hero first. */
+/** The best minions come into play in their own way, and so do heroes that replace the one before. */
 @RunWith(AndroidJUnit4::class)
 class OwnEntranceTest : OutsideTest() {
     /**
@@ -92,10 +92,11 @@ class OwnEntranceTest : OutsideTest() {
     }
 
     @Test
-    fun aCardTurnsIntoItsHeroFirst() {
+    fun aHeroReplacesTheOneBefore() {
+        OwnEntrance.patience = 90f
         open(slams = true) {
             val pictures = film("Lord Jaraxxus", "55-hero")
-            assertTrue("Only $pictures pictures", pictures >= TURNED)
+            assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
             assertThatItIsOver()
         }
     }
@@ -126,7 +127,6 @@ class OwnEntranceTest : OutsideTest() {
         const val FILM_MS = 90_000L
 
         /** A card that doesn't move makes up to seven: the library, and its page while that appears. */
-        const val TURNED = 10
         const val WHOLE_ENTRANCE = 20
         const val COLUMNS = 6
         const val ROWS = 4

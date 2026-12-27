@@ -15,6 +15,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
@@ -23,10 +24,11 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.util.lerp
 import io.github.ih8legal.hearthsounds.App
+import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.entrances.Camera
 import io.github.ih8legal.hearthsounds.entrances.EntranceScene
 import io.github.ih8legal.hearthsounds.entrances.EntranceStage
 import kotlinx.coroutines.CancellationException
@@ -40,8 +42,8 @@ import java.util.concurrent.Executors
 import kotlin.math.min
 
 /**
- * How one of the best minions comes into play. Its page opens for this: first it looks like on the game's board, and then
- * the card takes the minion's place.
+ * How one of the best minions comes into play, or a hero that replaces another one. Its page opens for this: first it looks
+ * like on the game's board, and then the card takes the minion's place.
  */
 @Stable
 class OwnEntrance {
@@ -94,16 +96,10 @@ class OwnEntrance {
         var patience = 8f
 
         /** So many seconds pass until the card is there. */
-        const val CHANGES = 0.45
+        const val CHANGES = 0.6
 
         /** For how many seconds one picture counts at most. */
         const val LONGEST = 0.1
-
-        /** How large the minion is, compared with the card. */
-        const val SMALL = 0.38f
-
-        /** How much closer the scene seems to come while the card grows. */
-        const val CLOSER = 1.3f
     }
 }
 
@@ -148,11 +144,7 @@ fun EntranceOnBoard(
         modifier
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
             .pointerInput(own) { detectTapGestures { arrival.skip() } }
-            .graphicsLayer {
-                alpha = 1 - own.change
-                scaleX = lerp(1f, OwnEntrance.CLOSER, own.change)
-                scaleY = scaleX
-            },
+            .graphicsLayer { alpha = tokenShows(own.change) },
         isOpaque = false,
         surfaceSize = place.sharpEnough(),
     ) {
@@ -160,7 +152,7 @@ fun EntranceOnBoard(
             var size by mutableStateOf(IntSize(width, height))
             surface.onChanged { nowWide, nowHigh -> size = IntSize(nowWide, nowHigh) }
             try {
-                play(arrival, own, scene, surface, { size }) { arrival.to?.within(place) ?: (0.5f to 0.5f) }
+                play(arrival, own, scene, surface, { size }) { place to (arrival.to ?: place) }
             } catch (_: IllegalStateException) {
                 currentCoroutineContext().ensureActive() // Without its part of the screen it is no wonder.
             } finally {
@@ -176,18 +168,56 @@ private fun Rect.sharpEnough(): IntSize {
     return IntSize(WIDEST, (height * WIDEST / width).toInt())
 }
 
-/** Where the middle of the card is in something else, from its lower left corner. */
-private fun Rect.within(other: Rect): Pair<Float, Float>? {
-    if (other.isEmpty) return null
-    val (right, up) = with(CardBox.CARD) { -left / width to -bottom / height }
-    return (left + width * right - other.left) / other.width to 1 - (bottom - height * up - other.top) / other.height
+/**
+ * Where to paint an entrance, so that what lands there is as large as the card.
+ *
+ * @param window the part of the screen that shows it
+ * @param card where the card is on the screen
+ */
+private class Stand(
+    private val scene: EntranceScene,
+    private val window: Rect,
+    card: Rect,
+) {
+    private val unit = card.width / CardBox.CARD.width
+
+    /** The middle of the card, from the lower left corner of the window. */
+    private val middle = (card.topLeft + middleOfCard(card.size)).let { Offset(it.x - window.left, window.bottom - it.y) }
+
+    private val size = scene.look.at(0f).size
+    private val camera: Camera
+
+    init {
+        val up = middle.y + BoardLook.MIDDLE * unit
+        val rest = window.width / unit * scene.look.inScenes / size
+        camera = Camera(scene.entrance, scene.look, rest, tall = 2 * min(up, window.height - up) / window.width)
+    }
+
+    fun isFor(
+        window: Rect,
+        card: Rect,
+    ) = window == this.window && card.width / CardBox.CARD.width == unit
+
+    /** Gives where it lands, both from 0 to 1, and how many units fit next to each other. */
+    fun at(
+        moment: Double,
+        change: Float,
+    ): Pair<Pair<Float, Float>, Float> {
+        val sight = camera.at(moment)
+        // While it turns into the card, both have to be in the same place.
+        val spot = scene.look.at(soft(change))
+        val wide = sight.wide * size / spot.size
+        val right = (middle.x + spot.right * unit) / window.width - sight.right / wide
+        val up = (middle.y + spot.up * unit - sight.up / wide * window.width) / window.height
+        return (right to up) to wide
+    }
 }
 
 /**
  * Gets everything ready, waits until the card has burnt away, and then plays its entrance.
  *
- * @param size how large its part of the screen is now
- * @param middle where the minion lands in there
+ * @param size how many pixels it has now
+ * @param places which part of the screen that is, and where the card is
  */
 private suspend fun play(
     arrival: Arrival,
@@ -195,7 +225,7 @@ private suspend fun play(
     scene: EntranceScene,
     surface: Surface,
     size: () -> IntSize,
-    middle: () -> Pair<Float, Float>,
+    places: () -> Pair<Rect, Rect>,
 ) {
     // Everything that has to do with OpenGL happens on a thread of its own.
     Executors.newSingleThreadExecutor { Thread(it, "entrance") }.asCoroutineDispatcher().use { thread ->
@@ -207,10 +237,14 @@ private suspend fun play(
             if (arrival.own !== own) return@use // It took too long, so the card has just stayed.
             own.start(scene.entrance.isOver.toDouble())
             var last = withFrameNanos { it }
+            var stand: Stand? = null
             while (own.change < 1) {
-                val (moment, place) = own.moment to middle()
+                val (window, card) = places()
+                if (stand?.isFor(window, card) != true) stand = Stand(scene, window, card)
+                val moment = own.moment
+                val (middle, wide) = stand.at(moment, own.change)
                 val (width, height) = size()
-                withContext(thread) { checkNotNull(stage).draw(width, height, place, moment) }
+                withContext(thread) { checkNotNull(stage).draw(width, height, middle, wide, moment) }
                 withFrameNanos {
                     own.goOn((it - last) / 1e9)
                     last = it
