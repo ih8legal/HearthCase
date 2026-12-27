@@ -10,9 +10,9 @@ plugins {
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        outputModuleName = "hearthsounds"
+        outputModuleName = "hearthcase"
         browser {
-            commonWebpackConfig { outputFileName = "hearthsounds.js" }
+            commonWebpackConfig { outputFileName = "hearthcase.js" }
         }
         binaries.executable()
     }

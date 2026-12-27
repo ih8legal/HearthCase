@@ -3,6 +3,9 @@
 package io.github.ih8legal.hearthsounds.share
 
 import io.github.ih8legal.hearthsounds.audio.BrowserLoadedSound
+import io.github.ih8legal.hearthsounds.resources.Res
+import io.github.ih8legal.hearthsounds.resources.app_name
+import org.jetbrains.compose.resources.getString
 import io.github.ih8legal.hearthsounds.data.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.await
@@ -93,10 +96,10 @@ class BrowserSharing : ShareService {
         val loaded = sound as? BrowserLoadedSound ?: throw IOException("This sound isn't ready to save")
         return io.github.ih8legal.hearthsounds.audio.WavWriter.bytes(loaded.pcm)
     }
-    private fun fileName(cardName: String, soundName: String) =
+    private suspend fun fileName(cardName: String, soundName: String) =
         "${safe(cardName)} - ${safe(soundName)}.wav"
-    private fun safe(value: String) =
-        value.replace(Regex("[^A-Za-z0-9 ._-]"), "_").trim().ifEmpty { "HearthCase" }
+    private suspend fun safe(value: String) =
+        value.replace(Regex("[^A-Za-z0-9 ._-]"), "_").trim().ifEmpty { getString(Res.string.app_name) }
     private fun ByteArray.toJsBytes(): JsAny {
         val result = newShareBytes(size)
         forEachIndexed { index, byte -> setShareByte(result, index, byte.toInt() and 0xFF) }

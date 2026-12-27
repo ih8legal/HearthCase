@@ -23,6 +23,9 @@ import io.github.ih8legal.hearthsounds.ui.BrowserLibraryModel
 import io.github.ih8legal.hearthsounds.ui.CardPage
 import io.github.ih8legal.hearthsounds.ui.IndexState
 import io.github.ih8legal.hearthsounds.ui.LibraryScreen
+import io.github.ih8legal.hearthsounds.resources.Res
+import io.github.ih8legal.hearthsounds.resources.app_name
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -79,8 +82,9 @@ private fun BrowserApp() {
     val cardId = hash.removePrefix("#card/").takeIf { hash.startsWith("#card/") }
     val card = index?.cards?.firstOrNull { it.id == cardId }
 
-    LaunchedEffect(card?.id) {
-        setPageTitle(card?.let { "${it.name} · HearthCase" } ?: "HearthCase")
+    val name = stringResource(Res.string.app_name)
+    LaunchedEffect(card?.id, name) {
+        setPageTitle(card?.let { "${it.name} · $name" } ?: name)
     }
 
     CompositionLocalProvider(LocalHearthsounds provides platform) {

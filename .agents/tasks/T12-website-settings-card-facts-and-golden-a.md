@@ -2,7 +2,7 @@
 id: T12
 title: "Website: settings, card facts, and golden and signature art"
 agent: grok
-status: ready
+status: working
 ---
 
 # T12: Website: settings, card facts, and golden and signature art
@@ -54,8 +54,8 @@ The website may not offer anything yet that comes with a later task: whole cards
 
 ## Handoff
 
-**Done:** nothing yet
-**Next step:** when T11 has `status: review`, merge its branch and start with step 1
+**Done:** T11 is merged. The page title, a saved sound's fallback name, and the built script (`hearthcase.js`) use the app's name. The title comes from `app_name`.
+**Next step:** move `WelcomeScreen` and `SettingsScreen` into `shared`, then ask on the first visit and open settings at `#settings`.
 **Tried and failed:** nothing
 **Lesson for others:** none
 
