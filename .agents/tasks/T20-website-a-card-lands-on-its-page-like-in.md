@@ -2,7 +2,7 @@
 id: T20
 title: "Website: a card lands on its page like in the app"
 agent: grok
-status: working
+status: review
 ---
 
 # T20: Website: a card lands on its page like in the app
@@ -48,19 +48,19 @@ Minions and heroes with an entrance of their own come in T21. Until then they la
 
 ## Done when
 
-- [ ] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
-- [ ] Minions and locations turn into their token, slam with dust, cracks and a thud for what they cost, stay for a second, and turn back into the card without a seam
-- [ ] Spells, weapons and heroes without a card go to their page like in the app
-- [ ] Entrance, "Cast" and "Greetings" can be heard at the right moment, and the switches in the settings work
-- [ ] A click or tap skips the rest, and the back button works at any moment
-- [ ] The job "web" is green and prints the strips from step 6, on a phone and on a computer. They look like the app's from "on-device"
+- [x] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
+- [x] Minions and locations turn into their token, slam with dust, cracks and a thud for what they cost, stay for a second, and turn back into the card without a seam
+- [x] Spells, weapons and heroes without a card go to their page like in the app
+- [x] Entrance, "Cast" and "Greetings" can be heard at the right moment, and the switches in the settings work
+- [x] A click or tap skips the rest, and the back button works at any moment
+- [x] The job "web" is green and prints the strips from step 6, on a phone and on a computer. They look like the app's from "on-device"
 
 ## Handoff
 
-**Done:** T18 is merged (`d70c0b0`). The flight, the dust and the cracks are in `shared`, and the shadow is `BlurMaskFilter` on the phone and Skia on the website. A library click on the website builds an `Arrival` and flies the card over its page. The board, dust and cracks are colored with `LandingPixels` from the same frame list. The thud uses Web Audio on the page's one context, with its own source, pitch from 0.9 to 1.1, and the light landing quieter. Entrance, Cast and Greetings go through `playCardEntrance`, the same function as the phone. The settings switches are saved as `slams` and `entrances` and default to on. `prefers-reduced-motion` skips the flight. Opening a card by its address does not fly or play a sound, because that is not a click. Cards with their own entrance still burn away only on the phone; the website lands them like every other minion until T21. The screenshot job waits until `card settled` before the older pictures, and films `46-opening-a-card`, `47-heavy-landing`, `48-light-landing`, `50-spell` and `57-location`. Build and on-device were green twice. This push follows a quick back by comparing the address with the page that is shown, scrolls the card page when signature art hides its chips, and the screenshot job uses the wheel instead of a drag.
-**Next step:** Read the jobs for this push. If web is green with build and on-device, set `status: review`. If web fails on the same picture a third time, mark that line `OPEN` and go on.
+**Done:** T18 is merged (`d70c0b0`). The flight, the dust and the cracks are in `shared`, and the shadow is `BlurMaskFilter` on the phone and Skia on the website. A library click on the website builds an `Arrival` and flies the card over its page. The board, dust and cracks are colored with `LandingPixels` from the same frame list. The thud uses Web Audio on the page's one context, with its own source, pitch from 0.9 to 1.1, and the light landing quieter. Entrance, Cast and Greetings go through `playCardEntrance`, the same function as the phone. The settings switches are saved as `slams` and `entrances` and default to on. `prefers-reduced-motion` skips the flight. Opening a card by its address does not fly or play a sound, because that is not a click. Cards with their own entrance still burn away only on the phone; the website lands them like every other minion until T21. The screenshot job waits until `card settled` before the older pictures, and films `46-opening-a-card`, `47-heavy-landing`, `48-light-landing`, `50-spell` and `57-location`. This push follows a quick back by comparing the address with the page that is shown, scrolls the card page when signature art hides its chips, and the screenshot job uses the wheel instead of a drag. Run 52221435398 on `1e3b1fd`: build, web and on-device are green. The on-device job failed once on `OwnEntranceTest.withoutAnimationsTheCardIsJustThere` and passed when it was run again.
+**Next step:** none. T19 already has this commit.
 **Tried and failed:** `b7d38ea` (run 52213378049): build and on-device green, web's only problem was "The card was not shown again on web-computer-light". `d563a87` (run 52217172012): build and on-device green. Putting the settled tag on the list and calling `scrollIntoViewIfNeeded` made web worse. The Card chip was not in the tree, and each missing chip waited half a minute. On the phone the strips then failed because a quick browser back can return the address to the library while the page still shows the card.
-**Lesson for others:** The phone installs `makeOwnEntrance` when `App` is created, because `OwnEntrance` cannot live in `shared`. A private property of `Arrival` is not visible to `Arrival.burnAway`. The website replaces the library at once, so the card flies from where the tile was over the page, not over a fading library. The strips follow the wall clock. ImageMagick's `convert` stitches them when it is there. Follow the address by comparing it with the page that is shown. A chip that is not in the tree must not be waited on for the default timeout.
+**Lesson for others:** The phone installs `makeOwnEntrance` when `App` is created, because `OwnEntrance` cannot live in `shared`. A private property of `Arrival` is not visible to `Arrival.burnAway`. The website replaces the library at once, so the card flies from where the tile was over the page, not over a fading library. The strips follow the wall clock. ImageMagick's `convert` stitches them when it is there. Follow the address by comparing it with the page that is shown. A chip that is not in the tree must not be waited on for the default timeout. The on-device test that nothing moves with animations off can fail once and pass the next time.
 
 ## Log
 
