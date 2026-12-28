@@ -2,7 +2,7 @@
 id: T23
 title: "Website: compare it with the app and get it ready to publish"
 agent: grok
-status: working
+status: review
 ---
 
 # T23: Website: compare it with the app and get it ready to publish
@@ -110,19 +110,19 @@ Do not publish from this task. When the owner has a Cloudflare account:
 
 ## Done when
 
-- [ ] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
+- [x] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
 - [x] The table is there, and everything in the app is on the website or has a reason
 - [x] CI fails when somebody adds a screen or a setting to only one of them. Show that once with a commit that you take back again
 - [x] The numbers from steps 4 and 5 are under "Handoff", with how many visitors a day they allow
 - [x] It works in current versions of Chrome, Firefox and Safari's engine, or says why it doesn't
 - [x] What T14 needs is written down
-- [ ] The job "web" is green and prints the pairs from step 2, on a phone and on a computer. They look like the app's from "on-device"
+- [x] The job "web" is green and prints the pairs from step 2, on a phone and on a computer. They look like the app's from "on-device"
 
 ## Handoff
 
 **Done:** The table above. `same.py` is the first step of `web.sh`. Commit `bdfa7c6` added `OnlyHere.kt` and `python3 tools/ci/same.py` printed `phone ui files with no reason: OnlyHere.kt` and exited 1. `6d7d25a` takes that commit back, and the check passes again. The page has a title, description, theme color, icon and preview. Chromium with WebGL 2 hides the warning and loads the app. Chromium without WebGL 2 shows the sentence and does not load it. Firefox 132 and WebKit 18.2 would not start on this machine (no libgtk, packages cannot be installed). Current Firefox and Safari have the garbage collection and WebGL 2 the page asks for, and the page says so when they don't. Welcome and settings say this is unofficial, and settings names the relay. A missing card has a sentence and Back. localStorage failures are caught. Counts are under "Speed and the relay". On CI's machine, web job of `1fd76e6`: hearthcase.wasm 5.4M, skiko.wasm 7.1M, 14M with the script. Not a phone. T13 `140e8df` is merged here before review. That tip clicks Share once and lets a large entrance catch up to real time.
-**Next step:** Look at build, web and on-device of this tip. Set `review` only when all three are green. Look at the phone-width pairs in those logs. The 390 and 800 shots now open the filter chip, not the first card. The clip file stays OPEN and a missing download does not fail web. 1280 is the computer layout on purpose.
-**Tried and failed:** Firefox and WebKit would not launch. `apt-get` dies with `setgroups (Operation not permitted)`, so the missing libraries stay missing. Web of `7694d3e` (run 52251266226) failed: the share sheet was clicked shut, and Deathstalker Rexxar was still in the air on the computer. The later missing cards follow from that.
+**Next step:** none. Run [52280945425](https://github.com/ih8legal/HearthCase/actions/runs/52280945425) is green for build, web and on-device. The first web attempt could not resolve the Compose plugin, and the second missed War Golem for the heavy landing after the clip timeout. The third is green: no `PROBLEM`, `ENTRANCE-CHECK-DONE 0`, `DIAMOND-COUNT 110`. The phone pairs are printed. At 1280 the page is the computer's, on purpose. T13 is `review`. The clip file stays OPEN. Firefox and WebKit still would not launch here.
+**Tried and failed:** Firefox and WebKit would not launch. `apt-get` dies with `setgroups (Operation not permitted)`, so the missing libraries stay missing. Web of `7694d3e` (run 52251266226) failed: the share sheet was clicked shut, and Deathstalker Rexxar was still in the air on the computer. The later missing cards follow from that. Web of `4a1d42a` first could not resolve the Compose plugin, then missed War Golem for `47-heavy-landing` on the computer after the clip timeout. The same test had passed on T13. The next run is green.
 **Lesson for others:** Assets are free on Cloudflare. Only `/game` and `/art` count, and only the first time that browser asks. Say where a number was measured. Safari before 16.4 never gets past the relay.
 
 ## Log
@@ -132,3 +132,4 @@ Do not publish from this task. When the owner has a Cloudflare account:
 - 2026-12-28 merged T13 `140e8df`: one share click, and an entrance that keeps up with the clock on a tall picture.
 - 2026-12-28 merged T13 `54b50f2`: the share test clicks again only while the sheet is closed, and does not scroll a missing choice.
 - 2026-12-28 merged T13 `3d8d1b2`: the width shots open the filter chip, not the first card.
+- 2026-12-28 ready for review. Run 52280945425 is green after two web reruns.
