@@ -55,10 +55,10 @@ About 800 minion cards and all 36 cards that replace the hero come into play in 
 
 ## Handoff
 
-**Done:** T19 `03c7bc1` is merged (`21af4a0`). Step 1 is `25a1746`: the pure entrance code is in `shared`. T20's landing was not actually in T19 (the handoff names `1e3b1fd`, but that commit is not an ancestor). This branch now merges the real tip `f6fe738`, and keeps the diamond check and the landing strips together.
-**Next step:** Move `HiddenCanvas` and `EntranceStage` onto `Gl`, then play an entrance on the website the way the app does.
+**Done:** T19 `03c7bc1` is merged, then the real T20 tip `f6fe738` (`16f3fb5`), because that landing was not in T19. Step 1 is `25a1746`: the pure entrance code is in `shared`. Step 2: `EntranceGl` paints with `Gl`. The phone's `EntranceStage` only keeps the window and uploads the board picture with `GLUtils`, the same as before. Hidden pictures are taken on that layer too. `:shared:compileKotlinWasmJs`, `:shared:compileAndroidMain` and `:app:compileDebugKotlin` pass.
+**Next step:** Load `assets/entrances` on the website and play the entrance over the board, with the burn, the shake and the sound.
 **Tried and failed:** The first merge used a stale `origin/task/T19` and was thrown away before it was pushed. The real tip `03c7bc1` is what is merged.
-**Lesson for others:** `git fetch origin <branch>` can leave `origin/<branch>` on an old commit. Merge the SHA from `git ls-remote`. T19's review commit says the landing is in it; check with `git merge-base --is-ancestor`.
+**Lesson for others:** `git fetch origin <branch>` can leave `origin/<branch>` on an old commit. Merge the SHA from `git ls-remote`. T19's review commit says the landing is in it; check with `git merge-base --is-ancestor`. The website cannot close the page's WebGL context, so `EntranceGl` takes the framebuffer to draw into and deletes its own textures.
 
 ## Log
 
