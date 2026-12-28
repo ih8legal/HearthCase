@@ -227,6 +227,10 @@ actual object Gl {
         shaders.remove(shader)?.let { context().deleteShader(it) }
     }
 
+    actual fun glDeleteProgram(program: Int) {
+        programs.remove(program)?.let { context().deleteProgram(it) }
+    }
+
     actual fun glLinkProgram(program: Int) = context().linkProgram(programs.getValue(program))
 
     actual fun glGetProgramiv(program: Int, pname: Int, params: IntArray, offset: Int) {

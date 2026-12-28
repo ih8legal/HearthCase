@@ -23,9 +23,12 @@ class GlThings(
     private val meshes: Map<Int, ModelPoints>,
     own: Map<Int, Int> = emptyMap(),
 ) {
-    private val pictures = textures.mapValues { (_, texture) -> upload(texture) } + own
+    private val uploaded = textures.mapValues { (_, texture) -> upload(texture) }
+    private val pictures = uploaded + own
+    private val buffers = mutableListOf<Int>()
     private val points = meshes.mapValues { (_, mesh) -> upload(mesh) }
     private val programs = HashMap<Pair<String, Boolean>, GlProgram>()
+    private var released = false
 
     fun source(texture: Int) = textures.getValue(texture).source
 
@@ -92,6 +95,19 @@ class GlThings(
         Gl.glDepthMask(true)
         Gl.glDisable(Gl.GL_CULL_FACE)
         Gl.glDisable(Gl.GL_DEPTH_TEST)
+    }
+
+    /** Drops what this put on the graphics chip. The phone closes the whole context instead. */
+    fun release() {
+        if (released) return
+        released = true
+        val textures = uploaded.values.toIntArray()
+        if (textures.isNotEmpty()) Gl.glDeleteTextures(textures.size, textures, 0)
+        val arrays = points.values.toIntArray()
+        if (arrays.isNotEmpty()) Gl.glDeleteVertexArrays(arrays.size, arrays, 0)
+        if (buffers.isNotEmpty()) Gl.glDeleteBuffers(buffers.size, buffers.toIntArray(), 0)
+        programs.values.forEach { it.delete() }
+        programs.clear()
     }
 
     /**
@@ -173,7 +189,8 @@ class GlThings(
         kind: Int,
         bytes: ByteArray,
     ) {
-        Gl.glBindBuffer(kind, glName(Gl::glGenBuffers))
+        val name = glName(Gl::glGenBuffers).also { buffers += it }
+        Gl.glBindBuffer(kind, name)
         Gl.glBufferData(kind, bytes, Gl.GL_STATIC_DRAW)
     }
 
@@ -273,4 +290,6 @@ class GlProgram(
         Gl.glBindTexture(Gl.GL_TEXTURE_2D, texture)
         Gl.glUniform1i(place(what), unit)
     }
+
+    fun delete() = Gl.glDeleteProgram(name)
 }

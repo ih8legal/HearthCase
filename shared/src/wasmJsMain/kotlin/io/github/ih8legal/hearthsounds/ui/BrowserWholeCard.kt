@@ -67,6 +67,7 @@ import io.github.ih8legal.hearthsounds.cards.ArtPlace
 import io.github.ih8legal.hearthsounds.cards.BrowserCards
 import io.github.ih8legal.hearthsounds.cards.BrowserGoldenFrame
 import io.github.ih8legal.hearthsounds.cards.CardBox
+import io.github.ih8legal.hearthsounds.models.BrowserDiamonds
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.resources.Res
@@ -120,8 +121,13 @@ fun BrowserWholePicture(
     shown: Boolean,
     cards: BrowserCards,
     looks: BrowserArtStore,
+    diamonds: BrowserDiamonds,
     onClick: () -> Unit,
 ) {
+    if (view == CardView.DIAMOND_CARD) {
+        BrowserDiamondPicture(card, index, shown, diamonds, onClick)
+        return
+    }
     val onBoard = view == CardView.HERO
     val painted = rememberWhole(cards, card, index, PAGE, onBoard, shown, pause = false)
     val golden = if (view == CardView.GOLDEN_CARD) rememberGolden(cards, looks, card, index, PAGE, shown) else null
@@ -149,8 +155,13 @@ fun BrowserWholeFull(
     index: CardIndex,
     cards: BrowserCards,
     looks: BrowserArtStore,
+    diamonds: BrowserDiamonds,
     onBack: () -> Unit,
 ) {
+    if (view == CardView.DIAMOND_CARD) {
+        BrowserDiamondFull(card, index, diamonds, onBack)
+        return
+    }
     val onBoard = view == CardView.HERO
     val painted = rememberWhole(cards, card, index, FULL, onBoard, shown = true, pause = false)
     val golden = if (view == CardView.GOLDEN_CARD) rememberGolden(cards, looks, card, index, FULL, shown = true) else null

@@ -27,6 +27,9 @@ class ModelPainter(
         gl.end()
     }
 
+    /** Drops the textures, meshes and programs. The phone's context going away does this on its own. */
+    fun close() = gl.release()
+
     private inner class PaintedThing(
         val about: ModelThing,
     ) {

@@ -122,46 +122,55 @@ class BrowserCards(
         backdrop: LoadedPixels?,
         window: LoadedMesh?,
         wall: LoadedMesh?,
-    ): BrowserDiamondFrame {
-        val list = frameList(index)
-        val face = card.face(list.look(card.id))
-        val box = CardBox.DIAMOND
-        val own = mapOf(CardLayer.MODEL to window, CardLayer.BACKDROP to wall)
-        val (inside, frame) = list.layers(face, ArtVersion.DIAMOND).partition { it.first in own }
-        val (opening, behind) =
-            own.map { (what, mesh) ->
-                inside.single { it.first == what }.let { layer -> if (mesh == null) layer else layer.copy(mesh = what, piece = 0) }
-            }
-        val back =
-            paint(
-                list,
-                listOf(behind) + frame,
-                emptyList(),
-                box,
-                width,
-                art = null,
-                backdrop = backdrop,
-                own = own.mapNotNull { (key, mesh) -> mesh?.let { key to it } }.toMap(),
+    ): BrowserDiamondFrame =
+        lock.withLock {
+            val list = frameList(index)
+            val face = card.face(list.look(card.id))
+            val box = CardBox.DIAMOND
+            val own = mapOf(CardLayer.MODEL to window, CardLayer.BACKDROP to wall)
+            val (inside, frame) = list.layers(face, ArtVersion.DIAMOND).partition { it.first in own }
+            val (opening, behind) =
+                own.map { (what, mesh) ->
+                    inside.single { it.first == what }.let { layer -> if (mesh == null) layer else layer.copy(mesh = what, piece = 0) }
+                }
+            val back =
+                paint(
+                    list,
+                    listOf(behind) + frame,
+                    emptyList(),
+                    box,
+                    width,
+                    art = null,
+                    backdrop = backdrop,
+                    own = own.mapNotNull { (key, mesh) -> mesh?.let { key to it } }.toMap(),
+                )
+            val front =
+                paint(
+                    list,
+                    listOf(opening) + frame,
+                    texts(list, face, ArtVersion.DIAMOND),
+                    box,
+                    width,
+                    art = null,
+                    own = own.mapNotNull { (key, mesh) -> mesh?.let { key to it } }.toMap(),
+                )
+            val hole = window ?: loadedMesh(list, opening.mesh)
+            val places =
+                hole.corners(opening.piece).flatMap { corner ->
+                    fun moved(row: Int) = (0..2).map { opening.at[row * 4 + it] * corner[it] }.sum() + opening.at[row * 4 + 3]
+                    fun uv(i: Int) = corner[3 + i] * opening.firstPart[i] + opening.firstPart[i + 2]
+                    listOf((moved(0) - box.left) / box.width, (moved(2) - box.bottom) / box.height, uv(0), uv(1))
+                }
+            BrowserDiamondFrame(
+                back.asImage(),
+                front.asImage(),
+                places.toFloatArray(),
+                back.width,
+                back.height,
+                back.pixels,
+                front.pixels,
             )
-        val front =
-            paint(
-                list,
-                listOf(opening) + frame,
-                texts(list, face, ArtVersion.DIAMOND),
-                box,
-                width,
-                art = null,
-                own = own.mapNotNull { (key, mesh) -> mesh?.let { key to it } }.toMap(),
-            )
-        val hole = window ?: loadedMesh(list, opening.mesh)
-        val places =
-            hole.corners(opening.piece).flatMap { corner ->
-                fun moved(row: Int) = (0..2).map { opening.at[row * 4 + it] * corner[it] }.sum() + opening.at[row * 4 + 3]
-                fun uv(i: Int) = corner[3 + i] * opening.firstPart[i] + opening.firstPart[i + 2]
-                listOf((moved(0) - box.left) / box.width, (moved(2) - box.bottom) / box.height, uv(0), uv(1))
-            }
-        return BrowserDiamondFrame(back.asImage(), front.asImage(), places.toFloatArray())
-    }
+        }
 
     private suspend fun loadedMesh(
         list: FrameList,
@@ -548,6 +557,11 @@ class BrowserDiamondFrame(
     val front: ImageBitmap,
     /** For each corner: its place on the card, then on the scene's picture. Both go from 0 to 1. */
     val window: FloatArray,
+    val width: Int,
+    val height: Int,
+    /** The same pixels as [behind], first row at the top, alpha already mixed in. */
+    val behindPixels: ByteArray,
+    val frontPixels: ByteArray,
 )
 
 private fun Painted.asImage(): ImageBitmap {

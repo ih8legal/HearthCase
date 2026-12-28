@@ -84,6 +84,7 @@ actual object Gl {
     actual fun glGetShaderInfoLog(shader: Int): String = GLES30.glGetShaderInfoLog(shader)
     actual fun glAttachShader(program: Int, shader: Int) = GLES30.glAttachShader(program, shader)
     actual fun glDeleteShader(shader: Int) = GLES30.glDeleteShader(shader)
+    actual fun glDeleteProgram(program: Int) = GLES30.glDeleteProgram(program)
     actual fun glLinkProgram(program: Int) = GLES30.glLinkProgram(program)
 
     actual fun glGetProgramiv(program: Int, pname: Int, params: IntArray, offset: Int) =

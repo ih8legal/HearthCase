@@ -83,6 +83,7 @@ expect object Gl {
     fun glGetShaderInfoLog(shader: Int): String
     fun glAttachShader(program: Int, shader: Int)
     fun glDeleteShader(shader: Int)
+    fun glDeleteProgram(program: Int)
     fun glLinkProgram(program: Int)
     fun glGetProgramiv(program: Int, pname: Int, params: IntArray, offset: Int)
     fun glGetProgramInfoLog(program: Int): String

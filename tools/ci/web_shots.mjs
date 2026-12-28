@@ -67,7 +67,8 @@ async function openPage(context, name) {
   page.on("pageerror", (e) => { problems++; console.log(`ERROR on ${name}: ${e}`); });
   page.on("console", (m) => {
   const text = m.text();
-  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame")) {
+  if (text.startsWith("DIAMOND-FAIL")) problems++;
+  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-")) {
     console.log(`${name} says: ${text}`);
   }
 });
@@ -291,6 +292,8 @@ async function detailsShots(page, name) {
   } else {
     fail(`Illidan Stormrage was not found on ${name}`);
   }
+  await diamondShots(page, name);
+  if (name === "web-computer-light") await diamondCheck(page, name);
 }
 
 /** Whole cards on a dark page. The app's night screenshots use the same names. */
@@ -317,6 +320,57 @@ async function darkWholeShots(page, name) {
   } else {
     fail(`Dark Deacon was not found in the dark on ${name}`);
   }
+}
+
+/** A diamond card moves between the two pictures of its frame. The computer then tries every one of them. */
+async function diamondShots(page, name) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(400);
+  if (!(await openNamedCard(page, "Ranger General Sylvanas"))) {
+    fail(`Ranger General Sylvanas was not found on ${name}`);
+    return;
+  }
+  if (!(await pressChip(page, "Diamond card"))) {
+    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height * 0.7);
+    await page.mouse.wheel(0, 320);
+    await page.waitForTimeout(300);
+    if (!(await pressChip(page, "Diamond card"))) {
+      fail(`Diamond card was not offered on ${name}`);
+      return;
+    }
+  }
+  if (!(await waitForTag(page, "moving art", 180_000))) {
+    fail(`The diamond card did not start on ${name}:\n${await outline(page)}`);
+    return;
+  }
+  await page.waitForTimeout(500);
+  print(`${name}-42-diamond-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  const first = await page.screenshot({ type: "jpeg", quality: 60 });
+  await page.waitForTimeout(800);
+  if (first.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`The diamond card stood still on ${name}`);
+  if (await press(page, tagged(page, "picture"))) {
+    await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
+    if (!(await waitForTag(page, "moving art", 60_000))) fail(`The diamond card did not keep moving in full screen on ${name}`);
+    await page.waitForTimeout(400);
+    print(`${name}-43-diamond-card-full-screen`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    const full = await page.screenshot({ type: "jpeg", quality: 60 });
+    await page.waitForTimeout(800);
+    if (full.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`The diamond card stood still in full screen on ${name}`);
+    await pressNamed(page, "Close");
+  } else {
+    fail(`The diamond card could not be opened on ${name}`);
+  }
+  await pressNamed(page, "Back");
+}
+
+/** Every diamond card, once. The page prints DIAMOND-FAIL for the ones that don't move. */
+async function diamondCheck(page, name) {
+  await page.evaluate(() => { location.hash = "#diamond-check"; });
+  const done = await page
+    .waitForFunction(() => document.documentElement.dataset.diamondCheck === "done", null, { timeout: 12 * 60_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!done) fail(`Checking every diamond card did not finish on ${name}`);
 }
 
 const matrix = {

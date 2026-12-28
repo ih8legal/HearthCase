@@ -25,7 +25,9 @@ import io.github.ih8legal.hearthsounds.cards.HoldPageGl
 import io.github.ih8legal.hearthsounds.platform.BrowserHearthsoundsPlatform
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.ui.AppTheme
+import io.github.ih8legal.hearthsounds.models.BrowserDiamonds
 import io.github.ih8legal.hearthsounds.ui.BrowserCardPicture
+import io.github.ih8legal.hearthsounds.ui.DiamondCheckScreen
 import io.github.ih8legal.hearthsounds.ui.BrowserFullArt
 import io.github.ih8legal.hearthsounds.ui.BrowserLibraryModel
 import io.github.ih8legal.hearthsounds.ui.BrowserWholeFull
@@ -80,6 +82,7 @@ private fun BrowserApp() {
     val platform = remember { BrowserHearthsoundsPlatform(scope) }
     val looks = remember { BrowserArtStore(scope) }
     val whole = remember { BrowserCards() }
+    val diamonds = remember { BrowserDiamonds(whole) }
     val library = remember(platform) { BrowserLibraryModel(platform.cardList, platform.librarySettings, scope) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
 
@@ -121,6 +124,7 @@ private fun BrowserApp() {
     CompositionLocalProvider(LocalHearthsounds provides platform) {
         HoldPageGl()
         when {
+            hash.startsWith("#diamond-check") && index != null -> DiamondCheckScreen(index, diamonds)
             hash.startsWith("#settings") ->
                 SettingsScreen(
                     VERSION,
@@ -143,7 +147,7 @@ private fun BrowserApp() {
                     navigateHash(back)
                     hash = back
                 }
-                if (view.isWhole) BrowserWholeFull(card, view, index, whole, looks, close)
+                if (view.isWhole) BrowserWholeFull(card, view, index, whole, looks, diamonds, close)
                 else BrowserFullArt(card, view, index, platform.artUrl(index, card.id), looks, close)
             }
             card != null && index != null -> {
@@ -156,7 +160,7 @@ private fun BrowserApp() {
                         navigateHash("#library")
                         hash = "#library"
                     },
-                    // Diamond cards are T19. Every other whole view uses the shared painter.
+                    // Diamond cards are drawn with the same scene painter as the phone.
                     views = offered,
                     webNotice = true,
                     backdrop =
@@ -171,7 +175,7 @@ private fun BrowserApp() {
                             navigateHash(route)
                             hash = route
                         }
-                        if (view.isWhole) BrowserWholePicture(card, view, index, shown, whole, looks, open)
+                        if (view.isWhole) BrowserWholePicture(card, view, index, shown, whole, looks, diamonds, open)
                         else BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks, open)
                     },
                 )
@@ -208,5 +212,5 @@ private fun BrowserApp() {
     }
 }
 
-/** Diamond cards come with T19. Everything else the app can draw, this page can too. */
-private fun Card.webViews(details: Boolean) = views(details).filter { it != CardView.DIAMOND_CARD }
+/** Every view the app can draw, this page can too. */
+private fun Card.webViews(details: Boolean) = views(details)
