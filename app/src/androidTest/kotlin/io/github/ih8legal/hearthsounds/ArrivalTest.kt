@@ -245,7 +245,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
             // Once it burns, it has to come back out of the minion.
             for (taps in listOf(false, true)) {
                 val arrival = start(false)
-                val own = checkNotNull(arrival.own)
+                val own = checkNotNull(arrival.own as? OwnEntrance)
                 change { own.isReady = true }
                 compose.mainClock.advanceTimeBy(BURNS)
                 if (taps) change { arrival.skip() }

@@ -66,7 +66,10 @@ class Sharing(
         send.putExtra(Intent.EXTRA_STREAM, uri)
         send.clipData = ClipData.newUri(context.contentResolver, file.name, uri)
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        from.startActivity(Intent.createChooser(send, null))
+        val chooser = Intent.createChooser(send, null)
+        // Android only opens something from outside of a screen if it gets a task of its own.
+        if (from === context) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        from.startActivity(chooser)
     }
 
     /** Puts a copy in the phone's music folder and returns the name of its subfolder. */

@@ -1,0 +1,143 @@
+package io.github.ih8legal.hearthsounds.ui
+
+// This file is not named OwnEntrance.kt. Shared already has that name, and the phone would then keep only one of the two.
+
+import android.view.Surface
+import androidx.compose.foundation.AndroidEmbeddedExternalSurface
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.IntSize
+import io.github.ih8legal.hearthsounds.App
+import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.entrances.EntranceScene
+import io.github.ih8legal.hearthsounds.entrances.EntranceStage
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
+import kotlin.math.min
+
+/** Loads what the entrance needs. Without that, the card just stays on its page. */
+suspend fun App.prepareEntrance(
+    arrival: Arrival,
+    index: CardIndex,
+) {
+    val own = arrival.own as? OwnEntrance ?: return
+    val scene =
+        try {
+            entrances.load(arrival.card, index)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    if (scene != null) own.played = scene else arrival.own = null
+}
+
+/** As sharp as this is enough, in pixels. Everything in there moves. */
+private const val WIDEST = 1080
+
+/** How far the page moves for each of the game's units, and at most, in dp. */
+private const val SHAKES = 45f
+private const val MOST_SHAKE = 14f
+
+/**
+ * Plays the entrance over the board. What isn't a part of it can be seen through.
+ *
+ * @param modifier has to make it as large as the board
+ */
+@Composable
+fun EntranceOnBoard(
+    arrival: Arrival,
+    modifier: Modifier,
+) {
+    val own = arrival.own as? OwnEntrance ?: return
+    val scene = own.played as? EntranceScene ?: return
+    var place by remember { mutableStateOf(Rect.Zero) }
+    AndroidEmbeddedExternalSurface(
+        modifier
+            .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
+            .pointerInput(own) { detectTapGestures { arrival.skip() } }
+            .graphicsLayer { alpha = tokenShows(own.change) },
+        isOpaque = false,
+        surfaceSize = place.sharpEnough(),
+    ) {
+        onSurface { surface, width, height ->
+            var size by mutableStateOf(IntSize(width, height))
+            surface.onChanged { nowWide, nowHigh -> size = IntSize(nowWide, nowHigh) }
+            try {
+                play(arrival, own, scene, surface, { size }) { place to (arrival.to ?: place) }
+            } catch (_: IllegalStateException) {
+                currentCoroutineContext().ensureActive() // Without its part of the screen it is no wonder.
+            } finally {
+                // Whatever happened, the card has to be there in the end.
+                if (arrival.own === own) arrival.own = null
+            }
+        }
+    }
+}
+
+private fun Rect.sharpEnough(): IntSize {
+    if (isEmpty || width <= WIDEST) return IntSize.Zero // as large as it is
+    return IntSize(WIDEST, (height * WIDEST / width).toInt())
+}
+
+/**
+ * Gets everything ready, waits until the card has burnt away, and then plays its entrance.
+ *
+ * @param size how many pixels it has now
+ * @param places which part of the screen that is, and where the card is
+ */
+private suspend fun play(
+    arrival: Arrival,
+    own: OwnEntrance,
+    scene: EntranceScene,
+    surface: Surface,
+    size: () -> IntSize,
+    places: () -> Pair<Rect, Rect>,
+) {
+    // Everything that has to do with OpenGL happens on a thread of its own.
+    Executors.newSingleThreadExecutor { Thread(it, "entrance") }.asCoroutineDispatcher().use { thread ->
+        var stage: EntranceStage? = null
+        try {
+            withContext(thread) { stage = EntranceStage(surface, scene) }
+            own.isReady = true
+            snapshotFlow { arrival.hasLanded }.first { it }
+            if (arrival.own !== own) return@use // It took too long, so the card has just stayed.
+            own.start(scene.entrance.isOver.toDouble())
+            var last = withFrameNanos { it }
+            var stand: EntranceStand? = null
+            while (own.change < 1) {
+                val (window, card) = places()
+                if (stand?.isFor(window, card) != true) stand = EntranceStand(scene, window, card)
+                val moment = own.moment
+                val (middle, wide) = stand.at(moment, own.change)
+                val (width, height) = size()
+                withContext(thread) { checkNotNull(stage).draw(width, height, middle, wide, moment) }
+                withFrameNanos {
+                    own.goOn((it - last) / 1e9)
+                    last = it
+                }
+                arrival.pushAbout(min(own.quake * SHAKES, MOST_SHAKE))
+            }
+        } finally {
+            arrival.pushAbout(0f)
+            withContext(NonCancellable + thread) { stage?.close() }
+        }
+    }
+}
