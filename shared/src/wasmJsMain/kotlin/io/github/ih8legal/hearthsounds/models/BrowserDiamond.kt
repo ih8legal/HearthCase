@@ -67,6 +67,7 @@ class BrowserDiamonds(
     suspend fun checkAll(index: CardIndex) {
         val cards = index.cards.filter { ArtVersion.DIAMOND in ArtVersion.of(it) }
         println("DIAMOND-COUNT ${cards.size}")
+        PageGl.draw { } // Throws if the page's context is not ready yet. The check tries again.
         val found = lists.get(MODELS, index.models, index.schema)
         val list = found.content
         val programs = LinkedHashSet<String>()

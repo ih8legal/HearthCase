@@ -183,8 +183,22 @@ fun DiamondCheckScreen(
     var text by remember { mutableStateOf("Checking every diamond card") }
     LaunchedEffect(index.built) {
         markDiamondCheck("running")
-        delay(400)
-        diamonds.checkAll(index)
+        var starts = 0
+        while (starts < 10) {
+            try {
+                diamonds.checkAll(index)
+                break
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                starts++
+                if (starts >= 10 || e.message?.contains("WebGL isn't ready") != true) {
+                    println("DIAMOND-FAIL check: ${e.message}")
+                    break
+                }
+                delay(300)
+            }
+        }
         text = "Diamond cards checked"
         markDiamondCheck("done")
     }
