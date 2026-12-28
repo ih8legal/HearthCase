@@ -7,6 +7,9 @@ import androidx.compose.ui.graphics.TransformOrigin
 import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.CardBox
 
+/** Where a card's body is in its picture. What sticks out of it, such as the mana gem, has the rest of the room. */
+const val CARD_EDGE = 0.08f
+
 /** How dark a shadow is. */
 const val SHADE = 0.45f
 

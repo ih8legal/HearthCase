@@ -2,6 +2,7 @@ package io.github.ih8legal.hearthsounds.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,7 +58,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -116,6 +120,8 @@ fun CardPage(
         )
     },
     webNotice: Boolean = false,
+    /** A name the website's screenshots look for. The phone does not use one. */
+    pageTag: String? = null,
 ) {
     var sharing by remember(card.id) { mutableStateOf<ShareRequest?>(null) }
     val platform = LocalHearthsounds.current
@@ -124,11 +130,20 @@ fun CardPage(
     val scope = rememberCoroutineScope()
     DisposableEffect(card.id) { onDispose { platform.soundPlayback.stop() } }
     Box(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).testTag("card-page"),
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).testTag(pageTag ?: "card-page"),
         contentAlignment = Alignment.TopCenter,
     ) {
         val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val scroll = rememberLazyListState()
+        // Signature art is as tall as a short computer window, so the chips that were just pressed start below it.
+        var chipsBottom by remember { mutableFloatStateOf(0f) }
+        val windowHeight = LocalWindowInfo.current.containerSize.height.toFloat()
+        val shown = views.getOrNull(pager.settledPage)
+        LaunchedEffect(chipsBottom, windowHeight, shown) {
+            if (shown != CardView.SIGNATURE_ART) return@LaunchedEffect
+            val hidden = chipsBottom - windowHeight
+            if (hidden > 1f) scroll.animateScrollBy(hidden + 16f)
+        }
         LazyColumn(
             Modifier.widthIn(max = widest).fillMaxSize().graphicsLayer {
                 translationX = nudge.x.dp.toPx()
@@ -155,7 +170,11 @@ fun CardPage(
             }
             if (views.size > 1) {
                 item(contentType = "views") {
-                    ViewChips(views, pager.targetPage) { scope.launch { pager.animateScrollToPage(it) } }
+                    ViewChips(
+                        views,
+                        pager.targetPage,
+                        Modifier.onPlaced { chipsBottom = it.positionInRoot().y + it.size.height },
+                    ) { scope.launch { pager.animateScrollToPage(it) } }
                 }
             }
             item(contentType = "title") { Title(card, details) }
@@ -230,6 +249,7 @@ private fun ClockShade(scroll: LazyListState) {
 private fun ViewChips(
     views: List<CardView>,
     chosen: Int,
+    modifier: Modifier = Modifier,
     onChoose: (Int) -> Unit,
 ) {
     val scroll = rememberScrollState()
@@ -237,7 +257,7 @@ private fun ViewChips(
     val middles = remember { FloatArray(CardView.entries.size) }
     LaunchedEffect(chosen) { scroll.animateScrollTo((side + middles[chosen] - scroll.viewportSize / 2f).roundToInt()) }
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(scroll).padding(start = 20.dp, end = 20.dp, top = 12.dp).selectableGroup(),
+        modifier.fillMaxWidth().horizontalScroll(scroll).padding(start = 20.dp, end = 20.dp, top = 12.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         views.forEachIndexed { i, view ->

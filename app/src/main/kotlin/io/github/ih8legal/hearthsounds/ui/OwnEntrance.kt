@@ -46,12 +46,12 @@ import kotlin.math.min
  * like on the game's board, and then the card takes the minion's place.
  */
 @Stable
-class OwnEntrance {
+class OwnEntrance : OwnWay {
     /** What it takes to play it, once that is loaded. */
     var scene by mutableStateOf<EntranceScene?>(null)
 
     /** Whether it can start right away. */
-    var isReady by mutableStateOf(false)
+    override var isReady by mutableStateOf(false)
 
     /** How many seconds of it are over. */
     var moment by mutableDoubleStateOf(0.0)
@@ -61,7 +61,7 @@ class OwnEntrance {
     private var ends by mutableDoubleStateOf(Double.MAX_VALUE)
 
     /** How far that is, from 0 to 1. */
-    val change: Float get() = ((moment - ends) / CHANGES).coerceIn(0.0, 1.0).toFloat()
+    override val change: Float get() = ((moment - ends) / CHANGES).coerceIn(0.0, 1.0).toFloat()
 
     /** @param isOver after how many seconds the card takes the minion's place, if nobody has seen enough before that */
     fun start(isOver: Double) {
@@ -75,9 +75,13 @@ class OwnEntrance {
     }
 
     /** Somebody has seen enough of it, maybe even before it has started. */
-    fun skip() {
+    override fun skip() {
         if (moment < ends) ends = moment
     }
+
+    override val changes: Float get() = CHANGES.toFloat()
+
+    override val patience: Float get() = Companion.patience
 
     /** What the board around it is multiplied with. */
     val shade: Color
@@ -108,7 +112,7 @@ suspend fun App.prepareEntrance(
     arrival: Arrival,
     index: CardIndex,
 ) {
-    val own = arrival.own ?: return
+    val own = arrival.own as? OwnEntrance ?: return
     val scene =
         try {
             entrances.load(arrival.card, index)
@@ -137,7 +141,7 @@ fun EntranceOnBoard(
     arrival: Arrival,
     modifier: Modifier,
 ) {
-    val own = arrival.own ?: return
+    val own = arrival.own as? OwnEntrance ?: return
     val scene = own.scene ?: return
     var place by remember { mutableStateOf(Rect.Zero) }
     AndroidEmbeddedExternalSurface(
@@ -265,7 +269,7 @@ fun Modifier.shadedBy(arrival: Arrival?): Modifier =
     } else {
         drawWithContent {
             drawContent()
-            val shade = arrival.own?.takeIf { arrival.hasLanded }?.shade ?: Color.White
+            val shade = (arrival.own as? OwnEntrance)?.takeIf { arrival.hasLanded }?.shade ?: Color.White
             if (shade != Color.White) drawRect(shade, blendMode = BlendMode.Modulate)
         }
     }

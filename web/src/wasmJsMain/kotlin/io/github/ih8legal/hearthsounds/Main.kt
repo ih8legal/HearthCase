@@ -3,7 +3,6 @@
 package io.github.ih8legal.hearthsounds
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -12,12 +11,24 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.geometry.Offset
+import io.github.ih8legal.hearthsounds.audio.BrowserThuds
+import io.github.ih8legal.hearthsounds.landing.Landing
+import io.github.ih8legal.hearthsounds.ui.Arrival
+import io.github.ih8legal.hearthsounds.ui.Board
+import io.github.ih8legal.hearthsounds.ui.BrowserFlightCard
+import io.github.ih8legal.hearthsounds.ui.FlyingCard
+import io.github.ih8legal.hearthsounds.ui.browserAsksForLessMotion
+import io.github.ih8legal.hearthsounds.ui.landOnPage
+import io.github.ih8legal.hearthsounds.ui.playCardEntrance
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.window.ComposeViewport
 import io.github.ih8legal.hearthsounds.art.BrowserArtStore
 import io.github.ih8legal.hearthsounds.cards.BrowserCards
@@ -84,27 +95,27 @@ private fun BrowserApp() {
     val whole = remember { BrowserCards() }
     val diamonds = remember { BrowserDiamonds(whole) }
     val library = remember(platform) { BrowserLibraryModel(platform.cardList, platform.librarySettings, scope) }
+    val thuds = remember(platform) { BrowserThuds(platform.soundRepository) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
+    var arrival by remember { mutableStateOf<Arrival?>(null) }
 
     LaunchedEffect(Unit) {
-        var previous = currentHash()
-        if (previous.isEmpty()) {
-            navigateHash("#library")
-            previous = "#library"
-        }
+        if (currentHash().isEmpty()) navigateHash("#library")
         while (isActive) {
             delay(120)
-            val next = currentHash()
-            if (next != previous) {
-                previous = next
-                hash = next.ifEmpty { "#library" }
-            }
+            // Compare with the page that is shown, not with the last address we noticed. Otherwise a quick
+            // back can return the address to where it was and this loop never follows it.
+            val next = currentHash().ifEmpty { "#library" }
+            if (next != hash) hash = next
         }
     }
 
     val state by library.index.collectAsState()
     val asked by library.details.collectAsState()
+    val opening by library.opening.collectAsState()
     val index = (state as? IndexState.Ready)?.index
+    val details = asked == true
+    val slams = details && opening.slams && !browserAsksForLessMotion()
     val artRoute = hash.startsWith("#art/")
     val cardRoute = hash.startsWith("#card/") || artRoute
     val cardId =
@@ -120,6 +131,13 @@ private fun BrowserApp() {
     LaunchedEffect(card?.id, name) {
         setPageTitle(card?.let { "${it.name} · $name" } ?: name)
     }
+    LaunchedEffect(index?.frames, slams) {
+        val loaded = index ?: return@LaunchedEffect
+        if (!slams) return@LaunchedEffect
+        runCatching { whole.dust(loaded) }
+        runCatching { whole.cracks(loaded) }
+        for (landing in Landing.entries) runCatching { thuds.prepare(landing, loaded) }
+    }
 
     CompositionLocalProvider(LocalHearthsounds provides platform) {
         HoldPageGl()
@@ -129,18 +147,17 @@ private fun BrowserApp() {
                 SettingsScreen(
                     VERSION,
                     index?.built?.take(DAY),
-                    asked == true,
+                    details,
                     library::showDetails,
-                    Opening(false, false),
-                    onOpening = {},
+                    opening,
+                    library::openLike,
                     onBack = {
                         navigateHash("#library")
                         hash = "#library"
                     },
-                    showOpening = false,
                 )
             card != null && index != null && artRoute -> {
-                val offered = card.webViews(asked == true)
+                val offered = card.webViews(details)
                 val view = offered.find { it.name == artView } ?: CardView.ART
                 val close = {
                     val back = "#card/${card.id}"
@@ -151,11 +168,21 @@ private fun BrowserApp() {
                 else BrowserFullArt(card, view, index, platform.artUrl(index, card.id), looks, close)
             }
             card != null && index != null -> {
-                val offered = card.webViews(asked == true)
+                val offered = card.webViews(details)
+                val here = arrival?.takeIf { it.card.id == card.id }
+                var ground by remember(card.set, index.frames) { mutableStateOf<ImageBitmap?>(null) }
+                LaunchedEffect(card.set, index.frames) { ground = runCatching { whole.board(card.set, index) }.getOrNull() }
+                if (here != null) {
+                    LaunchedEffect(here) { here.landOnPage(whole, index) }
+                    if (details && opening.sounds) {
+                        LaunchedEffect(here) { playCardEntrance(here, index, platform.soundRepository, platform.soundPlayback, thuds) }
+                    }
+                    DisposableEffect(here) { onDispose { if (arrival === here) arrival = null } }
+                }
                 CardPage(
                     index,
                     card,
-                    details = asked == true,
+                    details = details,
                     onBack = {
                         navigateHash("#library")
                         hash = "#library"
@@ -163,9 +190,13 @@ private fun BrowserApp() {
                     // Diamond cards are drawn with the same scene painter as the phone.
                     views = offered,
                     webNotice = true,
+                    pagingEnabled = here?.isOver != false,
+                    nudge = here?.shake ?: Offset.Zero,
+                    quake = here?.quake ?: 0f,
+                    pageTag = if (here?.isOver != false) "card settled" else "card arriving",
                     backdrop =
                         if (offered.any(CardView::isWhole)) {
-                            { Box(Modifier.fillMaxSize().background(Color(0xFFA87F43))) }
+                            { Board(ground, Modifier.fillMaxSize()) }
                         } else {
                             null
                         },
@@ -175,8 +206,21 @@ private fun BrowserApp() {
                             navigateHash(route)
                             hash = route
                         }
-                        if (view.isWhole) BrowserWholePicture(card, view, index, shown, whole, looks, diamonds, open)
-                        else BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks, open)
+                        if (view.isWhole) {
+                            BrowserWholePicture(
+                                card,
+                                view,
+                                index,
+                                shown,
+                                whole,
+                                looks,
+                                diamonds,
+                                open,
+                                arrival = here?.takeIf { view == offered.first() },
+                            )
+                        } else {
+                            BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks, open)
+                        }
                     },
                 )
             }
@@ -187,8 +231,16 @@ private fun BrowserApp() {
             else ->
                 LibraryScreen(
                     model = library,
-                    details = asked == true,
-                    onCard = { chosen, _ ->
+                    details = details,
+                    onCard = { chosen, place ->
+                        // The click is the gesture the browser needs before any sound. A link to a card is not one.
+                        platform.soundPlayback.unlock()
+                        arrival =
+                            Arrival(
+                                chosen,
+                                place.takeIf { slams },
+                                waits = opening.sounds && chosen.entrance != null,
+                            )
                         val route = "#card/${chosen.id}"
                         navigateHash(route)
                         hash = route
@@ -197,10 +249,10 @@ private fun BrowserApp() {
                         navigateHash("#settings")
                         hash = "#settings"
                     },
-                    isFlying = { false },
+                    isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
                     webNotice = true,
                     wholeCard =
-                        if (asked == true) {
+                        if (details) {
                             { one, cards, onClick, isGone ->
                                 BrowserWholeTile(one, cards, whole, onClick, isGone = isGone)
                             }
@@ -208,6 +260,17 @@ private fun BrowserApp() {
                             null
                         },
                 )
+        }
+        val flying = arrival?.takeIf(Arrival::isFlying)
+        val loaded = index
+        if (flying != null && loaded != null) {
+            FlyingCard(
+                flying,
+                card = { modifier -> BrowserFlightCard(flying.card, loaded, whole, onBoard = false, modifier) },
+                token = { modifier ->
+                    BrowserFlightCard(flying.card, loaded, whole, onBoard = true, modifier) { flying.hasToken = true }
+                },
+            )
         }
     }
 }

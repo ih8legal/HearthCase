@@ -2,6 +2,7 @@
 
 package io.github.ih8legal.hearthsounds.ui
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -67,6 +69,7 @@ import io.github.ih8legal.hearthsounds.cards.ArtPlace
 import io.github.ih8legal.hearthsounds.cards.BrowserCards
 import io.github.ih8legal.hearthsounds.cards.BrowserGoldenFrame
 import io.github.ih8legal.hearthsounds.cards.CardBox
+import io.github.ih8legal.hearthsounds.cards.isSkin
 import io.github.ih8legal.hearthsounds.models.BrowserDiamonds
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
@@ -86,6 +89,9 @@ private const val FULL = 960
 
 @JsFun("() => window.matchMedia('(prefers-reduced-motion: reduce)').matches")
 private external fun prefersReducedMotion(): Boolean
+
+/** The browser asked for less motion, so a card should already be on its page. */
+fun browserAsksForLessMotion(): Boolean = prefersReducedMotion()
 
 /** A whole card in the library. It stands still, including when the card is golden in the game. */
 @Composable
@@ -123,6 +129,7 @@ fun BrowserWholePicture(
     looks: BrowserArtStore,
     diamonds: BrowserDiamonds,
     onClick: () -> Unit,
+    arrival: Arrival? = null,
 ) {
     if (view == CardView.DIAMOND_CARD) {
         BrowserDiamondPicture(card, index, shown, diamonds, onClick)
@@ -132,18 +139,24 @@ fun BrowserWholePicture(
     val painted = rememberWhole(cards, card, index, PAGE, onBoard, shown, pause = false)
     val golden = if (view == CardView.GOLDEN_CARD) rememberGolden(cards, looks, card, index, PAGE, shown) else null
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        WholeBody(
-            card,
-            painted,
+        val place =
             Modifier
                 .windowInsetsPadding(WindowInsets.statusBars)
                 .padding(top = 8.dp, bottom = 6.dp)
                 .fillMaxHeight()
                 .aspectRatio(CardBox.RATIO, matchHeightConstraintsFirst = true)
+        WholeBody(
+            card,
+            painted,
+            place
+                .landingPlace(arrival, isPortrait = onBoard || card.isSkin)
                 .clip(RoundedCornerShape(24.dp))
-                .clickable(onClickLabel = stringResource(Res.string.view_card), onClick = onClick),
+                .clickable(onClickLabel = stringResource(Res.string.view_card)) {
+                    if (arrival?.isOver == false) arrival.skip() else onClick()
+                },
             golden = golden,
         )
+        if (arrival != null) BrowserTokenOnBoard(arrival, index, cards, place)
     }
 }
 
@@ -187,6 +200,79 @@ private class TileSpot {
 }
 
 private fun LayoutCoordinates.spot(): Rect? = if (isAttached) Rect(positionInRoot(), size.toSize()) else null
+
+/** Loads the dust and the cracks the way the website keeps them, and then lands. */
+suspend fun Arrival.landOnPage(
+    cards: BrowserCards,
+    index: CardIndex,
+) = land(
+    dust = { runCatching { cards.dust(index) }.getOrNull() },
+    crackPicture = { runCatching { cards.cracks(index) }.getOrNull() },
+)
+
+/** The card, or what it is on the board, while it is in the air. */
+@Composable
+fun BrowserFlightCard(
+    card: Card,
+    index: CardIndex,
+    cards: BrowserCards,
+    onBoard: Boolean,
+    modifier: Modifier,
+    onReady: () -> Unit = {},
+) {
+    var image by remember(card.id, index.built, onBoard) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(card.id, index.built, onBoard) {
+        val painted = runCatching { cards.card(card, index, PAGE, onBoard) }.getOrNull()
+        image = painted
+        if (painted != null) onReady()
+    }
+    val shown = image
+    if (shown != null) {
+        Image(shown, card.name, modifier, contentScale = ContentScale.FillBounds)
+    }
+}
+
+/** What has just landed, until it has turned back into the card. It has to be in the same place. */
+@Composable
+private fun BrowserTokenOnBoard(
+    arrival: Arrival,
+    index: CardIndex,
+    cards: BrowserCards,
+    modifier: Modifier,
+) {
+    val look = arrival.look
+    if (arrival.landing == null || look == null || arrival.isOver) return
+    var image by remember(arrival) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(arrival) {
+        image = runCatching { cards.card(arrival.card, index, PAGE, onBoard = true) }.getOrNull()
+        if (image != null) arrival.hasToken = true
+    }
+    Box(
+        modifier
+            .testTag("token")
+            .graphicsLayer { alpha = if (arrival.hasLanded) 1f else 0f }
+            .pointerInput(arrival) { detectTapGestures { arrival.skip() } },
+    ) {
+        Image(
+            look.tokenShadow(),
+            contentDescription = null,
+            Modifier.fillMaxSize().graphicsLayer {
+                asToken(look, arrival.change)
+                alpha *= SHADE
+            },
+            contentScale = ContentScale.FillBounds,
+        )
+        val shown = image
+        if (shown != null) {
+            Image(
+                shown,
+                contentDescription = null,
+                Modifier.fillMaxSize().graphicsLayer { asToken(look, arrival.change) },
+                contentScale = ContentScale.FillBounds,
+            )
+        }
+    }
+}
 
 private class WholePicture(
     val image: ImageBitmap?,

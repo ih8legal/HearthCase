@@ -37,6 +37,26 @@ private external fun startAudioSource(source: JsAny, offset: Double)
 @JsFun("(source) => { try { source.stop(); } catch (_) {} }")
 private external fun stopAudioSource(source: JsAny)
 
+/**
+ * One context for the whole page. A thud and an entrance are two sources on it, so they can be heard together.
+ * It has to be resumed from the click that opens a card, or the browser stays quiet.
+ */
+internal object WebAudio {
+    private var context: JsAny? = null
+
+    fun existing(): JsAny? = context
+
+    fun unlock() {
+        val audio = context ?: newAudioContext().also { context = it }
+        resumeAudio(audio)
+    }
+
+    fun get(): JsAny {
+        unlock()
+        return checkNotNull(context)
+    }
+}
+
 /** Plays one sound at a time with Web Audio. The play/resume call is made synchronously from the user's tap. */
 class BrowserSoundPlayer(
     private val scope: CoroutineScope,
@@ -47,7 +67,6 @@ class BrowserSoundPlayer(
     private val waitingState = MutableStateFlow<String?>(null)
     override val waiting: StateFlow<String?> = waitingState.asStateFlow()
 
-    private var context: JsAny? = null
     private var ready: Pair<String, BrowserLoadedSound>? = null
     private var currentKey: String? = null
     private var currentSound: BrowserLoadedSound? = null
@@ -87,6 +106,8 @@ class BrowserSoundPlayer(
         end()
     }
 
+    override fun unlock() = WebAudio.unlock()
+
     private fun start(key: String, sound: BrowserLoadedSound): Boolean {
         end()
         currentKey = key
@@ -99,8 +120,7 @@ class BrowserSoundPlayer(
         val key = currentKey ?: return false
         val sound = currentSound ?: return false
         return try {
-            val audio = context ?: newAudioContext().also { context = it }
-            resumeAudio(audio)
+            val audio = WebAudio.get()
             val duration = sound.durationMs.coerceAtLeast(1)
             if (offset * 1000 >= duration) offset = 0.0
             val playing = newAudioSource(audio, sound.audioBuffer)
@@ -130,7 +150,7 @@ class BrowserSoundPlayer(
     }
 
     private fun pause(): Boolean {
-        val audio = context ?: return false
+        val audio = WebAudio.existing() ?: return false
         val current = state.value ?: return false
         offset += (audioTime(audio) - startedAt).coerceAtLeast(0.0)
         ticker?.cancel()
