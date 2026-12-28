@@ -133,21 +133,46 @@ async function pressChip(page, label) {
   return true;
 }
 
+/** Brings a chip onto the page. On a short computer the signature picture fills the screen and the chips are just below it. */
+async function bringChip(page, label) {
+  const node = page.getByText(label, { exact: true }).first();
+  if ((await node.count()) === 0) return;
+  await node.scrollIntoViewIfNeeded().catch(() => null);
+  const box = await node.boundingBox().catch(() => null);
+  const view = page.viewportSize();
+  if (!box || !view) return;
+  const top = Math.max(box.y, 4);
+  const bottom = Math.min(box.y + box.height, view.height - 4);
+  if (bottom - top >= 12) return;
+  // Drag the list, then the wheel. One of them reaches Compose when the pointer is over the picture.
+  const dy = Math.min(640, Math.max(180, box.y - view.height + box.height + 48));
+  const x = view.width / 2;
+  const y = Math.min(view.height * 0.58, view.height - 24);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, Math.max(20, y - dy), { steps: 16 });
+  await page.mouse.up();
+  await page.mouse.wheel(0, dy);
+  await page.waitForTimeout(280);
+}
+
 async function backToWholeCard(page) {
   for (let i = 0; i < 8; i++) {
     if ((await tagged(page, "whole card").count()) > 0) return true;
+    await bringChip(page, "Card");
     if (await pressChip(page, "Card")) {
       await page.waitForTimeout(400);
       continue;
     }
     // Golden card is still on the signature page, and choosing it scrolls Card back.
+    await bringChip(page, "Golden card");
     if (await pressChip(page, "Golden card")) {
       await page.waitForTimeout(700);
       continue;
     }
     const view = page.viewportSize();
-    await page.mouse.move(view.width / 2, view.height * 0.7);
-    await page.mouse.wheel(0, 280);
+    await page.mouse.move(view.width / 2, view.height * 0.55);
+    await page.mouse.wheel(0, 480);
     await page.waitForTimeout(250);
   }
   return (await tagged(page, "whole card").count()) > 0;
@@ -333,7 +358,8 @@ async function detailsShots(page, name) {
         fail(`The card could not be opened on ${name}`);
       }
     } else {
-      fail(`The card was not shown again on ${name}`);
+      const cardBox = await page.getByText("Card", { exact: true }).first().boundingBox().catch(() => null);
+      fail(`The card was not shown again on ${name} (Card at ${JSON.stringify(cardBox)})`);
     }
     await pressNamed(page, "Back");
   } else {

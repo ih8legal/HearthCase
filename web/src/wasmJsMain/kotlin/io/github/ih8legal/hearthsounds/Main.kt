@@ -3,7 +3,6 @@
 package io.github.ih8legal.hearthsounds
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -181,50 +180,49 @@ private fun BrowserApp() {
                     }
                     DisposableEffect(here) { onDispose { if (arrival === here) arrival = null } }
                 }
-                Box(Modifier.testTag(if (here?.isOver != false) "card settled" else "card arriving")) {
-                    CardPage(
-                        index,
-                        card,
-                        details = details,
-                        onBack = {
-                            navigateHash("#library")
-                            hash = "#library"
+                CardPage(
+                    index,
+                    card,
+                    details = details,
+                    onBack = {
+                        navigateHash("#library")
+                        hash = "#library"
+                    },
+                    // Diamond cards are T19. Every other whole view uses the shared painter.
+                    views = offered,
+                    webNotice = true,
+                    pagingEnabled = here?.isOver != false,
+                    nudge = here?.shake ?: Offset.Zero,
+                    quake = here?.quake ?: 0f,
+                    pageTag = if (here?.isOver != false) "card settled" else "card arriving",
+                    backdrop =
+                        if (offered.any(CardView::isWhole)) {
+                            { Board(ground, Modifier.fillMaxSize()) }
+                        } else {
+                            null
                         },
-                        // Diamond cards are T19. Every other whole view uses the shared painter.
-                        views = offered,
-                        webNotice = true,
-                        pagingEnabled = here?.isOver != false,
-                        nudge = here?.shake ?: Offset.Zero,
-                        quake = here?.quake ?: 0f,
-                        backdrop =
-                            if (offered.any(CardView::isWhole)) {
-                                { Board(ground, Modifier.fillMaxSize()) }
-                            } else {
-                                null
-                            },
-                        picture = { view, shown ->
-                            val open = {
-                                val route = "#art/${card.id}/${view.name}"
-                                navigateHash(route)
-                                hash = route
-                            }
-                            if (view.isWhole) {
-                                BrowserWholePicture(
-                                    card,
-                                    view,
-                                    index,
-                                    shown,
-                                    whole,
-                                    looks,
-                                    open,
-                                    arrival = here?.takeIf { view == offered.first() },
-                                )
-                            } else {
-                                BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks, open)
-                            }
-                        },
-                    )
-                }
+                    picture = { view, shown ->
+                        val open = {
+                            val route = "#art/${card.id}/${view.name}"
+                            navigateHash(route)
+                            hash = route
+                        }
+                        if (view.isWhole) {
+                            BrowserWholePicture(
+                                card,
+                                view,
+                                index,
+                                shown,
+                                whole,
+                                looks,
+                                open,
+                                arrival = here?.takeIf { view == offered.first() },
+                            )
+                        } else {
+                            BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks, open)
+                        }
+                    },
+                )
             }
             asked == null && !cardRoute ->
                 WelcomeScreen(index, library::showDetails) { example, cards ->

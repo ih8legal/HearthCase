@@ -116,6 +116,8 @@ fun CardPage(
         )
     },
     webNotice: Boolean = false,
+    /** A name the website's screenshots look for. The phone does not use one. */
+    pageTag: String? = null,
 ) {
     var sharing by remember(card.id) { mutableStateOf<ShareRequest?>(null) }
     val platform = LocalHearthsounds.current
@@ -130,13 +132,17 @@ fun CardPage(
         val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val scroll = rememberLazyListState()
         LazyColumn(
-            Modifier.widthIn(max = widest).fillMaxSize().graphicsLayer {
-                translationX = nudge.x.dp.toPx()
-                translationY = nudge.y.dp.toPx()
-                scaleX = 1 + 2 * quake.dp.toPx() / size.width
-                scaleY = scaleX
-                transformOrigin = TransformOrigin(0.5f, size.width / WHOLE_ART / 2 / size.height)
-            },
+            Modifier
+                .widthIn(max = widest)
+                .fillMaxSize()
+                .then(if (pageTag != null) Modifier.testTag(pageTag) else Modifier)
+                .graphicsLayer {
+                    translationX = nudge.x.dp.toPx()
+                    translationY = nudge.y.dp.toPx()
+                    scaleX = 1 + 2 * quake.dp.toPx() / size.width
+                    scaleY = scaleX
+                    transformOrigin = TransformOrigin(0.5f, size.width / WHOLE_ART / 2 / size.height)
+                },
             state = scroll,
             contentPadding = PaddingValues(bottom = bottom + 24.dp),
         ) {
