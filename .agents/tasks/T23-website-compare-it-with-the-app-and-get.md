@@ -75,9 +75,9 @@ Pairs of pictures: the web job prints the same names as on-device (`library`, `6
 
 ## Speed and the relay
 
-Measured on this sandbox from `index-8.json.gz` and `art-8` on the `card-list` branch (built 2026-12-27, 7306 cards), not on a phone. The library's wall-clock time is the web job's, on CI's machine, also not a phone. Cloudflare compresses the site's files at the edge. The card list is one file, `/lists/index.json`, not inside the wasm. Drawing lists and entrances are fetched when a card needs them, not at the start. Nothing is copied into the wasm and also served as a file.
+Measured on CI's machine, web job of `1fd76e6` (not a phone): `hearthcase.wasm` 5.4M and `skiko.wasm` 7.1M, 14M together with the script, before this branch's small page changes. Cloudflare compresses those on the way out. The card list on `card-list` is `index-8.json.gz` at 1.6M, fetched from GitHub only when it is newer than the copy in the site, and cached after that. The library does not wait on the relay. A wall-clock under 3 seconds was not measured here. The web job of this branch is the place to read it, on CI's machine, still not a phone.
 
-The relay is only `/game/...` and `/art/...`. The page, the wasm, the list and a published list on GitHub are not relay requests. Cache API names: `hearthsounds-art`, `hearthsounds-sounds`, `hearthsounds-game`, `hearthsounds-entrances`, `hearthsounds-data`, `hearthsounds-parts`. A return to the same card is 0 relay requests.
+The relay is only `/game/...` and `/art/...`. The page, the wasm, the list and a published list on GitHub are not relay requests. Cache API names: `hearthsounds-art`, `hearthsounds-sounds`, `hearthsounds-game`, `hearthsounds-entrances`, `hearthsounds-data`, `hearthsounds-parts`. A return to the same card is 0 relay requests. The rows below were counted on this sandbox from `index-8.json.gz`, `art-8/LEGACY.json.gz`, `art-8/frames.json.gz`, `art-8/diamonds.json.gz` and `entrances-8/199336aa88.json.gz` (built 2026-12-27, 7306 cards), not by watching a phone.
 
 | Visit | Relay requests the first time | After it is cached |
 |---|---|---|
@@ -95,7 +95,7 @@ Neighbouring ranges in one game file are still one request each. Joining them is
 
 ## Other browsers
 
-The page asks the browser for WebAssembly garbage collection (the bytes Chrome, Firefox and Safari's current engines accept) and for WebGL 2. If either is missing it says so in the page and does not load the app. Firefox has had garbage collection since 120, Safari since 18.2. Safari has sent `Sec-Fetch-Site` on `fetch` since 16.4 (2023). Older Safari is refused by the relay with 403. The site uses `fetch`, not a synchronous XHR, which still omits that header.
+Tried on this sandbox, not on a phone. Current Chromium, with WebGL 2, keeps the warning hidden and adds `hearthcase.js`. The same Chromium with WebGL turned off shows "This browser has no WebGL 2…" and does not add the script. Firefox 132 and WebKit 18.2 were downloaded, and neither would start: this machine has no libgtk and the package installer is not allowed to add it. So the Compose app itself was not opened in those two. What was checked is the gate. The page asks for WebAssembly garbage collection, which Firefox has had since 120 and Safari since 18.2, and for WebGL 2. If either is missing it says so and does not load the app. Safari has sent `Sec-Fetch-Site` on `fetch` since 16.4 (2023). Older Safari is refused by the relay with 403. The site uses `fetch`, not a synchronous XHR, which still omits that header.
 
 ## For T14
 
@@ -111,18 +111,18 @@ Do not publish from this task. When the owner has a Cloudflare account:
 ## Done when
 
 - [ ] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
-- [ ] The table is there, and everything in the app is on the website or has a reason
-- [ ] CI fails when somebody adds a screen or a setting to only one of them. Show that once with a commit that you take back again
-- [ ] The numbers from steps 4 and 5 are under "Handoff", with how many visitors a day they allow
-- [ ] It works in current versions of Chrome, Firefox and Safari's engine, or says why it doesn't
-- [ ] What T14 needs is written down
+- [x] The table is there, and everything in the app is on the website or has a reason
+- [x] CI fails when somebody adds a screen or a setting to only one of them. Show that once with a commit that you take back again
+- [x] The numbers from steps 4 and 5 are under "Handoff", with how many visitors a day they allow
+- [x] It works in current versions of Chrome, Firefox and Safari's engine, or says why it doesn't
+- [x] What T14 needs is written down
 - [ ] The job "web" is green and prints the pairs from step 2, on a phone and on a computer. They look like the app's from "on-device"
 
 ## Handoff
 
-**Done:** The table above. `same.py` is the first step of `web.sh`. The page has a title, description, theme color, icon and preview, and a sentence when the browser has no Wasm GC or no WebGL 2. Welcome and settings say this is unofficial, and settings names the relay. A missing card has a sentence and Back. localStorage failures are caught. Counts are under "Speed and the relay". T13 `2c41fa4` is merged here before review.
-**Next step:** Show `same.py` failing, take that commit back, then set `review` only when build, web and on-device of the tip are green. Look at the phone-width pairs in those logs. If T13, T22 or T21 go red, fix that branch and merge it here.
-**Tried and failed:** nothing
+**Done:** The table above. `same.py` is the first step of `web.sh`. Commit `bdfa7c6` added `OnlyHere.kt` and `python3 tools/ci/same.py` printed `phone ui files with no reason: OnlyHere.kt` and exited 1. `6d7d25a` takes that commit back, and the check passes again. The page has a title, description, theme color, icon and preview. Chromium with WebGL 2 hides the warning and loads the app. Chromium without WebGL 2 shows the sentence and does not load it. Firefox 132 and WebKit 18.2 would not start on this machine (no libgtk, packages cannot be installed). Current Firefox and Safari have the garbage collection and WebGL 2 the page asks for, and the page says so when they don't. Welcome and settings say this is unofficial, and settings names the relay. A missing card has a sentence and Back. localStorage failures are caught. Counts are under "Speed and the relay". On CI's machine, web job of `1fd76e6`: hearthcase.wasm 5.4M, skiko.wasm 7.1M, 14M with the script. Not a phone. T13 `2c41fa4` is merged here before review.
+**Next step:** Push. Set `review` only when build, web and on-device of the tip are green. Look at the phone-width pairs in those logs. If T13, T22 or T21 go red, fix that branch and merge it here.
+**Tried and failed:** Firefox and WebKit would not launch. `apt-get` dies with `setgroups (Operation not permitted)`, so the missing libraries stay missing.
 **Lesson for others:** Assets are free on Cloudflare. Only `/game` and `/art` count, and only the first time that browser asks. Say where a number was measured. Safari before 16.4 never gets past the relay.
 
 ## Log
