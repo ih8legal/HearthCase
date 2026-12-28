@@ -2,8 +2,6 @@ package io.github.ih8legal.hearthsounds.entrances
 
 import io.github.ih8legal.hearthsounds.models.ModelMesh
 import io.github.ih8legal.hearthsounds.models.ModelPoints
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -65,10 +63,6 @@ object UnityMeshes {
         points: List<FloatArray>,
         corners: List<Int>,
     ): ModelPoints {
-        val pointBytes = ByteBuffer.allocateDirect(points.size * POINT).order(ByteOrder.nativeOrder())
-        for (point in points) point.forEach(pointBytes::putFloat)
-        val cornerBytes = ByteBuffer.allocateDirect(corners.size * 2).order(ByteOrder.nativeOrder())
-        for (corner in corners) cornerBytes.putShort(corner.toShort())
         val mesh =
             ModelMesh(
                 points = listOf(0, 0, points.size * POINT, points.size),
@@ -78,10 +72,33 @@ object UnityMeshes {
                 uv = listOf(12, 4, POINT),
                 normal = listOf(20, 4, POINT),
             )
-        pointBytes.flip()
-        cornerBytes.flip()
-        fun ByteBuffer.packed(): ByteArray = ByteArray(remaining()).also { get(it) }
-        return ModelPoints(mesh, pointBytes.packed(), cornerBytes.packed())
+        return ModelPoints(mesh, littleEndian(points), shorts(corners))
+    }
+
+    /** The same order a phone's native buffer uses. */
+    private fun littleEndian(points: List<FloatArray>): ByteArray {
+        val bytes = ByteArray(points.sumOf { it.size } * 4)
+        var at = 0
+        for (point in points) {
+            for (number in point) {
+                val bits = number.toRawBits()
+                bytes[at] = bits.toByte()
+                bytes[at + 1] = (bits ushr 8).toByte()
+                bytes[at + 2] = (bits ushr 16).toByte()
+                bytes[at + 3] = (bits ushr 24).toByte()
+                at += 4
+            }
+        }
+        return bytes
+    }
+
+    private fun shorts(corners: List<Int>): ByteArray {
+        val bytes = ByteArray(corners.size * 2)
+        corners.forEachIndexed { i, corner ->
+            bytes[i * 2] = corner.toByte()
+            bytes[i * 2 + 1] = (corner ushr 8).toByte()
+        }
+        return bytes
     }
 
     private const val ROWS = 16

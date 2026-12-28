@@ -2,7 +2,7 @@
 id: T21
 title: "Website: own entrances of minions and heroes"
 agent: grok
-status: ready
+status: working
 ---
 
 # T21: Website: own entrances of minions and heroes
@@ -55,11 +55,12 @@ About 800 minion cards and all 36 cards that replace the hero come into play in 
 
 ## Handoff
 
-**Done:** nothing yet
-**Next step:** when T19 has `status: review`, merge its branch and start with step 1
-**Tried and failed:** nothing
-**Lesson for others:** none
+**Done:** T19 `03c7bc1` is merged (`21af4a0`). Step 1: `Camera`, `Entrance`, `EntranceShow`, `FaceMaker`, `ParticleCloud`, `ParticleSystem`, `Shapes`, `Trails`, `Turns` and `UnityMeshes` are in `shared`, package unchanged. `HiddenPicture` and `Lens` moved with them so `Entrance` can still be serialized. `UnityMeshes` writes little-endian bytes itself, because `ByteArray` is what `Gl` takes and the website has no `ByteBuffer`. `ParticleCloud`, `smoothNoise`, `FaceMaker`, `Beginnings`, `Spot` and `turnOf` are public so the app's tests can still see them. `:shared:compileKotlinWasmJs`, `:shared:compileAndroidMain` and the three unit tests (`EntranceShowTest`, `ParticlesTest`, `CameraTest`) pass. Those tests stay in `app/src/test` for now: they use JUnit and `shared` has no `commonTest`.
+**Next step:** Move `HiddenCanvas` and `EntranceStage` onto `Gl`. The website still does not have T20's landing (`d0e373d`..`f6fe738` are not in this branch, even though T19's handoff says `1e3b1fd` was merged). That landing has to come in before an entrance can play on a page.
+**Tried and failed:** The first merge used a stale `origin/task/T19` and was thrown away before it was pushed. The real tip `03c7bc1` is what is merged.
+**Lesson for others:** `git fetch origin <branch>` can leave `origin/<branch>` on an old commit. Merge the SHA from `git ls-remote`.
 
 ## Log
 
 - 2026-12-27 created for grok
+- 2026-12-28 step 1: pure entrance code is in shared

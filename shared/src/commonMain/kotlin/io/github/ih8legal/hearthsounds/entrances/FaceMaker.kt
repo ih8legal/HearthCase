@@ -3,7 +3,7 @@ package io.github.ih8legal.hearthsounds.entrances
 import kotlin.math.sqrt
 
 /** Turns particles into squares or meshes that lie on the board like they do in the game. We look straight down on it. */
-internal class FaceMaker(
+class FaceMaker(
     private val face: ParticleFace,
     private val sheet: ParticleSheet?,
 ) {

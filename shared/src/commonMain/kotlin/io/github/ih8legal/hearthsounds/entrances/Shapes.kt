@@ -39,7 +39,7 @@ private const val BACK_AND_FORTH = 2
 private const val EVENLY = 3
 
 /** Says where the particles of a system begin, and which way they fly. */
-internal class Beginnings(
+class Beginnings(
     private val shape: ParticleShape?,
     private val random: Random,
 ) {

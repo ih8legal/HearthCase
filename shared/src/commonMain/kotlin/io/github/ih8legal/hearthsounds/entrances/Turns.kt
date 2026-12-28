@@ -9,7 +9,7 @@ import kotlin.math.sqrt
  * A place that is taken apart: where it is, how it is turned, and how large it makes things. A matrix has its first three
  * rows, one after the other.
  */
-internal class Spot(
+class Spot(
     val matrix: FloatArray,
 ) {
     val x get() = matrix[3]
@@ -74,7 +74,7 @@ internal fun length(
 ): Float = sqrt(x * x + y * y + z * z)
 
 /** The three rows of a turn by three angles. Like in the game's engine it goes around z first, then x, then y. */
-internal fun turnOf(
+fun turnOf(
     x: Float,
     y: Float,
     z: Float,

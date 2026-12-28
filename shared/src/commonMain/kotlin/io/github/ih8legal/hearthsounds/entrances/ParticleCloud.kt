@@ -18,7 +18,7 @@ import kotlin.random.Random
  * @param starts when it begins, or null if only other particles start it
  * @param stops when it makes no new ones, or null if that is up to itself
  */
-internal class ParticleCloud(
+class ParticleCloud(
     private val about: ParticleSystem,
     private val place: (Double) -> FloatArray,
     private val starts: Double?,
@@ -692,7 +692,7 @@ internal class ParticleCloud(
 }
 
 /** Goes up and down between -1 and 1 without any jumps. */
-internal fun smoothNoise(
+fun smoothNoise(
     x: Float,
     y: Float,
     z: Float,
