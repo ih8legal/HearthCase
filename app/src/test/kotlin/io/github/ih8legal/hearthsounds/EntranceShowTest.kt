@@ -133,13 +133,17 @@ class EntranceShowTest {
     @Test
     fun `everything that Unity has itself is seen from the front`() {
         for ((number, points) in UnityMeshes.all) {
-            fun corner(i: Int) = points.corners.getShort(i * 2).toInt()
+            fun corner(i: Int): Int {
+                val at = i * 2
+                val value = (points.corners[at].toInt() and 0xff) or (points.corners[at + 1].toInt() shl 8)
+                return value shl 16 shr 16
+            }
 
             fun at(
                 i: Int,
                 first: Int,
-            ) = FloatArray(3) { points.points.getFloat(corner(i) * 32 + first + it * 4) }
-            for (i in 0 until points.corners.limit() / 2 step 3) {
+            ) = FloatArray(3) { floatAt(points.points, corner(i) * 32 + first + it * 4) }
+            for (i in 0 until points.corners.size / 2 step 3) {
                 val (a, b, c) = List(3) { at(i + it, 0) }
                 val (ab, ac) = List(3) { b[it] - a[it] } to List(3) { c[it] - a[it] }
                 // In Unity's way to count, this points to where the corners go around like a clock.
@@ -149,4 +153,17 @@ class EntranceShowTest {
             }
         }
     }
+}
+
+/** A little-endian float, the same order the mesh keeps its numbers in. */
+private fun floatAt(
+    bytes: ByteArray,
+    at: Int,
+): Float {
+    val bits =
+        (bytes[at].toInt() and 0xff) or
+            ((bytes[at + 1].toInt() and 0xff) shl 8) or
+            ((bytes[at + 2].toInt() and 0xff) shl 16) or
+            (bytes[at + 3].toInt() shl 24)
+    return Float.fromBits(bits)
 }
