@@ -10,7 +10,7 @@ import kotlin.random.Random
 /** Plays what the game plays when a minion lands. This can go together with anything that [SoundPlayer] plays. */
 class Thuds(
     private val sounds: SoundStore,
-) {
+) : LandingSounds {
     private val pool =
         SoundPool
             .Builder()
@@ -34,7 +34,7 @@ class Thuds(
     }
 
     /** Loads a thud, so that it can be there right in time. */
-    suspend fun prepare(
+    override suspend fun prepare(
         landing: Landing,
         index: CardIndex,
     ) {
@@ -47,7 +47,7 @@ class Thuds(
     }
 
     /** @return false if the thud isn't there yet. Then nothing can be heard. */
-    fun play(
+    override fun play(
         landing: Landing,
         index: CardIndex,
     ): Boolean {

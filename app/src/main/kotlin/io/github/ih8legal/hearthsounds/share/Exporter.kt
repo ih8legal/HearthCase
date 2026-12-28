@@ -49,9 +49,9 @@ class Exporter(
                             .Builder()
                             .setUri(Uri.fromFile(png))
                             .setMimeType(MimeTypes.IMAGE_PNG)
-                            .setImageDurationMs(durationMs.coerceAtLeast(SHORTEST_CLIP_MS))
+                            .setImageDurationMs(durationMs.coerceAtLeast(ClipPicture.SHORTEST_MS))
                             .build(),
-                    ).setFrameRate(FRAME_RATE)
+                    ).setFrameRate(ClipPicture.FRAME_RATE)
                     .build()
             val composition =
                 Composition
@@ -106,10 +106,5 @@ class Exporter(
             }
             transformer.start()
         }
-    }
-
-    private companion object {
-        const val FRAME_RATE = 30
-        const val SHORTEST_CLIP_MS = 500L
     }
 }

@@ -1,0 +1,336 @@
+package io.github.ih8legal.hearthsounds.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.github.ih8legal.hearthsounds.data.Card
+import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.data.CardSound
+import io.github.ih8legal.hearthsounds.platform.CardArtImage
+import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
+import io.github.ih8legal.hearthsounds.resources.Res
+import io.github.ih8legal.hearthsounds.resources.about_this_card
+import io.github.ih8legal.hearthsounds.resources.back
+import io.github.ih8legal.hearthsounds.resources.ic_back
+import io.github.ih8legal.hearthsounds.resources.no_sounds
+import io.github.ih8legal.hearthsounds.resources.sounds
+import io.github.ih8legal.hearthsounds.resources.view_art
+import io.github.ih8legal.hearthsounds.share.ShareRequest
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
+
+private const val FEW_SOUNDS = 6
+private val widest = 640.dp
+private val pictureShape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
+
+/**
+ * The one card page, in the app and on the website.
+ *
+ * @param picture draws one view. The second value is false while that view is off to the side.
+ * @param nudge and [quake] are the landing, which only the app has so far
+ */
+@Composable
+fun CardPage(
+    index: CardIndex,
+    card: Card,
+    details: Boolean,
+    onBack: () -> Unit,
+    onPicture: (CardView) -> Unit = {},
+    views: List<CardView> = card.views(details),
+    pagingEnabled: Boolean = true,
+    nudge: Offset = Offset.Zero,
+    quake: Float = 0f,
+    backdrop: (@Composable () -> Unit)? = null,
+    overlay: (@Composable () -> Unit)? = null,
+    picture: @Composable (CardView, Boolean) -> Unit = { _, _ ->
+        val platform = LocalHearthsounds.current
+        CardArtImage(
+            platform.artUrl(index, card.id),
+            Modifier
+                .fillMaxSize()
+                .clickable(onClickLabel = stringResource(Res.string.view_art)) { onPicture(CardView.ART) },
+            ContentScale.Crop,
+            thumbnail = false,
+        )
+    },
+    webNotice: Boolean = false,
+    /** A name the website's screenshots look for. The phone does not use one. */
+    pageTag: String? = null,
+) {
+    var sharing by remember(card.id) { mutableStateOf<ShareRequest?>(null) }
+    val platform = LocalHearthsounds.current
+    val artUrl = platform.artUrl(index, card.id)
+    val pager = rememberPagerState { views.size }
+    val scope = rememberCoroutineScope()
+    DisposableEffect(card.id) { onDispose { platform.soundPlayback.stop() } }
+    Box(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).testTag(pageTag ?: "card-page"),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        val scroll = rememberLazyListState()
+        // Signature art is as tall as a short computer window, so the chips that were just pressed start below it.
+        var chipsBottom by remember { mutableFloatStateOf(0f) }
+        val windowHeight = LocalWindowInfo.current.containerSize.height.toFloat()
+        val shown = views.getOrNull(pager.settledPage)
+        LaunchedEffect(chipsBottom, windowHeight, shown) {
+            if (shown != CardView.SIGNATURE_ART) return@LaunchedEffect
+            val hidden = chipsBottom - windowHeight
+            if (hidden > 1f) scroll.animateScrollBy(hidden + 16f)
+        }
+        LazyColumn(
+            Modifier.widthIn(max = widest).fillMaxSize().graphicsLayer {
+                translationX = nudge.x.dp.toPx()
+                translationY = nudge.y.dp.toPx()
+                scaleX = 1 + 2 * quake.dp.toPx() / size.width
+                scaleY = scaleX
+                transformOrigin = TransformOrigin(0.5f, size.width / WHOLE_ART / 2 / size.height)
+            },
+            state = scroll,
+            contentPadding = PaddingValues(bottom = bottom + 24.dp),
+        ) {
+            item(contentType = "picture") {
+                Box(Modifier.testTag("picture").fillMaxWidth().fitting(views, pager).clip(pictureShape)) {
+                    backdrop?.invoke()
+                    HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = pagingEnabled) { page ->
+                        val view = views[page]
+                        val shown by remember(pager, page) {
+                            derivedStateOf { pager.layoutInfo.visiblePagesInfo.any { it.index == page } }
+                        }
+                        picture(view, shown)
+                    }
+                    overlay?.invoke()
+                }
+            }
+            if (views.size > 1) {
+                item(contentType = "views") {
+                    ViewChips(
+                        views,
+                        pager.targetPage,
+                        Modifier.onPlaced { chipsBottom = it.positionInRoot().y + it.size.height },
+                    ) { scope.launch { pager.animateScrollToPage(it) } }
+                }
+            }
+            item(contentType = "title") { Title(card, details) }
+            if (card.sounds.isEmpty()) {
+                item(contentType = "heading") { Heading(stringResource(Res.string.sounds)) }
+                item(contentType = "note") {
+                    Text(
+                        stringResource(Res.string.no_sounds),
+                        Modifier.padding(horizontal = 20.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            for ((group, sounds) in card.sounds.groupBy { it.group }.entries.sortedBy { it.key }) {
+                item(contentType = "heading") { Heading(index.groups.getOrNull(group) ?: stringResource(Res.string.sounds)) }
+                itemsIndexed(sounds, contentType = { _, _ -> "sound" }) { i, sound ->
+                    SoundRow(
+                        key = card.keyOf(sound),
+                        sound = sound,
+                        index = index,
+                        small = card.sounds.size > FEW_SOUNDS,
+                        shape = RoundedCornerShape(
+                            topStart = if (i == 0) 20.dp else 6.dp,
+                            topEnd = if (i == 0) 20.dp else 6.dp,
+                            bottomStart = if (i == sounds.lastIndex) 20.dp else 6.dp,
+                            bottomEnd = if (i == sounds.lastIndex) 20.dp else 6.dp,
+                        ),
+                        onShare = {
+                            sharing =
+                                ShareRequest(card.name, sound.label, artUrl, it) {
+                                    platform.soundRepository.load(sound, index).getOrThrow()
+                                }
+                        },
+                    )
+                }
+            }
+            item(contentType = "heading") { Heading(stringResource(Res.string.about_this_card)) }
+            item(contentType = "facts") { Facts(index, card, details) }
+            item(contentType = "notice") { Notice(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), web = webNotice) }
+        }
+        ClockShade(scroll)
+        RoundButton(
+            Res.drawable.ic_back,
+            stringResource(Res.string.back),
+            onBack,
+            Modifier.align(Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
+        )
+    }
+    sharing?.let { ShareSheet(it) { sharing = null } }
+}
+
+private fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
+
+@Composable
+private fun ClockShade(scroll: LazyListState) {
+    val pictureIsGone by remember(scroll) { derivedStateOf { scroll.firstVisibleItemIndex > 0 } }
+    if (pictureIsGone) {
+        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(extraColors.bar))
+    } else {
+        Box(
+            Modifier
+                .widthIn(max = widest)
+                .fillMaxWidth()
+                .height(80.dp)
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent))),
+        )
+    }
+}
+
+@Composable
+private fun ViewChips(
+    views: List<CardView>,
+    chosen: Int,
+    modifier: Modifier = Modifier,
+    onChoose: (Int) -> Unit,
+) {
+    val scroll = rememberScrollState()
+    val side = with(LocalDensity.current) { 20.dp.toPx() }
+    val middles = remember { FloatArray(CardView.entries.size) }
+    LaunchedEffect(chosen) { scroll.animateScrollTo((side + middles[chosen] - scroll.viewportSize / 2f).roundToInt()) }
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(scroll).padding(start = 20.dp, end = 20.dp, top = 12.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        views.forEachIndexed { i, view ->
+            FilterChip(
+                selected = i == chosen,
+                onClick = { onChoose(i) },
+                label = { Text(stringResource(view.label), maxLines = 1) },
+                modifier = Modifier.onPlaced { middles[i] = it.boundsInParent().center.x },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Title(
+    card: Card,
+    details: Boolean,
+) {
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            card.name,
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Medium,
+        )
+        if (details) {
+            Numbers(listOfNotNull(card.mana(), card.strength(), card.endurance()))
+            card.plainText?.let {
+                Text(cardText(it), Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+        val flavor = card.flavor
+        if (!flavor.isNullOrBlank()) {
+            Text(
+                flavor,
+                style = MaterialTheme.typography.bodyLarge,
+                fontStyle = FontStyle.Italic,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Numbers(numbers: List<Pair<NumberKind, Int>>) {
+    if (numbers.isEmpty()) return
+    FlowRow(
+        Modifier.padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (number in numbers) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                NumberBadge(number, size = 36.dp)
+                Text(
+                    stringResource(number.first.label),
+                    Modifier.clearAndSetSemantics {},
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Heading(text: String) {
+    Text(
+        text,
+        Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 10.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = extraColors.heading,
+    )
+}
