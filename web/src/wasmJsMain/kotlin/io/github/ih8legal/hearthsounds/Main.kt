@@ -97,18 +97,13 @@ private fun BrowserApp() {
     var arrival by remember { mutableStateOf<Arrival?>(null) }
 
     LaunchedEffect(Unit) {
-        var previous = currentHash()
-        if (previous.isEmpty()) {
-            navigateHash("#library")
-            previous = "#library"
-        }
+        if (currentHash().isEmpty()) navigateHash("#library")
         while (isActive) {
             delay(120)
-            val next = currentHash()
-            if (next != previous) {
-                previous = next
-                hash = next.ifEmpty { "#library" }
-            }
+            // Compare with the page that is shown, not with the last address we noticed. Otherwise a quick
+            // back can return the address to where it was and this loop never follows it.
+            val next = currentHash().ifEmpty { "#library" }
+            if (next != hash) hash = next
         }
     }
 

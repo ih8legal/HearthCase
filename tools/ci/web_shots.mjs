@@ -114,7 +114,7 @@ async function pressNamed(page, label) {
 
 /** A chip can be partly off the page. Its words still count when enough of them can be pressed. */
 async function chipBox(page, label) {
-  const box = await page.getByText(label, { exact: true }).first().boundingBox().catch(() => null);
+  const box = await page.getByText(label, { exact: true }).first().boundingBox({ timeout: 1_000 }).catch(() => null);
   const view = page.viewportSize();
   if (!box || !view) return null;
   const left = Math.max(box.x, 4);
@@ -126,6 +126,8 @@ async function chipBox(page, label) {
 }
 
 async function pressChip(page, label) {
+  const node = page.getByText(label, { exact: true });
+  if ((await node.count()) === 0) return false;
   const at = await chipBox(page, label);
   if (!at) return false;
   await page.mouse.click(at.x, at.y);
@@ -133,47 +135,28 @@ async function pressChip(page, label) {
   return true;
 }
 
-/** Brings a chip onto the page. On a short computer the signature picture fills the screen and the chips are just below it. */
-async function bringChip(page, label) {
-  const node = page.getByText(label, { exact: true }).first();
-  if ((await node.count()) === 0) return;
-  await node.scrollIntoViewIfNeeded().catch(() => null);
-  const box = await node.boundingBox().catch(() => null);
+/** Moves the card's page up. Signature art can be exactly as tall as a computer, so the chips start just below it. */
+async function scrollCard(page) {
   const view = page.viewportSize();
-  if (!box || !view) return;
-  const top = Math.max(box.y, 4);
-  const bottom = Math.min(box.y + box.height, view.height - 4);
-  if (bottom - top >= 12) return;
-  // Drag the list, then the wheel. One of them reaches Compose when the pointer is over the picture.
-  const dy = Math.min(640, Math.max(180, box.y - view.height + box.height + 48));
-  const x = view.width / 2;
-  const y = Math.min(view.height * 0.58, view.height - 24);
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x, Math.max(20, y - dy), { steps: 16 });
-  await page.mouse.up();
-  await page.mouse.wheel(0, dy);
-  await page.waitForTimeout(280);
+  // Same place and gesture as the scroll that reaches the sounds. A drag would also be a click on the picture.
+  await page.mouse.move(view.width / 2, view.height / 2);
+  await page.mouse.wheel(0, 700);
+  await page.waitForTimeout(300);
 }
 
 async function backToWholeCard(page) {
   for (let i = 0; i < 8; i++) {
     if ((await tagged(page, "whole card").count()) > 0) return true;
-    await bringChip(page, "Card");
     if (await pressChip(page, "Card")) {
       await page.waitForTimeout(400);
       continue;
     }
     // Golden card is still on the signature page, and choosing it scrolls Card back.
-    await bringChip(page, "Golden card");
     if (await pressChip(page, "Golden card")) {
       await page.waitForTimeout(700);
       continue;
     }
-    const view = page.viewportSize();
-    await page.mouse.move(view.width / 2, view.height * 0.55);
-    await page.mouse.wheel(0, 480);
-    await page.waitForTimeout(250);
+    await scrollCard(page);
   }
   return (await tagged(page, "whole card").count()) > 0;
 }
@@ -358,8 +341,8 @@ async function detailsShots(page, name) {
         fail(`The card could not be opened on ${name}`);
       }
     } else {
-      const cardBox = await page.getByText("Card", { exact: true }).first().boundingBox().catch(() => null);
-      fail(`The card was not shown again on ${name} (Card at ${JSON.stringify(cardBox)})`);
+      const there = (await page.getByText("Card", { exact: true }).count()) > 0;
+      fail(`The card was not shown again on ${name} (Card chip ${there ? "was off the page" : "was not there"})`);
     }
     await pressNamed(page, "Back");
   } else {
@@ -406,6 +389,13 @@ async function detailsShots(page, name) {
     await page.waitForTimeout(180);
     await page.goBack().catch(() => null);
     if (!(await isAtCard(page, false))) fail(`Back during the flight did not leave the card on ${name}`);
+    // The address can come back before the page follows. Wait until the library is the thing on screen.
+    const library = await page
+      .getByRole("textbox")
+      .waitFor({ state: "visible", timeout: 8_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!library) fail(`The library was not shown after backing out of a flight on ${name}`);
     await page.waitForTimeout(300);
   } else {
     fail(`War Golem could not be opened to try the back button on ${name}`);
