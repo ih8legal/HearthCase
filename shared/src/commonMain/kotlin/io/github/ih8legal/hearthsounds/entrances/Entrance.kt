@@ -1,5 +1,6 @@
 package io.github.ih8legal.hearthsounds.entrances
 
+import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.data.GameFile
 import io.github.ih8legal.hearthsounds.models.ModelMesh
 import io.github.ih8legal.hearthsounds.models.ModelPaint
@@ -61,6 +62,12 @@ private const val ENDS = 0.4f
 /** How far from its place a hero isn't there yet, and after how many seconds to look again. */
 private const val ASIDE = 0.7f
 private const val STEP = 1 / 30.0
+
+/** What is loaded for one entrance. The phone and the website each keep their own pictures of the minion. */
+interface PlayedEntrance {
+    val entrance: Entrance
+    val look: BoardLook
+}
 
 /** Where the minion is. */
 @Serializable

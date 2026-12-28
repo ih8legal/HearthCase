@@ -149,7 +149,11 @@ fun BrowserWholePicture(
             card,
             painted,
             place
-                .landingPlace(arrival, isPortrait = onBoard || card.isSkin)
+                .landingPlace(
+                    arrival,
+                    isPortrait = onBoard || card.isSkin,
+                    whileBurning = if (arrival?.isBurning == true) Modifier.browserBurning(arrival) else Modifier,
+                )
                 .clip(RoundedCornerShape(24.dp))
                 .clickable(onClickLabel = stringResource(Res.string.view_card)) {
                     if (arrival?.isOver == false) arrival.skip() else onClick()

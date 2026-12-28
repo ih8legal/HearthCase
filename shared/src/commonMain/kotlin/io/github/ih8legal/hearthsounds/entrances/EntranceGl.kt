@@ -24,7 +24,8 @@ class EntranceGl(
     private val look: BoardLook,
     minion: Int,
     before: Int?,
-    private val screen: Int = 0,
+    /** The framebuffer people see. The website changes this when the picture changes size. */
+    var screen: Int = 0,
 ) {
     private val show = EntranceShow(entrance)
     private var films: List<HiddenCanvas> = emptyList()

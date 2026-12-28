@@ -17,6 +17,13 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.geometry.Offset
 import io.github.ih8legal.hearthsounds.audio.BrowserThuds
 import io.github.ih8legal.hearthsounds.landing.Landing
+import io.github.ih8legal.hearthsounds.entrances.BrowserEntrances
+import io.github.ih8legal.hearthsounds.ui.BrowserEntranceOnBoard
+import io.github.ih8legal.hearthsounds.ui.EntranceCheckScreen
+import io.github.ih8legal.hearthsounds.ui.OwnEntrance
+import io.github.ih8legal.hearthsounds.ui.OwnMaker
+import io.github.ih8legal.hearthsounds.ui.makeOwnEntrance
+import io.github.ih8legal.hearthsounds.ui.shadedBy
 import io.github.ih8legal.hearthsounds.ui.Arrival
 import io.github.ih8legal.hearthsounds.ui.Board
 import io.github.ih8legal.hearthsounds.ui.BrowserFlightCard
@@ -94,6 +101,12 @@ private fun BrowserApp() {
     val looks = remember { BrowserArtStore(scope) }
     val whole = remember { BrowserCards() }
     val diamonds = remember { BrowserDiamonds(whole) }
+    val entrances = remember { BrowserEntrances(whole, scope = scope) }
+    remember {
+        // A card with its own entrance burns away on the board, the same as on the phone.
+        makeOwnEntrance = OwnMaker { card -> if (card.scene != null) OwnEntrance() else null }
+        true
+    }
     val library = remember(platform) { BrowserLibraryModel(platform.cardList, platform.librarySettings, scope) }
     val thuds = remember(platform) { BrowserThuds(platform.soundRepository) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
@@ -143,6 +156,7 @@ private fun BrowserApp() {
         HoldPageGl()
         when {
             hash.startsWith("#diamond-check") && index != null -> DiamondCheckScreen(index, diamonds)
+            hash.startsWith("#entrance-check") && index != null -> EntranceCheckScreen(index, entrances)
             hash.startsWith("#settings") ->
                 SettingsScreen(
                     VERSION,
@@ -196,7 +210,13 @@ private fun BrowserApp() {
                     pageTag = if (here?.isOver != false) "card settled" else "card arriving",
                     backdrop =
                         if (offered.any(CardView::isWhole)) {
-                            { Board(ground, Modifier.fillMaxSize()) }
+                            { Board(ground, Modifier.fillMaxSize().shadedBy(here)) }
+                        } else {
+                            null
+                        },
+                    overlay =
+                        if (here?.own != null) {
+                            { BrowserEntranceOnBoard(here, index, entrances, Modifier.fillMaxSize()) }
                         } else {
                             null
                         },

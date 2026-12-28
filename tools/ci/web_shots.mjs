@@ -71,8 +71,8 @@ async function openPage(context, name) {
   page.on("pageerror", (e) => { problems++; console.log(`ERROR on ${name}: ${e}`); });
   page.on("console", (m) => {
   const text = m.text();
-  if (text.startsWith("DIAMOND-FAIL")) problems++;
-  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-")) {
+  if (text.startsWith("DIAMOND-FAIL") || text.startsWith("ENTRANCE-FAIL")) problems++;
+  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-") || text.startsWith("ENTRANCE-")) {
     console.log(`${name} says: ${text}`);
   }
 });
@@ -405,8 +405,14 @@ async function detailsShots(page, name) {
   await pageThenStrip(page, name, "Leper Gnome", "48-light-landing", HEAVY);
   await pageThenStrip(page, name, "Fireball", "50-spell", GLIDE);
   await pageThenStrip(page, name, "Forge of Origination", "57-location", HEAVY);
+  await entranceStrip(page, name, "King Plush", "54-own-entrance");
+  await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");
+  await entranceStrip(page, name, "Ragnaros", "56-hidden-pictures");
   await diamondShots(page, name);
-  if (name === "web-computer-light") await diamondCheck(page, name);
+  if (name === "web-computer-light") {
+    await diamondCheck(page, name);
+    await entranceCheck(page, name);
+  }
 }
 
 /** Whole cards on a dark page. The app's night screenshots use the same names. */
@@ -484,6 +490,47 @@ async function diamondCheck(page, name) {
     .then(() => true)
     .catch(() => false);
   if (!done) fail(`Checking every diamond card did not finish on ${name}`);
+}
+
+/** Several moments of an entrance, from when it starts playing. */
+async function entranceStrip(page, name, label, shot) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(400);
+  if (!(await clickCard(page, label))) {
+    fail(`${label} could not be opened for ${shot} on ${name}`);
+    return;
+  }
+  const started = await page
+    .waitForFunction(() => document.documentElement.dataset.entrance === "playing", null, { timeout: 25_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!started) {
+    fail(`${label} did not start its entrance on ${name}`);
+    await pressNamed(page, "Back");
+    return;
+  }
+  const moments = [200, 800, 1600, 2600, 3800, 5200];
+  const start = Date.now();
+  const frames = [];
+  for (const moment of moments) {
+    const left = moment - (Date.now() - start);
+    if (left > 30) await page.waitForTimeout(left);
+    frames.push(await page.screenshot({ type: "jpeg", quality: 55 }));
+  }
+  print(`${name}-${shot}`, stripOf(frames));
+  if (!(await waitSettled(page))) fail(`${label} did not settle after ${shot} on ${name}`);
+  await pressNamed(page, "Back");
+  await page.waitForTimeout(300);
+}
+
+/** Every entrance's programs, once. The page prints ENTRANCE-FAIL for the ones that can't be made. */
+async function entranceCheck(page, name) {
+  await page.evaluate(() => { location.hash = "#entrance-check"; });
+  const done = await page
+    .waitForFunction(() => document.documentElement.dataset.entranceCheck === "done", null, { timeout: 12 * 60_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!done) fail(`Checking every entrance did not finish on ${name}`);
 }
 
 const matrix = {

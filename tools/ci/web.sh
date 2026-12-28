@@ -8,6 +8,9 @@ site=web/build/dist/wasmJs/productionExecutable
 if [ -f app/src/main/assets/index.json ]; then
   mkdir -p "$site/lists"
   cp -r app/src/main/assets/index.json app/src/main/assets/art "$site/lists/"
+  if [ -d app/src/main/assets/entrances ]; then
+    cp -r app/src/main/assets/entrances "$site/lists/"
+  fi
 fi
 du -ch "$site"/*.wasm "$site"/*.js | tail -n 20
 

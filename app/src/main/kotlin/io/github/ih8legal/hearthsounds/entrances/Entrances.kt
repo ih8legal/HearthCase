@@ -30,13 +30,13 @@ import java.io.InputStream
  * @property before the hero that has to go for this one, if it is one
  */
 class EntranceScene(
-    val entrance: Entrance,
-    val look: BoardLook,
+    override val entrance: Entrance,
+    override val look: BoardLook,
     val minion: Bitmap,
     val before: Bitmap?,
     val textures: Map<Int, LoadedPixels>,
     val meshes: Map<Int, ModelPoints>,
-)
+) : PlayedEntrance
 
 /**
  * Loads how the game's best cards come into play: the file that says what happens, and the textures and meshes for it.
