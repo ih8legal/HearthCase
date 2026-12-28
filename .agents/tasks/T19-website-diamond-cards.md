@@ -51,8 +51,8 @@ Diamond cards are little moving 3D scenes from the game. The app draws them live
 
 ## Handoff
 
-**Done:** T20 is merged at `1e3b1fd` before its review flag, because build and on-device were already green and the open web failure is only the signature chip. `GlThings` and `ModelPainter` are in `shared` and talk to `Gl` instead of `GLES30`. A texture's pixels and a mesh's points are `ByteArray`s. `DiamondStage` still draws onto an Android `Surface`. `:shared:compileKotlinWasmJs` and `:app:compileDebugKotlin` succeeded.
-**Next step:** Move `SceneParts` and `DiamondCards` behind a loader both sides can use, then draw the scene into the page's texture and offer the Diamond card view.
+**Done:** T20 is merged at `1e3b1fd` before its review flag, because build and on-device were already green and the open web failure is only the signature chip. `GlThings`, `ModelPainter` and `SceneParts` are in `shared`. They talk to `Gl`, and textures and meshes are `ByteArray`s. `GameParts` is what loads those bytes. The phone's `PartStore` is one. `DiamondStage` still draws onto an Android `Surface`, and the Diamond card view is not on the website yet. `:shared:compileKotlinWasmJs` and `:app:compileDebugKotlin` succeeded.
+**Next step:** Draw a diamond scene into the page's texture with `ModelPainter`, and offer the Diamond card view on the card page and in full screen. Show the app's loading and error state while the meshes arrive.
 **Tried and failed:** nothing
 **Lesson for others:** none
 

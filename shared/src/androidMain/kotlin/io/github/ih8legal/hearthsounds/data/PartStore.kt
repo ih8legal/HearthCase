@@ -8,14 +8,8 @@ import java.security.MessageDigest
 class PartStore(
     private val folder: File,
     private val servers: GameServers,
-) {
-    /**
-     * What [read] makes of a part, from the phone or else from the first server that has it in good order.
-     *
-     * @param from the servers to ask
-     * @param read throws an [IOException] if the bytes are damaged
-     */
-    suspend fun <T> load(
+) : GameParts {
+    override suspend fun <T> load(
         place: GamePlace,
         from: List<String>,
         read: (ByteArray) -> T,
@@ -31,8 +25,7 @@ class PartStore(
         return servers.fetch(from, place) { bytes -> read(bytes).also { file.keep(bytes) } }
     }
 
-    /** Deletes the parts that weren't used for the longest time, if all of them take too much room. */
-    fun makeRoom() {
+    override fun makeRoom() {
         // The times are read only once, because another load can change them.
         val files = folder.listFiles().orEmpty().map { it to it.lastModified() }.sortedByDescending { it.second }
         var size = 0L

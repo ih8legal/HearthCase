@@ -2,18 +2,18 @@ package io.github.ih8legal.hearthsounds.models
 
 import io.github.ih8legal.hearthsounds.cards.LoadedMesh
 import io.github.ih8legal.hearthsounds.cards.LoadedPixels
-import io.github.ih8legal.hearthsounds.data.PartStore
+import io.github.ih8legal.hearthsounds.data.GameParts
+import io.github.ih8legal.hearthsounds.data.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import java.io.IOException
 
 /** Loads what a scene is made of, everything at the same time. */
-internal class SceneParts(
+class SceneParts(
     private val scope: CoroutineScope,
     private val list: ModelParts,
-    private val parts: PartStore,
+    private val parts: GameParts,
     textures: Set<Int>,
     meshes: Set<Int>,
 ) {
@@ -39,7 +39,11 @@ internal class SceneParts(
         return ModelPoints(
             mesh = mesh,
             points = pieces.getValue(mesh.pointsPiece).await().copyOfRange(mesh.pointsStart, mesh.pointsStart + mesh.pointsSize),
-            corners = pieces.getValue(mesh.cornersPiece).await().copyOfRange(mesh.cornersStart, mesh.cornersStart + mesh.cornerCount * mesh.cornerSize),
+            corners =
+                pieces.getValue(mesh.cornersPiece).await().copyOfRange(
+                    mesh.cornersStart,
+                    mesh.cornersStart + mesh.cornerCount * mesh.cornerSize,
+                ),
         )
     }
 
@@ -55,12 +59,12 @@ internal class SceneParts(
  *
  * @throws IOException if one of them can't be loaded
  */
-internal suspend fun <T> PartStore.loadScene(
+suspend fun <T> GameParts.loadScene(
     list: ModelParts,
     textures: Set<Int>,
     meshes: Set<Int>,
     make: suspend (SceneParts) -> T,
 ): T = coroutineScope { make(SceneParts(this, list, this@loadScene, textures, meshes)) }.also { makeRoom() }
 
-internal suspend fun <T> Set<Int>.loadedWith(load: suspend (Int) -> T): Map<Int, T> =
+suspend fun <T> Set<Int>.loadedWith(load: suspend (Int) -> T): Map<Int, T> =
     coroutineScope { map { async { it to load(it) } }.awaitAll().toMap() }

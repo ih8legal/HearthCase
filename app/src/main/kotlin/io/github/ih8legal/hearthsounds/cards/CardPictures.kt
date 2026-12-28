@@ -2,7 +2,6 @@ package io.github.ih8legal.hearthsounds.cards
 
 import android.graphics.Bitmap
 import android.graphics.RectF
-import android.util.Half
 import io.github.ih8legal.hearthsounds.art.ArtVersion
 import io.github.ih8legal.hearthsounds.art.TextureSource
 import io.github.ih8legal.hearthsounds.data.Card
@@ -53,30 +52,6 @@ class DiamondFrame(
      */
     val window: FloatArray,
 )
-
-/** A mesh with the bytes of its points and corners, just like they are in the game's files. */
-class LoadedMesh(
-    val mesh: Mesh,
-    val points: ByteArray,
-    val corners: ByteArray,
-) {
-    /** For each corner of a piece's triangles, the three numbers of its place and the two of its place on the first texture. */
-    fun corners(piece: Int): List<FloatArray> {
-        val points = ByteBuffer.wrap(points).order(ByteOrder.LITTLE_ENDIAN)
-        val corners = ByteBuffer.wrap(corners).order(ByteOrder.LITTLE_ENDIAN)
-        val (uvStart, uvSize) = checkNotNull(mesh.uv)
-        val (from, count) = mesh.piece(piece)
-        return (from until from + count).map { corner ->
-            val at = mesh.cornersStart + corner * mesh.cornerSize
-            val number = if (mesh.cornerSize == 4) corners.getInt(at) else corners.getShort(at).toInt() and 0xffff
-            val point = mesh.pointsStart + number * mesh.pointSize
-            FloatArray(5) { i ->
-                val here = if (i < 3) point + i * 4 else point + uvStart + (i - 3) * uvSize
-                if (i < 3 || uvSize == 4) points.getFloat(here) else Half.toFloat(points.getShort(here))
-            }
-        }
-    }
-}
 
 /**
  * Draws whole cards like the game does. The frames, letters and icons come out of the game's files, and stay on the
