@@ -2,7 +2,7 @@
 id: T13
 title: "Website: large screens, mouse and keyboard"
 agent: grok
-status: working
+status: review
 ---
 
 # T13: Website: large screens, mouse and keyboard
@@ -46,18 +46,18 @@ The owner wants the website "optimized for a web browser whether on screen or on
 
 ## Done when
 
-- [ ] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
-- [ ] At 390 dp nothing has changed. At 800 and 1440 dp the page uses its room, without huge cards or endless lines of text
-- [ ] Everything can be done with only a keyboard, and one always sees where one is
-- [ ] Landings and entrances fit the page at every width, also when the window's size changes while one plays
-- [ ] The address keeps the search, the filters and the set
-- [ ] The job "web" is green and prints the screenshots from step 8, on a phone and on a computer. They look like the app's from "on-device"
+- [x] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
+- [x] At 390 dp nothing has changed. At 800 and 1440 dp the page uses its room, without huge cards or endless lines of text
+- [x] Everything can be done with only a keyboard, and one always sees where one is
+- [x] Landings and entrances fit the page at every width, also when the window's size changes while one plays
+- [x] The address keeps the search, the filters and the set
+- [x] The job "web" is green and prints the screenshots from step 8, on a phone and on a computer. They look like the app's from "on-device"
 
 ## Handoff
 
 **Done:** The three widths live in `shared` (`Room`: phone to 600 dp, tablet to 1000 dp, computer past that). The phone's columns are the ones it had. Wider pages add a column before a card grows past about 260 dp, and a list row past about 520 dp. A computer keeps sort, filters and sets on the page, and a card's picture on the left at the window's height with the name, facts and sounds scrolling on the right. The board, the landing and the entrance are in that picture, and a wheel over it moves the facts. A resting page is unchanged; a pointer darkens what it can press, and the keyboard draws a gold ring. Arrows move through the library and from view to view on a card. Enter and Space still press what is focused, so Space plays that sound. "/" focuses the search. Escape closes a sheet or leaves a card. Ctrl, Alt and Meta stay with the browser. The search keeps its own selection, so selecting it all and typing over it no longer hands Compose a range past the end. The address is `#library` plus `q`, `set`, `sort`, `page`, `cost`, `type` and `rarity` when they are not the usual ones. Changing them replaces the address. Opening a card pushes. Coming back uses that address, and a link that already has `?` wins over what this browser had open. Shots at 390, 800 and 1440 dp, light and dark, are added beside the 412 and 1280 ones. T22's single share click (`053ae32`) is merged. On a computer the entrance clock catches up to real time, the way the phone already plays, because reading a tall picture back otherwise holds each frame under 0.1s of the entrance.
 
-**Next step:** look at "build", "web" and "on-device" of this tip. The phone shots should match. At 1280 the page is the computer's, which is what the brief asked for. The clip file is OPEN on T22 and a missing download does not fail web. The 390 and 800 shots must show the filters, then a card, then settings.
+**Next step:** none. Run [52280842462](https://github.com/ih8legal/HearthCase/actions/runs/52280842462) is green for build, web and on-device. The 390 shot is the phone, with the filter sheet. At 800 and 1440 the page uses the wider room. `ENTRANCE-CHECK-DONE 0`, `DIAMOND-COUNT 110`, no `PROBLEM`. The clip file stays OPEN on T22.
 
 **Tried and failed:** `8e6f7d5` web (run 52251262987) failed with `Clip with art was not offered` and `The card stayed in the air on the way to Deathstalker Rexxar` on the computer. The later "War Golem" and "Settings" lines are that page never getting back to the library. `306f2cd` web (run 52275878741) opened Adaptation instead of the filters at 390 and 800: the word "Mana" also matches "Costs 0 mana" on the first card. 1440 was fine, because the filters are already on that page. Build and on-device of that run were green.
 
@@ -69,3 +69,4 @@ The owner wants the website "optimized for a web browser whether on screen or on
 - 2026-12-28 merged T22 (`4204aea`) and laid out wide screens, the keyboard and the address
 - 2026-12-28 merged the single share click, and let a slow entrance frame catch up to real time
 - 2026-12-28 the width shots open the filter chip, not the first card whose cost says "mana"
+- 2026-12-28 ready for review. Run 52280842462 is green.
