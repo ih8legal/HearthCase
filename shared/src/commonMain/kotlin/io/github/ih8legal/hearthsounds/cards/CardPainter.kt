@@ -175,6 +175,26 @@ class CardPainter(
         return GlTexture(name, pixels * 4L * 4 / 3, startsAtTop) // Smaller copies take another third.
     }
 
+    /** A picture whose first row is the top and whose colors already include their alpha, like a phone's bitmap. */
+    fun textureTop(
+        width: Int,
+        height: Int,
+        pixels: ByteArray,
+    ): GlTexture =
+        upload(width, height) {
+            Gl.glTexImage2D(
+                Gl.GL_TEXTURE_2D,
+                0,
+                Gl.GL_RGBA8,
+                width,
+                height,
+                0,
+                Gl.GL_RGBA,
+                Gl.GL_UNSIGNED_BYTE,
+                pixels,
+            )
+        }
+
     fun delete(texture: GlTexture) {
         if (!texture.isGone) Gl.glDeleteTextures(1, intArrayOf(texture.name), 0)
         texture.isGone = true
