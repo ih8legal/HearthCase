@@ -432,14 +432,25 @@ async function shareShot(page, name) {
     return;
   }
   // The sound enables the button, and on a tall card the button starts below the picture.
+  // Click once. Another click lands on the sheet and closes it before the choices can be seen.
   await share.first().scrollIntoViewIfNeeded().catch(() => null);
-  let opened = false;
-  for (let i = 0; i < 25 && !opened; i++) {
-    if (await share.first().isEnabled().catch(() => false)) await press(page, share);
-    opened = await page.getByText("Sound file").first().isVisible().catch(() => false);
-    if (!opened) await page.waitForTimeout(400);
+  for (let i = 0; i < 20 && !(await share.first().isEnabled().catch(() => false)); i++) {
+    await page.waitForTimeout(300);
   }
-  const offered = await page.getByText("Clip with art").first().isVisible().catch(() => false);
+  if (!(await press(page, share))) {
+    fail(`Share could not be pressed for Sea Giant on ${name}`);
+    await pressNamed(page, "Back");
+    return;
+  }
+  const clip = page.getByText("Clip with art");
+  let offered = false;
+  for (let i = 0; i < 20 && !offered; i++) {
+    offered = await clip.first().isVisible().catch(() => false);
+    if (!offered) {
+      await clip.first().scrollIntoViewIfNeeded().catch(() => null);
+      await page.waitForTimeout(300);
+    }
+  }
   const said = await page.getByText(/seconds/).first().textContent().catch(() => "");
   await page.waitForTimeout(300);
   print(`${name}-7-share`, await page.screenshot({ type: "jpeg", quality: 60 }));
