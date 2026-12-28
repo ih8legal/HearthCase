@@ -57,10 +57,10 @@ Minions and heroes with an entrance of their own come in T21. Until then they la
 
 ## Handoff
 
-**Done:** T18 is merged, including the reviewed whole cards (`d70c0b0`). `Ashes`, `Ground` and `LandingPixels` are in `shared`. The phone still turns those colors into a bitmap in `LandingPictures`. `Board` is in `shared` and is given the ground picture. Where a card and its token sit, fade and scale is in `TokenPlace`. The shadow is still drawn on the phone with `BlurMaskFilter`. `:shared:compileKotlinWasmJs` and `:app:compileDebugKotlin` succeeded after each of these.
-**Next step:** Draw that shadow with Skia on the website, then move `Arrival` so a card flies on both. The thud, the entrance and the screenshot strips come after that.
+**Done:** T18 is merged, including the reviewed whole cards (`d70c0b0`). `Ashes`, `Ground` and `LandingPixels` are in `shared`. The phone still turns those colors into a bitmap in `LandingPictures`. `Board` is in `shared` and is given the ground picture. Where a card and its token sit, fade and scale is in `TokenPlace`. `Arrival` is in `shared` too, so the flight, the dust and the cracks are the same code. The shadow is `cardShadow` and `BoardLook.tokenShadow`: `BlurMaskFilter` on the phone, Skia `MaskFilter.makeBlur` on the website, with the same pixel radius passed through as the sigma. The phone still paints `WholeCardImage` and `Token`, and still loads dust through `LandingPictures`. A card with its own entrance still burns away on the phone: `App` sets `makeOwnEntrance`. The website leaves that empty, so those cards land like every other minion until T21. How long it may wait is taken when the arrival starts (`entrancePatience`), which is `OwnEntrance.patience`, so a test can still raise that. Turning back takes `0.6` seconds, the same as `OwnEntrance.CHANGES`. `:shared:compileKotlinWasmJs`, `:app:compileDebugKotlin` and `:web:compileKotlinWasmJs` succeeded.
+**Next step:** Show the board, the dust and the cracks on the website, and play the thud with the entrance when a card is opened from the library. Screenshot strips after that.
 **Tried and failed:** nothing
-**Lesson for others:** none
+**Lesson for others:** `OwnEntrance` stays in the app, so shared code cannot construct it. The phone installs `makeOwnEntrance` when `App` is created. A private property of `Arrival` is not visible to `Arrival.burnAway`, which is an extension in the same file.
 
 ## Log
 

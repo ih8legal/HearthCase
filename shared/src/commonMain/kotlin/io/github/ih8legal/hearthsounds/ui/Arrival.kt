@@ -1,8 +1,5 @@
 package io.github.ih8legal.hearthsounds.ui
 
-import android.graphics.Bitmap
-import android.graphics.BlurMaskFilter
-import android.graphics.Paint
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
@@ -31,7 +28,6 @@ import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -42,7 +38,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
@@ -53,13 +48,11 @@ import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toIntSize
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.util.lerp
-import io.github.ih8legal.hearthsounds.App
 import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.cards.boardLook
 import io.github.ih8legal.hearthsounds.cards.isSkin
 import io.github.ih8legal.hearthsounds.data.Card
-import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.landing.Dust
 import io.github.ih8legal.hearthsounds.landing.Flight
 import io.github.ih8legal.hearthsounds.landing.Landing
@@ -102,10 +95,16 @@ class Arrival(
     val look = card.boardLook.takeIf { from != null }
 
     /** Its own way to come into play, if it has one. This is gone when it is over, or if it couldn't be loaded in time. */
-    var own by mutableStateOf(if (look != null && card.scene != null) OwnEntrance() else null)
+    var own by mutableStateOf(if (look != null) makeOwnEntrance.make(card) else null)
 
     /** Whether the card is on its page from the start, and burns away there when its own entrance starts. */
     private val burns = own != null
+
+    /**
+     * For how many seconds it may wait for that entrance. Kept from the start, because the entrance can be given up
+     * while the card is still waiting, and the wait has to stay the same.
+     */
+    internal val entrancePatience = own?.patience ?: 0f
 
     /** How much of it has burnt, from 0 to 1, and how much it glows before that. */
     var burnt by mutableFloatStateOf(0f)
@@ -197,11 +196,17 @@ class Arrival(
 /** The place of something on the whole screen, even if a part of it is cut off. */
 fun LayoutCoordinates.place(): Rect? = if (isAttached) Rect(positionInRoot(), size.toSize()) else null
 
-/** Shows the card on its way. It has to cover the whole screen. */
+/**
+ * Shows the card on its way. It has to cover the whole screen.
+ *
+ * @param card the card itself, already as large as this modifier
+ * @param token what it is on the board, in the same way
+ */
 @Composable
 fun FlyingCard(
     arrival: Arrival,
-    index: CardIndex,
+    card: @Composable (Modifier) -> Unit,
+    token: @Composable (Modifier) -> Unit,
 ) {
     val from = arrival.from ?: return
     val to = arrival.to ?: return
@@ -278,9 +283,19 @@ fun FlyingCard(
                         alpha = SHADE * now.way
                     },
                 ) {
-                    Image(shadow, null, Modifier.fillMaxSize().turning(look) { asCard(it, change) }, contentScale = ContentScale.FillBounds)
+                    Image(
+                        cardShadow(),
+                        null,
+                        Modifier.fillMaxSize().turning(look) { asCard(it, change) },
+                        contentScale = ContentScale.FillBounds,
+                    )
                     if (look != null) {
-                        Image(look.shadow, null, Modifier.fillMaxSize().turning(look) { asToken(it, change) }, contentScale = ContentScale.FillBounds)
+                        Image(
+                            look.tokenShadow(),
+                            null,
+                            Modifier.fillMaxSize().turning(look) { asToken(it, change) },
+                            contentScale = ContentScale.FillBounds,
+                        )
                     }
                 }
             }
@@ -294,8 +309,8 @@ fun FlyingCard(
                     cameraDistance = EYE * unit / 72 // Android counts it in 72 pixels.
                 },
             ) {
-                WholeCardImage(arrival.card, index, Modifier.fillMaxSize().turning(look) { asCard(it, change) }, large = true)
-                if (look != null) Token(arrival, index, Modifier.fillMaxSize().turning(look) { asToken(it, change) })
+                card(Modifier.fillMaxSize().turning(look) { asCard(it, change) })
+                if (look != null) token(Modifier.fillMaxSize().turning(look) { asToken(it, change) })
             }
         }
     }
@@ -326,16 +341,6 @@ private suspend fun hang(
     return hung
 }
 
-/** The shadow of any card. It is small, because it is blurred anyway. */
-private val shadow: ImageBitmap by lazy {
-    val (width, height) = 200 to (200 / CardBox.RATIO).roundToInt()
-    val edge = width * CARD_EDGE
-    val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-    val soft = Paint().apply { maskFilter = BlurMaskFilter(edge * 0.6f, BlurMaskFilter.Blur.NORMAL) }
-    android.graphics.Canvas(picture).drawRoundRect(edge, edge * 2, width - edge, height - edge, edge, edge, soft)
-    picture.asImageBitmap()
-}
-
 /** After how many seconds a card turns into what it is on the board, and how many it takes. */
 private const val STARTS = 0.1f
 private const val TURNS = 0.2f
@@ -343,6 +348,9 @@ private const val TURNS = 0.2f
 /** For how many seconds that stays there. A hero is seen less often. */
 private const val STAYS = 1f
 private const val HERO_STAYS = 1.6f
+
+/** The same length as the phone's own entrance takes to turn back into the card. */
+private const val BACK_FOR = 0.6f
 
 private const val LATE_MS = 150L
 
@@ -352,24 +360,25 @@ private const val GLOWS = 2.5f
 /**
  * Waits until the card has landed, and then makes its page shake and stirs up the dust. If it comes into play in its own way,
  * this lets it burn away instead when that can start. For other cards nothing happens.
+ *
+ * @param dust the clouds, if they can be loaded
+ * @param crackPicture the glowing cracks, if this landing needs them
  */
 suspend fun Arrival.land(
-    app: App,
-    index: CardIndex,
+    dust: suspend () -> ImageBitmap?,
+    crackPicture: suspend () -> ImageBitmap?,
 ) = coroutineScope {
     if (isBurning) burnAway()
     if (landing == null) return@coroutineScope
-    // Usually the library has loaded these before.
-    launch { clouds = runCatching { app.landings.dust(index).asImageBitmap() }.getOrNull() }
-    launch { if (landing == Landing.HEAVY) cracks = runCatching { app.landings.cracks(index).asImageBitmap() }.getOrNull() }
+    launch { clouds = dust() }
+    launch { if (landing == Landing.HEAVY) cracks = crackPicture() }
     snapshotFlow { hasLanded }.first { it }
     launch {
         if (back == 1f) return@launch
         isHurried = false // That was about the waiting before.
         val stays = if (look == BoardLook.HERO) HERO_STAYS else STAYS
         withTimeoutOrNull((stays * 1000).toLong()) { snapshotFlow { isHurried }.first { it } }
-        val changes = OwnEntrance.CHANGES.toFloat()
-        pass(changes) { back = it / changes }
+        pass(BACK_FOR) { back = it / BACK_FOR }
         back = 1f
     }
     launch {
@@ -380,8 +389,8 @@ suspend fun Arrival.land(
         if (isInTime { cracks }) pass(GLOWS) { glow = 1 - it / GLOWS }
     }
     if (isInTime { clouds }) {
-        val dust = Dust(landing)
-        pass(dust.lasts) { puffs = dust.at(it) }
+        val stirred = Dust(landing)
+        pass(stirred.lasts) { puffs = stirred.at(it) }
         puffs = emptyList()
     }
 }
@@ -390,7 +399,7 @@ suspend fun Arrival.land(
 private suspend fun Arrival.burnAway() =
     coroutineScope {
         val glowing = launch { pass(HEATS) { heat = it / HEATS } }
-        withTimeoutOrNull((OwnEntrance.patience * 1000).toLong()) { snapshotFlow { mayLand }.first { it } }
+        withTimeoutOrNull((entrancePatience * 1000).toLong()) { snapshotFlow { mayLand }.first { it } }
         glowing.cancelAndJoin()
         if (own?.isReady == true && !isHurried) {
             val before = heat
@@ -416,28 +425,23 @@ private const val BURNS = 0.5f
 /** Whether something is there by now, or almost. Dust that comes later than that would look odd. */
 private suspend fun isInTime(what: () -> Any?): Boolean = withTimeoutOrNull(LATE_MS) { snapshotFlow(what).first { it != null } } != null
 
-/** Loads what every landing needs, so that the first card doesn't have to do without. */
-suspend fun App.prepareLandings(index: CardIndex) {
-    runCatching { landings.dust(index) }
-    runCatching { landings.cracks(index) }
-    Landing.entries.forEach { thuds.prepare(it, index) }
-}
-
 /**
  * Gives the card its place on the board, with a shadow. If it is just flying there, that is empty until it has landed, and
  * turned back into the card.
  *
  * @param isPortrait if this is a hero without a card around it, which has another shape
+ * @param whileBurning what the phone draws around a card that burns away. Empty everywhere else.
  */
 fun Modifier.landingPlace(
     arrival: Arrival?,
     isPortrait: Boolean,
+    whileBurning: Modifier = Modifier,
 ): Modifier {
     val lying =
         if (isPortrait) {
             Modifier
         } else {
-            Modifier.drawBehind { translate(top = 2.dp.toPx()) { drawImage(shadow, dstSize = size.toIntSize(), alpha = SHADE) } }
+            Modifier.drawBehind { translate(top = 2.dp.toPx()) { drawImage(cardShadow(), dstSize = size.toIntSize(), alpha = SHADE) } }
         }
     if (arrival?.from == null) return this then lying
     return this
@@ -448,7 +452,7 @@ fun Modifier.landingPlace(
         }.graphicsLayer {
             val look = arrival.look
             if (look != null) asCard(look, arrival.change) else alpha = arrival.change
-        }.then(if (arrival.isBurning) Modifier.burning(arrival) else Modifier)
+        }.then(whileBurning)
         .then(lying)
 }
 

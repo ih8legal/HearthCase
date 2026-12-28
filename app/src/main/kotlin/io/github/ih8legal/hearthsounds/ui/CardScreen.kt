@@ -232,7 +232,11 @@ private fun CardItself(
                 .aspectRatio(CardBox.RATIO, matchHeightConstraintsFirst = true)
         Box(
             place
-                .landingPlace(arrival, isPortrait = onBoard || card.isSkin)
+                .landingPlace(
+                    arrival,
+                    isPortrait = onBoard || card.isSkin,
+                    whileBurning = if (arrival?.isBurning == true) Modifier.burning(arrival) else Modifier,
+                )
                 .clip(RoundedCornerShape(24.dp))
                 .clickable(onClickLabel = stringResource(Res.string.view_card), onClick = onClick),
         ) {

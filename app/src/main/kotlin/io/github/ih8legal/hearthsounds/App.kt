@@ -36,6 +36,9 @@ import io.github.ih8legal.hearthsounds.models.ModelList
 import io.github.ih8legal.hearthsounds.platform.CardIndexRepository
 import io.github.ih8legal.hearthsounds.platform.HearthsoundsPlatform
 import io.github.ih8legal.hearthsounds.ui.AndroidLibrarySettings
+import io.github.ih8legal.hearthsounds.ui.OwnEntrance
+import io.github.ih8legal.hearthsounds.ui.OwnMaker
+import io.github.ih8legal.hearthsounds.ui.makeOwnEntrance
 import io.github.ih8legal.hearthsounds.share.ShareService
 import io.github.ih8legal.hearthsounds.share.Sharing
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +53,11 @@ class App :
     Application(),
     SingletonImageLoader.Factory,
     HearthsoundsPlatform {
+    init {
+        // A card with its own entrance still burns away on the phone. The website has no such way yet.
+        makeOwnEntrance = OwnMaker { card -> if (card.scene != null) OwnEntrance() else null }
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val client by lazy {
