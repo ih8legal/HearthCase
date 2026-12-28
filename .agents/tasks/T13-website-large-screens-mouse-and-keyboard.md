@@ -2,7 +2,7 @@
 id: T13
 title: "Website: large screens, mouse and keyboard"
 agent: grok
-status: ready
+status: working
 ---
 
 # T13: Website: large screens, mouse and keyboard
@@ -55,11 +55,15 @@ The owner wants the website "optimized for a web browser whether on screen or on
 
 ## Handoff
 
-**Done:** nothing yet
-**Next step:** when T22 has `status: review`, merge its branch and start with step 1
+**Done:** The three widths live in `shared` (`Room`: phone to 600 dp, tablet to 1000 dp, computer past that). The phone's columns are the ones it had. Wider pages add a column before a card grows past about 260 dp, and a list row past about 520 dp. A computer keeps sort, filters and sets on the page, and a card's picture on the left at the window's height with the name, facts and sounds scrolling on the right. The board, the landing and the entrance are in that picture, and a wheel over it moves the facts. A resting page is unchanged; a pointer darkens what it can press, and the keyboard draws a gold ring. Arrows move through the library and from view to view on a card. Enter and Space still press what is focused, so Space plays that sound. "/" focuses the search. Escape closes a sheet or leaves a card. Ctrl, Alt and Meta stay with the browser. The search keeps its own selection, so selecting it all and typing over it no longer hands Compose a range past the end. The address is `#library` plus `q`, `set`, `sort`, `page`, `cost`, `type` and `rarity` when they are not the usual ones. Changing them replaces the address. Opening a card pushes. Coming back uses that address, and a link that already has `?` wins over what this browser had open. Shots at 390, 800 and 1440 dp, light and dark, are added beside the 412 and 1280 ones.
+
+**Next step:** look at "build", "web" and "on-device". The phone shots should match. At 1280 the page is now the computer's, which is what the brief asked for. Then set `status: review`.
+
 **Tried and failed:** nothing
-**Lesson for others:** none
+
+**Lesson for others:** The search field has to keep a `TextFieldValue`, not a plain string, or selecting all of it and typing over it throws. Playwright's 1280×800 window is the computer layout, so a wheel at the middle of the window has to hit the facts (the picture stays under about 56% of the width, and a wheel on the picture is forwarded). Letters in the clip and here are still the browser's font. T22 was merged before it was `review`, from `4204aea`, because that commit is the clip and this task needs it.
 
 ## Log
 
 - 2026-12-27 created for grok
+- 2026-12-28 merged T22 (`4204aea`) and laid out wide screens, the keyboard and the address

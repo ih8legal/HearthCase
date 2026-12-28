@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -129,21 +131,130 @@ fun CardPage(
     val pager = rememberPagerState { views.size }
     val scope = rememberCoroutineScope()
     DisposableEffect(card.id) { onDispose { platform.soundPlayback.stop() } }
-    Box(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).testTag(pageTag ?: "card-page"),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val scroll = rememberLazyListState()
-        // Signature art is as tall as a short computer window, so the chips that were just pressed start below it.
-        var chipsBottom by remember { mutableFloatStateOf(0f) }
-        val windowHeight = LocalWindowInfo.current.containerSize.height.toFloat()
-        val shown = views.getOrNull(pager.settledPage)
-        LaunchedEffect(chipsBottom, windowHeight, shown) {
-            if (shown != CardView.SIGNATURE_ART) return@LaunchedEffect
-            val hidden = chipsBottom - windowHeight
+    val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val scroll = rememberLazyListState()
+    val computer = roomOfWindow() == Room.COMPUTER
+    // Signature art is as tall as a short computer window, so the chips that were just pressed start below it.
+    var chipsBottom by remember { mutableFloatStateOf(0f) }
+    val windowHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
+    val shownView = views.getOrNull(pager.settledPage)
+    if (!computer) {
+        LaunchedEffect(chipsBottom, windowHeightPx, shownView) {
+            if (shownView != CardView.SIGNATURE_ART) return@LaunchedEffect
+            val hidden = chipsBottom - windowHeightPx
             if (hidden > 1f) scroll.animateScrollBy(hidden + 16f)
         }
+    }
+    val keys =
+        Modifier.cardKeys(
+            enabled = sharing == null,
+            onBack = onBack,
+            onView = { scope.launch { pager.animateScrollToPage(it) } },
+            view = pager.currentPage,
+            last = views.lastIndex,
+        )
+    fun androidx.compose.foundation.lazy.LazyListScope.facts(withChips: Boolean) {
+        if (withChips && views.size > 1) {
+            item(contentType = "views") {
+                ViewChips(views, pager.targetPage) { scope.launch { pager.animateScrollToPage(it) } }
+            }
+        }
+        item(contentType = "title") { Title(card, details) }
+        if (card.sounds.isEmpty()) {
+            item(contentType = "heading") { Heading(stringResource(Res.string.sounds)) }
+            item(contentType = "note") {
+                Text(
+                    stringResource(Res.string.no_sounds),
+                    Modifier.padding(horizontal = 20.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        for ((group, sounds) in card.sounds.groupBy { it.group }.entries.sortedBy { it.key }) {
+            item(contentType = "heading") { Heading(index.groups.getOrNull(group) ?: stringResource(Res.string.sounds)) }
+            itemsIndexed(sounds, contentType = { _, _ -> "sound" }) { i, sound ->
+                SoundRow(
+                    key = card.keyOf(sound),
+                    sound = sound,
+                    index = index,
+                    small = card.sounds.size > FEW_SOUNDS,
+                    shape = RoundedCornerShape(
+                        topStart = if (i == 0) 20.dp else 6.dp,
+                        topEnd = if (i == 0) 20.dp else 6.dp,
+                        bottomStart = if (i == sounds.lastIndex) 20.dp else 6.dp,
+                        bottomEnd = if (i == sounds.lastIndex) 20.dp else 6.dp,
+                    ),
+                    onShare = {
+                        sharing =
+                            ShareRequest(card.name, sound.label, artUrl, it) {
+                                platform.soundRepository.load(sound, index).getOrThrow()
+                            }
+                    },
+                )
+            }
+        }
+        item(contentType = "heading") { Heading(stringResource(Res.string.about_this_card)) }
+        item(contentType = "facts") { Facts(index, card, details) }
+        item(contentType = "notice") { Notice(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), web = webNotice) }
+    }
+    if (computer) {
+        // As tall as the window, and never so wide that the facts have nowhere to sit.
+        val pane = (windowHeight() * 0.78f).coerceAtMost(windowWidth() * 0.56f).coerceIn(240.dp, (windowWidth() - 320.dp).coerceAtLeast(240.dp))
+        Row(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .then(keys)
+                .testTag(pageTag ?: "card-page"),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .width(pane)
+                    .graphicsLayer {
+                        translationX = nudge.x.dp.toPx()
+                        translationY = nudge.y.dp.toPx()
+                        scaleX = 1 + 2 * quake.dp.toPx() / size.width
+                        scaleY = scaleX
+                        transformOrigin = TransformOrigin(0.5f, 0.5f)
+                    }
+                    .wheelScrolls(scroll),
+            ) {
+                Box(Modifier.fillMaxSize().testTag("picture")) {
+                    backdrop?.invoke()
+                    HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = pagingEnabled) { page ->
+                        val view = views[page]
+                        val onScreen by remember(pager, page) {
+                            derivedStateOf { pager.layoutInfo.visiblePagesInfo.any { it.index == page } }
+                        }
+                        picture(view, onScreen)
+                    }
+                    overlay?.invoke()
+                }
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(80.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Transparent))),
+                )
+                RoundButton(
+                    Res.drawable.ic_back,
+                    stringResource(Res.string.back),
+                    onBack,
+                    Modifier.align(Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
+                )
+            }
+            LazyColumn(
+                Modifier.weight(1f).fillMaxHeight(),
+                state = scroll,
+                contentPadding = PaddingValues(bottom = bottom + 24.dp),
+            ) { facts(withChips = true) }
+        }
+    } else Box(
+        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).then(keys).testTag(pageTag ?: "card-page"),
+        contentAlignment = Alignment.TopCenter,
+    ) {
         LazyColumn(
             Modifier.widthIn(max = widest).fillMaxSize().graphicsLayer {
                 translationX = nudge.x.dp.toPx()
@@ -160,10 +271,10 @@ fun CardPage(
                     backdrop?.invoke()
                     HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = pagingEnabled) { page ->
                         val view = views[page]
-                        val shown by remember(pager, page) {
+                        val onScreen by remember(pager, page) {
                             derivedStateOf { pager.layoutInfo.visiblePagesInfo.any { it.index == page } }
                         }
-                        picture(view, shown)
+                        picture(view, onScreen)
                     }
                     overlay?.invoke()
                 }
@@ -177,44 +288,7 @@ fun CardPage(
                     ) { scope.launch { pager.animateScrollToPage(it) } }
                 }
             }
-            item(contentType = "title") { Title(card, details) }
-            if (card.sounds.isEmpty()) {
-                item(contentType = "heading") { Heading(stringResource(Res.string.sounds)) }
-                item(contentType = "note") {
-                    Text(
-                        stringResource(Res.string.no_sounds),
-                        Modifier.padding(horizontal = 20.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            for ((group, sounds) in card.sounds.groupBy { it.group }.entries.sortedBy { it.key }) {
-                item(contentType = "heading") { Heading(index.groups.getOrNull(group) ?: stringResource(Res.string.sounds)) }
-                itemsIndexed(sounds, contentType = { _, _ -> "sound" }) { i, sound ->
-                    SoundRow(
-                        key = card.keyOf(sound),
-                        sound = sound,
-                        index = index,
-                        small = card.sounds.size > FEW_SOUNDS,
-                        shape = RoundedCornerShape(
-                            topStart = if (i == 0) 20.dp else 6.dp,
-                            topEnd = if (i == 0) 20.dp else 6.dp,
-                            bottomStart = if (i == sounds.lastIndex) 20.dp else 6.dp,
-                            bottomEnd = if (i == sounds.lastIndex) 20.dp else 6.dp,
-                        ),
-                        onShare = {
-                            sharing =
-                                ShareRequest(card.name, sound.label, artUrl, it) {
-                                    platform.soundRepository.load(sound, index).getOrThrow()
-                                }
-                        },
-                    )
-                }
-            }
-            item(contentType = "heading") { Heading(stringResource(Res.string.about_this_card)) }
-            item(contentType = "facts") { Facts(index, card, details) }
-            item(contentType = "notice") { Notice(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), web = webNotice) }
+            facts(withChips = false)
         }
         ClockShade(scroll)
         RoundButton(
@@ -257,7 +331,7 @@ private fun ViewChips(
     val middles = remember { FloatArray(CardView.entries.size) }
     LaunchedEffect(chosen) { scroll.animateScrollTo((side + middles[chosen] - scroll.viewportSize / 2f).roundToInt()) }
     Row(
-        modifier.fillMaxWidth().horizontalScroll(scroll).padding(start = 20.dp, end = 20.dp, top = 12.dp).selectableGroup(),
+        modifier.wheelScrolls(scroll).fillMaxWidth().horizontalScroll(scroll).padding(start = 20.dp, end = 20.dp, top = 12.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         views.forEachIndexed { i, view ->

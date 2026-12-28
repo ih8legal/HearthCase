@@ -679,5 +679,50 @@ for (const [name, options] of Object.entries(matrix)) {
   else await darkWholeShots(page, name);
   await context.close();
 }
+
+/** Library, filters, a card and settings at the widths the brief asks for. The 412 and 1280 shots stay as they are. */
+const widths = { 390: 844, 800: 900, 1440: 900 };
+for (const [width, height] of Object.entries(widths)) {
+  for (const scheme of ["light", "dark"]) {
+    const name = `web-${width}-${scheme}`;
+    const context = await browser.newContext({
+      viewport: { width: Number(width), height },
+      isMobile: Number(width) <= 600,
+      hasTouch: Number(width) <= 600,
+      colorScheme: scheme,
+    });
+    const page = await openPage(context, name);
+    const artOnly = page.getByRole("button", { name: "Art only" });
+    if ((await artOnly.count()) > 0) await press(page, artOnly);
+    else fail(`The first question was not shown on ${name}`);
+    await page.waitForTimeout(500);
+    print(`${name}-library`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    if (Number(width) > 1000) {
+      print(`${name}-filters`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    } else if (await pressNamed(page, "Mana")) {
+      await page.waitForTimeout(400);
+      print(`${name}-filters`, await page.screenshot({ type: "jpeg", quality: 60 }));
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(300);
+    } else {
+      fail(`Filters were not found on ${name}`);
+    }
+    if (await openNamedCard(page, CARD)) {
+      await page.waitForTimeout(400);
+      print(`${name}-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+      await pressNamed(page, "Back");
+      await page.waitForTimeout(300);
+    } else {
+      fail(`${CARD} was not opened on ${name}`);
+    }
+    if (await pressNamed(page, "Settings")) {
+      await page.waitForTimeout(300);
+      print(`${name}-settings`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    } else {
+      fail(`Settings was not found on ${name}`);
+    }
+    await context.close();
+  }
+}
 await browser.close();
 process.exit(problems ? 1 : 0);

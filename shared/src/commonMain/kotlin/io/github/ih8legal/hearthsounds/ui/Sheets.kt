@@ -260,6 +260,68 @@ fun FilterSheet(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
+internal fun FilterChoices(
+    filters: Filters,
+    onChange: (Filters) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(Res.string.filters),
+                Modifier.weight(1f).semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = extraColors.heading,
+            )
+            TextButton(onClick = { onChange(Filters()) }, enabled = !filters.isEmpty) {
+                Text(stringResource(Res.string.clear_all))
+            }
+        }
+        Options(Res.string.filter_mana_cost, (0..TOP_COST).toList(), filters.costs, ::costLabel) {
+            onChange(filters.copy(costs = it))
+        }
+        Options(Res.string.filter_type, Names.types.keys, filters.types, { Names.of(Names.types, it) }) {
+            onChange(filters.copy(types = it))
+        }
+        Options(Res.string.filter_rarity, Names.rarities.keys, filters.rarities, { Names.of(Names.rarities, it) }) {
+            onChange(filters.copy(rarities = it))
+        }
+    }
+}
+
+/** Every set, for a page that has room to keep them open. */
+@Composable
+internal fun SetsBlock(
+    index: CardIndex,
+    chosen: String,
+    onChoose: (String) -> Unit,
+) {
+    val faces =
+        remember(index) {
+            index.cards
+                .groupBy { it.set }
+                .mapValues { (_, cards) ->
+                    (cards.filter { it.rarity == "LEGENDARY" }.maxByOrNull { it.cost ?: 0 } ?: cards.first()).id
+                }
+        }
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        SetRow(stringResource(Res.string.all_cards), null, null, chosen == ALL_CARDS) { onChoose(ALL_CARDS) }
+        for ((group, title) in setGroups) {
+            val sets = index.sets.filter { it.group == group }
+            if (sets.isEmpty()) continue
+            Column(Modifier.padding(top = 14.dp, bottom = 7.dp)) { SheetHeading(stringResource(title)) }
+            for (set in sets) {
+                SetRow(set.name, info(set), faces[set.id]?.let { LocalHearthsounds.current.artUrl(index, it) }, chosen == set.id) {
+                    onChoose(set.id)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun <T> Options(
     title: StringResource,
     options: Collection<T>,

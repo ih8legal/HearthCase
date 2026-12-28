@@ -4,7 +4,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -139,6 +141,8 @@ fun AppTheme(
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalExtraColors provides if (dark) darkExtra else lightExtra) {
-        MaterialTheme(colorScheme = if (dark) darkScheme else lightScheme, content = content)
+        MaterialTheme(colorScheme = if (dark) darkScheme else lightScheme) {
+            CompositionLocalProvider(LocalIndication provides ShownIndication, content = content)
+        }
     }
 }

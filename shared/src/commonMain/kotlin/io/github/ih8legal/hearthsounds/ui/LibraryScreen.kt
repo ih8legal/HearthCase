@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -40,8 +39,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
@@ -79,6 +87,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -93,6 +102,7 @@ import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Names
 import io.github.ih8legal.hearthsounds.data.Stat
+import io.github.ih8legal.hearthsounds.data.Sort
 import io.github.ih8legal.hearthsounds.data.count
 import kotlinx.coroutines.launch
 
@@ -145,6 +155,10 @@ fun LibraryScreen(
     }
 
     val focus = LocalFocusManager.current
+    var typing by remember { mutableStateOf(false) }
+    val searchFocus = remember { FocusRequester() }
+    val room = roomOfWindow()
+    val computer = room == Room.COMPUTER
 
     /** Opens a sheet and puts the keyboard away, so it doesn't come back when the sheet closes. */
     fun open(which: Sheet) {
@@ -154,66 +168,106 @@ fun LibraryScreen(
 
     val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < SHORT
     val page = lastPage.takeIf(found.pages::contains) ?: ALL_CLASSES
-    Column(Modifier.fillMaxSize().imePadding()) {
-        Header(index, found, page, grid, short, model, onSets = { open(Sheet.SETS) }, onSettings = onSettings, showSettings = showSettings)
-        // Another set has other pages, so it starts with a new pager.
-        val pages = found.pages
-        key(found.choice.setId, pages) {
-            val pager = rememberPagerState(pages.indexOf(page)) { pages.size }
-            val scope = rememberCoroutineScope()
-            val turnTo = { to: Int ->
-                scope.launch { pager.animateScrollToPage(to) }
-                Unit
-            }
-            val known by rememberUpdatedState(page)
-            LaunchedEffect(pager) {
-                snapshotFlow { pages[pager.settledPage] }.collect { if (it != known) model.choosePage(it) }
-            }
-            if (pages.size > 1) ClassTabs(index, pages, pager.targetPage, short, turnTo)
-            Chips(chosen, onSort = { open(Sheet.SORT) }, onFilter = { open(Sheet.FILTERS) })
-            HorizontalPager(pager, Modifier.weight(1f)) {
-                Cards(
-                    index,
-                    found,
-                    pages[it],
-                    grid,
-                    details,
-                    onCard = { card, place ->
-                        focus.clearFocus() // The keyboard would hide where the card lands.
-                        onCard(card, place)
-                    },
-                    isFlying,
-                    webNotice = webNotice,
-                    wholeCard = wholeCard,
-                    onAllClasses = { turnTo(0) },
-                    onAllCards = {
-                        model.choosePage(ALL_CLASSES)
-                        model.chooseSet(ALL_CARDS)
-                    },
-                )
+    val keys =
+        Modifier.libraryKeys(
+            typing = typing,
+            onSearch = { searchFocus.requestFocus() },
+            onEscape = {
+                if (sheet != null) {
+                    sheet = null
+                    true
+                } else {
+                    false
+                }
+            },
+            focus = focus,
+        )
+    val pages: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier.imePadding()) {
+            Header(
+                index,
+                found,
+                page,
+                grid,
+                short,
+                model,
+                onSets = { open(Sheet.SETS) },
+                onSettings = onSettings,
+                showSettings = showSettings,
+                searchFocus = searchFocus,
+                onTyping = { typing = it },
+                setOpens = !computer,
+            )
+            // Another set has other pages, so it starts with a new pager.
+            val classPages = found.pages
+            key(found.choice.setId, classPages) {
+                val pager = rememberPagerState(classPages.indexOf(page)) { classPages.size }
+                val scope = rememberCoroutineScope()
+                val turnTo = { to: Int ->
+                    scope.launch { pager.animateScrollToPage(to) }
+                    Unit
+                }
+                val known by rememberUpdatedState(page)
+                LaunchedEffect(pager) {
+                    snapshotFlow { classPages[pager.settledPage] }.collect { if (it != known) model.choosePage(it) }
+                }
+                if (classPages.size > 1) ClassTabs(index, classPages, pager.targetPage, short, turnTo)
+                if (!computer) Chips(chosen, onSort = { open(Sheet.SORT) }, onFilter = { open(Sheet.FILTERS) })
+                HorizontalPager(pager, Modifier.weight(1f)) {
+                    Cards(
+                        index,
+                        found,
+                        classPages[it],
+                        grid,
+                        details,
+                        room,
+                        onCard = { card, place ->
+                            focus.clearFocus() // The keyboard would hide where the card lands.
+                            onCard(card, place)
+                        },
+                        isFlying,
+                        webNotice = webNotice,
+                        wholeCard = wholeCard,
+                        onAllClasses = { turnTo(0) },
+                        onAllCards = {
+                            model.choosePage(ALL_CLASSES)
+                            model.chooseSet(ALL_CARDS)
+                        },
+                    )
+                }
             }
         }
     }
+    if (computer) {
+        Row(Modifier.fillMaxSize().then(keys)) {
+            LibrarySide(index, chosen, found.count(page), model)
+            pages(Modifier.weight(1f).fillMaxHeight())
+        }
+    } else {
+        pages(Modifier.fillMaxSize().then(keys))
+    }
 
-    when (sheet) {
-        Sheet.SETS ->
-            SetSheet(index, chosen.setId, onDismiss = { sheet = null }) {
-                model.chooseSet(it)
-                sheet = null
-            }
-        Sheet.SORT ->
-            SortSheet(chosen.sort, onDismiss = { sheet = null }) {
-                model.sort(it)
-                sheet = null
-            }
-        Sheet.FILTERS ->
-            FilterSheet(
-                chosen.filters,
-                count = found.count(page),
-                onChange = model::filter,
-                onDismiss = { sheet = null },
-            )
-        null -> {}
+    if (!computer) {
+        when (sheet) {
+            Sheet.SETS ->
+                SetSheet(index, chosen.setId, onDismiss = { sheet = null }) {
+                    model.chooseSet(it)
+                    sheet = null
+                }
+            Sheet.SORT ->
+                SortSheet(chosen.sort, onDismiss = { sheet = null }) {
+                    model.sort(it)
+                    sheet = null
+                }
+            Sheet.FILTERS ->
+                FilterSheet(
+                    chosen.filters,
+                    count = found.count(page),
+                    onChange = model::filter,
+                    onDismiss = { sheet = null },
+                )
+            null -> {}
+        }
     }
 }
 
@@ -228,6 +282,9 @@ private fun Header(
     onSets: () -> Unit,
     onSettings: () -> Unit,
     showSettings: Boolean,
+    searchFocus: FocusRequester,
+    onTyping: (Boolean) -> Unit,
+    setOpens: Boolean,
 ) {
     val setId = results.choice.setId
     // Counted once, not again for every letter typed.
@@ -249,8 +306,8 @@ private fun Header(
                 Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 4.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SetName(index.set(setId)?.name ?: stringResource(Res.string.all_cards), onSets, Modifier.weight(1f))
-                if (short) SearchField(results.choice.query, hint, Modifier.weight(1f), model::search)
+                SetName(index.set(setId)?.name ?: stringResource(Res.string.all_cards), onSets, Modifier.weight(1f), opens = setOpens)
+                if (short) SearchField(results.choice.query, hint, Modifier.weight(1f), model::search, searchFocus, onTyping)
                 IconButton(onClick = { model.showGrid(!grid) }) {
                     Icon(
                         painterResource(if (grid) Res.drawable.ic_list else Res.drawable.ic_grid),
@@ -264,7 +321,7 @@ private fun Header(
                 }
             }
             if (!short) {
-                SearchField(results.choice.query, hint, Modifier.fillMaxWidth().padding(horizontal = 16.dp), model::search)
+                SearchField(results.choice.query, hint, Modifier.fillMaxWidth().padding(horizontal = 16.dp), model::search, searchFocus, onTyping)
             }
         }
     }
@@ -275,16 +332,20 @@ private fun SetName(
     name: String,
     onClick: () -> Unit,
     modifier: Modifier,
+    opens: Boolean,
 ) {
     val description = stringResource(Res.string.change_set, name)
     Box(modifier) {
         Row(
             Modifier
                 .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onClick)
+                .then(if (opens) Modifier.clickable(onClick = onClick) else Modifier)
                 .heightIn(min = 48.dp)
                 .padding(horizontal = 12.dp)
-                .clearAndSetSemantics { contentDescription = description },
+                .clearAndSetSemantics {
+                    heading()
+                    contentDescription = description
+                },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Long set names shrink before they are cut off.
@@ -300,7 +361,7 @@ private fun SetName(
                 overflow = TextOverflow.Ellipsis,
                 autoSize = TextAutoSize.StepBased(minFontSize = 17.sp, maxFontSize = 24.sp, stepSize = 0.5.sp),
             )
-            Icon(painterResource(Res.drawable.ic_expand), null, Modifier.size(28.dp))
+            if (opens) Icon(painterResource(Res.drawable.ic_expand), null, Modifier.size(28.dp))
         }
     }
 }
@@ -311,24 +372,40 @@ private fun SearchField(
     hint: String,
     modifier: Modifier,
     onChange: (String) -> Unit,
+    focusRequester: FocusRequester,
+    onTyping: (Boolean) -> Unit,
 ) {
     val focus = LocalFocusManager.current
     // Typing shows at once. The search itself follows a moment later on another thread.
     // The view model keeps the query, so this must not be saved a second time here.
-    var text by remember { mutableStateOf(query) }
-    val change = { new: String ->
-        text = new
-        onChange(new)
+    // The value keeps its own selection. A plain string used to crash when everything was selected and then typed over.
+    var field by remember { mutableStateOf(TextFieldValue(query)) }
+    LaunchedEffect(query) {
+        if (field.text != query) field = TextFieldValue(query, TextRange(query.length))
+    }
+    val change = { next: TextFieldValue ->
+        val end = next.text.length
+        val safe =
+            if (next.selection.min < 0 || next.selection.max > end) {
+                next.copy(selection = TextRange(end.coerceAtLeast(0)))
+            } else {
+                next
+            }
+        field = safe
+        onChange(safe.text)
     }
     TextField(
-        value = text,
+        value = field,
         onValueChange = change,
-        modifier = modifier,
+        modifier =
+            modifier
+                .focusRequester(focusRequester)
+                .onFocusChanged { onTyping(it.isFocused) },
         placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(painterResource(Res.drawable.ic_search), null) },
         trailingIcon = {
-            if (text.isNotEmpty()) {
-                IconButton(onClick = { change("") }) {
+            if (field.text.isNotEmpty()) {
+                IconButton(onClick = { change(TextFieldValue("")) }) {
                     Icon(painterResource(Res.drawable.ic_close), stringResource(Res.string.clear_search))
                 }
             }
@@ -354,9 +431,11 @@ private fun Chips(
     onFilter: () -> Unit,
 ) {
     val filters = choice.filters
+    val scroll = rememberScrollState()
     Row(
         Modifier
-            .horizontalScroll(rememberScrollState())
+            .wheelScrolls(scroll)
+            .horizontalScroll(scroll)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
             .padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -396,6 +475,7 @@ private fun Cards(
     page: String,
     grid: Boolean,
     details: Boolean,
+    room: Room,
     onCard: (Card, Rect?) -> Unit,
     isFlying: (Card) -> Boolean,
     webNotice: Boolean,
@@ -416,7 +496,7 @@ private fun Cards(
     val gap = if (grid && details) 4.dp else 12.dp
     val side = if (grid && details) 8.dp else 16.dp
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(if (grid) 156.dp else 320.dp),
+        columns = libraryColumns(grid, room),
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         state = scroll,
         contentPadding = PaddingValues(start = side, end = side, bottom = bottom + 24.dp),
@@ -484,5 +564,43 @@ fun Message(
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(help, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LibrarySide(
+    index: CardIndex,
+    choice: Choice,
+    count: Int,
+    model: LibraryModel,
+) {
+    Column(
+        Modifier
+            .width(320.dp)
+            .fillMaxHeight()
+            .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Bottom))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SheetHeading(stringResource(Res.string.sort_by))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (sort in Sort.entries) {
+                FilterChip(
+                    selected = choice.sort == sort,
+                    onClick = { model.sort(sort) },
+                    label = { Text(stringResource(sort.label), maxLines = 1) },
+                )
+            }
+        }
+        FilterChoices(choice.filters, model::filter)
+        SheetHeading(stringResource(Res.string.choose_a_set))
+        SetsBlock(index, choice.setId, model::chooseSet)
+        Text(
+            if (count == 1) stringResource(Res.string.show_one_card) else stringResource(Res.string.show_cards, formatNumber(count)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

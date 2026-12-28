@@ -8,6 +8,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,10 +88,13 @@ fun ClassTabs(
     onChoose: (Int) -> Unit,
 ) {
     Surface(color = extraColors.bar, contentColor = extraColors.onBar) {
+        val tabScroll = rememberScrollState()
         PrimaryScrollableTabRow(
             selectedTabIndex = chosen,
+            scrollState = tabScroll,
             modifier =
                 Modifier
+                    .wheelScrolls(tabScroll)
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
             containerColor = extraColors.bar,

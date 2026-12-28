@@ -130,6 +130,18 @@ class BrowserLibraryModel(
         writeSession(KEY_PAGE, page)
     }
 
+    /** Puts a shared link back in one step. Typing still waits, so letters stay in order. */
+    fun adopt(choice: Choice, page: String) {
+        pendingSearch?.cancel()
+        writeSession(KEY_SET, choice.setId)
+        writeSession(KEY_QUERY, choice.query)
+        writeSession(KEY_FILTERS, json.encodeToString(choice.filters))
+        settings.putString(KEY_SORT, choice.sort.name)
+        writeSession(KEY_PAGE, page)
+        choiceState.value = choice
+        pageState.value = page
+    }
+
     /** Filtering every card blocks the only thread, and letters then land out of order. */
     private var pendingSearch: Job? = null
 

@@ -54,7 +54,12 @@ import io.github.ih8legal.hearthsounds.ui.BrowserWholeTile
 import io.github.ih8legal.hearthsounds.ui.CardPage
 import io.github.ih8legal.hearthsounds.ui.IndexState
 import io.github.ih8legal.hearthsounds.ui.LibraryScreen
+import io.github.ih8legal.hearthsounds.data.ALL_CARDS
+import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
+import io.github.ih8legal.hearthsounds.data.Filters
+import io.github.ih8legal.hearthsounds.data.Sort
+import io.github.ih8legal.hearthsounds.ui.Choice
 import io.github.ih8legal.hearthsounds.ui.Opening
 import io.github.ih8legal.hearthsounds.ui.SettingsScreen
 import io.github.ih8legal.hearthsounds.ui.WelcomeScreen
@@ -74,6 +79,15 @@ private external fun currentHash(): String
 
 @JsFun("(hash) => { if (window.location.hash !== hash) window.location.hash = hash; }")
 private external fun navigateHash(hash: String)
+
+@JsFun("(hash) => { if (window.location.hash === hash) return; history.replaceState(null, '', location.pathname + location.search + hash); }")
+private external fun replaceHash(hash: String)
+
+@JsFun("(s) => encodeURIComponent(s)")
+private external fun encodePart(s: String): String
+
+@JsFun("(s) => { try { return decodeURIComponent(s); } catch (_) { return s; } }")
+private external fun decodePart(s: String): String
 
 @JsFun("(title) => { document.title = title; }")
 private external fun setPageTitle(title: String)
@@ -111,6 +125,20 @@ private fun BrowserApp() {
     val thuds = remember(platform) { BrowserThuds(platform.soundRepository) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
     var arrival by remember { mutableStateOf<Arrival?>(null) }
+    var linked by remember { mutableStateOf(false) }
+    val choice by library.choice.collectAsState()
+    val libraryPage by library.page.collectAsState()
+
+    fun libraryHere(): String {
+        val current = choice ?: return "#library"
+        return libraryAddress(current, libraryPage)
+    }
+
+    fun backToLibrary() {
+        val next = libraryHere()
+        navigateHash(next)
+        hash = next
+    }
 
     LaunchedEffect(Unit) {
         if (currentHash().isEmpty()) navigateHash("#library")
@@ -127,6 +155,29 @@ private fun BrowserApp() {
     val asked by library.details.collectAsState()
     val opening by library.opening.collectAsState()
     val index = (state as? IndexState.Ready)?.index
+    LaunchedEffect(index) {
+        if (index == null || linked) return@LaunchedEffect
+        // A link to a search wins over what this browser looked at last. A plain visit keeps that.
+        if (currentHash().startsWith("#library?")) {
+            parseLibrary(currentHash())?.let { library.adopt(it.choice, it.page) }
+        }
+        linked = true
+    }
+    LaunchedEffect(choice, libraryPage, hash, linked) {
+        if (!linked || !hash.startsWith("#library")) return@LaunchedEffect
+        val current = choice ?: return@LaunchedEffect
+        val next = libraryAddress(current, libraryPage)
+        if (currentHash() != next) {
+            replaceHash(next)
+            hash = next
+        }
+    }
+    LaunchedEffect(hash, linked) {
+        if (!linked || !hash.startsWith("#library")) return@LaunchedEffect
+        val parsed = parseLibrary(hash) ?: return@LaunchedEffect
+        val current = library.choice.value ?: return@LaunchedEffect
+        if (parsed.choice != current || parsed.page != library.page.value) library.adopt(parsed.choice, parsed.page)
+    }
     val details = asked == true
     val slams = details && opening.slams && !browserAsksForLessMotion()
     val artRoute = hash.startsWith("#art/")
@@ -165,10 +216,7 @@ private fun BrowserApp() {
                     library::showDetails,
                     opening,
                     library::openLike,
-                    onBack = {
-                        navigateHash("#library")
-                        hash = "#library"
-                    },
+                    onBack = { backToLibrary() },
                 )
             card != null && index != null && artRoute -> {
                 val offered = card.webViews(details)
@@ -197,10 +245,7 @@ private fun BrowserApp() {
                     index,
                     card,
                     details = details,
-                    onBack = {
-                        navigateHash("#library")
-                        hash = "#library"
-                    },
+                    onBack = { backToLibrary() },
                     // Diamond cards are drawn with the same scene painter as the phone.
                     views = offered,
                     webNotice = true,
@@ -297,3 +342,41 @@ private fun BrowserApp() {
 
 /** Every view the app can draw, this page can too. */
 private fun Card.webViews(details: Boolean) = views(details)
+
+private data class LibraryLink(val choice: Choice, val page: String)
+
+/** The search, the set, the filters and the page, so a link to them can be sent. */
+private fun libraryAddress(choice: Choice, page: String): String {
+    val parts = mutableListOf<String>()
+    fun add(key: String, value: String) {
+        if (value.isNotEmpty()) parts += "$key=${encodePart(value)}"
+    }
+    if (choice.setId != ALL_CARDS) add("set", choice.setId)
+    if (choice.query.isNotEmpty()) add("q", choice.query)
+    if (choice.sort != Sort.MANA_UP) add("sort", choice.sort.name)
+    if (page != ALL_CLASSES) add("page", page)
+    if (choice.filters.costs.isNotEmpty()) add("cost", choice.filters.costs.sorted().joinToString("."))
+    if (choice.filters.types.isNotEmpty()) add("type", choice.filters.types.sorted().joinToString("."))
+    if (choice.filters.rarities.isNotEmpty()) add("rarity", choice.filters.rarities.sorted().joinToString("."))
+    return if (parts.isEmpty()) "#library" else "#library?" + parts.joinToString("&")
+}
+
+private fun parseLibrary(hash: String): LibraryLink? {
+    if (!hash.startsWith("#library")) return null
+    val raw = hash.substringAfter("?", "")
+    val map =
+        raw.split("&").mapNotNull { part ->
+            val cut = part.indexOf("=")
+            if (cut <= 0) null else part.substring(0, cut) to decodePart(part.substring(cut + 1))
+        }.toMap()
+    val filters =
+        Filters(
+            costs = map["cost"].orEmpty().split(".").mapNotNull { it.toIntOrNull() }.toSet(),
+            types = map["type"].orEmpty().split(".").filter { it.isNotEmpty() }.toSet(),
+            rarities = map["rarity"].orEmpty().split(".").filter { it.isNotEmpty() }.toSet(),
+        )
+    return LibraryLink(
+        Choice(map["set"] ?: ALL_CARDS, map["q"].orEmpty(), filters, Sort.entries.find { it.name == map["sort"] } ?: Sort.MANA_UP),
+        map["page"] ?: ALL_CLASSES,
+    )
+}
