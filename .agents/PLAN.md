@@ -8,7 +8,7 @@ A free, unofficial Android app for browsing Hearthstone card art, hearing each c
 
 ## Out of scope
 
-Battlegrounds, tokens, other languages, favorites, accounts, in-app messages, iPhone.
+Battlegrounds, tokens, other languages, favorites, accounts, in-app messages, an app for iPhone.
 
 ## Decisions
 
@@ -20,6 +20,8 @@ Newest first, with the reason, so nobody reopens them by accident.
 - A hero without a card says hello when its page opens, under the same switch as the entrances.
 - Spells have a sound "Cast" that is put together like the game does it, with every whoosh and bang at its time. It also plays when a spell opens, under the same switch as the entrances of minions.
 - A card that is played to become another hero also has the view "Hero", with the frame that heroes have on the board and the card's own art.
+- The website is made from the same code as the app, with Compose Multiplatform. The owner wants both to stay in sync by themselves, and a second set of screens would have to be changed by hand every time. What both need goes into `shared`.
+- The website gets the game's files and the art through a relay of ours (`relay/`), because their servers don't let web pages read them. It only passes them on. Where the website and its relay will run isn't decided. Cloudflare's free plan would do for both (100,000 files a day through the relay), but the owner needs an account there and hasn't said yes.
 - A card from the library slams down on its page like a minion in the game, and its music and voice can be heard then. The owner wanted both, with a way to turn them off, so there is a switch for each. Only whole cards do this, so nothing changes with "Art only".
 - The app and the README say that none of the art or sounds are hosted by us. That is only true as long as nothing of Blizzard's is in this repo, so change those texts if T04 is ever needed.
 - The app paints the scenes on diamond cards itself too, with OpenGL. Films of them would have to be made and kept in this repo, and they are Blizzard's art.
@@ -80,8 +82,13 @@ Newest first, with the reason, so nobody reopens them by accident.
 | Agent | Smoke test passed | Notes (limits, reset time) |
 |---|---|---|
 | Claude | yes | Manager |
+| Antigravity | yes | Free plan. Runs in Google's cloud, started by the owner at antigravity.google.com with the task's branch. How much it can do is counted per week. On December 26, 2026, that was enough for two steps of T11. |
+| Codex | yes | Comments on pull requests can't start it at the moment, so the owner does, with the task's branch. It only has internet and can only build in an environment of Codex Cloud where that is switched on. |
+| Grok | not yet | Grok Build has agents in the cloud. The owner starts them, with the task's branch. |
 
 ## Tasks
+
+The website's tasks are for Grok, in the order of this table. The owner wants them done without waiting for anybody, so each branch goes on from the one before, and nothing goes into `main` until the owner and Claude have looked at it. How that works is in `.agents/WEBSITE.md`.
 
 Live status comes from `python3 .agents/relay.py status`, not this table.
 
@@ -99,4 +106,14 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T15 | Let legendary minions come into play in their own way, and hero cards show their hero first. Merged as #11 | T10 |
 | T16 | Open the page of a legendary minion on the board instead of flying its card there, and play the 14 entrances that were left out. Merged as #12 | T15 |
 | T17 | Show tokens as large as the card, let everything that is put on the board land as its token and turn back into the card, play the animations of cards that replace the hero, and greet with heroes that have no card. Merged as #13 | T16 |
+| T11 | The website: library, card pages with art, and sounds, from the same code as the app. In pull request #10 | T10 |
+| T12 | The website: settings, all facts, moving golden and signature art, and the picture in full screen | T11 |
+| T18 | The website: whole cards, normal and golden, and one layer over OpenGL and WebGL | T12 |
+| T20 | The website: a card lands on its page like in the app, with its sounds | T18 |
+| T19 | The website: diamond cards | T18 |
+| T21 | The website: own entrances of minions and heroes | T19, T20 |
+| T22 | The website: share a clip with art | T11 |
+| T13 | The website: a layout for large screens, mouse and keyboard | T21 |
+| T23 | The website: compare it with the app, make it fast, try other browsers, and add a check that keeps both together | T13, T21, T22 |
+| T14 | Publish the website and its relay, and again after every change on `main`. Set a limit per visitor for the relay | T23, and the owner's Cloudflare account |
 | T03 | Release build and signing | T01, the owner's signing secrets |
