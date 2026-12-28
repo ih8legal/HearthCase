@@ -54,12 +54,6 @@ class DiamondFrame(
     val window: FloatArray,
 )
 
-/** A texture's pixels, the lowest row first. */
-class LoadedPixels(
-    val source: TextureSource,
-    val pixels: ByteBuffer,
-)
-
 /** A mesh with the bytes of its points and corners, just like they are in the game's files. */
 class LoadedMesh(
     val mesh: Mesh,
@@ -348,7 +342,7 @@ class CardPictures(
                         val given =
                             mapOf(
                                 CardLayer.ART to art?.let(::texture)?.also { pictures += it },
-                                CardLayer.BACKDROP to backdrop?.let { texture(it.source, it.pixels.bytes()) }?.also { pictures += it },
+                                CardLayer.BACKDROP to backdrop?.let { texture(it.source, it.pixels) }?.also { pictures += it },
                             )
                         val painted = layers.map { it.on(meshes.getValue(it.mesh), textures[it.first] ?: given[it.first], textures) }
                         val writing =
@@ -488,12 +482,6 @@ private fun Painted.bitmap(): Bitmap {
     val buffer = ByteBuffer.allocateDirect(pixels.size).order(ByteOrder.nativeOrder()).put(pixels)
     (buffer as Buffer).rewind()
     return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { it.copyPixelsFromBuffer(buffer) }
-}
-
-/** What is left to read, without moving the buffer. */
-private fun ByteBuffer.bytes(): ByteArray {
-    val copy = duplicate()
-    return ByteArray(copy.remaining()).also { copy.get(it) }
 }
 
 private fun CardPainter.mesh(loaded: LoadedMesh): GlMesh =

@@ -1,10 +1,16 @@
 package io.github.ih8legal.hearthsounds.models
 
-import android.opengl.GLES30
+import io.github.ih8legal.hearthsounds.cards.Gl
 import io.github.ih8legal.hearthsounds.cards.LoadedPixels
 import io.github.ih8legal.hearthsounds.cards.glName
 import io.github.ih8legal.hearthsounds.cards.glProgram
-import java.nio.ByteBuffer
+
+/** The points and corners of a mesh. */
+class ModelPoints(
+    val mesh: ModelMesh,
+    val points: ByteArray,
+    val corners: ByteArray,
+)
 
 /**
  * What OpenGL keeps of a scene's textures and meshes, and the programs that paint with them. It belongs to the thread and
@@ -12,7 +18,7 @@ import java.nio.ByteBuffer
  *
  * @param own OpenGL's names of textures that someone else paints. They have numbers of their own.
  */
-internal class GlThings(
+class GlThings(
     private val textures: Map<Int, LoadedPixels>,
     private val meshes: Map<Int, ModelPoints>,
     own: Map<Int, Int> = emptyMap(),
@@ -55,7 +61,7 @@ internal class GlThings(
         for ((name, number) in paints.textures) program.texture(name, unit++, pictures.getValue(number))
         // The program always has this texture, so it needs one, even if it doesn't look there.
         program.texture("recording", unit, recording?.let(pictures::getValue) ?: 0)
-        if (recording == null) GLES30.glUniform4i(program.place("tape"), 0, 1, 1, 1)
+        if (recording == null) Gl.glUniform4i(program.place("tape"), 0, 1, 1, 1)
     }
 
     fun draw(
@@ -64,28 +70,28 @@ internal class GlThings(
         piece: Int,
     ) {
         val (first, count) = about.piece(piece)
-        GLES30.glBindVertexArray(points.getValue(mesh))
-        val kind = if (about.cornerSize == 4) GLES30.GL_UNSIGNED_INT else GLES30.GL_UNSIGNED_SHORT
-        GLES30.glDrawElements(GLES30.GL_TRIANGLES, count, kind, first * about.cornerSize)
+        Gl.glBindVertexArray(points.getValue(mesh))
+        val kind = if (about.cornerSize == 4) Gl.GL_UNSIGNED_INT else Gl.GL_UNSIGNED_SHORT
+        Gl.glDrawElements(Gl.GL_TRIANGLES, count, kind, first * about.cornerSize)
     }
 
     /** Comes before the first thing of a picture. */
     fun begin() {
-        GLES30.glEnable(GLES30.GL_DEPTH_TEST)
-        GLES30.glDepthFunc(GLES30.GL_LEQUAL)
-        GLES30.glFrontFace(GLES30.GL_CW)
-        GLES30.glVertexAttrib4f(TINT, 1f, 1f, 1f, 1f) // for meshes without colors
-        GLES30.glVertexAttrib4f(NORMAL, 0f, 1f, 0f, 0f) // for those that don't say which way they face
-        GLES30.glVertexAttrib4f(WEIGHTS, 1f, 0f, 0f, 0f) // and for those where each point has only one bone
+        Gl.glEnable(Gl.GL_DEPTH_TEST)
+        Gl.glDepthFunc(Gl.GL_LEQUAL)
+        Gl.glFrontFace(Gl.GL_CW)
+        Gl.glVertexAttrib4f(TINT, 1f, 1f, 1f, 1f) // for meshes without colors
+        Gl.glVertexAttrib4f(NORMAL, 0f, 1f, 0f, 0f) // for those that don't say which way they face
+        Gl.glVertexAttrib4f(WEIGHTS, 1f, 0f, 0f, 0f) // and for those where each point has only one bone
     }
 
     /** What comes next doesn't expect any of this. */
     fun end() {
-        GLES30.glBindVertexArray(0)
-        GLES30.glColorMask(true, true, true, true)
-        GLES30.glDepthMask(true)
-        GLES30.glDisable(GLES30.GL_CULL_FACE)
-        GLES30.glDisable(GLES30.GL_DEPTH_TEST)
+        Gl.glBindVertexArray(0)
+        Gl.glColorMask(true, true, true, true)
+        Gl.glDepthMask(true)
+        Gl.glDisable(Gl.GL_CULL_FACE)
+        Gl.glDisable(Gl.GL_DEPTH_TEST)
     }
 
     /**
@@ -102,51 +108,51 @@ internal class GlThings(
         shows: Boolean,
         isFlat: Boolean,
     ) {
-        GLES30.glColorMask(shows, shows, shows, shows)
-        GLES30.glDepthMask(!isFlat)
+        Gl.glColorMask(shows, shows, shows, shows)
+        Gl.glDepthMask(!isFlat)
         if (blend == null) {
-            GLES30.glDisable(GLES30.GL_BLEND)
+            Gl.glDisable(Gl.GL_BLEND)
         } else {
-            GLES30.glEnable(GLES30.GL_BLEND)
+            Gl.glEnable(Gl.GL_BLEND)
             val (source, target, sourceAlpha, targetAlpha) = blend.map(BLENDING::get)
-            GLES30.glBlendFuncSeparate(source, target, sourceAlpha, targetAlpha)
+            Gl.glBlendFuncSeparate(source, target, sourceAlpha, targetAlpha)
         }
         if (cull == ModelThing.BACK || cull == ModelThing.FRONT) {
-            GLES30.glEnable(GLES30.GL_CULL_FACE)
-            GLES30.glCullFace(if (cull == ModelThing.FRONT) GLES30.GL_FRONT else GLES30.GL_BACK)
+            Gl.glEnable(Gl.GL_CULL_FACE)
+            Gl.glCullFace(if (cull == ModelThing.FRONT) Gl.GL_FRONT else Gl.GL_BACK)
         } else {
-            GLES30.glDisable(GLES30.GL_CULL_FACE)
+            Gl.glDisable(Gl.GL_CULL_FACE)
         }
     }
 
     private fun upload(texture: LoadedPixels): Int {
-        fun edge(tiles: Boolean) = if (tiles) GLES30.GL_REPEAT else GLES30.GL_CLAMP_TO_EDGE
-        val name = glName(GLES30::glGenTextures)
-        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, name)
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, edge(texture.source.tilesAcross))
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, edge(texture.source.tilesUp))
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, GLES30.GL_LINEAR_MIPMAP_LINEAR)
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
-        GLES30.glTexImage2D(
-            GLES30.GL_TEXTURE_2D,
+        fun edge(tiles: Boolean) = if (tiles) Gl.GL_REPEAT else Gl.GL_CLAMP_TO_EDGE
+        val name = glName(Gl::glGenTextures)
+        Gl.glBindTexture(Gl.GL_TEXTURE_2D, name)
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_WRAP_S, edge(texture.source.tilesAcross))
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_WRAP_T, edge(texture.source.tilesUp))
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_MIN_FILTER, Gl.GL_LINEAR_MIPMAP_LINEAR)
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_MAG_FILTER, Gl.GL_LINEAR)
+        Gl.glTexImage2D(
+            Gl.GL_TEXTURE_2D,
             0,
-            GLES30.GL_RGBA8,
+            Gl.GL_RGBA8,
             texture.source.width,
             texture.source.height,
             0,
-            GLES30.GL_RGBA,
-            GLES30.GL_UNSIGNED_BYTE,
-            texture.pixels.duplicate(), // Another one of these can be reading it too.
+            Gl.GL_RGBA,
+            Gl.GL_UNSIGNED_BYTE,
+            texture.pixels,
         )
-        GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
+        Gl.glGenerateMipmap(Gl.GL_TEXTURE_2D)
         return name
     }
 
     private fun upload(points: ModelPoints): Int {
-        val name = glName(GLES30::glGenVertexArrays)
-        GLES30.glBindVertexArray(name)
-        fill(GLES30.GL_ARRAY_BUFFER, points.points)
-        fill(GLES30.GL_ELEMENT_ARRAY_BUFFER, points.corners)
+        val name = glName(Gl::glGenVertexArrays)
+        Gl.glBindVertexArray(name)
+        fill(Gl.GL_ARRAY_BUFFER, points.points)
+        fill(Gl.GL_ELEMENT_ARRAY_BUFFER, points.corners)
         val mesh = points.mesh
         numbers(AT, 3, mesh.at)
         numbers(UV, 2, mesh.uv)
@@ -156,19 +162,19 @@ internal class GlThings(
         numbers(NORMAL, 3, mesh.normal)
         numbers(WEIGHTS, mesh.weights?.last() ?: 0, mesh.weights)
         mesh.holders?.let { (start, size, next, count) ->
-            GLES30.glEnableVertexAttribArray(HOLDERS)
-            GLES30.glVertexAttribPointer(HOLDERS, count, WHOLE.getValue(size), false, next, start)
+            Gl.glEnableVertexAttribArray(HOLDERS)
+            Gl.glVertexAttribPointer(HOLDERS, count, WHOLE.getValue(size), false, next, start)
         }
-        GLES30.glBindVertexArray(0)
+        Gl.glBindVertexArray(0)
         return name
     }
 
     private fun fill(
         kind: Int,
-        bytes: ByteBuffer,
+        bytes: ByteArray,
     ) {
-        GLES30.glBindBuffer(kind, glName(GLES30::glGenBuffers))
-        GLES30.glBufferData(kind, bytes.remaining(), bytes.duplicate(), GLES30.GL_STATIC_DRAW)
+        Gl.glBindBuffer(kind, glName(Gl::glGenBuffers))
+        Gl.glBufferData(kind, bytes, Gl.GL_STATIC_DRAW)
     }
 
     private fun numbers(
@@ -177,11 +183,11 @@ internal class GlThings(
         about: List<Int>?,
     ) {
         val (start, size, next) = about ?: return
-        GLES30.glEnableVertexAttribArray(place)
+        Gl.glEnableVertexAttribArray(place)
         when (size) {
-            4 -> GLES30.glVertexAttribPointer(place, count, GLES30.GL_FLOAT, false, next, start)
-            2 -> GLES30.glVertexAttribPointer(place, count, GLES30.GL_HALF_FLOAT, false, next, start)
-            else -> GLES30.glVertexAttribPointer(place, count, GLES30.GL_UNSIGNED_BYTE, true, next, start)
+            4 -> Gl.glVertexAttribPointer(place, count, Gl.GL_FLOAT, false, next, start)
+            2 -> Gl.glVertexAttribPointer(place, count, Gl.GL_HALF_FLOAT, false, next, start)
+            else -> Gl.glVertexAttribPointer(place, count, Gl.GL_UNSIGNED_BYTE, true, next, start)
         }
     }
 
@@ -197,28 +203,28 @@ internal class GlThings(
         private const val HOLDERS = 7
 
         /** The kinds of whole numbers, by how many bytes they have. */
-        private val WHOLE = mapOf(1 to GLES30.GL_UNSIGNED_BYTE, 2 to GLES30.GL_UNSIGNED_SHORT, 4 to GLES30.GL_UNSIGNED_INT)
+        private val WHOLE = mapOf(1 to Gl.GL_UNSIGNED_BYTE, 2 to Gl.GL_UNSIGNED_SHORT, 4 to Gl.GL_UNSIGNED_INT)
 
         /** By Unity's numbers for them. */
         private val BLENDING =
             listOf(
-                GLES30.GL_ZERO,
-                GLES30.GL_ONE,
-                GLES30.GL_DST_COLOR,
-                GLES30.GL_SRC_COLOR,
-                GLES30.GL_ONE_MINUS_DST_COLOR,
-                GLES30.GL_SRC_ALPHA,
-                GLES30.GL_ONE_MINUS_SRC_COLOR,
-                GLES30.GL_DST_ALPHA,
-                GLES30.GL_ONE_MINUS_DST_ALPHA,
-                GLES30.GL_SRC_ALPHA_SATURATE,
-                GLES30.GL_ONE_MINUS_SRC_ALPHA,
+                Gl.GL_ZERO,
+                Gl.GL_ONE,
+                Gl.GL_DST_COLOR,
+                Gl.GL_SRC_COLOR,
+                Gl.GL_ONE_MINUS_DST_COLOR,
+                Gl.GL_SRC_ALPHA,
+                Gl.GL_ONE_MINUS_SRC_COLOR,
+                Gl.GL_DST_ALPHA,
+                Gl.GL_ONE_MINUS_DST_ALPHA,
+                Gl.GL_SRC_ALPHA_SATURATE,
+                Gl.GL_ONE_MINUS_SRC_ALPHA,
             )
     }
 }
 
 /** A program with the places of its numbers. */
-internal class GlProgram(
+class GlProgram(
     vertex: String,
     fragment: String,
 ) {
@@ -229,17 +235,17 @@ internal class GlProgram(
 
     init {
         val count = IntArray(1)
-        GLES30.glGetProgramiv(name, GLES30.GL_ACTIVE_UNIFORMS, count, 0)
+        Gl.glGetProgramiv(name, Gl.GL_ACTIVE_UNIFORMS, count, 0)
         numbers =
             (0 until count[0]).associate { i ->
                 val size = IntArray(1)
                 val kind = IntArray(1) // Android can't put both into one array.
-                val own = GLES30.glGetActiveUniform(name, i, size, 0, kind, 0).removeSuffix("[0]")
-                own to (GLES30.glGetUniformLocation(name, own) to kind[0])
+                val own = Gl.glGetActiveUniform(name, i, size, 0, kind, 0).removeSuffix("[0]")
+                own to (Gl.glGetUniformLocation(name, own) to kind[0])
             }
     }
 
-    fun use() = GLES30.glUseProgram(name)
+    fun use() = Gl.glUseProgram(name)
 
     /** OpenGL doesn't mind numbers for a place that isn't there. */
     fun place(what: String): Int = numbers[what]?.first ?: -1
@@ -251,10 +257,10 @@ internal class GlProgram(
     ) {
         val (place, kind) = numbers[what] ?: return
         when (kind) {
-            GLES30.GL_FLOAT_VEC4 -> GLES30.glUniform4fv(place, values.size / 4, values, 0)
-            GLES30.GL_FLOAT_VEC3 -> GLES30.glUniform3fv(place, values.size / 3, values, 0)
-            GLES30.GL_FLOAT_VEC2 -> GLES30.glUniform2fv(place, values.size / 2, values, 0)
-            else -> GLES30.glUniform1fv(place, values.size, values, 0)
+            Gl.GL_FLOAT_VEC4 -> Gl.glUniform4fv(place, values.size / 4, values, 0)
+            Gl.GL_FLOAT_VEC3 -> Gl.glUniform3fv(place, values.size / 3, values, 0)
+            Gl.GL_FLOAT_VEC2 -> Gl.glUniform2fv(place, values.size / 2, values, 0)
+            else -> Gl.glUniform1fv(place, values.size, values, 0)
         }
     }
 
@@ -263,8 +269,8 @@ internal class GlProgram(
         unit: Int,
         texture: Int,
     ) {
-        GLES30.glActiveTexture(GLES30.GL_TEXTURE0 + unit)
-        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, texture)
-        GLES30.glUniform1i(place(what), unit)
+        Gl.glActiveTexture(Gl.GL_TEXTURE0 + unit)
+        Gl.glBindTexture(Gl.GL_TEXTURE_2D, texture)
+        Gl.glUniform1i(place(what), unit)
     }
 }

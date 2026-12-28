@@ -31,7 +31,7 @@ internal class DiamondStage(
 
     init {
         try {
-            painter = ModelPainter(scene)
+            painter = ModelPainter(scene.model, scene.textures, scene.meshes)
             program = glProgram(VERTEX, FRAGMENT)
             behind = upload(scene.frame.behind)
             front = upload(scene.frame.front)

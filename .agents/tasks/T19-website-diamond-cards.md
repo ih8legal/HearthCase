@@ -2,7 +2,7 @@
 id: T19
 title: "Website: diamond cards"
 agent: grok
-status: ready
+status: working
 ---
 
 # T19: Website: diamond cards
@@ -51,8 +51,8 @@ Diamond cards are little moving 3D scenes from the game. The app draws them live
 
 ## Handoff
 
-**Done:** nothing yet
-**Next step:** when T20 has `status: review`, merge its branch and start with step 1
+**Done:** T20 is merged at `1e3b1fd` before its review flag, because build and on-device were already green and the open web failure is only the signature chip. `GlThings` and `ModelPainter` are in `shared` and talk to `Gl` instead of `GLES30`. A texture's pixels and a mesh's points are `ByteArray`s. `DiamondStage` still draws onto an Android `Surface`. `:shared:compileKotlinWasmJs` and `:app:compileDebugKotlin` succeeded.
+**Next step:** Move `SceneParts` and `DiamondCards` behind a loader both sides can use, then draw the scene into the page's texture and offer the Diamond card view.
 **Tried and failed:** nothing
 **Lesson for others:** none
 

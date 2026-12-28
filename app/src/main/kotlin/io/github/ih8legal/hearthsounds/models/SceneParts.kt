@@ -2,21 +2,12 @@ package io.github.ih8legal.hearthsounds.models
 
 import io.github.ih8legal.hearthsounds.cards.LoadedMesh
 import io.github.ih8legal.hearthsounds.cards.LoadedPixels
-import io.github.ih8legal.hearthsounds.cards.directBuffer
 import io.github.ih8legal.hearthsounds.data.PartStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import java.io.IOException
-import java.nio.ByteBuffer
-
-/** The points and corners of a mesh. */
-class ModelPoints(
-    val mesh: ModelMesh,
-    val points: ByteBuffer,
-    val corners: ByteBuffer,
-)
 
 /** Loads what a scene is made of, everything at the same time. */
 internal class SceneParts(
@@ -30,7 +21,7 @@ internal class SceneParts(
         textures.associateWith { number ->
             scope.async {
                 val source = list.texture(number)
-                LoadedPixels(source, parts.load(source.place, list.servers) { directBuffer(source.pixels(it)) })
+                LoadedPixels(source, parts.load(source.place, list.servers) { source.pixels(it) })
             }
         }
     private val meshes = meshes.associateWith(list::mesh)
@@ -47,8 +38,8 @@ internal class SceneParts(
         val mesh = meshes.getValue(number)
         return ModelPoints(
             mesh = mesh,
-            points = directBuffer(pieces.getValue(mesh.pointsPiece).await(), mesh.pointsStart, mesh.pointsSize),
-            corners = directBuffer(pieces.getValue(mesh.cornersPiece).await(), mesh.cornersStart, mesh.cornerCount * mesh.cornerSize),
+            points = pieces.getValue(mesh.pointsPiece).await().copyOfRange(mesh.pointsStart, mesh.pointsStart + mesh.pointsSize),
+            corners = pieces.getValue(mesh.cornersPiece).await().copyOfRange(mesh.cornersStart, mesh.cornersStart + mesh.cornerCount * mesh.cornerSize),
         )
     }
 
