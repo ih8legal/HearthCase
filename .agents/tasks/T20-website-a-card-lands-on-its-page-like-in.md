@@ -2,7 +2,7 @@
 id: T20
 title: "Website: a card lands on its page like in the app"
 agent: grok
-status: ready
+status: working
 ---
 
 # T20: Website: a card lands on its page like in the app
@@ -57,8 +57,8 @@ Minions and heroes with an entrance of their own come in T21. Until then they la
 
 ## Handoff
 
-**Done:** nothing yet
-**Next step:** when T18 has `status: review`, merge its branch and start with step 1
+**Done:** T18 is merged, including the reviewed whole cards (`d70c0b0`). Step 1: `Ashes` and `Ground` are in `shared`. `Landing` was already there. Their tests stay in the app, because they use JUnit, and they still compile against the moved code. `:shared:compileKotlinWasmJs` and `:app:compileDebugKotlin` succeeded.
+**Next step:** Move the pixel math in `LandingPictures` into `shared` so a board, dust and cracks are the same `IntArray` on both sides. Then move `Board`, `Token` and `Arrival`, and replace `BlurMaskFilter` with Skia's blur.
 **Tried and failed:** nothing
 **Lesson for others:** none
 
