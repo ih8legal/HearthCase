@@ -80,7 +80,8 @@ object UnityMeshes {
             )
         pointBytes.flip()
         cornerBytes.flip()
-        return ModelPoints(mesh, pointBytes, cornerBytes)
+        fun ByteBuffer.packed(): ByteArray = ByteArray(remaining()).also { get(it) }
+        return ModelPoints(mesh, pointBytes.packed(), cornerBytes.packed())
     }
 
     private const val ROWS = 16

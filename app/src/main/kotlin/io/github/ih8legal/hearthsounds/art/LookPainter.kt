@@ -5,7 +5,6 @@ import android.graphics.Paint
 import android.graphics.RuntimeShader
 import android.graphics.Shader.TileMode
 import android.os.Build
-import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -16,12 +15,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
 
-/** Android can only run the program that draws golden and signature art since version 13. */
-@get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.TIRAMISU)
-val canDrawLooks: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-
-/**
- * Draws golden or signature art as it is after a number of [seconds].
+/** Draws golden or signature art as it is after a number of [seconds].
  *
  * @param withBars if the bars around the picture are shown too. On a whole card its frame covers them.
  */
