@@ -108,25 +108,34 @@ async function pressNamed(page, label) {
   return press(page, page.getByText(label));
 }
 
-/** A chip can sit off the screen after a later one was chosen. Drag the row until its words are in view. */
-async function pressExact(page, label) {
-  const target = page.getByText(label, { exact: true });
+/** A chip can sit off the screen. Choosing one that is on the screen scrolls the row back. */
+async function chipSeen(page, label) {
+  const box = await page.getByText(label, { exact: true }).first().boundingBox().catch(() => null);
   const view = page.viewportSize();
-  for (let i = 0; i < 8; i++) {
-    const box = await target.first().boundingBox().catch(() => null);
-    const seen = box && box.x >= 4 && box.x + box.width <= view.width - 4 && box.y >= 0 && box.y + box.height <= view.height;
-    if (seen) return press(page, target);
-    const y = box ? Math.min(Math.max(box.y + box.height / 2, 8), view.height - 8) : view.height * 0.62;
-    const towardStart = !box || box.x < view.width / 2;
-    const fromX = towardStart ? view.width * 0.25 : view.width * 0.75;
-    const toX = towardStart ? view.width * 0.8 : view.width * 0.2;
-    await page.mouse.move(fromX, y);
-    await page.mouse.down();
-    await page.mouse.move(toX, y, { steps: 14 });
-    await page.mouse.up();
-    await page.waitForTimeout(250);
+  if (!box || !view) return false;
+  return box.x >= 2 && box.x + box.width <= view.width - 2 && box.y >= 2 && box.y + box.height <= view.height - 2;
+}
+
+async function backToWholeCard(page) {
+  for (let i = 0; i < 10; i++) {
+    if ((await tagged(page, "whole card").count()) > 0) return true;
+    if (await chipSeen(page, "Card")) {
+      await press(page, page.getByText("Card", { exact: true }));
+      await page.waitForTimeout(500);
+      continue;
+    }
+    if (await chipSeen(page, "Golden card")) {
+      // That chip is still on the page after Signature art, and choosing it brings Card back.
+      await press(page, page.getByText("Golden card", { exact: true }));
+      await page.waitForTimeout(800);
+      continue;
+    }
+    const view = page.viewportSize();
+    await page.mouse.move(view.width / 2, view.height * 0.7);
+    await page.mouse.wheel(0, 320);
+    await page.waitForTimeout(300);
   }
-  return press(page, target);
+  return (await tagged(page, "whole card").count()) > 0;
 }
 
 /** Clears the search and opens one card. The phone's page throws if the field is selected and then typed over. */
@@ -220,9 +229,8 @@ async function detailsShots(page, name) {
     } else {
       fail(`Signature art was not offered on ${name}`);
     }
-    if (await pressExact(page, "Card")) {
-      if (!(await waitForTag(page, "whole card", 30_000))) fail(`The card was not shown again on ${name}`);
-      else if (await press(page, tagged(page, "picture"))) {
+    if (await backToWholeCard(page)) {
+      if (await press(page, tagged(page, "picture"))) {
         await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
         if (!(await waitForTag(page, "whole card"))) fail(`The card was not painted in full screen on ${name}`);
         print(`${name}-37-card-full-screen`, await page.screenshot({ type: "jpeg", quality: 60 }));
@@ -231,7 +239,7 @@ async function detailsShots(page, name) {
         fail(`The card could not be opened on ${name}`);
       }
     } else {
-      fail(`Card was not offered again on ${name}`);
+      fail(`The card was not shown again on ${name}`);
     }
     await pressNamed(page, "Back");
   } else {
