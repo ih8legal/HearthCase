@@ -108,32 +108,43 @@ async function pressNamed(page, label) {
   return press(page, page.getByText(label));
 }
 
-/** A chip can sit off the screen. Choosing one that is on the screen scrolls the row back. */
-async function chipSeen(page, label) {
+/** A chip can be partly off the page. Its words still count when enough of them can be pressed. */
+async function chipBox(page, label) {
   const box = await page.getByText(label, { exact: true }).first().boundingBox().catch(() => null);
   const view = page.viewportSize();
-  if (!box || !view) return false;
-  return box.x >= 2 && box.x + box.width <= view.width - 2 && box.y >= 2 && box.y + box.height <= view.height - 2;
+  if (!box || !view) return null;
+  const left = Math.max(box.x, 4);
+  const right = Math.min(box.x + box.width, view.width - 4);
+  const top = Math.max(box.y, 4);
+  const bottom = Math.min(box.y + box.height, view.height - 4);
+  if (right - left < 20 || bottom - top < 12) return null;
+  return { x: (left + right) / 2, y: (top + bottom) / 2 };
+}
+
+async function pressChip(page, label) {
+  const at = await chipBox(page, label);
+  if (!at) return false;
+  await page.mouse.click(at.x, at.y);
+  await page.waitForTimeout(500);
+  return true;
 }
 
 async function backToWholeCard(page) {
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 8; i++) {
     if ((await tagged(page, "whole card").count()) > 0) return true;
-    if (await chipSeen(page, "Card")) {
-      await press(page, page.getByText("Card", { exact: true }));
-      await page.waitForTimeout(500);
+    if (await pressChip(page, "Card")) {
+      await page.waitForTimeout(400);
       continue;
     }
-    if (await chipSeen(page, "Golden card")) {
-      // That chip is still on the page after Signature art, and choosing it brings Card back.
-      await press(page, page.getByText("Golden card", { exact: true }));
-      await page.waitForTimeout(800);
+    // Golden card is still on the signature page, and choosing it scrolls Card back.
+    if (await pressChip(page, "Golden card")) {
+      await page.waitForTimeout(700);
       continue;
     }
     const view = page.viewportSize();
     await page.mouse.move(view.width / 2, view.height * 0.7);
-    await page.mouse.wheel(0, 320);
-    await page.waitForTimeout(300);
+    await page.mouse.wheel(0, 280);
+    await page.waitForTimeout(250);
   }
   return (await tagged(page, "whole card").count()) > 0;
 }
