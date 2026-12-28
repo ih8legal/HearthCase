@@ -1,15 +1,13 @@
 package io.github.ih8legal.hearthsounds.models
 
 import android.graphics.Bitmap
-import android.opengl.GLES30
+import io.github.ih8legal.hearthsounds.cards.Gl
 import android.opengl.GLUtils
 import android.view.Surface
 import io.github.ih8legal.hearthsounds.cards.GlContext
 import io.github.ih8legal.hearthsounds.cards.checkGl
 import io.github.ih8legal.hearthsounds.cards.glName
 import io.github.ih8legal.hearthsounds.cards.glProgram
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import kotlin.math.roundToInt
 
 /**
@@ -63,17 +61,17 @@ internal class DiamondStage(
         painter.paint(moment, seconds)
         sheet.finish()
 
-        GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, 0)
-        GLES30.glViewport(0, 0, width, height)
-        GLES30.glClearColor(0f, 0f, 0f, 0f)
-        GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT)
-        GLES30.glEnable(GLES30.GL_BLEND)
-        GLES30.glUseProgram(program)
-        GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
-        lay(behind, card, GLES30.GL_ONE)
+        Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, 0)
+        Gl.glViewport(0, 0, width, height)
+        Gl.glClearColor(0f, 0f, 0f, 0f)
+        Gl.glClear(Gl.GL_COLOR_BUFFER_BIT)
+        Gl.glEnable(Gl.GL_BLEND)
+        Gl.glUseProgram(program)
+        Gl.glActiveTexture(Gl.GL_TEXTURE0)
+        lay(behind, card, Gl.GL_ONE)
         // The game takes the scene's colors as if they didn't have their alpha in them, so glows end at the opening.
-        lay(sheet.picture, opening, GLES30.GL_SRC_ALPHA)
-        lay(front, card, GLES30.GL_ONE)
+        lay(sheet.picture, opening, Gl.GL_SRC_ALPHA)
+        lay(front, card, Gl.GL_ONE)
         checkGl()
         gl.show()
     }
@@ -83,8 +81,8 @@ internal class DiamondStage(
         on: Triangles,
         share: Int,
     ) {
-        GLES30.glBlendFuncSeparate(share, GLES30.GL_ONE_MINUS_SRC_ALPHA, GLES30.GL_ONE, GLES30.GL_ONE_MINUS_SRC_ALPHA)
-        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, picture)
+        Gl.glBlendFuncSeparate(share, Gl.GL_ONE_MINUS_SRC_ALPHA, Gl.GL_ONE, Gl.GL_ONE_MINUS_SRC_ALPHA)
+        Gl.glBindTexture(Gl.GL_TEXTURE_2D, picture)
         on.draw()
     }
 
@@ -97,19 +95,19 @@ internal class DiamondStage(
     fun close() = gl.close()
 
     private fun upload(picture: Bitmap): Int {
-        val name = newTexture(GLES30.GL_LINEAR_MIPMAP_LINEAR)
-        GLUtils.texImage2D(GLES30.GL_TEXTURE_2D, 0, picture, 0)
-        GLES30.glGenerateMipmap(GLES30.GL_TEXTURE_2D)
+        val name = newTexture(Gl.GL_LINEAR_MIPMAP_LINEAR)
+        GLUtils.texImage2D(Gl.GL_TEXTURE_2D, 0, picture, 0)
+        Gl.glGenerateMipmap(Gl.GL_TEXTURE_2D)
         return name
     }
 
     private fun newTexture(whenSmaller: Int): Int {
-        val name = glName(GLES30::glGenTextures)
-        GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, name)
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_S, GLES30.GL_CLAMP_TO_EDGE)
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_WRAP_T, GLES30.GL_CLAMP_TO_EDGE)
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MIN_FILTER, whenSmaller)
-        GLES30.glTexParameteri(GLES30.GL_TEXTURE_2D, GLES30.GL_TEXTURE_MAG_FILTER, GLES30.GL_LINEAR)
+        val name = glName(Gl::glGenTextures)
+        Gl.glBindTexture(Gl.GL_TEXTURE_2D, name)
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_WRAP_S, Gl.GL_CLAMP_TO_EDGE)
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_WRAP_T, Gl.GL_CLAMP_TO_EDGE)
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_MIN_FILTER, whenSmaller)
+        Gl.glTexParameteri(Gl.GL_TEXTURE_2D, Gl.GL_TEXTURE_MAG_FILTER, Gl.GL_LINEAR)
         return name
     }
 
@@ -117,7 +115,7 @@ internal class DiamondStage(
     private class Triangles(
         corners: FloatArray,
     ) {
-        private val name = glName(GLES30::glGenVertexArrays)
+        private val name = glName(Gl::glGenVertexArrays)
         private val count = corners.size / CORNER
 
         /** How large the picture is, compared with the card's width. */
@@ -128,22 +126,20 @@ internal class DiamondStage(
             val left = rows.minBy { it[2] }
             val right = rows.maxBy { it[2] }
             scale = (right[0] - left[0]) / (right[2] - left[2])
-            val bytes = ByteBuffer.allocateDirect(corners.size * 4).order(ByteOrder.nativeOrder())
-            bytes.asFloatBuffer().put(corners)
-            GLES30.glBindVertexArray(name)
-            GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, glName(GLES30::glGenBuffers))
-            GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, bytes.capacity(), bytes, GLES30.GL_STATIC_DRAW)
+            Gl.glBindVertexArray(name)
+            Gl.glBindBuffer(Gl.GL_ARRAY_BUFFER, glName(Gl::glGenBuffers))
+            Gl.glBufferData(Gl.GL_ARRAY_BUFFER, corners.littleEndian(), Gl.GL_STATIC_DRAW)
             for (place in 0..1) {
-                GLES30.glEnableVertexAttribArray(place)
-                GLES30.glVertexAttribPointer(place, 2, GLES30.GL_FLOAT, false, CORNER * 4, place * 8)
+                Gl.glEnableVertexAttribArray(place)
+                Gl.glVertexAttribPointer(place, 2, Gl.GL_FLOAT, false, CORNER * 4, place * 8)
             }
-            GLES30.glBindVertexArray(0)
+            Gl.glBindVertexArray(0)
         }
 
         fun draw() {
-            GLES30.glBindVertexArray(name)
-            GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, count)
-            GLES30.glBindVertexArray(0)
+            Gl.glBindVertexArray(name)
+            Gl.glDrawArrays(Gl.GL_TRIANGLES, 0, count)
+            Gl.glBindVertexArray(0)
         }
     }
 
@@ -151,18 +147,18 @@ internal class DiamondStage(
     private inner class Sheet(
         val side: Int,
     ) {
-        private val buffers = IntArray(2).also { GLES30.glGenRenderbuffers(2, it, 0) }
-        private val frames = IntArray(2).also { GLES30.glGenFramebuffers(2, it, 0) }
-        val picture = newTexture(GLES30.GL_LINEAR)
+        private val buffers = IntArray(2).also { Gl.glGenRenderbuffers(2, it, 0) }
+        private val frames = IntArray(2).also { Gl.glGenFramebuffers(2, it, 0) }
+        val picture = newTexture(Gl.GL_LINEAR)
 
         init {
-            GLES30.glTexStorage2D(GLES30.GL_TEXTURE_2D, 1, GLES30.GL_RGBA8, side, side)
-            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, frames[0])
-            buffer(0, GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_RGBA8)
-            buffer(1, GLES30.GL_DEPTH_ATTACHMENT, GLES30.GL_DEPTH_COMPONENT24)
+            Gl.glTexStorage2D(Gl.GL_TEXTURE_2D, 1, Gl.GL_RGBA8, side, side)
+            Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, frames[0])
+            buffer(0, Gl.GL_COLOR_ATTACHMENT0, Gl.GL_RGBA8)
+            buffer(1, Gl.GL_DEPTH_ATTACHMENT, Gl.GL_DEPTH_COMPONENT24)
             checkFrame()
-            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, frames[1])
-            GLES30.glFramebufferTexture2D(GLES30.GL_FRAMEBUFFER, GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_TEXTURE_2D, picture, 0)
+            Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, frames[1])
+            Gl.glFramebufferTexture2D(Gl.GL_FRAMEBUFFER, Gl.GL_COLOR_ATTACHMENT0, Gl.GL_TEXTURE_2D, picture, 0)
             checkFrame()
         }
 
@@ -171,39 +167,52 @@ internal class DiamondStage(
             place: Int,
             kind: Int,
         ) {
-            GLES30.glBindRenderbuffer(GLES30.GL_RENDERBUFFER, buffers[number])
-            GLES30.glRenderbufferStorageMultisample(GLES30.GL_RENDERBUFFER, SAMPLES, kind, side, side)
-            GLES30.glFramebufferRenderbuffer(GLES30.GL_FRAMEBUFFER, place, GLES30.GL_RENDERBUFFER, buffers[number])
+            Gl.glBindRenderbuffer(Gl.GL_RENDERBUFFER, buffers[number])
+            Gl.glRenderbufferStorageMultisample(Gl.GL_RENDERBUFFER, SAMPLES, kind, side, side)
+            Gl.glFramebufferRenderbuffer(Gl.GL_FRAMEBUFFER, place, Gl.GL_RENDERBUFFER, buffers[number])
         }
 
         private fun checkFrame() {
-            val state = GLES30.glCheckFramebufferStatus(GLES30.GL_FRAMEBUFFER)
-            check(state == GLES30.GL_FRAMEBUFFER_COMPLETE) { "Can't paint a scene of $side by $side: $state" }
+            val state = Gl.glCheckFramebufferStatus(Gl.GL_FRAMEBUFFER)
+            check(state == Gl.GL_FRAMEBUFFER_COMPLETE) { "Can't paint a scene of $side by $side: $state" }
         }
 
         fun begin() {
-            GLES30.glBindFramebuffer(GLES30.GL_FRAMEBUFFER, frames[0])
-            GLES30.glViewport(0, 0, side, side)
+            Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, frames[0])
+            Gl.glViewport(0, 0, side, side)
             val (red, green, blue) = scene.model.clear
-            GLES30.glClearColor(red, green, blue, 0f)
-            GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
+            Gl.glClearColor(red, green, blue, 0f)
+            Gl.glClear(Gl.GL_COLOR_BUFFER_BIT or Gl.GL_DEPTH_BUFFER_BIT)
         }
 
         fun finish() {
-            GLES30.glBindFramebuffer(GLES30.GL_DRAW_FRAMEBUFFER, frames[1])
-            GLES30.glBlitFramebuffer(0, 0, side, side, 0, 0, side, side, GLES30.GL_COLOR_BUFFER_BIT, GLES30.GL_NEAREST)
+            Gl.glBindFramebuffer(Gl.GL_DRAW_FRAMEBUFFER, frames[1])
+            Gl.glBlitFramebuffer(0, 0, side, side, 0, 0, side, side, Gl.GL_COLOR_BUFFER_BIT, Gl.GL_NEAREST)
             // Nobody needs these any longer, so they don't have to be kept.
-            GLES30.glInvalidateFramebuffer(GLES30.GL_READ_FRAMEBUFFER, 2, intArrayOf(GLES30.GL_COLOR_ATTACHMENT0, GLES30.GL_DEPTH_ATTACHMENT), 0)
+            Gl.glInvalidateFramebuffer(Gl.GL_READ_FRAMEBUFFER, 2, intArrayOf(Gl.GL_COLOR_ATTACHMENT0, Gl.GL_DEPTH_ATTACHMENT), 0)
         }
 
         fun delete() {
-            GLES30.glDeleteFramebuffers(2, frames, 0)
-            GLES30.glDeleteRenderbuffers(2, buffers, 0)
-            GLES30.glDeleteTextures(1, intArrayOf(picture), 0)
+            Gl.glDeleteFramebuffers(2, frames, 0)
+            Gl.glDeleteRenderbuffers(2, buffers, 0)
+            Gl.glDeleteTextures(1, intArrayOf(picture), 0)
         }
     }
 
     private companion object {
+        fun FloatArray.littleEndian(): ByteArray {
+            val bytes = ByteArray(size * 4)
+            forEachIndexed { i, number ->
+                val bits = number.toRawBits()
+                val at = i * 4
+                bytes[at] = bits.toByte()
+                bytes[at + 1] = (bits ushr 8).toByte()
+                bytes[at + 2] = (bits ushr 16).toByte()
+                bytes[at + 3] = (bits ushr 24).toByte()
+            }
+            return bytes
+        }
+
         const val SAMPLES = 4
         const val SMALLEST = 64
         const val LARGEST = 1536
