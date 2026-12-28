@@ -752,11 +752,17 @@ for (const [width, height] of Object.entries(widths)) {
     print(`${name}-library`, await page.screenshot({ type: "jpeg", quality: 60 }));
     if (Number(width) > 1000) {
       print(`${name}-filters`, await page.screenshot({ type: "jpeg", quality: 60 }));
-    } else if (await pressNamed(page, "Mana")) {
+    } else if (await press(page, page.getByText("Mana", { exact: true }))) {
+      // "Mana" without exact also matches the first card, "Costs 0 mana", and opens that instead of the filters.
       await page.waitForTimeout(400);
       print(`${name}-filters`, await page.screenshot({ type: "jpeg", quality: 60 }));
       await page.keyboard.press("Escape");
       await page.waitForTimeout(300);
+      const stillFiltering = await page.getByText("Mana cost", { exact: true }).first().isVisible().catch(() => false);
+      if (stillFiltering) {
+        await press(page, page.getByRole("button", { name: /^Show / }));
+        await page.waitForTimeout(300);
+      }
     } else {
       fail(`Filters were not found on ${name}`);
     }
