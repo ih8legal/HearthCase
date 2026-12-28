@@ -14,7 +14,7 @@ class BrowserHearthsoundsPlatform(scope: CoroutineScope) : HearthsoundsPlatform 
     override val cardList: CardIndexRepository = BrowserCardRepository()
     override val soundRepository = BrowserSoundStore(GameServers(), scope)
     override val soundPlayback = BrowserSoundPlayer(scope)
-    override val shareService = BrowserSharing()
+    override val shareService = BrowserSharing(scope)
     override val librarySettings = BrowserLibrarySettings()
     override fun artUrl(index: CardIndex, cardId: String): String = index.artRelayUrl(cardId)
 }

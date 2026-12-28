@@ -2,13 +2,16 @@
 
 package io.github.ih8legal.hearthsounds.share
 
+import androidx.compose.runtime.mutableStateOf
 import io.github.ih8legal.hearthsounds.audio.BrowserLoadedSound
 import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.app_name
 import org.jetbrains.compose.resources.getString
 import io.github.ih8legal.hearthsounds.data.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.await
+import kotlinx.coroutines.launch
 import kotlin.js.JsAny
 import kotlin.js.Promise
 
@@ -16,6 +19,7 @@ private external interface BrowserShareOutcome : JsAny {
     val shared: Boolean
     val cancelled: Boolean
     val downloaded: Boolean
+    val needsGesture: Boolean
 }
 @JsFun("(size) => new Uint8Array(size)")
 private external fun newShareBytes(size: Int): JsAny
@@ -37,15 +41,16 @@ private external fun setShareByte(bytes: JsAny, index: Int, value: Int)
     const file = new File([bytes], name, { type: mime });
     if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [file] })) {
         download();
-        return { shared: false, cancelled: false, downloaded: true };
+        return { shared: false, cancelled: false, downloaded: true, needsGesture: false };
     }
     try {
         await navigator.share({ files: [file] });
-        return { shared: true, cancelled: false, downloaded: false };
+        return { shared: true, cancelled: false, downloaded: false, needsGesture: false };
     } catch (error) {
-        if (error && error.name === 'AbortError') return { shared: false, cancelled: true, downloaded: false };
+        if (error && error.name === 'AbortError') return { shared: false, cancelled: true, downloaded: false, needsGesture: false };
+        if (error && error.name === 'NotAllowedError') return { shared: false, cancelled: false, downloaded: false, needsGesture: true };
         download();
-        return { shared: false, cancelled: false, downloaded: true };
+        return { shared: false, cancelled: false, downloaded: true, needsGesture: false };
     }
 }""")
 private external fun shareFile(name: String, mime: String, bytes: JsAny): Promise<BrowserShareOutcome>
@@ -63,10 +68,72 @@ private external fun shareFile(name: String, mime: String, bytes: JsAny): Promis
 }""")
 private external fun downloadFile(name: String, mime: String, bytes: JsAny)
 
-class BrowserSharing : ShareService {
-    override val supportsClip: Boolean = false
+private external interface JsFlag : JsAny {
+    val ok: Boolean
+}
+
+@JsFun(
+    """async () => {
+        if (typeof VideoEncoder === 'undefined') return { ok: false };
+        try {
+            const supported = await VideoEncoder.isConfigSupported({
+                codec: 'avc1.42001f',
+                width: 720,
+                height: 720,
+                bitrate: 1200000,
+                framerate: 30,
+                avc: { format: 'avc' },
+                hardwareAcceleration: 'prefer-software',
+            });
+            return { ok: !!supported.supported };
+        } catch (error) {
+            return { ok: false };
+        }
+    }""",
+)
+private external fun clipsPossible(): Promise<JsFlag>
+
+class BrowserSharing(scope: CoroutineScope) : ShareService {
+    private val clip = mutableStateOf(false)
+    private var made: Pair<String, JsAny>? = null
+    override val supportsClip: Boolean get() = clip.value
     override val savesToPhone: Boolean = false
-    override suspend fun shareClip(request: ShareRequest): ShareResult = ShareResult.CANCELLED
+
+    init {
+        scope.launch {
+            clip.value = runCatching { clipsPossible().await().ok }.getOrDefault(false)
+            println("CLIP-CODEC ${if (clip.value) "h264" else "none"}")
+        }
+    }
+
+    override suspend fun shareClip(request: ShareRequest): ShareResult {
+        val loaded = sound(request)
+        val key = "${request.cardName}\u0000${request.soundName}\u0000${loaded.durationMs}"
+        val bytes = made?.takeIf { it.first == key }?.second ?: encodeClip(
+            drawClipPicture(clipArt(request.artUrl), request.cardName, request.soundName, loaded.peaks),
+            loaded.pcm,
+            loaded.durationMs,
+        ).also { made = key to it }
+        val name = FileNames.of(request.cardName, request.soundName, "mp4")
+        val outcome = try {
+            shareFile(name, "video/mp4", bytes).await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
+        return when {
+            outcome?.shared == true -> ShareResult.SHARED
+            outcome?.cancelled == true -> ShareResult.CANCELLED
+            outcome?.needsGesture == true -> ShareResult.READY
+            outcome?.downloaded == true -> ShareResult.DOWNLOADED
+            outcome == null -> {
+                downloadFile(name, "video/mp4", bytes)
+                ShareResult.DOWNLOADED
+            }
+            else -> ShareResult.DOWNLOADED
+        }
+    }
     override suspend fun shareSound(request: ShareRequest): ShareResult {
         val input = wav(request.sound).toJsBytes()
         val name = fileName(request.cardName, request.soundName)
@@ -91,6 +158,16 @@ class BrowserSharing : ShareService {
     override suspend fun saveSound(request: ShareRequest): ShareResult {
         downloadFile(fileName(request.cardName, request.soundName), "audio/wav", wav(request.sound).toJsBytes())
         return ShareResult.DOWNLOADED
+    }
+    private suspend fun sound(request: ShareRequest): BrowserLoadedSound {
+        val again = try {
+            request.load()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            request.sound
+        }
+        return again as? BrowserLoadedSound ?: throw IOException("This sound isn't ready to share")
     }
     private fun wav(sound: io.github.ih8legal.hearthsounds.audio.SoundClip): ByteArray {
         val loaded = sound as? BrowserLoadedSound ?: throw IOException("This sound isn't ready to save")

@@ -108,6 +108,7 @@
     <string name="share_card">Share %1$s</string>
     <string name="share_info">%1$s, %2$s seconds</string>
     <string name="clip_with_art">Clip with art</string>
+    <string name="share_the_clip">Share</string>
     <string name="clip_help">A short video that plays in the chat</string>
     <string name="sound_file">Sound file</string>
     <string name="sound_help">Just the audio, to keep or use as a ringtone</string>

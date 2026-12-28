@@ -67,6 +67,7 @@ fun ShareSheet(
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf<Way?>(null) }
     var failed by remember { mutableStateOf(false) }
+    var clipReady by remember { mutableStateOf(false) }
 
     fun go(way: Way) {
         if (busy != null) return
@@ -79,7 +80,8 @@ fun ShareSheet(
                     Way.SOUND -> sharing.shareSound(request)
                     Way.SAVE -> sharing.saveSound(request)
                 }
-                if (result != ShareResult.CANCELLED) onDismiss()
+                if (result == ShareResult.READY) clipReady = true
+                else if (result != ShareResult.CANCELLED) onDismiss()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -109,7 +111,13 @@ fun ShareSheet(
                 )
             }
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (sharing.supportsClip) WayCard(Res.string.clip_with_art, Res.string.clip_help, busy == Way.CLIP, { go(Way.CLIP) }, Modifier.weight(1f)) {
+                if (sharing.supportsClip) WayCard(
+                    if (clipReady) Res.string.share_the_clip else Res.string.clip_with_art,
+                    Res.string.clip_help,
+                    busy == Way.CLIP,
+                    { go(Way.CLIP) },
+                    Modifier.weight(1f),
+                ) {
                     Art(request.artUrl, Modifier.fillMaxSize())
                     Box(
                         Modifier

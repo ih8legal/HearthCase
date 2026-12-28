@@ -2,7 +2,7 @@
 id: T22
 title: "Website: share a clip with art"
 agent: grok
-status: ready
+status: working
 ---
 
 # T22: Website: share a clip with art
@@ -51,11 +51,12 @@ In the app, a sound can be shared as a sound file or as a "Clip with art", a sho
 
 ## Handoff
 
-**Done:** nothing yet
-**Next step:** when T21 has `status: review`, merge its branch and start with step 1
+**Done:** T21's tip `1fd76e6` is merged. The clip's places (720, the shade, the two names, the bars) are in shared, and the phone still paints them with its canvas. The website draws the same places, encodes H.264 in the browser, and puts it in an MP4 with AAC. If the browser has no AAC encoder, it uses FFmpeg's AAC-LC encoder in `aac.wasm.js` (LGPL-2.1, named in the README). "Clip with art" is offered only when H.264 can be made. A tap that is too old to share shows a Share button once the file is ready. CI opens Sea Giant, prints `7-share` and one frame from the clip, and checks the file with ffprobe.
+**Next step:** Look at build, web and on-device. The clip's picture has to be compared with the app's.
 **Tried and failed:** nothing
-**Lesson for others:** none
+**Lesson for others:** Playwright's Chromium encodes H.264 and not AAC, so the page carries its own AAC encoder for that case. The letters use the browser's sans-serif at the phone's sizes and baselines, so they are not the same pixels. The places, the shade and the bars are the same numbers. A link does not matter here. A very short sound still makes a clip of at least half a second, and the sound in it is the original length.
 
 ## Log
 
 - 2026-12-27 created for grok
+- 2026-12-28 the website makes an MP4 clip. AAC comes from the browser, or from FFmpeg's encoder when it has none

@@ -12,7 +12,8 @@ class ShareRequest(
     val load: suspend () -> SoundClip,
 )
 
-enum class ShareResult { SHARED, SAVED, DOWNLOADED, CANCELLED }
+/** READY: the file is made, and the next tap shares it. A browser forgets the first tap if the file takes a while. */
+enum class ShareResult { SHARED, SAVED, DOWNLOADED, CANCELLED, READY }
 interface ShareService {
     val supportsClip: Boolean
 

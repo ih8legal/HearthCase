@@ -71,8 +71,8 @@ async function openPage(context, name) {
   page.on("pageerror", (e) => { problems++; console.log(`ERROR on ${name}: ${e}`); });
   page.on("console", (m) => {
   const text = m.text();
-  if (text.startsWith("DIAMOND-FAIL") || text.startsWith("ENTRANCE-FAIL")) problems++;
-  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-") || text.startsWith("ENTRANCE-")) {
+  if (text.startsWith("DIAMOND-FAIL") || text.startsWith("ENTRANCE-FAIL") || text.startsWith("CLIP-FAIL")) problems++;
+  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-") || text.startsWith("ENTRANCE-") || text.startsWith("CLIP-")) {
     console.log(`${name} says: ${text}`);
   }
 });
@@ -385,6 +385,7 @@ async function detailsShots(page, name) {
   } else {
     fail(`Illidan Stormrage was not found on ${name}`);
   }
+  await shareShot(page, name);
   // Back while a card is in the air, then the strips. The library click is what lets a sound play.
   if (await clickCard(page, "War Golem")) {
     await page.waitForTimeout(180);
@@ -415,7 +416,72 @@ async function detailsShots(page, name) {
   }
 }
 
-/** Whole cards on a dark page. The app's night screenshots use the same names. */
+/** The share sheet, then one picture from the clip it made. */
+async function shareShot(page, name) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(400);
+  if (!(await openNamedCard(page, "Sea Giant"))) {
+    fail(`Sea Giant was not found for the clip on ${name}`);
+    return;
+  }
+  const share = page.getByRole("button", { name: "Share Play" });
+  const there = await share.first().waitFor({ state: "visible", timeout: 30_000 }).then(() => true).catch(() => false);
+  if (!there || !(await press(page, share))) {
+    fail(`Share was not offered for Sea Giant on ${name}`);
+    return;
+  }
+  const offered = await page.getByText("Clip with art").first().waitFor({ state: "visible", timeout: 8_000 }).then(() => true).catch(() => false);
+  const said = await page.getByText(/seconds/).first().textContent().catch(() => "");
+  await page.waitForTimeout(300);
+  print(`${name}-7-share`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  if (!offered) {
+    fail(`Clip with art was not offered on ${name}`);
+    return;
+  }
+  const download = page.waitForEvent("download", { timeout: 90_000 });
+  if (!(await press(page, page.getByText("Clip with art")))) {
+    fail(`Clip with art could not be pressed on ${name}`);
+    return;
+  }
+  let file;
+  try {
+    const got = await download;
+    const dir = mkdtempSync(join(tmpdir(), "clip-"));
+    file = join(dir, "clip.mp4");
+    await got.saveAs(file);
+  } catch (error) {
+    fail(`The clip was not downloaded on ${name}: ${error}`);
+    return;
+  }
+  let probe;
+  try {
+    probe = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_name,width,height,duration,codec_type", "-of", "json", file], { encoding: "utf8" });
+  } catch (error) {
+    fail(`ffprobe could not read the clip on ${name}: ${error.stderr || error.message}`);
+    return;
+  }
+  console.log(`CLIP ${name} ${probe.replace(/\s+/g, " ")}`);
+  const info = JSON.parse(probe);
+  const video = (info.streams || []).find((stream) => stream.codec_type === "video");
+  const audio = (info.streams || []).find((stream) => stream.codec_type === "audio");
+  if (!video || video.codec_name !== "h264" || Number(video.width) !== 720 || Number(video.height) !== 720) {
+    fail(`The clip's picture is not 720 by 720 H.264 on ${name}`);
+  }
+  if (!audio || audio.codec_name !== "aac") fail(`The clip's sound is not AAC on ${name}`);
+  const heard = Number(audio && audio.duration);
+  const wanted = Number((String(said).match(/([\d.]+)\s*seconds/) || [])[1]);
+  if (!Number.isFinite(heard) || (Number.isFinite(wanted) && Math.abs(heard - wanted) > 0.35)) {
+    fail(`The clip's sound is ${heard}s and the sheet said "${said}" on ${name}`);
+  }
+  const png = join(tmpdir(), `clip-${name}.png`);
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", file, "-frames:v", "1", png]);
+  print(`${name}-7-clip`, readFileSync(png));
+  await page.keyboard.press("Escape").catch(() => null);
+  await page.waitForTimeout(300);
+  await pressNamed(page, "Back");
+}
+
+/** Whole cards on a dark page. The app's night screenshots use the same name. */
 async function darkWholeShots(page, name) {
   if (await isAtCard(page, true)) await page.goBack().catch(() => null);
   await page.waitForTimeout(400);

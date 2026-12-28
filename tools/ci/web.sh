@@ -13,6 +13,10 @@ if [ -f app/src/main/assets/index.json ]; then
   fi
 fi
 du -ch "$site"/*.wasm "$site"/*.js | tail -n 20
+cp web/src/wasmJsMain/resources/aac.wasm.js web/src/wasmJsMain/resources/clip-mux.js "$site/"
+if ! command -v ffprobe >/dev/null 2>&1; then
+  sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+fi
 
 browser=$(mktemp -d)
 npm install --silent --no-audit --no-fund --prefix "$browser" playwright@1.66.1

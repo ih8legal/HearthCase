@@ -10,7 +10,7 @@ Every push builds a test version. Open the newest green run under [Actions](http
 
 ## Where things come from
 
-Card details and normal art: [HearthstoneJSON](https://hearthstonejson.com). Sounds, golden and signature art, the frames, icons and letters of whole cards, and the figures on diamond cards: the game's own files on Blizzard's download server. The app draws the cards itself. The table of Vorbis headers, which the game leaves out of its sounds: [vgmstream](https://github.com/vgmstream/vgmstream). The tool that reads the game's art files: [UnityPy](https://github.com/K0lb3/UnityPy).
+Card details and normal art: [HearthstoneJSON](https://hearthstonejson.com). Sounds, golden and signature art, the frames, icons and letters of whole cards, and the figures on diamond cards: the game's own files on Blizzard's download server. The app draws the cards itself. The table of Vorbis headers, which the game leaves out of its sounds: [vgmstream](https://github.com/vgmstream/vgmstream). The tool that reads the game's art files: [UnityPy](https://github.com/K0lb3/UnityPy). A shared clip is an MP4 with H.264 and AAC. When the browser has no AAC encoder of its own, the page loads [FFmpeg](https://ffmpeg.org)'s AAC-LC encoder, compiled to WebAssembly (LGPL-2.1-or-later) and published as [@audio/encode-aac](https://www.npmjs.com/package/@audio/encode-aac) 1.3.0. That file is `aac.wasm.js`, loaded on its own so it can be replaced. Its license is [third_party/ffmpeg-aac/LICENSE.ffmpeg](third_party/ffmpeg-aac/LICENSE.ffmpeg).
 
 ## Unofficial
 
