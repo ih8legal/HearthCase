@@ -6,11 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -20,13 +15,8 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import io.github.ih8legal.hearthsounds.App
-import io.github.ih8legal.hearthsounds.data.Card
-import io.github.ih8legal.hearthsounds.data.CardIndex
 
 /** What most of the game's boards look like from far away. */
 private val GROUND = Color(0xFFA87F43)
@@ -49,13 +39,9 @@ private const val MIDDLE = 0.53f
 /** The board of the game that came with a card's set. It looks the same by day and by night. */
 @Composable
 fun Board(
-    card: Card,
-    index: CardIndex,
+    ground: ImageBitmap?,
     modifier: Modifier,
 ) {
-    val app = LocalContext.current.applicationContext as App
-    var ground by remember { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(card.set, index) { runCatching { app.landings.board(card.set, index) }.onSuccess { ground = it.asImageBitmap() } }
     Box(modifier.background(GROUND)) {
         Crossfade(ground, Modifier.matchParentSize()) { picture ->
             if (picture != null) {

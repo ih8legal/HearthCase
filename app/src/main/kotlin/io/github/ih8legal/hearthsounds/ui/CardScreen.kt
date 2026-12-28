@@ -69,7 +69,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInParent
@@ -141,6 +143,8 @@ fun CardScreen(
 ) {
     val app = LocalContext.current.applicationContext as App
     val views = card.views(details)
+    var ground by remember(card.set, index) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(card.set, index) { runCatching { app.landings.board(card.set, index) }.onSuccess { ground = it.asImageBitmap() } }
     if (arrival != null) {
         LaunchedEffect(arrival) { arrival.land(app, index) }
         LaunchedEffect(arrival) { app.prepareEntrance(arrival, index) }
@@ -158,7 +162,7 @@ fun CardScreen(
         quake = arrival?.quake ?: 0f,
         backdrop =
             if (views.any(CardView::isWhole)) {
-                { Board(card, index, Modifier.asHighAsForACard().shadedBy(arrival)) }
+                { Board(ground, Modifier.asHighAsForACard().shadedBy(arrival)) }
             } else {
                 null
             },
