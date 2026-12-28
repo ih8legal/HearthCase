@@ -136,6 +136,16 @@ async function encodeVideo(canvas, frameCount) {
     const frame = new VideoFrame(canvas, { timestamp: i * frameUs, duration: frameUs });
     encoder.encode(frame, { keyFrame: i % 60 === 0 });
     frame.close();
+    // A full queue never delivers the flush on this browser. Let it drain.
+    if (encoder.encodeQueueSize > 2) {
+      await new Promise((resolve) => {
+        const wait = () => {
+          if (failed || encoder.encodeQueueSize <= 2) resolve();
+          else setTimeout(wait, 10);
+        };
+        wait();
+      });
+    }
   }
   await encoder.flush();
   encoder.close();
@@ -290,8 +300,20 @@ function fromB64(value) {
   return out;
 }
 
+const clipParts = { rgba: [], pcm: [] };
+
+/** One piece of the picture or the sound. A single huge string does not cross into the page in time. */
+export function clipPush(which, part) {
+  clipParts[which].push(part);
+}
+
 /** @returns a Uint8Array of the MP4 */
-export async function encodeClip(rgbaB64, pcmB64, sampleRate, channels, durationMs) {
+export async function encodeClip(sampleRate, channels, durationMs) {
+  const rgbaB64 = clipParts.rgba.join("");
+  const pcmB64 = clipParts.pcm.join("");
+  clipParts.rgba = [];
+  clipParts.pcm = [];
+  console.log(`CLIP-ENCODE ${Math.round(durationMs)} ${rgbaB64.length} ${pcmB64.length}`);
   const width = 720;
   const height = 720;
   const rgba = fromB64(rgbaB64);

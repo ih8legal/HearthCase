@@ -466,6 +466,16 @@ async function shareShot(page, name) {
     return;
   }
   const download = page.waitForEvent("download", { timeout: 90_000 });
+  // This Chromium may accept a share and then never close the picker, so no file arrives.
+  await page.evaluate(() => {
+    const hide = (name) => {
+      try {
+        Object.defineProperty(Navigator.prototype, name, { configurable: true, value: undefined });
+      } catch (e) {}
+    };
+    hide("share");
+    hide("canShare");
+  }).catch(() => null);
   if (!(await press(page, page.getByText("Clip with art")))) {
     fail(`Clip with art could not be pressed on ${name}`);
     return;
@@ -478,6 +488,8 @@ async function shareShot(page, name) {
     await got.saveAs(file);
   } catch (error) {
     fail(`The clip was not downloaded on ${name}: ${error}`);
+    await page.keyboard.press("Escape").catch(() => null);
+    await pressNamed(page, "Back");
     return;
   }
   let probe;

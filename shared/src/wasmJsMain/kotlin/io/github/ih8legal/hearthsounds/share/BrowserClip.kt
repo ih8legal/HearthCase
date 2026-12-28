@@ -31,14 +31,15 @@ import org.jetbrains.skia.Shader
 import org.jetbrains.skia.Surface
 import org.jetbrains.skia.Image as SkiaImage
 
+@JsFun("(which, part) => import(new URL('clip-mux.js', document.baseURI).href).then((mod) => mod.clipPush(which, part))")
+private external fun clipPush(which: String, part: String): Promise<JsAny>
+
 @JsFun(
-    """(rgba, pcm, rate, channels, duration) =>
+    """(rate, channels, duration) =>
         import(new URL('clip-mux.js', document.baseURI).href)
-            .then((mod) => mod.encodeClip(rgba, pcm, rate, channels, duration))""",
+            .then((mod) => mod.encodeClip(rate, channels, duration))""",
 )
 private external fun encodeClipJs(
-    rgba: String,
-    pcm: String,
     rate: Int,
     channels: Int,
     duration: Double,
@@ -138,14 +139,21 @@ internal suspend fun encodeClip(
     rgba: ByteArray,
     pcm: Pcm,
     durationMs: Long,
-): JsAny =
-    encodeClipJs(
-        Base64.encode(rgba),
-        Base64.encode(pcm.littleEndian()),
-        pcm.sampleRate,
-        pcm.channels,
-        durationMs.toDouble(),
-    ).await()
+): JsAny {
+    // The page's one thread stalls on one enormous string. Hand the bytes over in pieces.
+    push("rgba", Base64.encode(rgba))
+    push("pcm", Base64.encode(pcm.littleEndian()))
+    return encodeClipJs(pcm.sampleRate, pcm.channels, durationMs.toDouble()).await()
+}
+
+private suspend fun push(which: String, encoded: String) {
+    var at = 0
+    while (at < encoded.length) {
+        val end = minOf(at + 48_000, encoded.length)
+        clipPush(which, encoded.substring(at, end)).await()
+        at = end
+    }
+}
 
 private fun Pcm.littleEndian(): ByteArray {
     val out = ByteArray(samples.size * 2)
