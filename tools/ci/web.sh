@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the website, opens it in a browser, and prints screenshots into the log, like emulator.sh does for the app.
 set -euo pipefail
+python3 tools/ci/same.py
 node --test relay/relay.test.mjs
 ./gradlew --no-daemon :web:wasmJsBrowserDistribution
 site=web/build/dist/wasmJs/productionExecutable
@@ -13,7 +14,7 @@ if [ -f app/src/main/assets/index.json ]; then
   fi
 fi
 du -ch "$site"/*.wasm "$site"/*.js | tail -n 20
-cp web/src/wasmJsMain/resources/aac.wasm.js web/src/wasmJsMain/resources/clip-mux.js "$site/"
+cp web/src/wasmJsMain/resources/aac.wasm.js web/src/wasmJsMain/resources/clip-mux.js web/src/wasmJsMain/resources/favicon.png web/src/wasmJsMain/resources/preview.png "$site/"
 if ! command -v ffprobe >/dev/null 2>&1; then
   sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
 fi

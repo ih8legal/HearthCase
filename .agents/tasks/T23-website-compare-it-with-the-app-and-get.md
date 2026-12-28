@@ -2,7 +2,7 @@
 id: T23
 title: "Website: compare it with the app and get it ready to publish"
 agent: grok
-status: ready
+status: working
 ---
 
 # T23: Website: compare it with the app and get it ready to publish
@@ -44,6 +44,70 @@ The last task before the website goes online. The owner wants it to do everythin
 - Don't publish the website anywhere, and don't set up anything at Cloudflare.
 - Commit and push after each step that works. CI needs up to 45 minutes when something in `tools/*.py` changed, and about 20 when not.
 
+## What the app does, and the website
+
+Decision: T13 was not `review` yet. This branch merges `2c41fa4` anyway, so the comparison includes the wide layout and the entrance filename fix. If that CI fails, the fix goes on T13's branch and is merged here.
+
+The screens live in `shared`. A file under `app/.../ui` is only the phone's wrapper. `tools/ci/same.py` fails the web job if a new one appears without a line in `tools/ci/phone_ui.txt`, or if sort orders, views, filters, share results or the four settings drift from `tools/ci/features.txt`.
+
+| What | App | Website | If not the same |
+|---|---|---|---|
+| First question, art only or all the details | WelcomeScreen | Same screen, `notice_web`, and a line when the browser will not keep choices | |
+| Library, search, classes, set, sort, filters, list or grid | LibraryScreen | Same. Wider than 1000 dp uses a sidebar instead of sheets. 600 to 1000 dp keeps the sheets and adds columns | Intended. T13. |
+| Card page, facts, sounds, view chips | CardPage | Same. On a computer the picture is the left pane and the facts scroll on the right | Intended. T13. |
+| Full-screen art and full-screen whole card | ArtScreen, full-screen whole card | Same shared page, the phone draws it, the browser draws it | |
+| Golden and signature art | MovingArt | BrowserMovingArt, same look program | |
+| Diamond card | DiamondCard | BrowserDiamondCard. No MSAA | Decided in T19. WebGL samples once. |
+| Slam onto the board, own entrance | ArrivalOnPhone, EntranceOnPhone | Same Arrival and EntranceGl. A link to a card does not play it, a tap does | Decided in T21. The browser needs a gesture before sound. |
+| Share a sound, or a clip with art | ShareSheet, Android share, save under Music/ | Same sheet. "Save sound file" downloads. If the share gesture was used up making the file, the sheet stays on Share | READY is only on the website. The file is the same layout. Letters are the browser's sans-serif, not the phone's font. |
+| Settings and the unofficial notice | SettingsScreen, `about_sources` | Same screen, `about_sources_web` (the relay keeps nothing), `about_unofficial` on that page, `notice_web` on the library, the card, the welcome page and a missing card | |
+| Card list fails | "Install the app again" | "Refresh the page" | |
+| No connection, or the relay says no | The row says it couldn't load, tap to try again | Same words. Art, a whole card, a diamond and an entrance use that too. A bad range is not cached | |
+| A list of a newer kind | The app keeps a list it can read | A published list is used only when `schema` matches and `built` is newer. A file this build cannot read shows the load failure, with refresh | |
+| A card that is gone | The phone goes back to the library | The page says it isn't in the list, with Back, and the notice | |
+| Storage full or forbidden | The phone's preferences | localStorage writes are caught. Private windows get the sentence that choices last until you leave. Cache Storage failures are caught and the file is fetched again | |
+| Address of a search | The phone keeps it in saved state | `#library` with `q`, `set`, `sort`, `page`, `cost`, `type`, `rarity` | |
+| Launcher name | `app_name` in the manifest | The page title is HearthCase, and a card's name is added in the tab | |
+
+Every string in `shared/.../strings.xml` is used by both, except the pairs above (`notice` / `notice_web`, `load_failed_help` / `load_failed_web`, `about_sources` / `about_sources_web`, `save_to_phone` / `save_to_device`) and the two new ones (`card_gone`, `storage_for_this_visit`). `app/src/main/res/values/strings.xml` only has `app_name` for the manifest.
+
+Pairs of pictures: the web job prints the same names as on-device (`library`, `6-playing`, `7-share`, `9-art`, `24-first-start`, `25-settings`, `26-whole-cards` through `34-dark-golden-card`, `37` to `39`, `42-diamond-card`, `43-diamond-card-full-screen`, and the entrance strips). Phone width 412 stays the phone's layout. 1280 is the computer layout on purpose, so those pictures are not the phone's. Extra pictures `web-390`, `web-800` and `web-1440` are only on the website. This comparison is of the code and of those names. The pixels of this branch are in the web and on-device logs once they finish.
+
+## Speed and the relay
+
+Measured on this sandbox from `index-8.json.gz` and `art-8` on the `card-list` branch (built 2026-12-27, 7306 cards), not on a phone. The library's wall-clock time is the web job's, on CI's machine, also not a phone. Cloudflare compresses the site's files at the edge. The card list is one file, `/lists/index.json`, not inside the wasm. Drawing lists and entrances are fetched when a card needs them, not at the start. Nothing is copied into the wasm and also served as a file.
+
+The relay is only `/game/...` and `/art/...`. The page, the wasm, the list and a published list on GitHub are not relay requests. Cache API names: `hearthsounds-art`, `hearthsounds-sounds`, `hearthsounds-game`, `hearthsounds-entrances`, `hearthsounds-data`, `hearthsounds-parts`. A return to the same card is 0 relay requests.
+
+| Visit | Relay requests the first time | After it is cached |
+|---|---|---|
+| Library, until it can be used | 0 | 0 |
+| A normal card's picture | 1 (`/art/512x/<id>.webp`) | 0 |
+| Playing one of its sounds | 1 per game file in that row. Sea Giant's Play is 1. Most cards have 3 to 6 files in all. Fireball's rows mention 7 | 0 for that file |
+| Golden art | One per texture in that look. Across LEGACY, min 1, median 3, max 10. Sea Giant's golden look is 7 | 0 |
+| A diamond card | Textures plus meshes of that model. Across 110 models, textures min 1, median 6, max 13; meshes min 3, median 3, max 6 | 0 |
+| An own entrance | That entrance's textures and meshes, plus the whole card if it was not drawn yet. Yogg's entrance file has 36 textures and 5 meshes | 0 |
+| Whole cards, first time in a browser | The frame list has 251 textures and 94 meshes, shared by every card, plus one picture each. They are not all fetched to show one card | 0 |
+
+100,000 relay requests a day. A visitor who opens the library, five normal cards and plays five one-file sounds spends about 10. That is about 10,000 such visitors. One who watches a new own entrance can spend about 40, which is about 2,500 of those. The frame textures are paid once per browser, not once per card.
+
+Neighbouring ranges in one game file are still one request each. Joining them is a task of its own: the bytes have a mark every 64 KB, and the cache key is the range.
+
+## Other browsers
+
+The page asks the browser for WebAssembly garbage collection (the bytes Chrome, Firefox and Safari's current engines accept) and for WebGL 2. If either is missing it says so in the page and does not load the app. Firefox has had garbage collection since 120, Safari since 18.2. Safari has sent `Sec-Fetch-Site` on `fetch` since 16.4 (2023). Older Safari is refused by the relay with 403. The site uses `fetch`, not a synchronous XHR, which still omits that header.
+
+## For T14
+
+Do not publish from this task. When the owner has a Cloudflare account:
+
+- Worker name `hearthsounds`, script `relay/worker.js`, compatibility date `2026-12-01`.
+- Assets directory `web/build/dist/wasmJs/productionExecutable`. `run_worker_first` is `/game/*` and `/art/*`, so only those hit the worker. Everything else is an asset and does not count.
+- `Sec-Fetch-Site` must be `same-origin`. No other path is answered. Game ranges are at most 16 MB. Art is `256x` or `512x` webp, or `render/latest/enUS/512x/<id>.png`.
+- Game answers are cacheable for a year, art for a day. 404 means the file is not there. 502 means the upstream did not answer.
+- No per-visitor cap is in the worker. The free plan's 100,000 requests a day is the limit above. A tighter cap per address would be a later change, not a secret this task can invent.
+- The site's name in the tab, the description, the icon and the link preview are in `index.html`. The icon and `preview.png` are three bars in brown, cream and gold. Nothing of Blizzard's.
+
 ## Done when
 
 - [ ] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
@@ -56,11 +120,12 @@ The last task before the website goes online. The owner wants it to do everythin
 
 ## Handoff
 
-**Done:** nothing yet
-**Next step:** when T13 has `status: review`, merge its branch and start with step 1
+**Done:** The table above. `same.py` is the first step of `web.sh`. The page has a title, description, theme color, icon and preview, and a sentence when the browser has no Wasm GC or no WebGL 2. Welcome and settings say this is unofficial, and settings names the relay. A missing card has a sentence and Back. localStorage failures are caught. Counts are under "Speed and the relay". T13 `2c41fa4` is merged here before review.
+**Next step:** Show `same.py` failing, take that commit back, then set `review` only when build, web and on-device of the tip are green. Look at the phone-width pairs in those logs. If T13, T22 or T21 go red, fix that branch and merge it here.
 **Tried and failed:** nothing
-**Lesson for others:** none
+**Lesson for others:** Assets are free on Cloudflare. Only `/game` and `/art` count, and only the first time that browser asks. Say where a number was measured. Safari before 16.4 never gets past the relay.
 
 ## Log
 
 - 2026-12-27 created for grok
+- 2026-12-28 compared the app with the website. Merged T13 `2c41fa4` even though it was not review yet, so the wide layout is in the comparison.

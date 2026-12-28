@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.ih8legal.hearthsounds.art.canDrawLooks
 import io.github.ih8legal.hearthsounds.data.Card
@@ -48,6 +49,8 @@ private const val EXAMPLE = "EX1_562"
 fun WelcomeScreen(
     index: CardIndex?,
     onChoose: (Boolean) -> Unit,
+    webNotice: Boolean = false,
+    keepsNothing: Boolean = false,
     detailsExample: @Composable (Card, CardIndex) -> Unit,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -81,7 +84,14 @@ fun WelcomeScreen(
             Option(index, details = false, onChoose, detailsExample)
             Option(index, details = true, onChoose, detailsExample)
             Text(stringResource(Res.string.change_later), style = MaterialTheme.typography.bodyLarge)
-            Notice(Modifier.padding(top = 10.dp))
+            if (keepsNothing) {
+                Text(
+                    stringResource(Res.string.storage_for_this_visit),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Notice(Modifier.padding(top = 10.dp), web = webNotice)
         }
     }
 }

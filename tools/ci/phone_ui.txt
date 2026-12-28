@@ -1,0 +1,14 @@
+# A file under app/.../ui may stay only with a reason. The screens themselves are in shared.
+AndroidLibrarySettings.kt Saves choices with Android's preferences.
+AppRoot.kt Opens screens on the phone. The website uses the address instead.
+ArrivalOnPhone.kt Draws the landing with the phone's bitmaps.
+ArtScreen.kt Full-screen art on the phone, around the shared page.
+Burning.kt Burns a card with Android's canvas. The website burns in WebGL.
+CardScreen.kt The phone's wrapper around the shared card page.
+DiamondCard.kt A diamond card on an Android surface.
+EntranceOnPhone.kt An entrance on an Android surface. The website uses the page's WebGL.
+LibraryViewModel.kt Keeps the search in Android's saved state. The website keeps it in the address.
+MovingArt.kt Moving card art through Android's renderer.
+Token.kt The entrance's token on the phone.
+WholeCardImage.kt A whole card drawn for the phone's images.
+WholeCardTile.kt A whole card in the phone's library grid.

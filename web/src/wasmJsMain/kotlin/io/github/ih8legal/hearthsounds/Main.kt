@@ -2,10 +2,14 @@
 
 package io.github.ih8legal.hearthsounds
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.geometry.Offset
 import io.github.ih8legal.hearthsounds.audio.BrowserThuds
@@ -36,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
 import io.github.ih8legal.hearthsounds.art.BrowserArtStore
 import io.github.ih8legal.hearthsounds.cards.BrowserCards
@@ -54,6 +60,9 @@ import io.github.ih8legal.hearthsounds.ui.BrowserWholeTile
 import io.github.ih8legal.hearthsounds.ui.CardPage
 import io.github.ih8legal.hearthsounds.ui.IndexState
 import io.github.ih8legal.hearthsounds.ui.LibraryScreen
+import io.github.ih8legal.hearthsounds.ui.Message
+import io.github.ih8legal.hearthsounds.ui.Notice
+import io.github.ih8legal.hearthsounds.ui.browserCanStore
 import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
@@ -67,6 +76,9 @@ import io.github.ih8legal.hearthsounds.ui.views
 import io.github.ih8legal.hearthsounds.ui.CardView
 import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.app_name
+import io.github.ih8legal.hearthsounds.resources.back
+import io.github.ih8legal.hearthsounds.resources.card_gone
+import io.github.ih8legal.hearthsounds.resources.card_gone_help
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -122,6 +134,7 @@ private fun BrowserApp() {
         true
     }
     val library = remember(platform) { BrowserLibraryModel(platform.cardList, platform.librarySettings, scope) }
+    val keepsNothing = remember { !browserCanStore() }
     val thuds = remember(platform) { BrowserThuds(platform.soundRepository) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
     var arrival by remember { mutableStateOf<Arrival?>(null) }
@@ -217,6 +230,8 @@ private fun BrowserApp() {
                     opening,
                     library::openLike,
                     onBack = { backToLibrary() },
+                    web = true,
+                    keepsNothing = keepsNothing,
                 )
             card != null && index != null && artRoute -> {
                 val offered = card.webViews(details)
@@ -289,8 +304,19 @@ private fun BrowserApp() {
                     },
                 )
             }
+            index != null && cardRoute && card == null ->
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Message(stringResource(Res.string.card_gone), stringResource(Res.string.card_gone_help))
+                        Button(onClick = { backToLibrary() }) { Text(stringResource(Res.string.back)) }
+                        Notice(Modifier, web = true)
+                    }
+                }
             asked == null && !cardRoute ->
-                WelcomeScreen(index, library::showDetails) { example, cards ->
+                WelcomeScreen(index, library::showDetails, webNotice = true, keepsNothing = keepsNothing) { example, cards ->
                     BrowserWholeTile(example, cards, whole, onClick = {}, enabled = false)
                 }
             else ->

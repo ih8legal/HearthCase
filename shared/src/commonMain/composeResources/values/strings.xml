@@ -124,7 +124,10 @@
     <string name="about_sources">We host none of the art or sounds. They load when you look at a card: normal art from HearthstoneJSON, and the sounds, golden and signature art, the frames around the cards and the figures on diamond cards from the game's own files on Blizzard's server. The list of cards with their texts comes from HearthstoneJSON and those files too, and is part of the app.</string>
     <string name="about_version">Version %1$s, cards from %2$s</string>
     <string name="notice_web">Unofficial fan app, not affiliated with or endorsed by Blizzard Entertainment®. Hearthstone® and its card art and sounds belong to Blizzard Entertainment, Inc. We host none of them. They load from Blizzard's and HearthstoneJSON's servers through our relay, which keeps none of them.</string>
-    <string name="about_sources_web">We host none of the art or sounds. They load when you look at a card, through our relay which keeps none of them: normal art from HearthstoneJSON, and the sounds from the game's own files on Blizzard's server. The list of cards with their texts comes from HearthstoneJSON and those files too, and is part of the app.</string>
+    <string name="about_sources_web">We host none of the art or sounds. They load when you look at a card, through our relay which keeps none of them: normal art from HearthstoneJSON, and the sounds, golden and signature art, the frames around the cards and the figures on diamond cards from the game's own files on Blizzard's server. The list of cards with their texts comes from HearthstoneJSON and those files too, and is part of the app.</string>
     <string name="load_failed_web">Refresh the page. If that doesn't help, this build was made without its card list.</string>
+    <string name="card_gone">This card isn't in the list</string>
+    <string name="card_gone_help">It may have left the game. The other cards are still here.</string>
+    <string name="storage_for_this_visit">This browser won't keep choices, so they last only until you leave. A private window does that.</string>
     <string name="save_to_device">Save sound file</string>
 </resources>

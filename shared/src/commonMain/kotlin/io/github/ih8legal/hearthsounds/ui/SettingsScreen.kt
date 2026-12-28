@@ -56,6 +56,8 @@ fun SettingsScreen(
     onOpening: (Opening) -> Unit,
     onBack: () -> Unit,
     showOpening: Boolean = true,
+    web: Boolean = false,
+    keepsNothing: Boolean = false,
 ) {
     Scaffold(
         topBar = {
@@ -125,9 +127,15 @@ fun SettingsScreen(
             Spacer(Modifier.height(4.dp))
             SheetHeading(stringResource(Res.string.about))
             Text(stringResource(Res.string.about_unofficial), style = MaterialTheme.typography.bodyLarge)
+            if (keepsNothing) {
+                Text(stringResource(Res.string.storage_for_this_visit), style = MaterialTheme.typography.bodyLarge)
+            }
             Text(stringResource(Res.string.about_content), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(Res.string.about_trademarks), style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(Res.string.about_sources), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(if (web) Res.string.about_sources_web else Res.string.about_sources),
+                style = MaterialTheme.typography.bodyLarge,
+            )
             Text(
                 stringResource(Res.string.about_version, version, cardsFrom.orEmpty()),
                 style = MaterialTheme.typography.bodyMedium,
