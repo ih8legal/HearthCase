@@ -188,7 +188,7 @@ async function waitForTag(page, tag, ms = 180_000) {
 /** The flight is over and the card has turned back, or it never left. */
 async function waitSettled(page) {
   const start = Date.now();
-  while (Date.now() - start < 20_000) {
+  while (Date.now() - start < 45_000) {
     const flying = await tagged(page, "flying card").count();
     const settled = await tagged(page, "card settled").count();
     if (flying === 0 && settled > 0) return true;
