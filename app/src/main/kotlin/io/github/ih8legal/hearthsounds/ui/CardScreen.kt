@@ -117,9 +117,6 @@ private const val TALL = 0.8f
 /** A whole card doesn't use the full width, so that the page still starts on the screen. */
 private const val WHOLE = 0.87f
 
-/** A sound that starts later than this after a landing seems to have nothing to do with it. */
-private const val LATE_MS = 500L
-
 private val pictureShape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
 
 /** Faces are mostly in the upper half of the art. */
@@ -148,7 +145,7 @@ fun CardScreen(
     if (arrival != null) {
         LaunchedEffect(arrival) { arrival.land(app, index) }
         LaunchedEffect(arrival) { app.prepareEntrance(arrival, index) }
-        if (hasEntrance) LaunchedEffect(arrival) { app.playEntrance(arrival, index) }
+        if (hasEntrance) LaunchedEffect(arrival) { playCardEntrance(arrival, index, app.soundRepository, app.soundPlayback, app.thuds) }
     }
     CardPage(
         index,
@@ -178,40 +175,6 @@ fun CardScreen(
             }
         },
     )
-}
-
-/** With the files' names, because a newer list can put another sound in the same row. */
-private fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
-
-/** What a hero says when someone starts to play against it. */
-private val Card.greeting: CardSound? get() = sounds.find { it.label == "Greetings" }
-
-/**
- * Plays what the game plays when a card comes into play, as soon as it does that. The card waits a bit for the sound. A hero
- * without a card just says hello.
- */
-private suspend fun App.playEntrance(
-    arrival: Arrival,
-    index: CardIndex,
-) = coroutineScope {
-    val sound = with(arrival.card) { if (isSkin) greeting else entrance }
-    val key = sound?.let(arrival.card::keyOf)
-    arrival.landing?.let { launch { thuds.prepare(it, index) } }
-    val loading = async { if (sound == null || key == null) null else sounds.load(sound, index).getOrNull()?.also { player.prepare(key, it) } }
-    launch {
-        loading.join()
-        arrival.hasSound = true
-    }
-    snapshotFlow { arrival.hasLanded }.first { it }
-    arrival.landing?.let { thuds.play(it, index) }
-    if (key == null) return@coroutineScope
-    player.want(key)
-    val loaded = if (arrival.needsSoundInTime) withTimeoutOrNull(LATE_MS) { loading.await() } else loading.await()
-    when {
-        player.waiting.value != key -> Unit // Its row was faster, or the person has picked another one.
-        loaded == null -> player.forget(key)
-        else -> player.toggle(key, loaded)
-    }
 }
 
 @Composable

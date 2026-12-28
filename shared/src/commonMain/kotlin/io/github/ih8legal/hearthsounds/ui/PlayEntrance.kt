@@ -1,0 +1,61 @@
+package io.github.ih8legal.hearthsounds.ui
+
+import androidx.compose.runtime.snapshotFlow
+import io.github.ih8legal.hearthsounds.audio.LandingSounds
+import io.github.ih8legal.hearthsounds.audio.SoundPlayback
+import io.github.ih8legal.hearthsounds.audio.SoundRepository
+import io.github.ih8legal.hearthsounds.cards.isSkin
+import io.github.ih8legal.hearthsounds.data.Card
+import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.data.CardSound
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** A sound that starts later than this after a landing seems to have nothing to do with it. */
+private const val LATE_MS = 500L
+
+private fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
+
+/** What a hero says when someone starts to play against it. */
+private val Card.greeting: CardSound? get() = sounds.find { it.label == "Greetings" }
+
+/**
+ * Plays what the game plays when a card comes into play, as soon as it does that. The card waits a bit for the sound. A hero
+ * without a card just says hello. The thud goes with it, on its own.
+ */
+suspend fun playCardEntrance(
+    arrival: Arrival,
+    index: CardIndex,
+    sounds: SoundRepository,
+    player: SoundPlayback,
+    thuds: LandingSounds,
+) = coroutineScope {
+    val sound = with(arrival.card) { if (isSkin) greeting else entrance }
+    val key = sound?.let(arrival.card::keyOf)
+    arrival.landing?.let { launch { thuds.prepare(it, index) } }
+    val loading =
+        async {
+            if (sound == null || key == null) {
+                null
+            } else {
+                sounds.load(sound, index).getOrNull()?.also { player.prepare(key, it) }
+            }
+        }
+    launch {
+        loading.join()
+        arrival.hasSound = true
+    }
+    snapshotFlow { arrival.hasLanded }.first { it }
+    arrival.landing?.let { thuds.play(it, index) }
+    if (key == null) return@coroutineScope
+    player.want(key)
+    val loaded = if (arrival.needsSoundInTime) withTimeoutOrNull(LATE_MS) { loading.await() } else loading.await()
+    when {
+        player.waiting.value != key -> Unit // Its row was faster, or the person has picked another one.
+        loaded == null -> player.forget(key)
+        else -> player.toggle(key, loaded)
+    }
+}

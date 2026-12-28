@@ -15,6 +15,10 @@ import io.github.ih8legal.hearthsounds.data.IOException
 import io.github.ih8legal.hearthsounds.data.browserArtBytes
 import io.github.ih8legal.hearthsounds.data.browserFetch
 import io.github.ih8legal.hearthsounds.data.browserSha1
+import io.github.ih8legal.hearthsounds.landing.Ground
+import io.github.ih8legal.hearthsounds.landing.LandingLight
+import io.github.ih8legal.hearthsounds.landing.LandingPart
+import io.github.ih8legal.hearthsounds.landing.LandingPixels
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -48,6 +52,7 @@ class BrowserCards(
     private val meshes = HashMap<Int, GlMesh>()
     private val pieces = HashMap<Int, ByteArray>()
     private val letterPainters = HashMap<Int, BrowserLetterPainter>()
+    private val landingPictures = LinkedHashMap<String, ImageBitmap>()
 
     /** A card that stands still. The library and a normal card's page use this. */
     suspend fun card(
@@ -88,6 +93,71 @@ class BrowserCards(
             golden[key] = made
             while (golden.size > KEPT_GOLDEN) golden.remove(golden.keys.first())
             made
+        }
+    }
+
+    /** Clouds of dust. There are four, two by two. The same colors as on the phone. */
+    suspend fun dust(index: CardIndex): ImageBitmap =
+        landingPicture("dust ${index.frames}", index) { list ->
+            val number = list.dust ?: throw IOException("The list has no dust")
+            colored(list, number, LandingPixels.DUST)
+        }
+
+    /** Cracks that glow. This is light, so it is black where nothing is. */
+    suspend fun cracks(index: CardIndex): ImageBitmap =
+        landingPicture("cracks ${index.frames}", index) { list ->
+            val number = list.cracks ?: throw IOException("The list has no cracks")
+            colored(list, number, LandingPixels.GLOW)
+        }
+
+    /** The ground for the cards on the board that came with a card set, or on the first board. */
+    suspend fun board(
+        set: String,
+        index: CardIndex,
+    ): ImageBitmap =
+        landingPicture("board $set ${index.frames}", index) { list ->
+            val number = list.board(set) ?: throw IOException("The list has no board")
+            val source = list.texture(number)
+            val rgba = pixels(list, source)
+            val part = LandingPixels.BOARD
+            val colors = LandingPixels.colors(source.width, source.height, rgba, LandingPixels.WHITE, part)
+            argbImage(Ground.withoutLine(colors, part.width(), part.top), part.width())
+        }
+
+    private suspend fun colored(
+        list: FrameList,
+        number: Int,
+        light: LandingLight,
+    ): ImageBitmap {
+        val source = list.texture(number)
+        val colors =
+            LandingPixels.colors(
+                source.width,
+                source.height,
+                pixels(list, source),
+                light,
+                LandingPart(0, 0, source.width, source.height),
+            )
+        return argbImage(colors, source.width)
+    }
+
+    private suspend fun pixels(
+        list: FrameList,
+        source: TextureSource,
+    ): ByteArray = TextureFormat.decodePausing(part(source.place, list.servers), source.width, source.height, source.format)
+
+    private suspend fun landingPicture(
+        key: String,
+        index: CardIndex,
+        draw: suspend (FrameList) -> ImageBitmap,
+    ): ImageBitmap {
+        landingPictures[key]?.let { return it }
+        return lock.withLock {
+            landingPictures[key]?.let { return@withLock it }
+            val image = draw(frameList(index))
+            landingPictures[key] = image
+            while (landingPictures.size > KEPT_LANDINGS) landingPictures.remove(landingPictures.keys.first())
+            image
         }
     }
 
@@ -349,6 +419,7 @@ class BrowserCards(
         const val SHARPER = 2
         const val KEPT_PICTURES = 24
         const val KEPT_GOLDEN = 2
+        const val KEPT_LANDINGS = 6
         const val MOST_TEXTURES = 64
     }
 }
@@ -458,6 +529,26 @@ private fun straight(bytes: ByteArray): Painted {
 
 private fun Painted.asImage(): ImageBitmap {
     val info = ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL)
+    val bitmap = Bitmap.makeFromImage(Image.makeRaster(info, pixels, width * 4))
+    return bitmap.setImmutable().asComposeImageBitmap()
+}
+
+/** Highest row first, each color packed as alpha, red, green, blue, with the alpha still separate. */
+private fun argbImage(
+    colors: IntArray,
+    width: Int,
+): ImageBitmap {
+    val height = colors.size / width
+    val pixels = ByteArray(colors.size * 4)
+    for (i in colors.indices) {
+        val color = colors[i]
+        val at = i * 4
+        pixels[at] = (color ushr 16).toByte()
+        pixels[at + 1] = (color ushr 8).toByte()
+        pixels[at + 2] = color.toByte()
+        pixels[at + 3] = (color ushr 24).toByte()
+    }
+    val info = ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.UNPREMUL)
     val bitmap = Bitmap.makeFromImage(Image.makeRaster(info, pixels, width * 4))
     return bitmap.setImmutable().asComposeImageBitmap()
 }

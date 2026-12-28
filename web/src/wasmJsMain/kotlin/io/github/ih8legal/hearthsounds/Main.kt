@@ -12,12 +12,24 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.geometry.Offset
+import io.github.ih8legal.hearthsounds.audio.BrowserThuds
+import io.github.ih8legal.hearthsounds.landing.Landing
+import io.github.ih8legal.hearthsounds.ui.Arrival
+import io.github.ih8legal.hearthsounds.ui.Board
+import io.github.ih8legal.hearthsounds.ui.BrowserFlightCard
+import io.github.ih8legal.hearthsounds.ui.FlyingCard
+import io.github.ih8legal.hearthsounds.ui.browserAsksForLessMotion
+import io.github.ih8legal.hearthsounds.ui.landOnPage
+import io.github.ih8legal.hearthsounds.ui.playCardEntrance
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.window.ComposeViewport
 import io.github.ih8legal.hearthsounds.art.BrowserArtStore
 import io.github.ih8legal.hearthsounds.cards.BrowserCards
@@ -81,7 +93,9 @@ private fun BrowserApp() {
     val looks = remember { BrowserArtStore(scope) }
     val whole = remember { BrowserCards() }
     val library = remember(platform) { BrowserLibraryModel(platform.cardList, platform.librarySettings, scope) }
+    val thuds = remember(platform) { BrowserThuds(platform.soundRepository) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
+    var arrival by remember { mutableStateOf<Arrival?>(null) }
 
     LaunchedEffect(Unit) {
         var previous = currentHash()
@@ -101,7 +115,10 @@ private fun BrowserApp() {
 
     val state by library.index.collectAsState()
     val asked by library.details.collectAsState()
+    val opening by library.opening.collectAsState()
     val index = (state as? IndexState.Ready)?.index
+    val details = asked == true
+    val slams = details && opening.slams && !browserAsksForLessMotion()
     val artRoute = hash.startsWith("#art/")
     val cardRoute = hash.startsWith("#card/") || artRoute
     val cardId =
@@ -117,6 +134,13 @@ private fun BrowserApp() {
     LaunchedEffect(card?.id, name) {
         setPageTitle(card?.let { "${it.name} · $name" } ?: name)
     }
+    LaunchedEffect(index?.frames, slams) {
+        val loaded = index ?: return@LaunchedEffect
+        if (!slams) return@LaunchedEffect
+        runCatching { whole.dust(loaded) }
+        runCatching { whole.cracks(loaded) }
+        for (landing in Landing.entries) runCatching { thuds.prepare(landing, loaded) }
+    }
 
     CompositionLocalProvider(LocalHearthsounds provides platform) {
         HoldPageGl()
@@ -125,18 +149,17 @@ private fun BrowserApp() {
                 SettingsScreen(
                     VERSION,
                     index?.built?.take(DAY),
-                    asked == true,
+                    details,
                     library::showDetails,
-                    Opening(false, false),
-                    onOpening = {},
+                    opening,
+                    library::openLike,
                     onBack = {
                         navigateHash("#library")
                         hash = "#library"
                     },
-                    showOpening = false,
                 )
             card != null && index != null && artRoute -> {
-                val offered = card.webViews(asked == true)
+                val offered = card.webViews(details)
                 val view = offered.find { it.name == artView } ?: CardView.ART
                 val close = {
                     val back = "#card/${card.id}"
@@ -147,34 +170,61 @@ private fun BrowserApp() {
                 else BrowserFullArt(card, view, index, platform.artUrl(index, card.id), looks, close)
             }
             card != null && index != null -> {
-                val offered = card.webViews(asked == true)
-                CardPage(
-                    index,
-                    card,
-                    details = asked == true,
-                    onBack = {
-                        navigateHash("#library")
-                        hash = "#library"
-                    },
-                    // Diamond cards are T19. Every other whole view uses the shared painter.
-                    views = offered,
-                    webNotice = true,
-                    backdrop =
-                        if (offered.any(CardView::isWhole)) {
-                            { Box(Modifier.fillMaxSize().background(Color(0xFFA87F43))) }
-                        } else {
-                            null
+                val offered = card.webViews(details)
+                val here = arrival?.takeIf { it.card.id == card.id }
+                var ground by remember(card.set, index.frames) { mutableStateOf<ImageBitmap?>(null) }
+                LaunchedEffect(card.set, index.frames) { ground = runCatching { whole.board(card.set, index) }.getOrNull() }
+                if (here != null) {
+                    LaunchedEffect(here) { here.landOnPage(whole, index) }
+                    if (details && opening.sounds) {
+                        LaunchedEffect(here) { playCardEntrance(here, index, platform.soundRepository, platform.soundPlayback, thuds) }
+                    }
+                    DisposableEffect(here) { onDispose { if (arrival === here) arrival = null } }
+                }
+                Box(Modifier.testTag(if (here?.isOver != false) "card settled" else "card arriving")) {
+                    CardPage(
+                        index,
+                        card,
+                        details = details,
+                        onBack = {
+                            navigateHash("#library")
+                            hash = "#library"
                         },
-                    picture = { view, shown ->
-                        val open = {
-                            val route = "#art/${card.id}/${view.name}"
-                            navigateHash(route)
-                            hash = route
-                        }
-                        if (view.isWhole) BrowserWholePicture(card, view, index, shown, whole, looks, open)
-                        else BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks, open)
-                    },
-                )
+                        // Diamond cards are T19. Every other whole view uses the shared painter.
+                        views = offered,
+                        webNotice = true,
+                        pagingEnabled = here?.isOver != false,
+                        nudge = here?.shake ?: Offset.Zero,
+                        quake = here?.quake ?: 0f,
+                        backdrop =
+                            if (offered.any(CardView::isWhole)) {
+                                { Board(ground, Modifier.fillMaxSize()) }
+                            } else {
+                                null
+                            },
+                        picture = { view, shown ->
+                            val open = {
+                                val route = "#art/${card.id}/${view.name}"
+                                navigateHash(route)
+                                hash = route
+                            }
+                            if (view.isWhole) {
+                                BrowserWholePicture(
+                                    card,
+                                    view,
+                                    index,
+                                    shown,
+                                    whole,
+                                    looks,
+                                    open,
+                                    arrival = here?.takeIf { view == offered.first() },
+                                )
+                            } else {
+                                BrowserCardPicture(card, view, index, shown, platform.artUrl(index, card.id), looks, open)
+                            }
+                        },
+                    )
+                }
             }
             asked == null && !cardRoute ->
                 WelcomeScreen(index, library::showDetails) { example, cards ->
@@ -183,8 +233,16 @@ private fun BrowserApp() {
             else ->
                 LibraryScreen(
                     model = library,
-                    details = asked == true,
-                    onCard = { chosen, _ ->
+                    details = details,
+                    onCard = { chosen, place ->
+                        // The click is the gesture the browser needs before any sound. A link to a card is not one.
+                        platform.soundPlayback.unlock()
+                        arrival =
+                            Arrival(
+                                chosen,
+                                place.takeIf { slams },
+                                waits = opening.sounds && chosen.entrance != null,
+                            )
                         val route = "#card/${chosen.id}"
                         navigateHash(route)
                         hash = route
@@ -193,10 +251,10 @@ private fun BrowserApp() {
                         navigateHash("#settings")
                         hash = "#settings"
                     },
-                    isFlying = { false },
+                    isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
                     webNotice = true,
                     wholeCard =
-                        if (asked == true) {
+                        if (details) {
                             { one, cards, onClick, isGone ->
                                 BrowserWholeTile(one, cards, whole, onClick, isGone = isGone)
                             }
@@ -204,6 +262,17 @@ private fun BrowserApp() {
                             null
                         },
                 )
+        }
+        val flying = arrival?.takeIf(Arrival::isFlying)
+        val loaded = index
+        if (flying != null && loaded != null) {
+            FlyingCard(
+                flying,
+                card = { modifier -> BrowserFlightCard(flying.card, loaded, whole, onBoard = false, modifier) },
+                token = { modifier ->
+                    BrowserFlightCard(flying.card, loaded, whole, onBoard = true, modifier) { flying.hasToken = true }
+                },
+            )
         }
     }
 }

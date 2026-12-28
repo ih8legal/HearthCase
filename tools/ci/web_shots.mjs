@@ -1,4 +1,8 @@
 /** Full browser screenshot and interaction matrix. Used by web.sh in CI. */
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createRequire } from "node:module";
 
 const { chromium } = createRequire(process.env.PLAYWRIGHT + "/")("playwright");
@@ -157,8 +161,11 @@ async function openNamedCard(page, label) {
   await press(page, search);
   await write(page, label);
   if (!(await press(page, tagged(page, "card-tile").filter({ hasText: label })))) return false;
-  await page.waitForTimeout(1500);
-  return isAtCard(page, true);
+  await page.waitForTimeout(400);
+  if (!(await isAtCard(page, true))) return false;
+  // A card may still be in the air. The pictures after this one want it on its page.
+  if (!(await waitSettled(page))) fail(`The card stayed in the air on the way to ${label}`);
+  return true;
 }
 
 async function waitForTag(page, tag, ms = 180_000) {
@@ -167,6 +174,77 @@ async function waitForTag(page, tag, ms = 180_000) {
     .waitFor({ state: "attached", timeout: ms })
     .then(() => true)
     .catch(() => false);
+}
+
+/** The flight is over and the card has turned back, or it never left. */
+async function waitSettled(page) {
+  const start = Date.now();
+  while (Date.now() - start < 20_000) {
+    const flying = await tagged(page, "flying card").count();
+    const settled = await tagged(page, "card settled").count();
+    if (flying === 0 && settled > 0) return true;
+    await page.waitForTimeout(80);
+  }
+  return false;
+}
+
+/** Clicks a card and does not wait, so the pictures can catch it in the air. */
+async function clickCard(page, label) {
+  const search = page.getByRole("textbox");
+  if (!(await press(page, search))) return false;
+  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await press(page, search);
+  await write(page, label);
+  const tile = tagged(page, "card-tile").filter({ hasText: label });
+  const box = await tile.first().boundingBox({ timeout: 10_000 }).catch(() => null);
+  if (!box) return false;
+  await page.mouse.click(box.x + box.width / 2, box.y + Math.min(box.height / 2, 36));
+  return true;
+}
+
+/** Several moments next to each other, like the app's film of a landing. */
+function stripOf(frames) {
+  const dir = mkdtempSync(join(tmpdir(), "land-"));
+  const paths = frames.map((frame, i) => {
+    const path = join(dir, `${i}.jpg`);
+    writeFileSync(path, frame);
+    return path;
+  });
+  const out = join(dir, "strip.jpg");
+  try {
+    execFileSync("convert", [...paths, "+append", "-quality", "60", out], { stdio: "ignore" });
+    return readFileSync(out);
+  } catch {
+    return frames[Math.min(2, frames.length - 1)];
+  }
+}
+
+const HEAVY = [160, 304, 528, 704, 1104, 1696, 2200];
+const GLIDE = [40, 120, 220, 360, 560];
+
+async function pageThenStrip(page, name, label, shot, moments) {
+  if (!(await openNamedCard(page, label))) {
+    fail(`${label} was not found for ${shot} on ${name}`);
+    return;
+  }
+  print(`${name}-${shot}-page`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await pressNamed(page, "Back");
+  await page.waitForTimeout(400);
+  if (!(await clickCard(page, label))) {
+    fail(`${label} could not be opened again for ${shot} on ${name}`);
+    return;
+  }
+  const start = Date.now();
+  const frames = [];
+  for (const moment of moments) {
+    const left = moment - (Date.now() - start);
+    if (left > 30) await page.waitForTimeout(left);
+    frames.push(await page.screenshot({ type: "jpeg", quality: 55 }));
+  }
+  print(`${name}-${shot}`, stripOf(frames));
+  if (!(await waitSettled(page))) fail(`${label} did not settle after ${shot} on ${name}`);
+  await pressNamed(page, "Back");
+  await page.waitForTimeout(300);
 }
 
 async function scrollToText(page, label) {
@@ -195,6 +273,11 @@ async function detailsShots(page, name) {
   if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
   await page.waitForTimeout(500);
   print(`${name}-25-settings`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  if (await scrollToText(page, "Play its entrance")) {
+    print(`${name}-46-opening-a-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  } else {
+    fail(`The entrance switch was not on the settings page on ${name}`);
+  }
   await pressNamed(page, "Back");
   await page.waitForTimeout(400);
   await press(page, page.getByRole("button", { name: "Clear search" }));
@@ -288,9 +371,23 @@ async function detailsShots(page, name) {
     if (!(await scrollToText(page, "Start against Jaraxxus"))) fail(`Illidan's line about another hero was not found on ${name}`);
     await page.waitForTimeout(400);
     print(`${name}-14-hero-against-others`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    await pressNamed(page, "Back");
   } else {
     fail(`Illidan Stormrage was not found on ${name}`);
   }
+  // Back while a card is in the air, then the strips. The library click is what lets a sound play.
+  if (await clickCard(page, "War Golem")) {
+    await page.waitForTimeout(180);
+    await page.goBack().catch(() => null);
+    if (!(await isAtCard(page, false))) fail(`Back during the flight did not leave the card on ${name}`);
+    await page.waitForTimeout(300);
+  } else {
+    fail(`War Golem could not be opened to try the back button on ${name}`);
+  }
+  await pageThenStrip(page, name, "War Golem", "47-heavy-landing", HEAVY);
+  await pageThenStrip(page, name, "Leper Gnome", "48-light-landing", HEAVY);
+  await pageThenStrip(page, name, "Fireball", "50-spell", GLIDE);
+  await pageThenStrip(page, name, "Forge of Origination", "57-location", HEAVY);
 }
 
 /** Whole cards on a dark page. The app's night screenshots use the same names. */

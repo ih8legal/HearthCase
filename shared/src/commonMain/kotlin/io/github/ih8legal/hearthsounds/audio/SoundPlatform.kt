@@ -20,4 +20,7 @@ interface SoundPlayback {
     fun forget(key: String)
     fun toggle(key: String, sound: SoundClip): Boolean
     fun stop()
+
+    /** Browsers only play after a click. The website calls this from that click. The phone does nothing. */
+    fun unlock() {}
 }

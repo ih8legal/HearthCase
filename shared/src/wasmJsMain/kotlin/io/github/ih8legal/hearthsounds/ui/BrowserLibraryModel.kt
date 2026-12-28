@@ -70,7 +70,7 @@ class BrowserLibraryModel(
     private val detailsState = MutableStateFlow(if (settings.has(KEY_DETAILS)) settings.boolean(KEY_DETAILS, false) else null)
     override val details: StateFlow<Boolean?> = detailsState.asStateFlow()
 
-    private val openingState = MutableStateFlow(Opening(false, false))
+    private val openingState = MutableStateFlow(Opening(settings.boolean(KEY_SLAMS, true), settings.boolean(KEY_ENTRANCES, true)))
     override val opening: StateFlow<Opening> = openingState.asStateFlow()
 
     override val results: StateFlow<Results?> =
@@ -165,11 +165,15 @@ class BrowserLibraryModel(
     }
 
     override fun openLike(opening: Opening) {
-        openingState.value = Opening(false, false)
+        settings.putBoolean(KEY_SLAMS, opening.slams)
+        settings.putBoolean(KEY_ENTRANCES, opening.sounds)
+        openingState.value = opening
     }
 
     private companion object {
         const val KEY_DETAILS = "details"
+        const val KEY_SLAMS = "slams"
+        const val KEY_ENTRANCES = "entrances"
         const val KEY_SET = "hearthsounds.session.set"
         const val KEY_QUERY = "hearthsounds.session.query"
         const val KEY_FILTERS = "hearthsounds.session.filters"
