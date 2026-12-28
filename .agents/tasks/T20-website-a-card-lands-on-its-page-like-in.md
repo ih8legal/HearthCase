@@ -57,8 +57,8 @@ Minions and heroes with an entrance of their own come in T21. Until then they la
 
 ## Handoff
 
-**Done:** T18 is merged, including the reviewed whole cards (`d70c0b0`). Step 1: `Ashes` and `Ground` are in `shared`. `Landing` was already there. Their tests stay in the app, because they use JUnit, and they still compile against the moved code. The colors of a board, of dust and of cracks are worked out in `LandingPixels`, which both sides can call. The phone still turns those colors into a bitmap in `LandingPictures`. `:shared:compileKotlinWasmJs` and `:app:compileDebugKotlin` succeeded.
-**Next step:** Move the token's place and fade (`middleOfCard`, `asCard`, `asToken`) into `shared`, then draw its shadow with Skia on the website and `BlurMaskFilter` on the phone. `Arrival` still flies only on the phone.
+**Done:** T18 is merged, including the reviewed whole cards (`d70c0b0`). `Ashes`, `Ground` and `LandingPixels` are in `shared`. The phone still turns those colors into a bitmap in `LandingPictures`. `Board` is in `shared` and is given the ground picture. Where a card and its token sit, fade and scale is in `TokenPlace`. The shadow is still drawn on the phone with `BlurMaskFilter`. `:shared:compileKotlinWasmJs` and `:app:compileDebugKotlin` succeeded after each of these.
+**Next step:** Draw that shadow with Skia on the website, then move `Arrival` so a card flies on both. The thud, the entrance and the screenshot strips come after that.
 **Tried and failed:** nothing
 **Lesson for others:** none
 
