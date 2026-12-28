@@ -416,6 +416,15 @@ async function detailsShots(page, name) {
   }
 }
 
+/** The words sit under the picture, and a click on the words themselves can miss the card. */
+async function pressClip(page) {
+  const box = await page.getByText("Clip with art").first().boundingBox({ timeout: 5_000 }).catch(() => null);
+  if (!box) return false;
+  await page.mouse.click(box.x + box.width / 2, Math.max(4, box.y - 70));
+  await page.waitForTimeout(500);
+  return true;
+}
+
 /** The share sheet, then one picture from the clip it made. */
 async function shareShot(page, name) {
   if (await isAtCard(page, true)) await page.goBack().catch(() => null);
@@ -476,8 +485,10 @@ async function shareShot(page, name) {
     hide("share");
     hide("canShare");
   }).catch(() => null);
-  if (!(await press(page, page.getByText("Clip with art")))) {
+  if (!(await pressClip(page))) {
     fail(`Clip with art could not be pressed on ${name}`);
+    await page.keyboard.press("Escape").catch(() => null);
+    await pressNamed(page, "Back");
     return;
   }
   let file;
@@ -489,7 +500,9 @@ async function shareShot(page, name) {
   } catch (error) {
     fail(`The clip was not downloaded on ${name}: ${error}`);
     await page.keyboard.press("Escape").catch(() => null);
-    await pressNamed(page, "Back");
+    await page.waitForTimeout(400);
+    if (await isAtCard(page, true)) await pressNamed(page, "Back");
+    await page.getByRole("textbox").waitFor({ state: "visible", timeout: 8_000 }).catch(() => null);
     return;
   }
   let probe;
