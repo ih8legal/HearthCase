@@ -110,8 +110,16 @@ private suspend fun play(
                 show(checkNotNull(stage).image(size.width, size.height, middle, wide, moment))
             }
             withFrameNanos {
-                own.goOn((it - last) / 1e9)
+                // Reading the picture back makes a frame longer than on the phone. The shared clock
+                // only moves 0.1s per call, so a wide page would play in slow motion and still be
+                // going when the screenshot has waited long enough. Catch up to the time that passed.
+                var left = (it - last) / 1e9
                 last = it
+                while (left > 0.0 && own.change < 1f) {
+                    val step = min(left, OwnEntrance.LONGEST)
+                    own.goOn(step)
+                    left -= step
+                }
             }
             arrival.pushAbout(min(own.quake * SHAKES, MOST_SHAKE))
         }
