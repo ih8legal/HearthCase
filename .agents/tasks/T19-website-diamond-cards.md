@@ -51,8 +51,8 @@ Diamond cards are little moving 3D scenes from the game. The app draws them live
 
 ## Handoff
 
-**Done:** T20 is merged at `1e3b1fd` before its review flag, because build and on-device were already green and the open web failure is only the signature chip. `GlThings`, `ModelPainter` and `SceneParts` are in `shared`. They talk to `Gl`, and textures and meshes are `ByteArray`s. `GameParts` is what loads those bytes. The phone's `PartStore` is one. `DiamondStage` still draws onto an Android `Surface`, and the Diamond card view is not on the website yet. `:shared:compileKotlinWasmJs` and `:app:compileDebugKotlin` succeeded.
-**Next step:** Draw that same sheet on the website, into the page's one context, and offer the Diamond card view on the card page and in full screen. The phone still presents it on a `Surface`.
+**Done:** T20 is merged at `1e3b1fd` before its review flag, because build and on-device were already green and the open web failure is only the signature chip. `GlThings`, `ModelPainter` and `SceneParts` are in `shared`. They talk to `Gl`, and textures and meshes are `ByteArray`s. `GameParts` is what loads those bytes. The phone's `PartStore` is one. `DiamondStage` draws through `Gl` and still presents on an Android `Surface`. The website can paint the two pictures around a diamond scene (`BrowserCards.diamondFrame`), the same split as the phone. It does not draw the moving scene yet, and the Diamond card view is still left out. `:shared:compileKotlinWasmJs` succeeded for the frame. `:app:testDebugUnitTest --tests EntranceShowTest` passed.
+**Next step:** Draw the scene into those pictures on the page's context, with `ModelPainter`, and offer the Diamond card view on the card page and in full screen. Stop the picture when it is off the page.
 **Tried and failed:** The build of `5b127e4` failed in `:app:compileDebugUnitTestKotlin`. `EntranceShowTest` still called `getShort`, `getFloat` and `limit` on mesh bytes, which are a `ByteArray` now. It reads those bytes little-endian, the same order as before, and that test passes.
 **Lesson for others:** none
 

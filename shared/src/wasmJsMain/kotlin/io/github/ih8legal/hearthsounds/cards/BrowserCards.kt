@@ -111,6 +111,66 @@ class BrowserCards(
         return paint(list, list.layers(face, ArtVersion.NORMAL), texts(list, face, ArtVersion.NORMAL), CardBox.of(face.kind), width, art)
     }
 
+    /**
+     * The two pictures around a diamond scene, and where that scene sits on them.
+     * The same split as the phone's [io.github.ih8legal.hearthsounds.cards] diamond frame.
+     */
+    suspend fun diamondFrame(
+        card: Card,
+        index: CardIndex,
+        width: Int,
+        backdrop: LoadedPixels?,
+        window: LoadedMesh?,
+        wall: LoadedMesh?,
+    ): BrowserDiamondFrame {
+        val list = frameList(index)
+        val face = card.face(list.look(card.id))
+        val box = CardBox.DIAMOND
+        val own = mapOf(CardLayer.MODEL to window, CardLayer.BACKDROP to wall)
+        val (inside, frame) = list.layers(face, ArtVersion.DIAMOND).partition { it.first in own }
+        val (opening, behind) =
+            own.map { (what, mesh) ->
+                inside.single { it.first == what }.let { layer -> if (mesh == null) layer else layer.copy(mesh = what, piece = 0) }
+            }
+        val back =
+            paint(
+                list,
+                listOf(behind) + frame,
+                emptyList(),
+                box,
+                width,
+                art = null,
+                backdrop = backdrop,
+                own = own.mapNotNull { (key, mesh) -> mesh?.let { key to it } }.toMap(),
+            )
+        val front =
+            paint(
+                list,
+                listOf(opening) + frame,
+                texts(list, face, ArtVersion.DIAMOND),
+                box,
+                width,
+                art = null,
+                own = own.mapNotNull { (key, mesh) -> mesh?.let { key to it } }.toMap(),
+            )
+        val hole = window ?: loadedMesh(list, opening.mesh)
+        val places =
+            hole.corners(opening.piece).flatMap { corner ->
+                fun moved(row: Int) = (0..2).map { opening.at[row * 4 + it] * corner[it] }.sum() + opening.at[row * 4 + 3]
+                fun uv(i: Int) = corner[3 + i] * opening.firstPart[i] + opening.firstPart[i + 2]
+                listOf((moved(0) - box.left) / box.width, (moved(2) - box.bottom) / box.height, uv(0), uv(1))
+            }
+        return BrowserDiamondFrame(back.asImage(), front.asImage(), places.toFloatArray())
+    }
+
+    private suspend fun loadedMesh(
+        list: FrameList,
+        number: Int,
+    ): LoadedMesh {
+        val mesh = list.mesh(number)
+        return LoadedMesh(mesh, piece(list, mesh.pointsPiece), piece(list, mesh.cornersPiece))
+    }
+
     private suspend fun opening(
         list: FrameList,
         layer: CardLayer,
@@ -132,11 +192,13 @@ class BrowserCards(
         box: CardBox,
         width: Int,
         art: Painted?,
+        backdrop: LoadedPixels? = null,
+        own: Map<Int, LoadedMesh> = emptyMap(),
     ): Painted {
         val numbers = layers.map { it.mesh } + texts.map { (room) -> room.mesh ?: CardLayer.SQUARE }
         val textureNumbers = layers.flatMap { it.textures }.distinct()
         val readyTextures = prepareTextures(list, textureNumbers)
-        val readyMeshes = prepareMeshes(list, numbers.distinct())
+        val readyMeshes = prepareMeshes(list, numbers.distinct().filter { it >= 0 && it !in own })
         val density = width / box.width * SHARPER
         val written =
             texts.map { (room, text) ->
@@ -158,12 +220,13 @@ class BrowserCards(
                     textureOrder.add(ready.number)
                 }
             }
-            val meshOf = meshes + (CardLayer.SQUARE to painter.square)
+            val meshOf = meshes + (CardLayer.SQUARE to painter.square) + ownMeshes(painter, own, numbers)
             val pictures = mutableListOf<GlTexture>()
             try {
                 val given =
                     mapOf(
                         CardLayer.ART to art?.let { painter.textureTop(it.width, it.height, it.pixels) }?.also { pictures += it },
+                        CardLayer.BACKDROP to backdrop?.let { painter.texture(it.source, it.pixels) }?.also { pictures += it },
                     )
                 val painted = layers.map { it.on(meshOf.getValue(it.mesh), textures[it.first] ?: given[it.first], textures) }
                 val writing =
@@ -174,6 +237,29 @@ class BrowserCards(
                 checkNotNull(painter.paint(painted + writing, box, width)) { "A texture was dropped before the card was painted" }
             } finally {
                 pictures.forEach(painter::delete)
+                ownGl.values.forEach(painter::delete)
+                ownGl.clear()
+            }
+        }
+    }
+
+    /** Meshes a scene brings with it. They use the layer's number, and they are not kept. */
+    private val ownGl = HashMap<LoadedMesh, GlMesh>()
+
+    private fun ownMeshes(
+        painter: CardPainter,
+        own: Map<Int, LoadedMesh>,
+        numbers: List<Int>,
+    ): Map<Int, GlMesh> {
+        ownGl.clear()
+        return own.filterKeys(numbers::contains).mapValues { (_, loaded) ->
+            with(loaded.mesh) {
+                painter
+                    .mesh(
+                        source = this,
+                        points = loaded.points.copyOfRange(pointsStart, pointsStart + pointCount * pointSize),
+                        corners = loaded.corners.copyOfRange(cornersStart, cornersStart + cornerCount * cornerSize),
+                    ).also { ownGl[loaded] = it }
             }
         }
     }
@@ -455,6 +541,14 @@ private fun straight(bytes: ByteArray): Painted {
     bitmap.close()
     return Painted(wide, high, pixels)
 }
+
+/** What is around a diamond scene: the picture behind it, the picture in front, and where the scene is drawn. */
+class BrowserDiamondFrame(
+    val behind: ImageBitmap,
+    val front: ImageBitmap,
+    /** For each corner: its place on the card, then on the scene's picture. Both go from 0 to 1. */
+    val window: FloatArray,
+)
 
 private fun Painted.asImage(): ImageBitmap {
     val info = ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL)
