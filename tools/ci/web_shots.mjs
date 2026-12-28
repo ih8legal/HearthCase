@@ -426,16 +426,27 @@ async function shareShot(page, name) {
   }
   const share = page.getByRole("button", { name: "Share Play" });
   const there = await share.first().waitFor({ state: "visible", timeout: 30_000 }).then(() => true).catch(() => false);
-  if (!there || !(await press(page, share))) {
+  if (!there) {
     fail(`Share was not offered for Sea Giant on ${name}`);
+    await pressNamed(page, "Back");
     return;
   }
-  const offered = await page.getByText("Clip with art").first().waitFor({ state: "visible", timeout: 8_000 }).then(() => true).catch(() => false);
+  // The sound enables the button, and on a tall card the button starts below the picture.
+  await share.first().scrollIntoViewIfNeeded().catch(() => null);
+  let opened = false;
+  for (let i = 0; i < 25 && !opened; i++) {
+    if (await share.first().isEnabled().catch(() => false)) await press(page, share);
+    opened = await page.getByText("Sound file").first().isVisible().catch(() => false);
+    if (!opened) await page.waitForTimeout(400);
+  }
+  const offered = await page.getByText("Clip with art").first().isVisible().catch(() => false);
   const said = await page.getByText(/seconds/).first().textContent().catch(() => "");
   await page.waitForTimeout(300);
   print(`${name}-7-share`, await page.screenshot({ type: "jpeg", quality: 60 }));
   if (!offered) {
     fail(`Clip with art was not offered on ${name}`);
+    await page.keyboard.press("Escape").catch(() => null);
+    await pressNamed(page, "Back");
     return;
   }
   const download = page.waitForEvent("download", { timeout: 90_000 });
