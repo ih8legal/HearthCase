@@ -52,8 +52,8 @@ In the app, a sound can be shared as a sound file or as a "Clip with art", a sho
 ## Handoff
 
 **Done:** T21's tip `1fd76e6` is merged. The clip's places (720, the shade, the two names, the bars) are in shared, and the phone still paints them with its canvas. The website draws the same places, encodes H.264 in the browser, and puts it in an MP4 with AAC. If the browser has no AAC encoder, it uses FFmpeg's AAC-LC encoder in `aac.wasm.js` (LGPL-2.1, named in the README). "Clip with art" is offered only when H.264 can be made. A tap that is too old to share shows a Share button once the file is ready. CI opens Sea Giant, prints `7-share` and one frame from the clip, and checks the file with ffprobe.
-**Next step:** Look at build, web and on-device. The clip's picture has to be compared with the app's.
-**Tried and failed:** nothing
+**Next step:** Look at build, web and on-device of the tip after the share click waits until the sound is loaded and scrolls the button into view. The web job of `b3db05c` clicked too early, so the sheet never opened and the landing shots could not find the library.
+**Tried and failed:** `b3db05c` web failed with `Clip with art was not offered` on the phone and the computer. The picture of that moment shows the card, not the sheet. On the phone the sound was still loading. On the computer the button was below the picture.
 **Lesson for others:** Playwright's Chromium encodes H.264 and not AAC, so the page carries its own AAC encoder for that case. The letters use the browser's sans-serif at the phone's sizes and baselines, so they are not the same pixels. The places, the shade and the bars are the same numbers. A link does not matter here. A very short sound still makes a clip of at least half a second, and the sound in it is the original length.
 
 ## Log
