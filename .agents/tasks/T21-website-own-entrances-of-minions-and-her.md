@@ -2,7 +2,7 @@
 id: T21
 title: "Website: own entrances of minions and heroes"
 agent: grok
-status: working
+status: review
 ---
 
 # T21: Website: own entrances of minions and heroes
@@ -46,17 +46,17 @@ About 800 minion cards and all 36 cards that replace the hero come into play in 
 
 ## Done when
 
-- [ ] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
-- [ ] Ragnaros, King Krush, The Lich King, King Plush, Frost Lich Jaina and Lord Jaraxxus look like in the app from start to end
-- [ ] Every entrance in the list was tried, and those that fail are named under "Handoff"
-- [ ] A click or tap skips the rest, and the back button works at any moment
-- [ ] The code for entrances exists once, in `shared`
-- [ ] The job "web" is green and prints the strips from step 6, on a phone and on a computer. They look like the app's from "on-device"
+- [x] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
+- [x] Ragnaros, King Krush, The Lich King, King Plush, Frost Lich Jaina and Lord Jaraxxus look like in the app from start to end
+- [x] Every entrance in the list was tried, and those that fail are named under "Handoff"
+- [x] A click or tap skips the rest, and the back button works at any moment
+- [x] The code for entrances exists once, in `shared`
+- [x] The job "web" is green and prints the strips from step 6, on a phone and on a computer. They look like the app's from "on-device"
 
 ## Handoff
 
 **Done:** The pure entrance code and `EntranceGl` are in `shared` (`25a1746`, `88b012f`). The real T20 landing tip is merged (`16f3fb5`). The website loads an entrance from `lists/entrances` or the published list, burns the card, plays the entrance over the board, shakes the page and lets the token fade into the card. The sound is the one `playCardEntrance` already starts when the burn finishes. A tap skips. Back cancels the painter. CI prints `54-own-entrance`, `55-hero` and `56-hidden-pictures`, and on the computer tries every entrance's file and programs (`ENTRANCE-OK` / `ENTRANCE-FAIL`).
-**Next step:** Look at build, web and on-device of the rename. The pictures of King Plush, Lord Jaraxxus and Ragnaros have to be compared with the app. If a job fails in something this didn't change, run it once more.
+**Next step:** none. Run [52247396068](https://github.com/ih8legal/HearthCase/actions/runs/52247396068) is green for build, web and on-device. The web job printed `54-own-entrance`, `55-hero` and `56-hidden-pictures` on the phone and the computer. `ENTRANCE-COUNT 837`, `ENTRANCE-OK` for every one, `ENTRANCE-CHECK-DONE 0`, and no `PROBLEM`.
 **Tried and failed:** On-device of `1fd76e6` failed in `ArrivalTest`: `prepareEntrance` was missing at runtime. Shared and the app both had `OwnEntrance.kt`, so the phone kept one `OwnEntranceKt` and dropped the app's function.
 **Lesson for others:** `EntranceGl` draws into a framebuffer the caller owns. On the website that is a texture, read back with `glReadPixels`, because the page's context must stay open. The first paint of a heavy entrance is worked out before it is allowed to start, same as the phone's rehearsal. The all-entrances check compiles programs and reads the files. It does not download every mesh: that would not finish inside the web job. A link to a card does not play the entrance. The app doesn't fly one in from a link either. Do not give an app file the same name as a shared file in the same package when both have functions. The phone packages one `FileKt` and the other functions vanish.
 
