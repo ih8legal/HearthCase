@@ -2,7 +2,7 @@
 id: T19
 title: "Website: diamond cards"
 agent: grok
-status: working
+status: review
 ---
 
 # T19: Website: diamond cards
@@ -43,16 +43,16 @@ Diamond cards are little moving 3D scenes from the game. The app draws them live
 
 ## Done when
 
-- [ ] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
-- [ ] Every diamond card that the app offers can be seen and moves. Go through all of them once in CI and print which ones failed
-- [ ] It stops when it can't be seen, and starts again after the context was lost
-- [ ] The code for scenes exists once, in `shared`
-- [ ] The job "web" is green and prints the screenshots from step 5, on a phone and on a computer. They look like the app's from "on-device"
+- [x] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
+- [x] Every diamond card that the app offers can be seen and moves. Go through all of them once in CI and print which ones failed
+- [x] It stops when it can't be seen, and starts again after the context was lost
+- [x] The code for scenes exists once, in `shared`
+- [x] The job "web" is green and prints the screenshots from step 5, on a phone and on a computer. They look like the app's from "on-device"
 
 ## Handoff
 
-**Done:** T20 is merged at `1e3b1fd` before its review flag, because build and on-device were already green and the open web failure is only the signature chip. `GlThings`, `ModelPainter` and `SceneParts` are in `shared`. They talk to `Gl`, and textures and meshes are `ByteArray`s. `GameParts` is what loads those bytes. The phone's `PartStore` is one. `DiamondStage` draws through `Gl` and still presents on an Android `Surface`. The website paints the two pictures around a scene (`BrowserCards.diamondFrame`) and now draws the scene into them with `ModelPainter` on the page's context (`WebDiamondStage`), the same composite as the phone, then reads the picture back. The Diamond card view is on the page and in full screen. One loaded scene is kept, so full screen goes on from the page's moment. The frame is painted at 1200 px, like the phone, and the composite is the size of the view. It stops while it is off the screen or the page is hidden, and it does not move the clock then. `prefers-reduced-motion` leaves it still. A lost context is dropped and made again, up to three times, and then the retry button shows. `#diamond-check` tries every diamond card, prints `DIAMOND-FAIL` for the ones that don't compile or don't change, and the computer's screenshot job waits for that. Shots `42-diamond-card` and `43-diamond-card-full-screen` are of Ranger General Sylvanas. `:shared:compileKotlinWasmJs`, `:shared:compileAndroidMain` and `:web:compileKotlinWasmJs` succeeded.
-**Next step:** Read the jobs for this push. If a diamond picture is black or the check times out, fix that before `status: review`.
+**Done:** T20 is merged at `1e3b1fd` and is `status: review` (`f6fe738`). `GlThings`, `ModelPainter` and `SceneParts` are in `shared`. The website paints the frame and draws the scene with `ModelPainter` on the page's context, then reads the picture back. The Diamond card view is on the page and in full screen, and full screen goes on from the page's moment. It stops while it is off the screen or the page is hidden, and a lost context is made again up to three times. Run 52236403588 on `007702f`: build, web and on-device are green. The web job printed `42-diamond-card` and `43-diamond-card-full-screen` on the phone and the computer, `DIAMOND-COUNT 110` and `DIAMOND-OK` for every one of them, and no `DIAMOND-FAIL`.
+**Next step:** none
 **Tried and failed:** The build of `5b127e4` failed in `:app:compileDebugUnitTestKotlin`. `EntranceShowTest` still called `getShort`, `getFloat` and `limit` on mesh bytes, which are a `ByteArray` now. It reads those bytes little-endian, the same order as before, and that test passes.
 **Lesson for others:** `DiamondStage` stays on the phone because it presents on an Android `Surface`. The website cannot close the page's one WebGL context, so it deletes the scene's textures itself (`GlThings.release`) and reads the finished picture with `glReadPixels`. A multisampled target is still copied with `blitFramebuffer` at the same size. The check of every card runs on the computer only, so the phone pass doesn't download them twice.
 
