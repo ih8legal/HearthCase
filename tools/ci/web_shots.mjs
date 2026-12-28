@@ -1,0 +1,617 @@
+/** Full browser screenshot and interaction matrix. Used by web.sh in CI. */
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createRequire } from "node:module";
+
+const { chromium } = createRequire(process.env.PLAYWRIGHT + "/")("playwright");
+const address = process.argv[2];
+
+function print(name, picture) {
+  console.log(`SHOT-BEGIN ${name}`);
+  console.log(picture.toString("base64").replace(/.{2000}/g, "$&\n"));
+  console.log("SHOT-END");
+}
+
+/** A card with several sounds. */
+const CARD = "War Golem";
+
+/** Compose turns a `testTag` into an id on the website, also when there are several of them. */
+const tagged = (page, tag) => page.locator(`[id="${tag}"]`);
+
+/** Clicks where something is, like a person does. The page's canvas doesn't notice a click on what only screen readers get. */
+async function press(page, what) {
+  const box = await what.first().boundingBox({ timeout: 10_000 }).catch(() => null);
+  if (!box) return false;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(500);
+  return true;
+}
+
+async function write(page, text) {
+  await page.keyboard.type(text, { delay: 20 });
+  await page.waitForTimeout(1500);
+}
+
+async function isAtCard(page, wanted) {
+  return page
+    .waitForFunction((there) => location.hash.startsWith("#card/") === there, wanted, { timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false);
+}
+
+/** What screen readers get, to see in the log why something wasn't found. */
+async function outline(page) {
+  return page.evaluate(() => {
+    const found = [];
+    const walk = (root) => {
+      for (const e of root.querySelectorAll("*")) {
+        if (e.shadowRoot) walk(e.shadowRoot);
+        const about = [...e.attributes].filter((a) => a.name !== "style").map((a) => `${a.name}="${a.value.slice(0, 40)}"`);
+        const text = e.children.length ? "" : e.textContent.slice(0, 40);
+        if (about.length || text) found.push(`  ${e.tagName.toLowerCase()} ${about.join(" ")} ${text}`);
+      }
+    };
+    walk(document.body);
+    return found.slice(0, 80).join("\n");
+  });
+}
+
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+let problems = 0;
+
+function fail(why) {
+  problems++;
+  console.log(`PROBLEM: ${why}`);
+}
+
+async function openPage(context, name) {
+  const page = await context.newPage();
+  page.on("pageerror", (e) => { problems++; console.log(`ERROR on ${name}: ${e}`); });
+  page.on("console", (m) => {
+  const text = m.text();
+  if (text.startsWith("DIAMOND-FAIL") || text.startsWith("ENTRANCE-FAIL")) problems++;
+  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-") || text.startsWith("ENTRANCE-")) {
+    console.log(`${name} says: ${text}`);
+  }
+});
+  const start = Date.now();
+  page.on("response", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (r.status() >= 400 || path.startsWith("/game/")) console.log(`${name}, ${Date.now() - start} ms: ${r.status()} for ${path}`);
+  });
+  // The page has only one thread. What keeps it busy also keeps it from doing what somebody taps.
+  await page.addInitScript(() => {
+    window.busy = [];
+    new PerformanceObserver((list) => {
+      for (const one of list.getEntries()) window.busy.push(`${Math.round(one.duration)} ms at ${Math.round(one.startTime)}`);
+    }).observe({ type: "longtask", buffered: true });
+  });
+  await page.goto(address);
+  const drawn = await page.waitForFunction(
+    () => {
+      const inside = (root) => [...root.querySelectorAll("*")].some((e) =>
+        e.matches("canvas") || (e.shadowRoot && inside(e.shadowRoot)),
+      );
+      return inside(document);
+    },
+    null,
+    { timeout: 60_000 },
+  ).catch(() => null);
+  if (!drawn) {
+    problems++;
+    console.log(`Nothing was drawn on ${name}: ${await page.content()}`);
+  }
+  await page.waitForTimeout(2500);
+  return page;
+}
+
+async function pressNamed(page, label) {
+  if (await press(page, page.getByRole("button", { name: label }))) return true;
+  if (await press(page, page.getByRole("radio", { name: label }))) return true;
+  return press(page, page.getByText(label));
+}
+
+/** A chip can be partly off the page. Its words still count when enough of them can be pressed. */
+async function chipBox(page, label) {
+  const box = await page.getByText(label, { exact: true }).first().boundingBox({ timeout: 1_000 }).catch(() => null);
+  const view = page.viewportSize();
+  if (!box || !view) return null;
+  const left = Math.max(box.x, 4);
+  const right = Math.min(box.x + box.width, view.width - 4);
+  const top = Math.max(box.y, 4);
+  const bottom = Math.min(box.y + box.height, view.height - 4);
+  if (right - left < 20 || bottom - top < 12) return null;
+  return { x: (left + right) / 2, y: (top + bottom) / 2 };
+}
+
+async function pressChip(page, label) {
+  const node = page.getByText(label, { exact: true });
+  if ((await node.count()) === 0) return false;
+  const at = await chipBox(page, label);
+  if (!at) return false;
+  await page.mouse.click(at.x, at.y);
+  await page.waitForTimeout(500);
+  return true;
+}
+
+/** Moves the card's page up. Signature art can be exactly as tall as a computer, so the chips start just below it. */
+async function scrollCard(page) {
+  const view = page.viewportSize();
+  // Same place and gesture as the scroll that reaches the sounds. A drag would also be a click on the picture.
+  await page.mouse.move(view.width / 2, view.height / 2);
+  await page.mouse.wheel(0, 700);
+  await page.waitForTimeout(300);
+}
+
+async function backToWholeCard(page) {
+  for (let i = 0; i < 8; i++) {
+    if ((await tagged(page, "whole card").count()) > 0) return true;
+    if (await pressChip(page, "Card")) {
+      await page.waitForTimeout(400);
+      continue;
+    }
+    // Golden card is still on the signature page, and choosing it scrolls Card back.
+    if (await pressChip(page, "Golden card")) {
+      await page.waitForTimeout(700);
+      continue;
+    }
+    await scrollCard(page);
+  }
+  return (await tagged(page, "whole card").count()) > 0;
+}
+
+/** Clears the search and opens one card. The phone's page throws if the field is selected and then typed over. */
+async function openNamedCard(page, label) {
+  const search = page.getByRole("textbox");
+  if (!(await press(page, search))) return false;
+  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await press(page, search);
+  await write(page, label);
+  if (!(await press(page, tagged(page, "card-tile").filter({ hasText: label })))) return false;
+  await page.waitForTimeout(400);
+  if (!(await isAtCard(page, true))) return false;
+  // A card may still be in the air. The pictures after this one want it on its page.
+  if (!(await waitSettled(page))) fail(`The card stayed in the air on the way to ${label}`);
+  return true;
+}
+
+async function waitForTag(page, tag, ms = 180_000) {
+  return tagged(page, tag)
+    .first()
+    .waitFor({ state: "attached", timeout: ms })
+    .then(() => true)
+    .catch(() => false);
+}
+
+/** The flight is over and the card has turned back, or it never left. */
+async function waitSettled(page) {
+  const start = Date.now();
+  while (Date.now() - start < 20_000) {
+    const flying = await tagged(page, "flying card").count();
+    const settled = await tagged(page, "card settled").count();
+    if (flying === 0 && settled > 0) return true;
+    await page.waitForTimeout(80);
+  }
+  return false;
+}
+
+/** Clicks a card and does not wait, so the pictures can catch it in the air. */
+async function clickCard(page, label) {
+  const search = page.getByRole("textbox");
+  if (!(await press(page, search))) return false;
+  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await press(page, search);
+  await write(page, label);
+  const tile = tagged(page, "card-tile").filter({ hasText: label });
+  const box = await tile.first().boundingBox({ timeout: 10_000 }).catch(() => null);
+  if (!box) return false;
+  await page.mouse.click(box.x + box.width / 2, box.y + Math.min(box.height / 2, 36));
+  return true;
+}
+
+/** Several moments next to each other, like the app's film of a landing. */
+function stripOf(frames) {
+  const dir = mkdtempSync(join(tmpdir(), "land-"));
+  const paths = frames.map((frame, i) => {
+    const path = join(dir, `${i}.jpg`);
+    writeFileSync(path, frame);
+    return path;
+  });
+  const out = join(dir, "strip.jpg");
+  try {
+    execFileSync("convert", [...paths, "+append", "-quality", "60", out], { stdio: "ignore" });
+    return readFileSync(out);
+  } catch {
+    return frames[Math.min(2, frames.length - 1)];
+  }
+}
+
+const HEAVY = [160, 304, 528, 704, 1104, 1696, 2200];
+const GLIDE = [40, 120, 220, 360, 560];
+
+async function pageThenStrip(page, name, label, shot, moments) {
+  if (!(await openNamedCard(page, label))) {
+    fail(`${label} was not found for ${shot} on ${name}`);
+    return;
+  }
+  print(`${name}-${shot}-page`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await pressNamed(page, "Back");
+  await page.waitForTimeout(400);
+  if (!(await clickCard(page, label))) {
+    fail(`${label} could not be opened again for ${shot} on ${name}`);
+    return;
+  }
+  const start = Date.now();
+  const frames = [];
+  for (const moment of moments) {
+    const left = moment - (Date.now() - start);
+    if (left > 30) await page.waitForTimeout(left);
+    frames.push(await page.screenshot({ type: "jpeg", quality: 55 }));
+  }
+  print(`${name}-${shot}`, stripOf(frames));
+  if (!(await waitSettled(page))) fail(`${label} did not settle after ${shot} on ${name}`);
+  await pressNamed(page, "Back");
+  await page.waitForTimeout(300);
+}
+
+async function scrollToText(page, label) {
+  for (let i = 0; i < 48; i++) {
+    const found = page.getByText(label);
+    if ((await found.count()) > 0) {
+      await found.first().scrollIntoViewIfNeeded().catch(() => null);
+      return true;
+    }
+    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height * 0.72);
+    await page.mouse.wheel(0, 260);
+    await page.waitForTimeout(180);
+  }
+  return false;
+}
+
+/** The pictures the app names the same way. Phone and computer, in the light theme. */
+async function detailsShots(page, name) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(600);
+  if (!(await pressNamed(page, "Settings"))) {
+    fail(`Settings was not found on ${name}`);
+    return;
+  }
+  await page.waitForTimeout(400);
+  if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
+  await page.waitForTimeout(500);
+  print(`${name}-25-settings`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  if (await scrollToText(page, "Play its entrance")) {
+    print(`${name}-46-opening-a-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  } else {
+    fail(`The entrance switch was not on the settings page on ${name}`);
+  }
+  await pressNamed(page, "Back");
+  await page.waitForTimeout(400);
+  await press(page, page.getByRole("button", { name: "Clear search" }));
+  if (!(await waitForTag(page, "whole card"))) fail(`No whole card was painted on ${name}`);
+  await page.waitForTimeout(800);
+  print(`${name}-26-whole-cards`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  console.log(`${name} whole cards, busy: ${(await page.evaluate(() => window.busy)).slice(-8).join(", ")}`);
+  await pressNamed(page, "Switch to list view");
+  await page.waitForTimeout(300);
+  const search = page.getByRole("textbox");
+  if (await press(page, search)) {
+    await press(page, page.getByRole("button", { name: "Clear search" }));
+    await press(page, search);
+    await write(page, "Dark Deacon");
+    print(`${name}-27-details-list`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  }
+  if (await openNamedCard(page, "Dark Deacon")) {
+    if (!(await waitForTag(page, "whole card"))) fail(`Dark Deacon's card was not painted on ${name}`);
+    print(`${name}-28-whole-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    if (await pressNamed(page, "Golden card")) {
+      if (!(await waitForTag(page, "moving art"))) fail(`Golden card did not start moving on ${name}`);
+      await page.waitForTimeout(600);
+      print(`${name}-29-golden-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+      if (await press(page, tagged(page, "picture"))) {
+        await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
+        if (!(await waitForTag(page, "moving art"))) fail(`The golden card did not keep moving in full screen on ${name}`);
+        print(`${name}-30-golden-card-full-screen`, await page.screenshot({ type: "jpeg", quality: 60 }));
+        await pressNamed(page, "Close");
+      } else {
+        fail(`The golden card could not be opened on ${name}`);
+      }
+    } else {
+      fail(`Golden card was not offered on ${name}`);
+    }
+    if (!(await pressNamed(page, "Art"))) fail(`Art was not offered on ${name}`);
+    await page.waitForTimeout(800);
+    print(`${name}-31-normal-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    if (await pressNamed(page, "Signature art")) {
+      await tagged(page, "moving art").first().waitFor({ state: "attached", timeout: 90_000 }).catch(() => null);
+      await page.waitForTimeout(600);
+      if ((await tagged(page, "moving art").count()) === 0) fail(`Signature art did not start moving on ${name}`);
+      print(`${name}-32-signature-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    } else {
+      fail(`Signature art was not offered on ${name}`);
+    }
+    if (await backToWholeCard(page)) {
+      if (await press(page, tagged(page, "picture"))) {
+        await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
+        if (!(await waitForTag(page, "whole card"))) fail(`The card was not painted in full screen on ${name}`);
+        print(`${name}-37-card-full-screen`, await page.screenshot({ type: "jpeg", quality: 60 }));
+        await pressNamed(page, "Close");
+      } else {
+        fail(`The card could not be opened on ${name}`);
+      }
+    } else {
+      const there = (await page.getByText("Card", { exact: true }).count()) > 0;
+      fail(`The card was not shown again on ${name} (Card chip ${there ? "was off the page" : "was not there"})`);
+    }
+    await pressNamed(page, "Back");
+  } else {
+    fail(`Dark Deacon was not found on ${name}`);
+  }
+  if (await openNamedCard(page, "Ritual of Excess")) {
+    if (!(await pressNamed(page, "Art"))) fail(`Art was not offered for Ritual of Excess on ${name}`);
+    if (await press(page, tagged(page, "picture"))) {
+      await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
+      await page.waitForTimeout(800);
+      print(`${name}-9-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
+      await pressNamed(page, "Close");
+    } else {
+      fail(`The picture could not be opened on ${name}`);
+    }
+    await pressNamed(page, "Back");
+  } else {
+    fail(`Ritual of Excess was not found on ${name}`);
+  }
+  if (await openNamedCard(page, "Deathstalker Rexxar")) {
+    if (!(await waitForTag(page, "whole card"))) fail(`Deathstalker Rexxar's card was not painted on ${name}`);
+    print(`${name}-33-hero-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    await pressNamed(page, "Back");
+  } else {
+    fail(`Deathstalker Rexxar was not found on ${name}`);
+  }
+  if (await openNamedCard(page, "Magni Bronzebeard")) {
+    if (!(await waitForTag(page, "whole card"))) fail(`Magni Bronzebeard's card was not painted on ${name}`);
+    print(`${name}-38-hero-skin`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    await pressNamed(page, "Back");
+  } else {
+    fail(`Magni Bronzebeard was not found on ${name}`);
+  }
+  if (await openNamedCard(page, "Illidan Stormrage")) {
+    if (!(await scrollToText(page, "Start against Jaraxxus"))) fail(`Illidan's line about another hero was not found on ${name}`);
+    await page.waitForTimeout(400);
+    print(`${name}-14-hero-against-others`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    await pressNamed(page, "Back");
+  } else {
+    fail(`Illidan Stormrage was not found on ${name}`);
+  }
+  // Back while a card is in the air, then the strips. The library click is what lets a sound play.
+  if (await clickCard(page, "War Golem")) {
+    await page.waitForTimeout(180);
+    await page.goBack().catch(() => null);
+    if (!(await isAtCard(page, false))) fail(`Back during the flight did not leave the card on ${name}`);
+    // The address can come back before the page follows. Wait until the library is the thing on screen.
+    const library = await page
+      .getByRole("textbox")
+      .waitFor({ state: "visible", timeout: 8_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!library) fail(`The library was not shown after backing out of a flight on ${name}`);
+    await page.waitForTimeout(300);
+  } else {
+    fail(`War Golem could not be opened to try the back button on ${name}`);
+  }
+  await pageThenStrip(page, name, "War Golem", "47-heavy-landing", HEAVY);
+  await pageThenStrip(page, name, "Leper Gnome", "48-light-landing", HEAVY);
+  await pageThenStrip(page, name, "Fireball", "50-spell", GLIDE);
+  await pageThenStrip(page, name, "Forge of Origination", "57-location", HEAVY);
+  await entranceStrip(page, name, "King Plush", "54-own-entrance");
+  await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");
+  await entranceStrip(page, name, "Ragnaros", "56-hidden-pictures");
+  await diamondShots(page, name);
+  if (name === "web-computer-light") {
+    await diamondCheck(page, name);
+    await entranceCheck(page, name);
+  }
+}
+
+/** Whole cards on a dark page. The app's night screenshots use the same names. */
+async function darkWholeShots(page, name) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(400);
+  if (!(await pressNamed(page, "Settings"))) {
+    fail(`Settings was not found on ${name}`);
+    return;
+  }
+  if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
+  await pressNamed(page, "Back");
+  await press(page, page.getByRole("button", { name: "Clear search" }));
+  if (!(await waitForTag(page, "whole card"))) fail(`No whole card was painted in the dark on ${name}`);
+  print(`${name}-39-dark-whole-cards`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await pressNamed(page, "Switch to list view");
+  if (await openNamedCard(page, "Dark Deacon")) {
+    if (!(await pressNamed(page, "Golden card"))) {
+      fail(`Golden card was not offered in the dark on ${name}`);
+      return;
+    }
+    if (!(await waitForTag(page, "moving art"))) fail(`The dark golden card did not start moving on ${name}`);
+    print(`${name}-34-dark-golden-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  } else {
+    fail(`Dark Deacon was not found in the dark on ${name}`);
+  }
+}
+
+/** A diamond card moves between the two pictures of its frame. The computer then tries every one of them. */
+async function diamondShots(page, name) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(400);
+  if (!(await openNamedCard(page, "Ranger General Sylvanas"))) {
+    fail(`Ranger General Sylvanas was not found on ${name}`);
+    return;
+  }
+  if (!(await pressChip(page, "Diamond card"))) {
+    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height * 0.7);
+    await page.mouse.wheel(0, 320);
+    await page.waitForTimeout(300);
+    if (!(await pressChip(page, "Diamond card"))) {
+      fail(`Diamond card was not offered on ${name}`);
+      return;
+    }
+  }
+  if (!(await waitForTag(page, "moving art", 180_000))) {
+    fail(`The diamond card did not start on ${name}:\n${await outline(page)}`);
+    return;
+  }
+  await page.waitForTimeout(500);
+  print(`${name}-42-diamond-card`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  const first = await page.screenshot({ type: "jpeg", quality: 60 });
+  await page.waitForTimeout(800);
+  if (first.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`The diamond card stood still on ${name}`);
+  if (await press(page, tagged(page, "picture"))) {
+    await page.waitForFunction(() => location.hash.startsWith("#art/"), null, { timeout: 10_000 }).catch(() => null);
+    if (!(await waitForTag(page, "moving art", 60_000))) fail(`The diamond card did not keep moving in full screen on ${name}`);
+    await page.waitForTimeout(400);
+    print(`${name}-43-diamond-card-full-screen`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    const full = await page.screenshot({ type: "jpeg", quality: 60 });
+    await page.waitForTimeout(800);
+    if (full.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`The diamond card stood still in full screen on ${name}`);
+    await pressNamed(page, "Close");
+  } else {
+    fail(`The diamond card could not be opened on ${name}`);
+  }
+  await pressNamed(page, "Back");
+}
+
+/** Every diamond card, once. The page prints DIAMOND-FAIL for the ones that don't move. */
+async function diamondCheck(page, name) {
+  await page.evaluate(() => { location.hash = "#diamond-check"; });
+  const done = await page
+    .waitForFunction(() => document.documentElement.dataset.diamondCheck === "done", null, { timeout: 12 * 60_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!done) fail(`Checking every diamond card did not finish on ${name}`);
+}
+
+/** Several moments of an entrance, from when it starts playing. */
+async function entranceStrip(page, name, label, shot) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(400);
+  if (!(await clickCard(page, label))) {
+    fail(`${label} could not be opened for ${shot} on ${name}`);
+    return;
+  }
+  const started = await page
+    .waitForFunction(() => document.documentElement.dataset.entrance === "playing", null, { timeout: 25_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!started) {
+    fail(`${label} did not start its entrance on ${name}`);
+    await pressNamed(page, "Back");
+    return;
+  }
+  const moments = [200, 800, 1600, 2600, 3800, 5200];
+  const start = Date.now();
+  const frames = [];
+  for (const moment of moments) {
+    const left = moment - (Date.now() - start);
+    if (left > 30) await page.waitForTimeout(left);
+    frames.push(await page.screenshot({ type: "jpeg", quality: 55 }));
+  }
+  print(`${name}-${shot}`, stripOf(frames));
+  if (!(await waitSettled(page))) fail(`${label} did not settle after ${shot} on ${name}`);
+  await pressNamed(page, "Back");
+  await page.waitForTimeout(300);
+}
+
+/** Every entrance's programs, once. The page prints ENTRANCE-FAIL for the ones that can't be made. */
+async function entranceCheck(page, name) {
+  await page.evaluate(() => { location.hash = "#entrance-check"; });
+  const done = await page
+    .waitForFunction(() => document.documentElement.dataset.entranceCheck === "done", null, { timeout: 12 * 60_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!done) fail(`Checking every entrance did not finish on ${name}`);
+}
+
+const matrix = {
+  "web-phone-light": { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, colorScheme: "light" },
+  "web-phone-dark": { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, colorScheme: "dark" },
+  "web-computer-light": { viewport: { width: 1280, height: 800 }, colorScheme: "light" },
+  "web-computer-dark": { viewport: { width: 1280, height: 800 }, colorScheme: "dark" },
+};
+
+for (const [name, options] of Object.entries(matrix)) {
+  const context = await browser.newContext(options);
+  const page = await openPage(context, name);
+  const artOnly = page.getByRole("button", { name: "Art only" });
+  if ((await artOnly.count()) > 0) {
+    print(`${name}-24-first-start`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    await press(page, artOnly);
+  } else {
+    fail(`The first question was not shown on ${name}`);
+  }
+  if (!(await page.title()).includes("HearthCase")) {
+    problems++;
+    console.log(`Unexpected page title on ${name}: ${await page.title()}`);
+  }
+  print(`${name}-library`, await page.screenshot({ type: "jpeg", quality: 60 }));
+
+  await page.keyboard.press("Tab");
+  const focus = await page.evaluate(() => document.activeElement && document.activeElement !== document.body);
+  if (!focus) fail(`Keyboard focus did not move to an interactive control on ${name}.`);
+
+  const search = page.getByRole("textbox");
+  if (!(await press(page, search))) {
+    fail(`The card search field was not found on ${name}:\n${await outline(page)}`);
+    await context.close();
+    continue;
+  }
+  await write(page, "zz-no-card-will-have-this-name-zz");
+  const nothing = await page.screenshot({ type: "jpeg", quality: 60 });
+  print(`${name}-no-results`, nothing);
+
+  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await press(page, search);
+  await write(page, CARD);
+  if (nothing.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`Typing in the search field changed nothing on ${name}.`);
+  const tile = tagged(page, "card-tile").filter({ hasText: CARD });
+  if (!(await press(page, tile))) {
+    fail(`${CARD} was not found on ${name}:\n${await outline(page)}`);
+    await context.close();
+    continue;
+  }
+  if (!(await isAtCard(page, true))) fail(`A tap on ${CARD} did not open its page on ${name}.`);
+  await page.waitForTimeout(4000);
+  const quiet = await page.screenshot({ type: "jpeg", quality: 60 });
+  print(`${name}-card-page`, quiet);
+
+  // The sounds are below the art, which fills a computer's screen.
+  await page.mouse.move(options.viewport.width / 2, options.viewport.height / 2);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(1000);
+  const row = tagged(page, "sound-row");
+  // It says how long a sound is once that is loaded.
+  const loaded = await row.filter({ hasText: /[0-9]/ }).first().waitFor({ state: "attached", timeout: 30_000 }).then(() => true).catch(() => false);
+  if (!loaded) fail(`No sound was loaded on ${name}:\n${await outline(page)}`);
+  console.log(`${name} was busy for ${(await page.evaluate(() => window.busy)).join(", ")}`);
+  // While a sound plays, its waveform fills up. So the page looks different from one moment to the next.
+  if (await press(page, row)) {
+    await page.waitForTimeout(700);
+    const first = await page.screenshot({ type: "jpeg", quality: 60 });
+    print(`${name}-sound-playing`, first);
+    await page.waitForTimeout(500);
+    if (first.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`Nothing moves while a sound should play on ${name}.`);
+  } else {
+    fail(`No sound was found on the page of ${CARD} on ${name}:\n${await outline(page)}`);
+  }
+
+  await page.goBack().catch(() => null);
+  if (!(await isAtCard(page, false))) fail(`The browser's back button did not leave the card on ${name}.`);
+  await page.goForward().catch(() => null);
+  if (!(await isAtCard(page, true))) fail(`The browser's forward button did not open the card again on ${name}.`);
+  if (name.endsWith("-light")) await detailsShots(page, name);
+  else await darkWholeShots(page, name);
+  await context.close();
+}
+await browser.close();
+process.exit(problems ? 1 : 0);

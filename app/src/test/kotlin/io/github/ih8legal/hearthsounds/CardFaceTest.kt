@@ -1,5 +1,7 @@
 package io.github.ih8legal.hearthsounds
 
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import io.github.ih8legal.hearthsounds.art.ArtVersion
 import io.github.ih8legal.hearthsounds.cards.CardLayer
 import io.github.ih8legal.hearthsounds.cards.CardLook
@@ -8,6 +10,7 @@ import io.github.ih8legal.hearthsounds.cards.PartPaint
 import io.github.ih8legal.hearthsounds.cards.becomesHero
 import io.github.ih8legal.hearthsounds.cards.face
 import io.github.ih8legal.hearthsounds.data.Card
+import io.github.ih8legal.hearthsounds.ui.withStyles
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,6 +91,17 @@ class CardFaceTest {
     fun `the page shows the text without its line breaks`() {
         assertEquals("Gain it. <b>Then</b> go.", card(text = "[x]Gain\u00a0it.\n\u00a0\u00a0<b>Then</b>\u00a0go.\u00a0").plainText)
         assertNull(card().plainText)
+    }
+
+    @Test
+    fun `the text's tags become bold and italic words`() {
+        val text = withStyles("<b>Rush</b>. Gain <b><i>it</i> all</b>")
+        assertEquals("Rush. Gain it all", text.text)
+        val styles = text.spanStyles.map { Triple(text.text.substring(it.start, it.end), it.item.fontWeight, it.item.fontStyle) }
+        assertEquals(
+            listOf(Triple("Rush", FontWeight.Bold, null), Triple("it", FontWeight.Bold, FontStyle.Italic), Triple(" all", FontWeight.Bold, null)),
+            styles.filter { it.second != null || it.third != null },
+        )
     }
 
     private val list =
