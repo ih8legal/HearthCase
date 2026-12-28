@@ -1,5 +1,7 @@
 package io.github.ih8legal.hearthsounds.ui
 
+// This file is not named OwnEntrance.kt. Shared already has that name, and the phone would then keep only one of the two.
+
 import android.view.Surface
 import androidx.compose.foundation.AndroidEmbeddedExternalSurface
 import androidx.compose.foundation.gestures.detectTapGestures

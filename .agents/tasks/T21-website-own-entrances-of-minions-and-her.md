@@ -56,12 +56,13 @@ About 800 minion cards and all 36 cards that replace the hero come into play in 
 ## Handoff
 
 **Done:** The pure entrance code and `EntranceGl` are in `shared` (`25a1746`, `88b012f`). The real T20 landing tip is merged (`16f3fb5`). The website loads an entrance from `lists/entrances` or the published list, burns the card, plays the entrance over the board, shakes the page and lets the token fade into the card. The sound is the one `playCardEntrance` already starts when the burn finishes. A tap skips. Back cancels the painter. CI prints `54-own-entrance`, `55-hero` and `56-hidden-pictures`, and on the computer tries every entrance's file and programs (`ENTRANCE-OK` / `ENTRANCE-FAIL`).
-**Next step:** Look at build, web and on-device. The pictures of King Plush, Lord Jaraxxus and Ragnaros have to be compared with the app. If a job fails in something this didn't change, run it once more.
-**Tried and failed:** The first merge used a stale `origin/task/T19` and was thrown away before it was pushed.
-**Lesson for others:** `EntranceGl` draws into a framebuffer the caller owns. On the website that is a texture, read back with `glReadPixels`, because the page's context must stay open. The first paint of a heavy entrance is worked out before it is allowed to start, same as the phone's rehearsal. The all-entrances check compiles programs and reads the files. It does not download every mesh: that would not finish inside the web job. A link to a card does not play the entrance. The app doesn't fly one in from a link either.
+**Next step:** Look at build, web and on-device of the rename. The pictures of King Plush, Lord Jaraxxus and Ragnaros have to be compared with the app. If a job fails in something this didn't change, run it once more.
+**Tried and failed:** On-device of `1fd76e6` failed in `ArrivalTest`: `prepareEntrance` was missing at runtime. Shared and the app both had `OwnEntrance.kt`, so the phone kept one `OwnEntranceKt` and dropped the app's function.
+**Lesson for others:** `EntranceGl` draws into a framebuffer the caller owns. On the website that is a texture, read back with `glReadPixels`, because the page's context must stay open. The first paint of a heavy entrance is worked out before it is allowed to start, same as the phone's rehearsal. The all-entrances check compiles programs and reads the files. It does not download every mesh: that would not finish inside the web job. A link to a card does not play the entrance. The app doesn't fly one in from a link either. Do not give an app file the same name as a shared file in the same package when both have functions. The phone packages one `FileKt` and the other functions vanish.
 
 ## Log
 
 - 2026-12-27 created for grok
 - 2026-12-28 step 1: pure entrance code is in shared
 - 2026-12-28 the website plays an entrance: burn, board, shake, sound, strips 54–56, and a program check
+- 2026-12-28 the phone's entrance file is `EntranceOnPhone.kt`, so it is not erased by shared `OwnEntrance.kt`
