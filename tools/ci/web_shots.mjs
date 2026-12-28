@@ -432,23 +432,28 @@ async function shareShot(page, name) {
     return;
   }
   // The sound enables the button, and on a tall card the button starts below the picture.
-  // Click once. Another click lands on the sheet and closes it before the choices can be seen.
+  // Click only while the sheet is closed. A second click lands on the sheet and closes it.
+  // Do not scroll a choice that is not there yet: that waits the full action timeout.
   await share.first().scrollIntoViewIfNeeded().catch(() => null);
-  for (let i = 0; i < 20 && !(await share.first().isEnabled().catch(() => false)); i++) {
-    await page.waitForTimeout(300);
-  }
-  if (!(await press(page, share))) {
-    fail(`Share could not be pressed for Sea Giant on ${name}`);
-    await pressNamed(page, "Back");
-    return;
-  }
   const clip = page.getByText("Clip with art");
+  const soundFile = page.getByText("Sound file");
   let offered = false;
-  for (let i = 0; i < 20 && !offered; i++) {
-    offered = await clip.first().isVisible().catch(() => false);
-    if (!offered) {
-      await clip.first().scrollIntoViewIfNeeded().catch(() => null);
-      await page.waitForTimeout(300);
+  for (let i = 0; i < 8 && !offered; i++) {
+    const clipShown = await clip.first().isVisible().catch(() => false);
+    const fileShown = await soundFile.first().isVisible().catch(() => false);
+    if (clipShown || fileShown) {
+      offered = clipShown;
+      break;
+    }
+    if (await share.first().isEnabled().catch(() => false)) {
+      const box = await share.first().boundingBox().catch(() => null);
+      if (!box) break;
+      // The name can sit on a wide row. The icon is the small control at its end.
+      const x = box.width > 72 ? box.x + box.width - 22 : box.x + box.width / 2;
+      await page.mouse.click(x, box.y + box.height / 2);
+      await page.waitForTimeout(700);
+    } else {
+      await page.waitForTimeout(400);
     }
   }
   const said = await page.getByText(/seconds/).first().textContent().catch(() => "");
