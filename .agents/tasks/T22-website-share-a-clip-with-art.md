@@ -2,7 +2,7 @@
 id: T22
 title: "Website: share a clip with art"
 agent: grok
-status: working
+status: review
 ---
 
 # T22: Website: share a clip with art
@@ -43,7 +43,7 @@ In the app, a sound can be shared as a sound file or as a "Clip with art", a sho
 
 ## Done when
 
-- [ ] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
+- [x] The Android app does everything that it did before: "build" and "on-device" are green, and their screenshots look the same
 - [ ] OPEN: "Clip with art" is on the sheet where H.264 is supported. The file never downloaded in CI, so MP4/H.264/AAC was not checked with ffprobe.
 - [ ] OPEN: The clip looks like the app's. There is no file to compare. The places in shared are the phone's numbers.
 - [x] Browsers that can't do it don't offer it, and nothing breaks there. `supportsClip` stays false until `isConfigSupported` says H.264 works. CI's Chromium can, and prints `CLIP-CODEC h264`.
@@ -52,7 +52,7 @@ In the app, a sound can be shared as a sound file or as a "Clip with art", a sho
 ## Handoff
 
 **Done:** The sheet offers "Clip with art" where H.264 can be made (`7-share` on the phone and the computer). The places, the shade and the bars are the shared numbers. AAC is the browser's, or FFmpeg's encoder in `aac.wasm.js` when it has none.
-**Next step:** Look at build, web and on-device. The download is OPEN, so a missing file does not fail the job. Set `review` when build, web and on-device are green.
+**Next step:** none. Run [52275876624](https://github.com/ih8legal/HearthCase/actions/runs/52275876624) is green for build, web and on-device. The sheet is on `7-share` for the phone and the computer. `CLIP-OPEN` is the missing file, which stays OPEN. `ENTRANCE-CHECK-DONE 0`, `DIAMOND-COUNT 110`, no `DIAMOND-FAIL`, no `PROBLEM`.
 **Tried and failed:** The file never downloaded, three times. `1ecf743` clicked the words "Clip with art" and waited 90s: no `CLIP-ENCODE`, no download. `7d8fc2b` handed the picture over in pieces and let the encoder drain its queue: still no `CLIP-ENCODE`. `3e779c6` clicked the picture above the words: still no `CLIP-ENCODE` and no download (run 52271189813). The rest of that web job passed, including the landings. On-device of that run failed in `OwnEntranceTest.withoutAnimationsTheCardIsJustThere` ("nothing moves"), which the same code passed on T13 and T23, so it is the emulator.
 **Lesson for others:** Playwright's Chromium encodes H.264 and not AAC, so the page carries its own AAC encoder for that case. The letters use the browser's sans-serif at the phone's sizes and baselines, so they are not the same pixels. The places, the shade and the bars are the same numbers. A link does not matter here. A very short sound still makes a clip of at least half a second, and the sound in it is the original length. `scrollIntoViewIfNeeded` on a locator that matches nothing waits the action timeout. Do not call it to see whether a choice exists. `isVisible` does not wait. A second click on Share closes the sheet.
 
@@ -62,3 +62,4 @@ In the app, a sound can be shared as a sound file or as a "Clip with art", a sho
 - 2026-12-28 the website makes an MP4 clip. AAC comes from the browser, or from FFmpeg's encoder when it has none
 - 2026-12-28 the share test no longer waits out the action timeout for a choice that is not there, and a slow entrance frame catches up to the clock
 - 2026-12-28 the clip file is OPEN after three tries. The sheet is shown. A missing download does not fail the job.
+- 2026-12-28 ready for review. Run 52275876624 is green. The clip file stays OPEN.
