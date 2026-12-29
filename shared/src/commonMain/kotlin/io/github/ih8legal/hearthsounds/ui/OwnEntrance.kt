@@ -30,6 +30,9 @@ class OwnEntrance : OwnWay {
     var moment by mutableDoubleStateOf(0.0)
         private set
 
+    /** How the board is seen now. */
+    var view by mutableStateOf(BoardView.REST)
+
     /** When the card starts to take the minion's place. */
     private var ends by mutableDoubleStateOf(Double.MAX_VALUE)
 

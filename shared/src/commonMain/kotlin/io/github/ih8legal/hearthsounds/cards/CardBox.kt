@@ -24,6 +24,10 @@ class CardBox private constructor(
         /** So are minions, locations and weapons on the board. */
         val TOKEN = CardBox(-1.1f, -1.5f, 2.2f)
 
+        /** The board around the player's hero, with room for what comes from above, and around the weapon next to it. */
+        val SEAT = CardBox(-3.2f, -3.6f, 6.4f)
+        val WEAPON_SEAT = CardBox(-5.11f, -3.6f, 6.4f)
+
         fun of(kind: String): CardBox =
             when (kind) {
                 CardFace.PORTRAIT -> PORTRAIT

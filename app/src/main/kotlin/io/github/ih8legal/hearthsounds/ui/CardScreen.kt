@@ -1,10 +1,6 @@
 package io.github.ih8legal.hearthsounds.ui
 
 import io.github.ih8legal.hearthsounds.resources.*
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -14,97 +10,40 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.windowInsetsTopHeight
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.boundsInParent
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import coil3.compose.AsyncImage
 import io.github.ih8legal.hearthsounds.App
-import io.github.ih8legal.hearthsounds.art.ArtVersion
 import io.github.ih8legal.hearthsounds.art.artRequest
-import io.github.ih8legal.hearthsounds.cards.CardBox
+import io.github.ih8legal.hearthsounds.cards.BoardLook
+import io.github.ih8legal.hearthsounds.cards.boardLook
+import io.github.ih8legal.hearthsounds.cards.seat
+import io.github.ih8legal.hearthsounds.cards.standing
 import io.github.ih8legal.hearthsounds.cards.isSkin
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
-import io.github.ih8legal.hearthsounds.data.CardSound
-import io.github.ih8legal.hearthsounds.share.ShareRequest
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.ceil
-import kotlin.math.roundToInt
 
 /** Cards with more sounds than this, mostly heroes, get smaller rows. */
 private const val FEW_SOUNDS = 6
@@ -140,8 +79,14 @@ fun CardScreen(
 ) {
     val app = LocalContext.current.applicationContext as App
     val views = card.views(details)
-    var ground by remember(card.set, index) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(card.set, index) { runCatching { app.landings.board(card.set, index) }.onSuccess { ground = it.asImageBitmap() } }
+    var board by remember(card, index) { mutableStateOf<BoardPicture?>(null) }
+    LaunchedEffect(card, index) {
+        val seat = card.seat
+        val around = seat?.let { runCatching { app.cards.seat(card.set, it, index) }.getOrNull() }
+        val ground = around ?: runCatching { app.landings.board(card.set, index) }.getOrNull()
+        if (ground != null) board = BoardPicture(ground.asImageBitmap(), seat.takeIf { around != null })
+    }
+    val standing = remember(card, index) { index.standing(card) }
     if (arrival != null) {
         LaunchedEffect(arrival) { arrival.land(app, index) }
         LaunchedEffect(arrival) { app.prepareEntrance(arrival, index) }
@@ -159,7 +104,11 @@ fun CardScreen(
         quake = arrival?.quake ?: 0f,
         backdrop =
             if (views.any(CardView::isWhole)) {
-                { Board(ground, Modifier.asHighAsForACard().shadedBy(arrival)) }
+                {
+                    Board(board, card.boardLook, arrival, Modifier.asHighAsForACard().shadedBy(arrival), standing) { one, place ->
+                        WholeCardImage(one, index, place.clearAndSetSemantics {}, large = true, onBoard = true)
+                    }
+                }
             } else {
                 null
             },
@@ -187,12 +136,7 @@ private fun CardItself(
     onClick: () -> Unit,
 ) {
     Box(Modifier.asHighAsForACard(), contentAlignment = Alignment.Center) {
-        val place =
-            Modifier
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(top = 8.dp, bottom = 6.dp)
-                .fillMaxHeight()
-                .aspectRatio(CardBox.RATIO, matchHeightConstraintsFirst = true)
+        val place = Modifier.placeOfCard()
         Box(
             place
                 .landingPlace(
@@ -200,6 +144,8 @@ private fun CardItself(
                     isPortrait = onBoard || card.isSkin,
                     whileBurning = if (arrival?.isBurning == true) Modifier.burning(arrival) else Modifier,
                 )
+                // The hero itself is where it lies on the board.
+                .then(if (onBoard) Modifier.graphicsLayer { lieOnBoard(BoardLook.HERO) } else Modifier)
                 .clip(RoundedCornerShape(24.dp))
                 .clickable(onClickLabel = stringResource(Res.string.view_card), onClick = onClick),
         ) {

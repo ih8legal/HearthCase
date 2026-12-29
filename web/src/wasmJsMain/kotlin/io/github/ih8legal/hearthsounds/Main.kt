@@ -18,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.geometry.Offset
 import io.github.ih8legal.hearthsounds.audio.BrowserThuds
 import io.github.ih8legal.hearthsounds.landing.Landing
@@ -31,6 +30,11 @@ import io.github.ih8legal.hearthsounds.ui.makeOwnEntrance
 import io.github.ih8legal.hearthsounds.ui.shadedBy
 import io.github.ih8legal.hearthsounds.ui.Arrival
 import io.github.ih8legal.hearthsounds.ui.Board
+import io.github.ih8legal.hearthsounds.ui.BoardPicture
+import io.github.ih8legal.hearthsounds.cards.boardLook
+import io.github.ih8legal.hearthsounds.cards.seat
+import io.github.ih8legal.hearthsounds.cards.standing
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.ih8legal.hearthsounds.ui.BrowserFlightCard
 import io.github.ih8legal.hearthsounds.ui.FlyingCard
 import io.github.ih8legal.hearthsounds.ui.browserAsksForLessMotion
@@ -255,8 +259,14 @@ private fun BrowserApp() {
             card != null && index != null -> {
                 val offered = card.webViews(details)
                 val here = arrival?.takeIf { it.card.id == card.id }
-                var ground by remember(card.set, index.frames) { mutableStateOf<ImageBitmap?>(null) }
-                LaunchedEffect(card.set, index.frames) { ground = runCatching { whole.board(card.set, index) }.getOrNull() }
+                var board by remember(card, index.frames) { mutableStateOf<BoardPicture?>(null) }
+                LaunchedEffect(card, index.frames) {
+                    val seat = card.seat
+                    val around = seat?.let { runCatching { whole.seat(card.set, it, index) }.getOrNull() }
+                    val ground = around ?: runCatching { whole.board(card.set, index) }.getOrNull()
+                    if (ground != null) board = BoardPicture(ground, seat.takeIf { around != null })
+                }
+                val standing = remember(card, index) { index.standing(card) }
                 if (here != null) {
                     LaunchedEffect(here) { here.landOnPage(whole, index) }
                     if (details && opening.sounds) {
@@ -278,7 +288,11 @@ private fun BrowserApp() {
                     pageTag = if (here?.isOver != false) "card settled" else "card arriving",
                     backdrop =
                         if (offered.any(CardView::isWhole)) {
-                            { Board(ground, Modifier.fillMaxSize().shadedBy(here)) }
+                            {
+                                Board(board, card.boardLook, here, Modifier.fillMaxSize().shadedBy(here), standing) { one, place ->
+                                    BrowserFlightCard(one, index, whole, onBoard = true, place.clearAndSetSemantics {})
+                                }
+                            }
                         } else {
                             null
                         },

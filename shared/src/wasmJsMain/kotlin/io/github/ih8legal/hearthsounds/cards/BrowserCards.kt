@@ -131,6 +131,17 @@ class BrowserCards(
             argbImage(Ground.withoutLine(colors, part.width(), part.top), part.width())
         }
 
+    /** The same board around the place of the hero or the weapon. */
+    suspend fun seat(
+        set: String,
+        seat: Seat,
+        index: CardIndex,
+    ): ImageBitmap =
+        landingPicture("seat $set $seat ${index.frames}", index) { list ->
+            val layers = list.seat(set).ifEmpty { throw IOException("The list has no places for heroes") }
+            paint(list, layers, emptyList(), seat.box, SEAT_WIDTH, art = null).asImage()
+        }
+
     private suspend fun colored(
         list: FrameList,
         number: Int,
@@ -522,6 +533,9 @@ class BrowserCards(
         const val KEPT_PICTURES = 24
         const val KEPT_GOLDEN = 2
         const val KEPT_LANDINGS = 6
+
+        /** The textures of the boards aren't sharper than this. */
+        const val SEAT_WIDTH = 1080
         const val MOST_TEXTURES = 64
     }
 }

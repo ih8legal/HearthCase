@@ -117,7 +117,9 @@ class Arrival(
     /** How it lands, if it does. */
     val landing =
         when {
-            look == null || burns -> null
+            from == null || burns -> null
+            // A hero that somebody starts with falls into the empty place.
+            look == null -> Landing.MEDIUM.takeIf { card.isSkin }
             look == BoardLook.HERO -> Landing.HEAVY
             else -> Landing.of(card.type, card.cost)
         }
@@ -126,10 +128,10 @@ class Arrival(
     val needsSoundInTime = landing != null || burns
 
     /** Whether the picture of what it turns into is there. */
-    var hasToken by mutableStateOf(false)
+    var hasToken by mutableStateOf(look == null)
 
     /** How far that has turned back into the card since it has landed, from 0 to 1. */
-    var back by mutableFloatStateOf(if (landing != null) 0f else 1f)
+    var back by mutableFloatStateOf(if (landing != null && look != null) 0f else 1f)
 
     /** Whether its sound can be played now, if there is any. */
     var hasSound by mutableStateOf(!waits)
@@ -303,7 +305,7 @@ fun FlyingCard(
                     Image(
                         cardShadow(),
                         null,
-                        Modifier.fillMaxSize().turning(look) { asCard(it, change) },
+                        Modifier.fillMaxSize().turning(look) { asCard(change) },
                         contentScale = ContentScale.FillBounds,
                     )
                     if (look != null) {
@@ -326,7 +328,7 @@ fun FlyingCard(
                     cameraDistance = EYE * unit / 72 // Android counts it in 72 pixels.
                 },
             ) {
-                card(Modifier.fillMaxSize().turning(look) { asCard(it, change) })
+                card(Modifier.fillMaxSize().turning(look) { asCard(change) })
                 if (look != null) token(Modifier.fillMaxSize().turning(look) { asToken(it, change) }.doors(arrival))
             }
         }
@@ -479,11 +481,10 @@ fun Modifier.landingPlace(
     return this
         .onGloballyPositioned { if (!arrival.hasLanded) arrival.to = it.place() }
         .drawBehind {
-            arrival.cracks?.let { if (arrival.glow > 0) cracks(it, arrival.glow) }
-            arrival.clouds?.let { dust(it, arrival.puffs) }
+            arrival.cracks?.let { if (arrival.glow > 0) cracks(it, arrival.glow, arrival.look) }
+            arrival.clouds?.let { dust(it, arrival.puffs, arrival.look) }
         }.graphicsLayer {
-            val look = arrival.look
-            if (look != null) asCard(look, arrival.change) else alpha = arrival.change
+            if (arrival.look != null) asCard(arrival.change) else alpha = arrival.change
         }.then(whileBurning)
         .then(lying)
 }
@@ -492,10 +493,11 @@ fun Modifier.landingPlace(
 private fun DrawScope.cracks(
     cracks: ImageBitmap,
     glow: Float,
+    look: BoardLook?,
 ) {
     val unit = size.width / CardBox.CARD.width
     val wide = (CRACKS * unit).roundToInt()
-    val middle = placeOnBoard(size)
+    val middle = placeOnBoard(size, look)
     drawImage(
         cracks,
         dstOffset = IntOffset((middle.x - wide * 0.52f).roundToInt(), (middle.y - wide * 0.48f).roundToInt()),
@@ -509,9 +511,10 @@ private fun DrawScope.cracks(
 private fun DrawScope.dust(
     clouds: ImageBitmap,
     puffs: List<Puff>,
+    look: BoardLook?,
 ) {
     val unit = size.width / CardBox.CARD.width
-    val middle = placeOnBoard(size)
+    val middle = placeOnBoard(size, look)
     val part = IntSize(clouds.width / 2, clouds.height / 2)
     for (puff in puffs) {
         val wide = (puff.size * unit).roundToInt()

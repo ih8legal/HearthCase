@@ -8,14 +8,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,6 +62,7 @@ import io.github.ih8legal.hearthsounds.art.ArtVersion
 import io.github.ih8legal.hearthsounds.art.BrowserArtStore
 import io.github.ih8legal.hearthsounds.art.BrowserLookPainter
 import io.github.ih8legal.hearthsounds.cards.ArtPlace
+import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.BrowserCards
 import io.github.ih8legal.hearthsounds.cards.BrowserGoldenFrame
 import io.github.ih8legal.hearthsounds.cards.CardBox
@@ -139,12 +136,7 @@ fun BrowserWholePicture(
     val painted = rememberWhole(cards, card, index, PAGE, onBoard, shown, pause = false)
     val golden = if (view == CardView.GOLDEN_CARD) rememberGolden(cards, looks, card, index, PAGE, shown) else null
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val place =
-            Modifier
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(top = 8.dp, bottom = 6.dp)
-                .fillMaxHeight()
-                .aspectRatio(CardBox.RATIO, matchHeightConstraintsFirst = true)
+        val place = Modifier.placeOfCard()
         WholeBody(
             card,
             painted,
@@ -154,6 +146,8 @@ fun BrowserWholePicture(
                     isPortrait = onBoard || card.isSkin,
                     whileBurning = if (arrival?.isBurning == true) Modifier.browserBurning(arrival) else Modifier,
                 )
+                // The hero itself is where it lies on the board.
+                .then(if (onBoard) Modifier.graphicsLayer { lieOnBoard(BoardLook.HERO) } else Modifier)
                 .clip(RoundedCornerShape(24.dp))
                 .clickable(onClickLabel = stringResource(Res.string.view_card)) {
                     if (arrival?.isOver == false) arrival.skip() else onClick()

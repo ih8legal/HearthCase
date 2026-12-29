@@ -1,6 +1,7 @@
 package io.github.ih8legal.hearthsounds
 
 import io.github.ih8legal.hearthsounds.cards.heroBefore
+import io.github.ih8legal.hearthsounds.cards.standing
 import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
@@ -81,6 +82,26 @@ class LibraryTest {
         assertEquals("The first of several classes", druid, index.heroBefore(hero("Artanis", "DRUID", "MAGE", "PRIEST", "ROGUE")))
         assertEquals("Everyone can play this one", warrior, index.heroBefore(hero("Reno", "NEUTRAL")))
         assertNull(index.heroBefore(card("Yeti", 4, "MAGE")))
+    }
+
+    @Test
+    fun `cards of a class find its usual hero and weapon on the board`() {
+        fun weapon(
+            name: String,
+            cost: Int,
+            vararg classes: String,
+            set: String = "BE",
+        ) = card(name, cost, *classes, type = "WEAPON", set = set)
+        val rogue = card("HERO_03", null, "ROGUE", type = "HERO", set = "HERO_SKINS")
+        val lich = card("Lich", 9, "ROGUE", type = "HERO")
+        val (new, cheap, usual) = listOf(weapon("New", 5, "ROGUE"), weapon("Cheap", 1, "ROGUE"), weapon("Usual", 2, "ROGUE", set = "CORE"))
+        val index = index(rogue, lich, new, cheap, usual, weapon("Anyone", 1, "NEUTRAL"), weapon("Other", 1, "DRUID"))
+
+        fun there(card: Card) = index.standing(card).map { Triple(it.card, it.right, it.leaves) }
+        assertEquals(listOf(Triple(rogue, 0f, true)), there(lich))
+        assertEquals(listOf(Triple(rogue, 1.91f, false), Triple(usual, 0f, true)), there(new))
+        assertEquals(listOf(Triple(rogue, 1.91f, false), Triple(cheap, 0f, true)), there(usual))
+        for (name in listOf("HERO_03", "Anyone", "Other")) assertEquals(emptyList<Any>(), there(index.cards.first { it.name == name }))
     }
 
     @Test

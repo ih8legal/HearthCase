@@ -126,9 +126,10 @@ private suspend fun play(
                 val (window, card) = places()
                 if (stand?.isFor(window, card) != true) stand = EntranceStand(scene, window, card)
                 val moment = own.moment
-                val (middle, wide) = stand.at(moment, own.change)
+                val shot = stand.at(moment, own.change)
+                own.view = shot.view
                 val (width, height) = size()
-                withContext(thread) { checkNotNull(stage).draw(width, height, middle, wide, moment) }
+                withContext(thread) { checkNotNull(stage).draw(width, height, shot.middle, shot.wide, moment) }
                 withFrameNanos {
                     own.goOn((it - last) / 1e9)
                     last = it

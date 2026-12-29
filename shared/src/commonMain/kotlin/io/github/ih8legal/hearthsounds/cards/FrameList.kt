@@ -38,7 +38,16 @@ class FrameList(
     val doors: Int? = null,
     /** The textures of the game's boards, by the card set that each of them came with. "" has the first one. */
     private val boards: Map<String, Int> = emptyMap(),
+    /** What is around the hero's place on each board, and which of them came with a set. "" has the first one, too. */
+    private val seats: Map<String, List<SeatPart>> = emptyMap(),
+    private val seatOf: Map<String, String> = emptyMap(),
 ) {
+    /** What to paint for the places of a hero and a weapon, or nothing if the list is too old for that. */
+    fun seat(set: String): List<CardLayer> =
+        seats[seatOf[set] ?: seatOf[""]].orEmpty().map {
+            CardLayer(it.mesh, it.piece, it.at, PartPaint.PLAIN, it.texture.texture, it.texture.part, CardLayer.NOTHING, ALL, WHITE, WHITE)
+        }
+
     fun board(set: String): Int? = boards[set] ?: boards[""]
 
     fun look(card: String): CardLook = cards[card] ?: CardLook()
@@ -133,6 +142,15 @@ class FrameList(
 
 private val ALL = listOf(1f, 1f, 0f, 0f)
 private val WHITE = listOf(1f, 1f, 1f, 1f)
+
+/** Something flat that belongs to a board. */
+@Serializable
+class SeatPart(
+    val mesh: Int,
+    val piece: Int,
+    val at: List<Float>,
+    val texture: TexturePart,
+)
 
 /** What the game has on file about how one card looks. */
 @Serializable
