@@ -336,7 +336,6 @@ private fun HeartButton(
     )
 }
 
-internal fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
 
 @Composable
 private fun ClockShade(scroll: LazyListState) {

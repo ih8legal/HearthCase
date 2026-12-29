@@ -18,7 +18,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** A sound that starts later than this after a landing seems to have nothing to do with it. */
 private const val LATE_MS = 500L
 
-private fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
+fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
 
 /** What is heard when someone opens its page: what it does when it is played, or how a hero without a card says hello. */
 val Card.opener: CardSound? get() = if (isSkin) sounds.find { it.label == "Greetings" } else entrance
