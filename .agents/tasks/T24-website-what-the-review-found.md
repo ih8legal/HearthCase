@@ -26,7 +26,6 @@ Two things you wrote about or that looked wrong are fixed already, so don't look
 5. **"Clip with art"**: the file never arrived in CI. Get it with Playwright's `page.waitForEvent("download")`, or write its bytes to the console and check them with ffprobe: H.264, AAC, the right length, and a picture that isn't black. If a real browser on the runner can't encode H.264, say so with its error, and check the sheet's text for that case.
 6. **Speed of entrances**: `WebEntranceStage` reads every picture back with `glReadPixels`. Paint into the target that Compose shows instead, if it can be done with the one context, and print how many pictures a second there are before and after. If it can't, write down why, and leave it.
 7. **Firefox and WebKit** with Playwright: open the library, a card, a sound, a landing and an entrance once in each. Fix what is broken, or write it down.
-8. **"Charge Battlecry:"** in a card's text on its page: the game has a line break there. Look at what the app shows for King Plush, and do the same.
 
 ## Done when
 
