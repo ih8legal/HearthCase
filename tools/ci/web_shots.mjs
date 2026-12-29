@@ -229,7 +229,7 @@ function stripOf(frames) {
 }
 
 const HEAVY = [160, 304, 528, 704, 1104, 1696, 2200];
-const GLIDE = [40, 120, 220, 360, 560];
+const GLIDE = [120, 300, 600, 900, 1300];
 
 async function pageThenStrip(page, name, label, shot, moments) {
   if (!(await openNamedCard(page, label))) {
@@ -406,6 +406,7 @@ async function detailsShots(page, name) {
   await pageThenStrip(page, name, "Leper Gnome", "48-light-landing", HEAVY);
   await pageThenStrip(page, name, "Fireball", "50-spell", GLIDE);
   await pageThenStrip(page, name, "Forge of Origination", "57-location", HEAVY);
+  await pageThenStrip(page, name, "Fiery War Axe", "58-weapon", HEAVY);
   await entranceStrip(page, name, "King Plush", "54-own-entrance");
   await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");
   await entranceStrip(page, name, "Ragnaros", "56-hidden-pictures");

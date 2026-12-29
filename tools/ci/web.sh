@@ -15,8 +15,9 @@ if [ -f app/src/main/assets/index.json ]; then
 fi
 du -ch "$site"/*.wasm "$site"/*.js | tail -n 20
 cp web/src/wasmJsMain/resources/aac.wasm.js web/src/wasmJsMain/resources/clip-mux.js web/src/wasmJsMain/resources/favicon.png web/src/wasmJsMain/resources/preview.png "$site/"
-if ! command -v ffprobe >/dev/null 2>&1; then
-  sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+# ffprobe looks into the clips, and convert puts pictures of an entrance next to each other.
+if ! command -v ffprobe >/dev/null 2>&1 || ! command -v convert >/dev/null 2>&1; then
+  sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg imagemagick >/dev/null
 fi
 
 browser=$(mktemp -d)
