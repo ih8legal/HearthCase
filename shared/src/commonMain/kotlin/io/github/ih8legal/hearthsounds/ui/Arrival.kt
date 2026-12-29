@@ -76,6 +76,9 @@ private val LIGHT = Offset(0.12f, 0.16f)
 /** How wide the cracks are that an expensive card makes, in the same unit. */
 private const val CRACKS = 6.6f
 
+/** How much of their light is added to the board. With all of it, their middle would be a white spot around the minion. */
+private const val LIGHT_OF_CRACKS = 0.6f
+
 /**
  * A card that was just picked in the library. Like in the game, what is put on the board rises, turns into what it is there,
  * and comes down hard on its page. After a moment it turns back into the card. Other cards only go there, but they wait in
@@ -357,7 +360,7 @@ private suspend fun hang(
 
 /** After how many seconds a card turns into what it is on the board, and how many it takes. */
 private const val STARTS = 0.1f
-private const val TURNS = 0.35f
+private const val TURNS = 0.28f
 
 /** For how many seconds that stays there. A hero is seen less often, and the doors in front of a weapon take a moment. */
 private const val STAYS = 1f
@@ -496,7 +499,7 @@ private fun DrawScope.cracks(
         cracks,
         dstOffset = IntOffset((middle.x - wide * 0.52f).roundToInt(), (middle.y - wide * 0.48f).roundToInt()),
         dstSize = IntSize(wide, wide),
-        alpha = glow,
+        alpha = glow * LIGHT_OF_CRACKS,
         blendMode = BlendMode.Plus,
     )
 }

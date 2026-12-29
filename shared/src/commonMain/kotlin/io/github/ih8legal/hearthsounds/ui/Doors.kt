@@ -33,7 +33,7 @@ private const val TURNS = 90f
 /** What the swords and the shield cover, which are in front of the doors: each blade from end to end, and circles. */
 private val BLADES = listOf(Offset(-0.92f, -0.13f) to Offset(-0.3f, -0.74f), Offset(-0.28f, -0.13f) to Offset(-0.9f, -0.74f))
 private const val BLADE = 0.07f
-private val NUMBERS = listOf(Rect(Offset(-0.6f, -0.45f), 0.2f), Rect(0.3f, -0.79f, 0.91f, -0.11f))
+private val NUMBERS = listOf(Rect(Offset(-0.6f, -0.45f), 0.2f), Rect(0.33f, -0.79f, 0.91f, -0.2f))
 
 /** A hero's weapon is behind two doors until it is the hero's turn. This opens them once it has been put down. */
 fun Modifier.doors(arrival: Arrival): Modifier =
