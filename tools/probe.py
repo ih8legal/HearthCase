@@ -13,12 +13,11 @@ if __name__ == '__main__':
     for name, ref in WANT.items():
         try:
             n = D.nodes(ref); T = B.things(n); print("BOARD", name, len(n), "nodes", len(T), "things")
-            for x in n:
-                if re.search("hero|weapon|bone|slot|power|zone", x["name"], re.I): print("  NODE", x["path"][-90:], x["on"], x["m"][:3, 3].round(2).tolist(), x["kinds"])
-            for x in n[0].get("scripts", []): print("  SCRIPT", json.dumps(x, default=str)[:1200])
+            shot(f"board-{name}", B.draw(T, (-7.75, -4.7, 8.0, 6.0)), 80)
+            shot(f"mine-{name}", B.draw(T, (-7.77, -8.0, 4.4, 3.3)))
+            shot(f"theirs-{name}", B.draw(T, (-7.77, -1.6, 4.4, 3.3)))
+            K = lambda t: any(w in t["n"]["path"] for w in ("PlaySurface", "HeroTray", "HeroBackPlate", "_Frame", "EnemyTray", "FRAME")) and not t["q"]["shader"]["name"].startswith("Hero/Glow")
+            shot(f"plain-{name}", B.draw(T, (-7.77, -8.0, 4.4, 3.3), K))
             for t in T:
-                lo, hi = t["w"].min(0), t["w"].max(0)
-                main = t["q"]["tex"].get("_MainTex"); print("  THING", t["n"]["path"][-70:], "x", lo[0].round(1), hi[0].round(1), "y", lo[1].round(2), hi[1].round(2), "z", lo[2].round(1), hi[2].round(1), "|", t["q"]["name"], "|", t["q"]["shader"]["name"], t["queue"], main and (D.tex(main[0])["name"], D.tex(main[0])["size"]))
-            shot(f"board-{name}", B.draw(T, (0., 0., 13., 9.75)))
-            shot(f"near-{name}", B.draw(T, (0., -6., 5.2, 3.9)))
+                if K(t): q = t["q"]; print("  THING", t["n"]["path"][-60:], t["w"].min(0).round(2).tolist(), t["w"].max(0).round(2).tolist(), q["shader"]["name"], q["queue"], {k: (D.tex(v[0])["name"], D.tex(v[0])["size"], v[1], v[2]) for k, v in q["tex"].items()}, q["c"], q["f"], t["m"]["n"])
         except Exception: traceback.print_exc(file=sys.stdout)
