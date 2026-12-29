@@ -1,13 +1,17 @@
 package io.github.ih8legal.hearthsounds
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -102,11 +106,12 @@ class FavoritesOnPhoneTest : ScreenTest(details = true) {
         compose.waitUntilAtLeastOneExists(hasTestTag("home-bar"), WAIT_MS)
         bar.assertIsDisplayed()
         shot("77-bottom-bar")
-        list().performTouchInput { swipeUp() }
+        val cards = compose.onAllNodes(hasScrollToNodeAction() and isOnScreen and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).onFirst()
+        cards.performTouchInput { swipeUp() }
         compose.waitForIdle()
         bar.assertIsNotDisplayed()
         shot("78-bar-is-away")
-        list().performTouchInput { swipeDown(endY = centerY) }
+        cards.performTouchInput { swipeDown(endY = centerY) }
         compose.waitForIdle()
         bar.assertIsDisplayed()
     }

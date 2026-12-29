@@ -142,7 +142,7 @@
     <string name="on_boards">On your boards</string>
     <string name="remove_from_favorites">Remove from favorites</string>
     <string name="no_favorite_sounds">No favorite sounds yet</string>
-    <string name="no_favorite_sounds_help">Open a card and tap the heart next to a sound. It will wait here for you.</string>
+    <string name="no_favorite_sounds_help">Open a card and tap the heart next to a sound.</string>
     <string name="no_favorite_cards">No favorite cards yet</string>
     <string name="no_favorite_cards_help">Open a card and tap the heart on its picture.</string>
     <string name="empty_board">Nothing on this board yet</string>
