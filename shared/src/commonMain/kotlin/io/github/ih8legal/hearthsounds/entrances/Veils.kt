@@ -31,8 +31,8 @@ class Veils(
     /** Whether it goes over what is there. Light, which is added to it, doesn't hide it. */
     private val EntranceThing.mixes get() = blend != null && blend[1] == ONE_MINUS_ALPHA && blend[0] != BOARD_COLOR
 
-    /** Whether it only makes the board darker. */
-    private val EntranceThing.isShadow get() = blend != null && blend[0] == BOARD_COLOR && blend[1] == ONE_MINUS_ALPHA
+    /** Whether it can only make the board darker, if its color is black. */
+    private val EntranceThing.isShadow get() = blend != null && blend[0] != ONE && blend[1] == ONE_MINUS_ALPHA
 
     private fun ParticleSystem.hasClouds(thing: EntranceThing): Boolean {
         val place = thing.place(entrance.lands.toDouble())
@@ -64,9 +64,9 @@ class Veils(
         private const val ONE_MINUS_ALPHA = 10
 
         /** How many seconds after the minion has landed it starts, how many it takes, and how much is left. */
-        private const val CLEARS_AFTER = 0.3
-        private const val CLEARS_FOR = 0.6
-        private const val LEFT = 0.15f
+        private const val CLEARS_AFTER = 0.15
+        private const val CLEARS_FOR = 0.55
+        private const val LEFT = 0.08f
 
         /** From this size on, in the game's unit, something hides a good part of a minion. It has to be about as close as that. */
         private const val CLOUD = 1.2f

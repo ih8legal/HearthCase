@@ -30,7 +30,7 @@ class VeilsTest {
     @Test
     fun `clouds in front of the minion get thin once it has landed`() {
         val veils = veils(cloud(1f), cloud(1f, blend = "[1, 10, 1, 10]"))
-        assertArrayEquals(nothing, veils.at(0, 2.2), 0f)
+        assertArrayEquals(nothing, veils.at(0, 2.1), 0f)
         val later = veils.at(0, 3.0)
         assertArrayEquals("Only its alpha changes", floatArrayOf(1f, 1f, 1f), later.take(3).toFloatArray(), 0f)
         assertTrue(later[3] < 0.2f)
@@ -53,9 +53,13 @@ class VeilsTest {
 
     @Test
     fun `a shadow never is a black hole`() {
-        fun shadow(color: String) = """{"mesh": -1, "at": [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0], "blend": [2, 10, 1, 10], "paint": {"color": $color}}"""
-        val veils = veils(shadow("[[0, 0, 0, 0, 0], [2, 0, 0, 0, 3]]"), shadow("[0, 0, 0, 0.5]"), shadow("[0.5, 0.2, 0.1, 1]"))
+        fun shadow(
+            color: String,
+            blend: Int = 2,
+        ) = """{"mesh": -1, "at": [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0], "blend": [$blend, 10, 1, 10], "paint": {"color": $color}}"""
+        val veils = veils(shadow("[[0, 0, 0, 0, 0], [2, 0, 0, 0, 3]]"), shadow("[0, 0, 0, 0.5]"), shadow("[0.5, 0.2, 0.1, 1]"), shadow("[0, 0, 0, 1]", blend = 5))
         assertEquals("There can't be more than all of its alpha", 0.6f, veils.at(0, 1.0)[3], 1e-5f)
         for (thing in 1..2) assertArrayEquals(nothing, veils.at(thing, 1.0), 0f)
+        assertEquals("What flies above the board has one like this", 0.6f, veils.at(3, 1.0)[3], 1e-5f)
     }
 }
