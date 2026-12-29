@@ -3,21 +3,35 @@ import re, sys, json, traceback
 from board import *
 import game_frames as G
 WANT = {"STW": "f9e7857518f178f469f1e0b3bcf72fb3", "NAX": "75a741c7a6b9a2c48b505a808bf0f528", "TTN": "561434872abcf8e4cb94a43b01e99f87", "CATA": "e6c29e94d79a55344976d99587f78fbd"}
+GROUND = ("PlaySurface", "HeroTray", "HeroBackPlate_player", "_Frame", "Ground_BL", "Ground_BR", "Ground_Bottom")
+MORE = {"RLK": None}
+def seat(B, D, T, at, wide, tall, up, size):
+    """What a phone would show around a place."""
+    B.fbo = B.gl.framebuffer([B.gl.texture(size, 4)], B.gl.depth_renderbuffer(size)); B.size = size
+    return B.draw(T, (at[0], at[1] + up - tall / 2, wide / 2, tall / 2))
 if __name__ == '__main__':
     sys.stdout.reconfigure(line_buffering=True)
+    import token_like
+    from PIL import Image, ImageDraw
     D = Dia(); B = Board(D, (1300, 975))
-    try:
-        rows = next(rows for table in G.Tables(D.game).scripts({"BOARD"}) for rows in table.values() if isinstance(rows, list)) if hasattr(G, "Tables") else []
-        print("ROW", json.dumps([r for r in rows if "STW" in str(r)][:2], default=str)[:1500])
-    except Exception: traceback.print_exc(file=sys.stdout)
+    hero = token_like.Tokens(token_like.make(D.game, D.reader, D.parts, number="ed2af57fa6b571741ab047c2c3e0e663", kind="SKIN"), 520).picture("HERO_08", 0, 0, kind="SKIN").convert("RGBA")
+    axe = token_like.Tokens(token_like.make(D.game, D.reader, D.parts, path="/tmp/cache/axe.json", number="71f767d4f10681a45ac853936d1db800", kind="WIELDED"), 520).picture("CS2_106", 3, 2, kind="WIELDED").convert("RGBA")
+    BOX = token_like.BOX
+    def put(im, thing, at, unit, size, middle):
+        """middle: where the place is in the picture"""
+        w = round((BOX[1] - BOX[0]) * unit * size); t = thing.resize((w, round(w * thing.height / thing.width)), Image.LANCZOS)
+        im.alpha_composite(t, (round(middle[0] + (at[0] + BOX[0] * size) * unit), round(middle[1] - (at[1] + BOX[3] * size) * unit)))
     for name, ref in WANT.items():
         try:
-            n = D.nodes(ref); T = B.things(n); print("BOARD", name, len(n), "nodes", len(T), "things")
-            shot(f"board-{name}", B.draw(T, (-7.75, -4.7, 8.0, 6.0)), 80)
-            shot(f"mine-{name}", B.draw(T, (-7.77, -8.0, 4.4, 3.3)))
-            shot(f"theirs-{name}", B.draw(T, (-7.77, -1.6, 4.4, 3.3)))
-            K = lambda t: any(w in t["n"]["path"] for w in ("PlaySurface", "HeroTray", "HeroBackPlate", "_Frame", "EnemyTray", "FRAME")) and not t["q"]["shader"]["name"].startswith("Hero/Glow")
-            shot(f"plain-{name}", B.draw(T, (-7.77, -8.0, 4.4, 3.3), K))
+            n = D.nodes(ref); T = [t for t in B.things(n) if any(w in t["n"]["path"] for w in GROUND)]
             for t in T:
-                if K(t): q = t["q"]; print("  THING", t["n"]["path"][-60:], t["w"].min(0).round(2).tolist(), t["w"].max(0).round(2).tolist(), q["shader"]["name"], q["queue"], {k: (D.tex(v[0])["name"], D.tex(v[0])["size"], v[1], v[2]) for k, v in q["tex"].items()}, q["c"], q["f"], t["m"]["n"])
+                x = t["q"]["tex"]
+                if "_MainTex" not in x and "_BotTex" in x: x["_MainTex"] = x["_BotTex"]
+            print(name, sorted({t["n"]["name"] for t in T}))
+            # The phone: 411 by 472 dp
+            for what, at, unit, up in (("hero", (-7.77, -8.31), 91., 178), ("weapon", (-9.68, -8.3), 124., 178)):
+                k = 1.6; im = seat(B, D, T, at, 411 / unit, 472 / unit, up / unit, (round(411 * k), round(472 * k))).convert("RGBA"); empty = im.copy()
+                put(im, hero, (-7.77 - at[0], -8.31 - at[1]), unit * k, 1, (411 * k / 2, 178 * k))
+                if what == "weapon": put(im, axe, (0, 0), unit * k, 1, (411 * k / 2, 178 * k))
+                shot(f"seat-{what}-{name}", im); shot(f"empty-{what}-{name}", empty)
         except Exception: traceback.print_exc(file=sys.stdout)
