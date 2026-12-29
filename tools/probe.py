@@ -14,9 +14,11 @@ if __name__ == '__main__':
     import token_like
     from PIL import Image, ImageDraw
     D = Dia(); B = Board(D, (1300, 975))
-    hero = token_like.Tokens(token_like.make(D.game, D.reader, D.parts, number="ed2af57fa6b571741ab047c2c3e0e663", kind="SKIN"), 520).picture("HERO_08", 0, 0, kind="SKIN").convert("RGBA")
-    axe = token_like.Tokens(token_like.make(D.game, D.reader, D.parts, path="/tmp/cache/axe.json", number="71f767d4f10681a45ac853936d1db800", kind="WIELDED"), 520).picture("CS2_106", 3, 2, kind="WIELDED").convert("RGBA")
+    pic = lambda a: Image.fromarray(np.asarray(a).astype(np.uint8)).convert("RGBA")
+    hero = token_like.Tokens(token_like.make(D.game, D.reader, D.parts, number="ed2af57fa6b571741ab047c2c3e0e663", kind="SKIN"), 520).picture("HERO_08", 0, 0, kind="SKIN")
+    axe = token_like.Tokens(token_like.make(D.game, D.reader, D.parts, path="/tmp/cache/axe.json", number="71f767d4f10681a45ac853936d1db800", kind="WIELDED"), 520).picture("CS2_106", 3, 2, kind="WIELDED")
     BOX = token_like.BOX
+    hero, axe = pic(hero), pic(axe)
     def put(im, thing, at, unit, size, middle):
         """middle: where the place is in the picture"""
         w = round((BOX[1] - BOX[0]) * unit * size); t = thing.resize((w, round(w * thing.height / thing.width)), Image.LANCZOS)
