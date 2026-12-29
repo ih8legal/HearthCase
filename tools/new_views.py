@@ -8,10 +8,10 @@ def soft(x): x = np.clip(x, 0, 1); return x ** 3 * (x * (x * 6 - 15) + 10)
 def camera(d, hero, tall=1.15):
     rest = 3.03 * (.908 / .8 if hero else .92 / 1.1); half = rest / 2 * tall
     if hero:
-        there = lambda t: not d["card"].get("when") or any(a <= t < b for a, b in d["card"]["when"])
-        above = any(not there(k / 30) or at(d["card"]["at"], k / 30)[7] > 1 for k in range(int(d["lands"] * 30)))
-        up = max(0, min(3.6 - half, half - .4)) if above else 0
-        return lambda t: (rest, 0, up * soft(t / .7) * (1 - soft((t - d["lands"] + .55) / .95)))
+        there = lambda t: not d["card"].get("when") or any(x <= t < y for x, y in d["card"]["when"]); rep = arrives(d); T = [k / 30 for k in range(int(d["length"] * 30) + 1)]
+        above = sorted(m[11] for m in (at(d["card"]["at"], t) for t in T if t < rep and there(t)) if m[7] > 1); new = above[len(above) * 3 // 4] if above else 2.7
+        up = min(max(0, new + 1.35 * .908 - .245 + .12 - half), half + .2) if rep > 0 else 0; down = rep - .5 if above else rep * .45; print("LOOK", rep, new, up, down)
+        return lambda t: (rest, 0, up * soft(t / .7) * (1 - soft((t - down) / .9)))
     from zoom_probe import camera as old
     c = old(d, rest); return lambda t: (c(t)[0], 0, 0)
 def main(game, reader, P, cards, frames=20, size=(170, 196), after=2.0):

@@ -11,8 +11,9 @@ from PIL import Image
 def main():
     import sys; sys.stdout.reconfigure(line_buffering=True)
     game = Game(); reader = Reader(game); P = S.P = Parts(game, reader)
-    new_views.main(game, reader, P, ["ICC_833", "SC_754", "CORE_EX1_323", "AV_206", "WW_0700"])
-    new_views.main(game, reader, P, ["EX1_543", "NEW1_030", "BT_850", "EX1_190", "TIME_435", "TTN_940"])
+    new_views.main(game, reader, P, ["ICC_833", "CORE_EX1_323", "AV_206", "AV_200", "WON_092h", "DRG_620", "TOY_829", "GIL_504"])
+    new_views.main(game, reader, P, ["EX1_543", "BT_850", "TTN_940", "BOT_103"])
+    import survey_seen; survey_seen.main()
 if __name__ == "__main__":
     try: main()
     except Exception: traceback.print_exc()

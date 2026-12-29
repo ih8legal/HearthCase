@@ -14,6 +14,7 @@ Like game_art.py, this reads the game's own files and saves none of their pictur
 - cards: for each collectible card its "mark", the texture with its set's icon, and its "traits". See card_links.py.
 - dust: the texture with the clouds of dust that a minion stirs up when it lands. It has four pictures.
 - cracks: the texture with the glowing cracks that an expensive one leaves in the board.
+- doors: the texture with the closed doors in front of a weapon.
 - boards: {set: the texture of its board}. The one of the first board is under "", for sets without a board of their own.
 - textures: [file, width, height, format, sideways, up, *place], like in game_art.py.
 - meshes: for each mesh its "points": [piece, start, how many, bytes for each], where in a point its texture places
@@ -227,6 +228,12 @@ def cracks_of(parts, landing):
     return texture_on(parts, landing, "MeshRenderer", lambda name, _: "Cracks" in name)
 
 
+def doors_of(tree, materials):
+    """The texture of the doors in front of a weapon. Both have the same one."""
+    doors = [node for node in everything(tree) if node["name"].startswith("WeaponSheatheDoor")]
+    return materials[doors[0]["materials"][0]]["textures"]["_Diffuse"][0]
+
+
 def boards_of(parts, rows, sets):
     """{set: the texture of the place on its board where the minions are}. `rows` is the game's table of boards."""
     prefabs = {row["m_prefab"].split(".prefab")[0]: number(row["m_prefab"]) for row in rows if row.get("m_prefab")}
@@ -329,6 +336,7 @@ def read_frames(game):
         "cards": cards,
         "dust": lists.texture(dust_of(parts, parts.numbered(LANDING, "GameObject"))),
         "cracks": lists.texture(cracks_of(parts, parts.numbered(HEAVY_LANDING, "GameObject"))),
+        "doors": lists.texture(doors_of(trees["WIELDED", "normal"], gatherer.materials)),
         "boards": {of: lists.texture(texture) for of, texture in boards_of(parts, rows, boards).items()},
         "textures": lists.textures,
         "meshes": lists.meshes,

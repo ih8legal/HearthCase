@@ -115,7 +115,7 @@ class Shower:
                 place = d.get("place") or [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
                 for k in range(3): self.set(prog, f"place{k}", place[k * 4:k * 4 + 4])
                 for name in board_: self.set(prog, name, lens[name])
-                self.set(prog, "tone", d.get("tone") or [1, 1, 1, 1]); self.set(prog, "tape", [0, 1, 1, 1]); self.set(prog, "frames", [0, 0])
+                self.set(prog, "tone", d.get("tone") or [1, 1, 1, 1]); self.set(prog, "veil", d.get("veil") or [1, 1, 1, 1]); self.set(prog, "tape", [0, 1, 1, 1]); self.set(prog, "frames", [0, 0])
                 for name, v in d["numbers"].items(): self.set(prog, name, v)
                 if d.get("bones") and "bones" in prog:
                     b = np.zeros(900, "f4"); b[:len(d["bones"])] = d["bones"]; prog["bones"].write(b.tobytes()); prog["held"].value = self.d["meshes"][t["mesh"]]["holders"][3]
