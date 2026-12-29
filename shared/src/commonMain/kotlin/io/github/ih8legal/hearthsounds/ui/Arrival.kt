@@ -78,7 +78,8 @@ private const val CRACKS = 6.6f
 
 /**
  * A card that was just picked in the library. Like in the game, what is put on the board rises, turns into what it is there,
- * and comes down hard on its page. After a moment it turns back into the card. Other cards only go there. The best minions,
+ * and comes down hard on its page. After a moment it turns back into the card. Other cards only go there, but they wait in
+ * the air for their sound as well. The best minions,
  * and heroes that replace another one, do none of that: their page opens on the board, where they come into play in their
  * own way.
  *
@@ -176,6 +177,10 @@ class Arrival(
     var puffs by mutableStateOf<List<Puff>>(emptyList())
     var clouds by mutableStateOf<ImageBitmap?>(null)
 
+    /** How far a weapon's doors are open, from 0 to 1, and what they look like. */
+    var open by mutableFloatStateOf(0f)
+    var doors by mutableStateOf<ImageBitmap?>(null)
+
     /** How much the cracks in the board still glow, from 1 to 0, and what they look like. */
     var glow by mutableFloatStateOf(0f)
     var cracks by mutableStateOf<ImageBitmap?>(null)
@@ -216,8 +221,13 @@ fun FlyingCard(
     LaunchedEffect(arrival) {
         withFrameNanos {} // Now it is on the screen, right above the one in the library.
         arrival.hasTakenOff = true
-        if (arrival.landing == null) {
+        if (arrival.landing == null && arrival.mayLand) {
             pass(Flight.GLIDES) { now = Flight.glide(it) }
+        } else if (arrival.landing == null) {
+            // It goes down when it can be heard.
+            pass(Flight.RISES) { now = Flight.rise(it) }
+            val hung = hang(arrival) { now = Flight.hang(it) }
+            pass(Flight.SETTLES) { now = Flight.settle(it, hung) }
         } else {
             val turning =
                 launch {
@@ -233,7 +243,11 @@ fun FlyingCard(
                 turning.cancelAndJoin()
                 arrival.back = 1f // It stays the card.
             }
-            pass(Flight.FALLS) { now = Flight.fall(it, hung) }
+            if (arrival.landing == Landing.SOFT) {
+                pass(Flight.SETTLES) { now = Flight.settle(it, hung) }
+            } else {
+                pass(Flight.FALLS) { now = Flight.fall(it, hung) }
+            }
         }
         arrival.hasLanded = true
     }
@@ -310,7 +324,7 @@ fun FlyingCard(
                 },
             ) {
                 card(Modifier.fillMaxSize().turning(look) { asCard(it, change) })
-                if (look != null) token(Modifier.fillMaxSize().turning(look) { asToken(it, change) })
+                if (look != null) token(Modifier.fillMaxSize().turning(look) { asToken(it, change) }.doors(arrival))
             }
         }
     }
@@ -343,14 +357,15 @@ private suspend fun hang(
 
 /** After how many seconds a card turns into what it is on the board, and how many it takes. */
 private const val STARTS = 0.1f
-private const val TURNS = 0.2f
+private const val TURNS = 0.35f
 
-/** For how many seconds that stays there. A hero is seen less often. */
+/** For how many seconds that stays there. A hero is seen less often, and the doors in front of a weapon take a moment. */
 private const val STAYS = 1f
 private const val HERO_STAYS = 1.6f
+private const val WEAPON_STAYS = 1.6f
 
 /** The same length as the phone's own entrance takes to turn back into the card. */
-private const val BACK_FOR = 0.6f
+private const val BACK_FOR = 0.9f
 
 private const val LATE_MS = 150L
 
@@ -363,20 +378,33 @@ private const val GLOWS = 2.5f
  *
  * @param dust the clouds, if they can be loaded
  * @param crackPicture the glowing cracks, if this landing needs them
+ * @param doorPicture the closed doors in front of a weapon
  */
 suspend fun Arrival.land(
     dust: suspend () -> ImageBitmap?,
     crackPicture: suspend () -> ImageBitmap?,
+    doorPicture: suspend () -> ImageBitmap?,
 ) = coroutineScope {
     if (isBurning) burnAway()
     if (landing == null) return@coroutineScope
-    launch { clouds = dust() }
+    launch { if (landing == Landing.SOFT) doors = doorPicture() else clouds = dust() }
     launch { if (landing == Landing.HEAVY) cracks = crackPicture() }
     snapshotFlow { hasLanded }.first { it }
     launch {
+        if (landing != Landing.SOFT) return@launch
+        pass(DOORS_WAIT) {}
+        pass(DOORS_OPEN) { open = soft(it / DOORS_OPEN) }
+        open = 1f
+    }
+    launch {
         if (back == 1f) return@launch
         isHurried = false // That was about the waiting before.
-        val stays = if (look == BoardLook.HERO) HERO_STAYS else STAYS
+        val stays =
+            when (look) {
+                BoardLook.HERO -> HERO_STAYS
+                BoardLook.WEAPON -> WEAPON_STAYS
+                else -> STAYS
+            }
         withTimeoutOrNull((stays * 1000).toLong()) { snapshotFlow { isHurried }.first { it } }
         pass(BACK_FOR) { back = it / BACK_FOR }
         back = 1f

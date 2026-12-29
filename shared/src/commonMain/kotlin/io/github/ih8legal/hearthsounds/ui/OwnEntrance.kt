@@ -72,7 +72,7 @@ class OwnEntrance : OwnWay {
         var patience = 8f
 
         /** So many seconds pass until the card is there. */
-        const val CHANGES = 0.6
+        const val CHANGES = 0.9
 
         /** For how many seconds one picture counts at most. */
         const val LONGEST = 0.1

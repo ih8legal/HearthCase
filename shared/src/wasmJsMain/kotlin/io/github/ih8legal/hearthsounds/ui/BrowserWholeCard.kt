@@ -212,6 +212,7 @@ suspend fun Arrival.landOnPage(
 ) = land(
     dust = { runCatching { cards.dust(index) }.getOrNull() },
     crackPicture = { runCatching { cards.cracks(index) }.getOrNull() },
+    doorPicture = { runCatching { cards.doors(index) }.getOrNull() },
 )
 
 /** The card, or what it is on the board, while it is in the air. */
@@ -271,7 +272,7 @@ private fun BrowserTokenOnBoard(
             Image(
                 shown,
                 contentDescription = null,
-                Modifier.fillMaxSize().graphicsLayer { asToken(look, arrival.change) },
+                Modifier.fillMaxSize().graphicsLayer { asToken(look, arrival.change) }.doors(arrival),
                 contentScale = ContentScale.FillBounds,
             )
         }

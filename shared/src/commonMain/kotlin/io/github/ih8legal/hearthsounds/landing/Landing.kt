@@ -35,6 +35,9 @@ enum class Landing(
     LIGHT(50, 1f..1.5f, 0.52f..1f, 0f, 1.5f..3f, 0.22f, 0.07f..0.28f, 0.035f, 0.35f..0.67f, 0f, 0f),
     MEDIUM(45, 0.33f..1.33f, 0.31f..1f, 0.28f, 2f..4f, 0.46f, 0.1f..0.4f, 0.025f, 0.5f..0.96f, 2.5f, 0.25f),
     HEAVY(60, 2f..2.8f, 1f..1f, 0f, 2f..5.5f, 0.25f, 1.5f..1.5f, 0.55f, 0f..0f, 10f, 0.4f),
+
+    /** A weapon doesn't fall. It is put down, and stirs up nothing. */
+    SOFT(0, 0f..0f, 0f..0f, 0f, 0f..0f, 0f, 0f..0f, 1f, 0f..0f, 0f, 0f),
     ;
 
     companion object {
@@ -47,6 +50,7 @@ enum class Landing(
             cost: Int?,
         ): Landing? =
             when {
+                type == "WEAPON" -> SOFT
                 type !in PUT_DOWN -> null
                 (cost ?: 0) <= 3 -> LIGHT
                 (cost ?: 0) <= 6 -> MEDIUM
@@ -63,7 +67,7 @@ class Dust(
     private val clouds = List(landing.clouds) { Cloud(landing, random) }
 
     /** After so many seconds nothing is left of it. */
-    val lasts: Float = clouds.maxOf { it.lasts }
+    val lasts: Float = clouds.maxOfOrNull { it.lasts } ?: 0f
 
     fun at(seconds: Float): List<Puff> = clouds.mapNotNull { it.at(seconds) }
 }
@@ -144,10 +148,13 @@ class Flight(
         const val FALLS = 0.233f
 
         /** If there is something to wait for, it hangs there for this long, and no longer. */
-        const val HANGS = 1.2f
+        const val HANGS = 3f
 
         /** A card that doesn't land just goes to its place, and this is how long it takes. */
         const val GLIDES = 0.35f
+
+        /** If it had to wait above it, this is how long it takes to go down. */
+        const val SETTLES = 0.3f
 
         /** The game's own numbers for a minion that falls onto the board: seconds, and height with how it changes. */
         private val HEIGHTS = listOf(floatArrayOf(0f, 3.057f, -1.613f), floatArrayOf(0.217f, 0.702f, -26.5f), floatArrayOf(FALLS, 0f, -42.1f))
@@ -183,6 +190,15 @@ class Flight(
             if (seconds >= FALLS) return END
             val height = height(seconds) * hang(hung).height / TOP
             return Flight(way = 1f, height, pitch = straight(PITCHES, seconds), roll = straight(ROLLS, seconds))
+        }
+
+        /** @param hung like for [fall] */
+        fun settle(
+            seconds: Float,
+            hung: Float = 0f,
+        ): Flight {
+            val left = 1 - soft((seconds / SETTLES).coerceIn(0f, 1f))
+            return hang(hung).let { Flight(way = 1f, height = it.height * left, pitch = it.pitch * left) }
         }
 
         fun glide(seconds: Float): Flight {

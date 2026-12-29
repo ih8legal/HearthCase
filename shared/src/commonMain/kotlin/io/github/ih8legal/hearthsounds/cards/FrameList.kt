@@ -34,6 +34,8 @@ class FrameList(
     /** The numbers of the textures with what a minion leaves on the board when it lands: clouds of dust, and glowing cracks. */
     val dust: Int? = null,
     val cracks: Int? = null,
+    /** The one with the closed doors in front of a weapon. */
+    val doors: Int? = null,
     /** The textures of the game's boards, by the card set that each of them came with. "" has the first one. */
     private val boards: Map<String, Int> = emptyMap(),
 ) {

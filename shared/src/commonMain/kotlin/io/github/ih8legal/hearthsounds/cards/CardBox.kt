@@ -21,13 +21,13 @@ class CardBox private constructor(
         /** The frames around heroes on the board are smaller. */
         val PORTRAIT = CardBox(-1.03f, -1.13f, 2.02f)
 
-        /** So are minions and locations on the board. */
+        /** So are minions, locations and weapons on the board. */
         val TOKEN = CardBox(-1.1f, -1.5f, 2.2f)
 
         fun of(kind: String): CardBox =
             when (kind) {
                 CardFace.PORTRAIT -> PORTRAIT
-                CardFace.TOKEN, CardFace.SITE -> TOKEN
+                CardFace.TOKEN, CardFace.SITE, CardFace.WIELDED -> TOKEN
                 else -> CARD
             }
     }

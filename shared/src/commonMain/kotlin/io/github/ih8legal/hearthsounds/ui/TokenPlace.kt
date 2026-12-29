@@ -25,12 +25,12 @@ fun placeOnBoard(size: Size): Offset = middleOfCard(size) - Offset(0f, BoardLook
  *
  * @param change 0 on the board, and 1 when it is a card
  */
-fun cardShows(change: Float): Float = soft((change - 0.15f) / 0.5f)
+fun cardShows(change: Float): Float = soft((change - 0.1f) / 0.55f)
 
-fun tokenShows(change: Float): Float = 1 - soft((change - 0.5f) / 0.5f)
+fun tokenShows(change: Float): Float = 1 - soft((change - 0.45f) / 0.55f)
 
-/** How far both have gone to where the card belongs. Most of the way is over by the time that much of it can be seen. */
-fun moves(change: Float): Float = soft(change / 0.65f)
+/** How far both have gone to where the card belongs. They never stop on the way, so the change looks like one move. */
+fun moves(change: Float): Float = change.coerceIn(0f, 1f).let { it * it * it * (it * (it * 6 - 15) + 10) }
 
 /** From 0 to 1, but it starts and ends slowly. */
 fun soft(share: Float): Float = share.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }

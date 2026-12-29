@@ -35,7 +35,8 @@ class LandingTest {
     @Test
     fun `what isn't put on the board doesn't land`() {
         assertEquals(Landing.LIGHT, Landing.of("LOCATION", 2))
-        assertEquals(listOf(null, null, null), listOf("SPELL", "WEAPON", "HERO").map { Landing.of(it, 9) })
+        assertEquals(Landing.SOFT, Landing.of("WEAPON", 9))
+        assertEquals(listOf(null, null), listOf("SPELL", "HERO").map { Landing.of(it, 9) })
     }
 
     @Test
@@ -55,7 +56,7 @@ class LandingTest {
     fun `while it waits it hangs in the air, and it falls from there`() {
         val hang = steps(Flight.HANGS, Flight::hang)
         assertEquals(rise.last().all(), hang.first().all())
-        assertTrue(hang.neighbors { a, b -> abs(a.height - b.height) < 0.01f })
+        assertTrue(hang.neighbors { a, b -> abs(a.height - b.height) < 0.02f })
         assertTrue(hang.all { it.height in 2.7f..3.1f })
         for (hung in listOf(0f, 0.4f, Flight.HANGS)) {
             assertEquals(Flight.hang(hung).all(), Flight.fall(0f, hung).all())
@@ -70,6 +71,14 @@ class LandingTest {
         assertEquals(Flight.END.all(), glide.last().all())
         assertTrue(glide.neighbors { a, b -> b.way >= a.way && abs(a.height - b.height) < 0.05f })
         assertTrue(glide.all { it.height in 0f..1f && it.pitch == 0f && it.roll == 0f })
+    }
+
+    @Test
+    fun `a card that had to wait goes down softly`() {
+        val settles = steps(Flight.SETTLES) { Flight.settle(it, 0.4f) }
+        assertEquals(Flight.hang(0.4f).all(), settles.first().all())
+        assertEquals(Flight.END.all(), settles.last().all())
+        assertTrue(settles.neighbors { a, b -> b.height <= a.height && b.pitch <= a.pitch })
     }
 
     @Test

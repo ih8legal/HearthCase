@@ -52,7 +52,7 @@ internal fun TokenOnBoard(
             },
             contentScale = ContentScale.FillBounds,
         )
-        Token(arrival, index, Modifier.fillMaxSize().graphicsLayer { asToken(look, arrival.change) })
+        Token(arrival, index, Modifier.fillMaxSize().graphicsLayer { asToken(look, arrival.change) }.doors(arrival))
     }
 }
 

@@ -110,6 +110,13 @@ class BrowserCards(
             colored(list, number, LandingPixels.GLOW)
         }
 
+    /** The closed doors in front of a weapon, with some of what is around them. */
+    suspend fun doors(index: CardIndex): ImageBitmap =
+        landingPicture("doors ${index.frames}", index) { list ->
+            val number = list.doors ?: throw IOException("The list has no doors")
+            colored(list, number, LandingPixels.WHITE)
+        }
+
     /** The ground for the cards on the board that came with a card set, or on the first board. */
     suspend fun board(
         set: String,

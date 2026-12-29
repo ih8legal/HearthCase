@@ -40,15 +40,10 @@ import org.junit.runner.RunWith
 /** Cards on their way from the library to their pages. */
 @RunWith(AndroidJUnit4::class)
 class ArrivalTest : ScreenTest(details = true, slams = true) {
-    /**
-     * Puts what is on the screen at some moments after a card was tapped next to each other.
-     *
-     * @param lands when it is on its page for sure, in milliseconds after the tap
-     */
+    /** Puts what is on the screen at some moments after a card was tapped next to each other. */
     private fun film(
         card: String,
         name: String,
-        lands: Long = LANDS,
     ) {
         // The first time gets everything on the phone.
         openCard(card)
@@ -82,7 +77,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
                 compose.onNode(hasTestTag("flying card")).assertExists()
                 compose.onNodeWithTag("picture").performClick() // This must not open the full screen now.
             }
-            if (moment > lands) compose.onNode(hasTestTag("flying card")).assertDoesNotExist()
+            if (moment > LANDS) compose.onNode(hasTestTag("flying card")).assertDoesNotExist()
         }
         // Its place in the library must not be empty any more.
         compose.onNodeWithContentDescription("Back").performClick()
@@ -107,7 +102,10 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
     fun aLocationHasAnotherFrameOnTheBoard() = film("Forge of Origination", "57-location")
 
     @Test
-    fun aSpellOnlyGoesToItsPage() = film("Fireball", "50-spell", lands = GLIDED)
+    fun aSpellOnlyGoesToItsPage() = film("Fireball", "50-spell")
+
+    @Test
+    fun aWeaponIsPutDownAndTakenOut() = film("Fiery War Axe", "58-weapon")
 
     private fun change(what: () -> Unit) =
         compose.runOnUiThread {
@@ -151,10 +149,24 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
 
             // and also when that takes too long.
             val late = start("Chillwind Yeti", true)
-            compose.mainClock.advanceTimeBy(LANDS + 900)
+            compose.mainClock.advanceTimeBy(LANDS + 2_700)
             assertFalse(late.hasLanded)
             compose.mainClock.advanceTimeBy(FALLS)
             assertTrue(late.hasLanded)
+        }
+
+    @Test
+    fun aSpellWaitsForItsSoundToo() =
+        onlyFlying { start ->
+            val ready = start("Fireball", false)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertTrue(ready.hasLanded)
+            val waiting = start("Fireball", true)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertFalse(waiting.hasLanded)
+            change { waiting.hasSound = true }
+            compose.mainClock.advanceTimeBy(FALLS + 70)
+            assertTrue(waiting.hasLanded)
         }
 
     /** Lets cards come into play in their own way, and stops the time. `start` gets whether one waits for its sound. */
@@ -213,7 +225,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
             change { hurried.hasLanded = true }
             compose.mainClock.advanceTimeBy(FALLS)
             change { hurried.skip() }
-            compose.mainClock.advanceTimeBy(LANDS)
+            compose.mainClock.advanceTimeBy(LANDS + FALLS)
             assertTrue(hurried.isOver)
         }
 
@@ -253,7 +265,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
                 assertSame(own, arrival.own)
                 change {
                     own.start(isOver = 4.0)
-                    repeat(6) { own.goOn(OwnEntrance.LONGEST) }
+                    repeat(10) { own.goOn(OwnEntrance.LONGEST) }
                 }
                 assertEquals(if (taps) 1f else 0f, own.change)
             }
@@ -290,9 +302,8 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         /** Its page has to be there before it can start, and the flight takes a bit more than half a second. */
         const val LANDS = 750L
 
-        /** It takes less than this from above its place, and for a card that doesn't land. */
+        /** It takes less than this from above its place. */
         const val FALLS = 330L
-        const val GLIDED = 480L
 
         /** By then a part of a card that comes into play in its own way has burnt. */
         const val BURNS = 250L

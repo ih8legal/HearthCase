@@ -27,11 +27,13 @@ suspend fun Arrival.land(
 ) = land(
     dust = { runCatching { app.landings.dust(index).asImageBitmap() }.getOrNull() },
     crackPicture = { runCatching { app.landings.cracks(index).asImageBitmap() }.getOrNull() },
+    doorPicture = { runCatching { app.landings.doors(index).asImageBitmap() }.getOrNull() },
 )
 
 /** Loads what every landing needs, so that the first card doesn't have to do without. */
 suspend fun App.prepareLandings(index: CardIndex) {
     runCatching { landings.dust(index) }
     runCatching { landings.cracks(index) }
+    runCatching { landings.doors(index) }
     Landing.entries.forEach { thuds.prepare(it, index) }
 }

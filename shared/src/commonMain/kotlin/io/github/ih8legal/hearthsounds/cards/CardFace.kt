@@ -5,7 +5,7 @@ import io.github.ih8legal.hearthsounds.data.Names
 
 /** What is on a card, in the words of the [FrameList]. */
 class CardFace(
-    /** Which frame it has: its type, or [PORTRAIT], [TOKEN] or [SITE]. */
+    /** Which frame it has: its type, or [PORTRAIT], [TOKEN], [SITE] or [WIELDED]. */
     val kind: String,
     val has: Set<String>,
     /** One class, or two from left to right. */
@@ -27,6 +27,9 @@ class CardFace(
 
         /** The same for locations. */
         const val SITE = "SITE"
+
+        /** The same for weapons. */
+        const val WIELDED = "WIELDED"
 
         /** What a card has that shows a scene with a figure instead of its art. */
         const val MODEL = "model"

@@ -16,7 +16,7 @@ class LandingPictures(
     private val parts: PartStore,
     scope: CoroutineScope,
 ) {
-    private val pictures = Loads<String, Bitmap>(scope, most = 4)
+    private val pictures = Loads<String, Bitmap>(scope, most = 5)
 
     /**
      * Clouds of dust. There are four, two by two.
@@ -27,6 +27,9 @@ class LandingPictures(
 
     /** Cracks that glow. This is light, so it is black where nothing is. */
     suspend fun cracks(index: CardIndex): Bitmap = load("cracks", index, FrameList::cracks) { it.picture(LandingPixels.GLOW) }
+
+    /** The closed doors in front of a weapon, with some of what is around them. */
+    suspend fun doors(index: CardIndex): Bitmap = load("doors", index, FrameList::doors) { it.picture(LandingPixels.WHITE) }
 
     /** The ground for the cards on the board that came with a card set, or on the first board. */
     suspend fun board(

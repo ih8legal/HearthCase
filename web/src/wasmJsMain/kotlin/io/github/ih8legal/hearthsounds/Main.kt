@@ -34,6 +34,7 @@ import io.github.ih8legal.hearthsounds.ui.Board
 import io.github.ih8legal.hearthsounds.ui.BrowserFlightCard
 import io.github.ih8legal.hearthsounds.ui.FlyingCard
 import io.github.ih8legal.hearthsounds.ui.browserAsksForLessMotion
+import io.github.ih8legal.hearthsounds.ui.hasOpener
 import io.github.ih8legal.hearthsounds.ui.landOnPage
 import io.github.ih8legal.hearthsounds.ui.playCardEntrance
 import androidx.compose.runtime.remember
@@ -213,6 +214,7 @@ private fun BrowserApp() {
         if (!slams) return@LaunchedEffect
         runCatching { whole.dust(loaded) }
         runCatching { whole.cracks(loaded) }
+        runCatching { whole.doors(loaded) }
         for (landing in Landing.entries) runCatching { thuds.prepare(landing, loaded) }
     }
 
@@ -330,7 +332,7 @@ private fun BrowserApp() {
                             Arrival(
                                 chosen,
                                 place.takeIf { slams },
-                                waits = opening.sounds && chosen.entrance != null,
+                                waits = opening.sounds && chosen.hasOpener,
                             )
                         val route = "#card/${chosen.id}"
                         navigateHash(route)

@@ -8,6 +8,7 @@ import io.github.ih8legal.hearthsounds.cards.isSkin
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.CardSound
+import io.github.ih8legal.hearthsounds.landing.Landing
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
@@ -19,8 +20,11 @@ private const val LATE_MS = 500L
 
 private fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
 
-/** What a hero says when someone starts to play against it. */
-private val Card.greeting: CardSound? get() = sounds.find { it.label == "Greetings" }
+/** What is heard when someone opens its page: what it does when it is played, or how a hero without a card says hello. */
+val Card.opener: CardSound? get() = if (isSkin) sounds.find { it.label == "Greetings" } else entrance
+
+/** Whether there is anything to wait for before it can be put down. Every weapon makes a sound when it is taken out. */
+val Card.hasOpener: Boolean get() = opener != null || type == "WEAPON"
 
 /**
  * Plays what the game plays when a card comes into play, as soon as it does that. The card waits a bit for the sound. A hero
@@ -33,9 +37,9 @@ suspend fun playCardEntrance(
     player: SoundPlayback,
     thuds: LandingSounds,
 ) = coroutineScope {
-    val sound = with(arrival.card) { if (isSkin) greeting else entrance }
+    val sound = arrival.card.opener
     val key = sound?.let(arrival.card::keyOf)
-    arrival.landing?.let { launch { thuds.prepare(it, index) } }
+    val thud = arrival.landing?.let { launch { thuds.prepare(it, index) } }
     val loading =
         async {
             if (sound == null || key == null) {
@@ -46,6 +50,8 @@ suspend fun playCardEntrance(
         }
     launch {
         loading.join()
+        // This is the only one that most weapons have. Without the thud, a landing would only be a bit too quiet.
+        if (arrival.landing == Landing.SOFT) thud?.join()
         arrival.hasSound = true
     }
     snapshotFlow { arrival.hasLanded }.first { it }
