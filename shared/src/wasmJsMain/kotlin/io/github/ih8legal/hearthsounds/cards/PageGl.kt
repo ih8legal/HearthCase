@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+@file:OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class, kotlin.js.ExperimentalWasmJsInterop::class)
 
 package io.github.ih8legal.hearthsounds.cards
 
@@ -10,6 +10,29 @@ import androidx.compose.ui.platform.webgl.rememberWebGLRenderTarget
 import androidx.compose.ui.unit.IntSize
 import io.github.ih8legal.hearthsounds.data.IOException
 import org.khronos.webgl.WebGLRenderingContext
+
+/**
+ * Compose leaves behind what it needs to draw the page. Its samplers count more than what a texture says about itself, so
+ * one that should repeat would only show its edge, and what it has switched off would stay off. Compose sets all of it
+ * again for its next picture.
+ */
+@JsFun(
+    """(gl) => {
+      for (let unit = 0; unit < 16; unit++) gl.bindSampler(unit, null);
+      for (const what of [gl.SCISSOR_TEST, gl.STENCIL_TEST, gl.CULL_FACE, gl.BLEND, gl.DEPTH_TEST]) gl.disable(what);
+      gl.depthMask(true);
+      gl.colorMask(true, true, true, true);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.PACK_ALIGNMENT, 4);
+      gl.pixelStorei(gl.PACK_ROW_LENGTH, 0);
+      gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    }""",
+)
+private external fun startAnew(gl: WebGLRenderingContext)
 
 /**
  * The page's one WebGL 2 context, which is also the one Compose draws with.
@@ -41,6 +64,7 @@ object PageGl {
         val ran =
             renderTarget.render {
                 try {
+                    startAnew(renderTarget.webGLContext)
                     held = Held(block())
                 } catch (error: Throwable) {
                     problem = error

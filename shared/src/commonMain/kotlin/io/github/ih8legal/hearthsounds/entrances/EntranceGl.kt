@@ -89,6 +89,10 @@ class EntranceGl(
 
     /** Makes everything empty, and lets the next things go onto the screen. */
     private fun clear() {
+        // The website's canvas belongs to the page as well, which leaves these switched off. Then old depths would stay,
+        // and everything painted later would have holes where something was before.
+        Gl.glDepthMask(true)
+        Gl.glColorMask(true, true, true, true)
         films.forEach(HiddenCanvas::clean)
         useScreen()
         Gl.glClearColor(0f, 0f, 0f, 0f)
