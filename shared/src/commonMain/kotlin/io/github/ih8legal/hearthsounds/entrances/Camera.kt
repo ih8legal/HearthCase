@@ -1,6 +1,7 @@
 package io.github.ih8legal.hearthsounds.entrances
 
 import io.github.ih8legal.hearthsounds.cards.BoardLook
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.hypot
@@ -58,7 +59,7 @@ class Camera(
         val back = entrance.isOver - SETTLES
         val parts =
             times.map { moment ->
-                val new = if (entrance.card.isThere(moment)) part(entrance.card.place(moment)) else null
+                val new = if (entrance.card.isThere(moment)) part(entrance.card.place(moment)) else entrance.pictureAbove(moment)?.let(::part)
                 val before = old.takeIf { moment < entrance.replaces }
                 if (moment > back) null else listOfNotNull(new, before).reduceOrNull(Part::plus)
             }
@@ -69,6 +70,21 @@ class Camera(
         val ways = parts.mapIndexed { i, part -> part?.let { way(it, wide[i]) } ?: (0f to 0f) }
         val (right, up) = ways.map { it.first }.softly() to ways.map { it.second }.softly()
         moments = times.indices.map { Sight(wide[it], right[it], up[it]) }
+    }
+
+    /**
+     * Some new heroes are only a picture above the old one, which is gone long before they are on the board themselves.
+     *
+     * @return its place
+     */
+    private fun Entrance.pictureAbove(moment: Double): FloatArray? {
+        if (look != BoardLook.HERO || moment > replaces * PICTURE_STAYS) return null
+        return things
+            .asSequence()
+            .filter { it.system == null && it.film == null && (it.mesh ?: -1) >= 0 && it.isThere(moment) }
+            .map { it.place(moment) }
+            .find { abs(it[3]) < PICTURE_ASIDE && it[11] in PICTURE_UP }
+            ?.let { floatArrayOf(1f, 0f, 0f, it[3], 0f, 1f, 0f, it[7], 0f, 0f, 1f, it[11]) }
     }
 
     /** Something at a place that is so many times as large as at the end. */
@@ -161,6 +177,11 @@ class Camera(
         /** For how many moments before and after it is needed the camera is there, and how many it takes to go somewhere. */
         private const val AHEAD = 4
         private const val SOFT = 6
+
+        /** The part of the time until the new hero is there for good in which its picture can be seen, and where that is. */
+        private const val PICTURE_STAYS = 0.45f
+        private const val PICTURE_ASIDE = 0.1f
+        private val PICTURE_UP = 2f..3f
 
         /** It takes so many seconds until it has come to rest. */
         private const val SETTLES = 0.6f

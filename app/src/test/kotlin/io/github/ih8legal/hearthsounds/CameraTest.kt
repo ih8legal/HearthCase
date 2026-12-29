@@ -16,10 +16,11 @@ class CameraTest {
     private fun entrance(
         vararg at: List<Number>,
         seen: String = "",
+        things: String = "",
     ): Entrance {
         val places = at.joinToString { (time, right, high, up) -> "[$time, 1, 0, 0, $right, 0, 1, 0, $high, 0, 0, 1, $up]" }
         return Json.decodeFromString(
-            """{"servers": [], "files": [], "pieces": [], "textures": [], "meshes": [], "things": [], "length": 5, "lands": 2,
+            """{"servers": [], "files": [], "pieces": [], "textures": [], "meshes": [], "things": [$things], "length": 5, "lands": 2,
             "card": {"at": [$places]$seen}}""",
         )
     }
@@ -71,6 +72,16 @@ class CameraTest {
         assertNeverJumps(camera.all())
         val still = camera(entrance(listOf(0, 0, 0, 0)), BoardLook.HERO)
         assertTrue("There is nothing up there", still.all().all { it.numbers() == listOf(REST, 0f, 0f) })
+    }
+
+    @Test
+    fun `a new hero can also be a picture above the old one`() {
+        val picture = """{"mesh": 0, "at": [1, 0, 0, 0, 0, 1, 0, 3.09, 0, 0, 1, 2.44], "paint": {}}"""
+        val later = """, "when": [[3, 9]]"""
+        val with = camera(entrance(listOf(0, 0, 0, 0), seen = later, things = picture), BoardLook.HERO).at(0.8)
+        assertTrue("The upper edge of the picture", with.up + ABOVE * with.wide / REST > 2.44f * 32 / 29 + 1f)
+        val without = camera(entrance(listOf(0, 0, 0, 0), seen = later), BoardLook.HERO)
+        assertTrue("There is nothing up there", without.all().all { it.numbers() == listOf(REST, 0f, 0f) })
     }
 
     @Test

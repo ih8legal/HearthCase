@@ -289,7 +289,7 @@ private fun BrowserApp() {
                     backdrop =
                         if (offered.any(CardView::isWhole)) {
                             {
-                                Board(board, card.boardLook, here, Modifier.fillMaxSize().shadedBy(here), standing) { one, place ->
+                                Board(board, card.seat != null, card.boardLook, here, Modifier.fillMaxSize().shadedBy(here), standing) { one, place ->
                                     BrowserFlightCard(one, index, whole, onBoard = true, place.clearAndSetSemantics {})
                                 }
                             }

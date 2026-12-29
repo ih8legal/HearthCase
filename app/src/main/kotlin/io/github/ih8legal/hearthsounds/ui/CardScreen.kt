@@ -104,7 +104,7 @@ fun CardScreen(
         backdrop =
             if (views.any(CardView::isWhole)) {
                 {
-                    Board(board, card.boardLook, arrival, Modifier.asHighAsForACard().shadedBy(arrival), standing) { one, place ->
+                    Board(board, card.seat != null, card.boardLook, arrival, Modifier.asHighAsForACard().shadedBy(arrival), standing) { one, place ->
                         OnBoard(one, index, place)
                     }
                 }

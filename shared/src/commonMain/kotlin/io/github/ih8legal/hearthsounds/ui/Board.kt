@@ -81,6 +81,7 @@ class BoardPicture(
 /**
  * The board of the game that came with a card's set. It looks the same by day and by night.
  *
+ * @param hasSeat if the card has a place of its own there. This is known before the picture is there.
  * @param look what the card turns into there, or null if it is a hero without a card around it
  * @param arrival if the card is just coming into play
  * @param standing what is there already, and [piece] shows one of those
@@ -88,6 +89,7 @@ class BoardPicture(
 @Composable
 fun Board(
     board: BoardPicture?,
+    hasSeat: Boolean,
     look: BoardLook?,
     arrival: Arrival?,
     modifier: Modifier,
@@ -98,7 +100,7 @@ fun Board(
     var card by remember { mutableStateOf(Rect.Zero) }
 
     fun view() = (arrival?.own as? OwnEntrance)?.takeIf { arrival.hasLanded }?.view ?: BoardView.REST
-    Box(modifier.clipToBounds().background(if (board?.seat == null) GROUND else DARK)) {
+    Box(modifier.clipToBounds().background(if (hasSeat) DARK else GROUND)) {
         Crossfade(board, Modifier.matchParentSize()) { shown ->
             if (shown != null) {
                 Box(
