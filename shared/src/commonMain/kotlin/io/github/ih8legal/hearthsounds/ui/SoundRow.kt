@@ -24,22 +24,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
@@ -47,23 +43,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ih8legal.hearthsounds.audio.SoundClip
-import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.CardSound
 
-private sealed interface RowState {
-    data object Loading : RowState
-
-    data object Failed : RowState
-
-    class Ready(
-        val sound: SoundClip,
-    ) : RowState
-}
-
-/** One sound. It loads when the row first shows, because the waveform is drawn from the real audio. */
+/** One sound of a card. */
 @Composable
 fun SoundRow(
     key: String,
@@ -71,47 +55,11 @@ fun SoundRow(
     index: CardIndex,
     small: Boolean,
     shape: Shape,
+    loved: Boolean,
+    onLove: () -> Unit,
     onShare: (SoundClip) -> Unit,
 ) {
-    val platform = LocalHearthsounds.current
-    val player = platform.soundPlayback
-    var state by remember(key) { mutableStateOf<RowState>(RowState.Loading) }
-    var attempt by remember(key) { mutableIntStateOf(0) }
-    // True when the person tapped play before the sound was here, and hasn't picked another since.
-    val waiting by player.waiting.collectAsStateWithLifecycle()
-    val wanted = waiting == key
-    DisposableEffect(key) { onDispose { player.forget(key) } }
-    LaunchedEffect(key, attempt) {
-        state = RowState.Loading
-        platform.soundRepository.load(sound, index).fold(
-            onSuccess = {
-                val plays = player.waiting.value != key || player.toggle(key, it)
-                state = if (plays) RowState.Ready(it) else RowState.Failed
-            },
-            onFailure = {
-                state = RowState.Failed
-                player.forget(key)
-            },
-        )
-    }
-    val playback by player.playback.collectAsStateWithLifecycle()
-    val current = playback?.takeIf { it.key == key }
-    val ready = (state as? RowState.Ready)?.sound
-    val playing = current?.playing == true
-
-    fun loadAndPlay() {
-        player.want(key)
-        attempt++
-    }
-
-    fun press() {
-        when (val now = state) {
-            is RowState.Ready -> if (!player.toggle(key, now.sound)) loadAndPlay()
-            RowState.Loading -> player.want(key)
-            RowState.Failed -> loadAndPlay()
-        }
-    }
-    val playLabel = stringResource(if (playing) Res.string.pause_sound else Res.string.play_sound, sound.label)
+    val tap = rememberSoundTap(key, sound, index)
 
     Surface(
         Modifier.padding(horizontal = 16.dp, vertical = 1.5.dp),
@@ -120,7 +68,7 @@ fun SoundRow(
     ) {
         Row(
             Modifier
-                .clickable(onClickLabel = playLabel, role = Role.Button, onClick = ::press)
+                .clickable(onClickLabel = tap.label, role = Role.Button, onClick = tap.press)
                 .testTag("sound-row")
                 .fillMaxWidth()
                 .heightIn(min = if (small) 60.dp else 90.dp)
@@ -128,10 +76,10 @@ fun SoundRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayMark(state, wanted, playing, open = current != null, small = small)
-            val wave: @Composable (Modifier) -> Unit = { Wave(ready?.peaks, current?.progress, it) }
+            PlayMark(tap, small)
+            val wave: @Composable (Modifier) -> Unit = { Wave(tap.clip?.peaks, tap.progress, it) }
             when {
-                state is RowState.Failed ->
+                tap.failed ->
                     Column(Modifier.weight(1f)) {
                         SoundName(sound.label, Modifier)
                         Text(
@@ -142,14 +90,14 @@ fun SoundRow(
                     }
                 small -> {
                     SoundName(sound.label, Modifier.weight(1f))
-                    wave(Modifier.width(104.dp).height(26.dp))
+                    wave(Modifier.width(64.dp).height(26.dp))
                 }
                 else ->
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SoundName(sound.label, Modifier.weight(1f))
                             Text(
-                                ready?.let { seconds(it.durationMs) }.orEmpty(),
+                                tap.clip?.let { seconds(it.durationMs) }.orEmpty(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -157,8 +105,19 @@ fun SoundRow(
                         wave(Modifier.fillMaxWidth().height(28.dp))
                     }
             }
-            IconButton(onClick = { ready?.let(onShare) }, enabled = ready != null) {
-                Icon(painterResource(Res.drawable.ic_share), stringResource(Res.string.share_sound, sound.label))
+            Row {
+                // Narrow rows would leave no room for the name.
+                val button = if (small) Modifier.width(40.dp) else Modifier
+                IconButton(onClick = onLove, button) {
+                    Icon(
+                        painterResource(if (loved) Res.drawable.ic_heart_filled else Res.drawable.ic_heart),
+                        stringResource(if (loved) Res.string.remove_favorite else Res.string.add_favorite, sound.label),
+                        tint = if (loved) extraColors.heading else LocalContentColor.current,
+                    )
+                }
+                IconButton(onClick = { tap.clip?.let(onShare) }, button, enabled = tap.clip != null) {
+                    Icon(painterResource(Res.drawable.ic_share), stringResource(Res.string.share_sound, sound.label))
+                }
             }
         }
     }
@@ -175,14 +134,11 @@ private fun SoundName(
 /** The gold play mark. The whole row is the button, so this is only a picture. */
 @Composable
 private fun PlayMark(
-    state: RowState,
-    wanted: Boolean,
-    playing: Boolean,
-    open: Boolean,
+    tap: SoundTap,
     small: Boolean,
 ) {
     val size = if (small) 44.dp else 52.dp
-    val corner by animateDpAsState(if (open) 14.dp else size / 2, label = "corner")
+    val corner by animateDpAsState(if (tap.progress != null) 14.dp else size / 2, label = "corner")
     Surface(
         Modifier.size(size),
         shape = RoundedCornerShape(corner),
@@ -190,13 +146,13 @@ private fun PlayMark(
         contentColor = extraColors.onGold,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            if (state is RowState.Loading && wanted) {
+            if (tap.isAwaited) {
                 CircularProgressIndicator(Modifier.size(24.dp), color = extraColors.onGold, strokeWidth = 3.dp)
             } else {
                 val icon =
                     when {
-                        state is RowState.Failed -> Res.drawable.ic_retry
-                        playing -> Res.drawable.ic_pause
+                        tap.failed -> Res.drawable.ic_retry
+                        tap.playing -> Res.drawable.ic_pause
                         else -> Res.drawable.ic_play
                     }
                 Icon(painterResource(icon), null)
@@ -234,8 +190,11 @@ fun RoundButton(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
 ) {
     Surface(onClick, modifier.size(48.dp), shape = CircleShape, color = extraColors.card) {
-        Box(contentAlignment = Alignment.Center) { Icon(painterResource(icon), description) }
+        Box(contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), description, tint = if (tint == Color.Unspecified) LocalContentColor.current else tint)
+        }
     }
 }

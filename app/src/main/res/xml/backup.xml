@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the favorites and the settings go to the person's Google account or their next phone. Everything else can be loaded again. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="library.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="library.xml" />
+    </device-transfer>
+</data-extraction-rules>

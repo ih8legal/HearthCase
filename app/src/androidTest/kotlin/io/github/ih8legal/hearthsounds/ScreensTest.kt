@@ -2,9 +2,11 @@ package io.github.ih8legal.hearthsounds
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onFirst
@@ -124,7 +126,8 @@ class ScreensTest : ScreenTest(details = false) {
     @Test
     fun aSetWithOneClassAndTheNotice() {
         chooseSet("Path of Arthas")
-        compose.onNode(isTab).assertDoesNotExist()
+        // The two at the bottom are always there.
+        compose.onNode(isTab and !hasAnyAncestor(hasTestTag("home-bar"))).assertDoesNotExist()
         scrollTo("Unofficial fan app")
         list().performTouchInput { swipeUp() }
         shot("20-notice")

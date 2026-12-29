@@ -92,6 +92,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -106,16 +107,20 @@ import io.github.ih8legal.hearthsounds.data.Sort
 import io.github.ih8legal.hearthsounds.data.count
 import kotlinx.coroutines.launch
 
+/** Draws a whole card that can be tapped, or leaves its place empty while it flies. */
+typealias WholeCardMaker = @Composable (Card, CardIndex, (Rect?) -> Unit, () -> Boolean) -> Unit
+
 private enum class Sheet { SETS, SORT, FILTERS }
 
 /** On a phone lying on its side, less height than this is left for the whole app. */
-private val SHORT = 480.dp
+internal val SHORT = 480.dp
 
 /**
  * All the cards.
  *
  * @param onCard gets a card that was picked, and its place on the whole screen
  * @param isFlying if a card is just on its way to its page
+ * @param below how much something else covers at the bottom
  */
 @Composable
 fun LibraryScreen(
@@ -126,7 +131,8 @@ fun LibraryScreen(
     isFlying: (Card) -> Boolean,
     showSettings: Boolean = true,
     webNotice: Boolean = false,
-    wholeCard: (@Composable (Card, CardIndex, (Rect?) -> Unit, () -> Boolean) -> Unit)? = null,
+    below: Dp = 0.dp,
+    wholeCard: WholeCardMaker? = null,
 ) {
     val state by model.index.collectAsStateWithLifecycle()
     val choice by model.choice.collectAsStateWithLifecycle()
@@ -227,6 +233,7 @@ fun LibraryScreen(
                         },
                         isFlying,
                         webNotice = webNotice,
+                        below = below,
                         wholeCard = wholeCard,
                         onAllClasses = { turnTo(0) },
                         onAllCards = {
@@ -255,7 +262,7 @@ fun LibraryScreen(
                     sheet = null
                 }
             Sheet.SORT ->
-                SortSheet(chosen.sort, onDismiss = { sheet = null }) {
+                SortSheet(chosen.sort, onDismiss = { sheet = null }, offered = Sort.entries) {
                     model.sort(it)
                     sheet = null
                 }
@@ -367,13 +374,14 @@ private fun SetName(
 }
 
 @Composable
-private fun SearchField(
+internal fun SearchField(
     query: String,
     hint: String,
     modifier: Modifier,
     onChange: (String) -> Unit,
     focusRequester: FocusRequester,
     onTyping: (Boolean) -> Unit,
+    canClear: Boolean = true,
 ) {
     val focus = LocalFocusManager.current
     // Typing shows at once. The search itself follows a moment later on another thread.
@@ -404,7 +412,7 @@ private fun SearchField(
         placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(painterResource(Res.drawable.ic_search), null) },
         trailingIcon = {
-            if (field.text.isNotEmpty()) {
+            if (canClear && field.text.isNotEmpty()) {
                 IconButton(onClick = { change(TextFieldValue("")) }) {
                     Icon(painterResource(Res.drawable.ic_close), stringResource(Res.string.clear_search))
                 }
@@ -479,13 +487,14 @@ private fun Cards(
     onCard: (Card, Rect?) -> Unit,
     isFlying: (Card) -> Boolean,
     webNotice: Boolean,
-    wholeCard: (@Composable (Card, CardIndex, (Rect?) -> Unit, () -> Boolean) -> Unit)?,
+    below: Dp,
+    wholeCard: WholeCardMaker?,
     onAllClasses: () -> Unit,
     onAllCards: () -> Unit,
 ) {
     val cards = results.cards(page)
     if (cards.isEmpty()) {
-        NoCards(results, page, webNotice, onAllClasses, onAllCards)
+        NoCards(results, page, webNotice, below, onAllClasses, onAllCards)
         return
     }
     // Other results start at the top, but the place is kept when coming back from a card or another page.
@@ -499,7 +508,7 @@ private fun Cards(
         columns = libraryColumns(grid, room),
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
         state = scroll,
-        contentPadding = PaddingValues(start = side, end = side, bottom = bottom + 24.dp),
+        contentPadding = PaddingValues(start = side, end = side, bottom = bottom + below + 24.dp),
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(if (grid) gap else 3.dp),
     ) {
@@ -526,12 +535,13 @@ private fun NoCards(
     results: Results,
     page: String,
     webNotice: Boolean,
+    below: Dp,
     onAllClasses: () -> Unit,
     onAllCards: () -> Unit,
 ) {
     // It can scroll, because the keyboard may leave little room.
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = below),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

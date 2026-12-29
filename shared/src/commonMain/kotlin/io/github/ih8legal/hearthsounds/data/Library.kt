@@ -87,6 +87,15 @@ fun CardIndex.count(
     classId: String,
 ): Int = cards.count { it.isIn(setId) && (classId == ALL_CLASSES || classId in it.classes) }
 
+/** If each word of the search is in the card's name or in [also]. */
+fun Card.matches(
+    query: String,
+    also: String = "",
+): Boolean {
+    val name = "$searchName ${searchKey(also)}"
+    return searchKey(query).split(' ').all(name::contains)
+}
+
 /** The cards of a set that match, each once. */
 fun CardIndex.matching(
     setId: String,

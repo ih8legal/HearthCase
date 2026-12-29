@@ -38,6 +38,7 @@ import io.github.ih8legal.hearthsounds.ui.hasOpener
 import io.github.ih8legal.hearthsounds.ui.landOnPage
 import io.github.ih8legal.hearthsounds.ui.playCardEntrance
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -60,7 +61,8 @@ import io.github.ih8legal.hearthsounds.ui.BrowserWholePicture
 import io.github.ih8legal.hearthsounds.ui.BrowserWholeTile
 import io.github.ih8legal.hearthsounds.ui.CardPage
 import io.github.ih8legal.hearthsounds.ui.IndexState
-import io.github.ih8legal.hearthsounds.ui.LibraryScreen
+import io.github.ih8legal.hearthsounds.ui.HomeScreen
+import io.github.ih8legal.hearthsounds.ui.HomeTab
 import io.github.ih8legal.hearthsounds.ui.Message
 import io.github.ih8legal.hearthsounds.ui.Notice
 import io.github.ih8legal.hearthsounds.ui.browserCanStore
@@ -140,6 +142,9 @@ private fun BrowserApp() {
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
     var arrival by remember { mutableStateOf<Arrival?>(null) }
     var linked by remember { mutableStateOf(false) }
+    var tab by remember { mutableStateOf(tabOf(hash) ?: HomeTab.CARDS) }
+    val home = rememberSaveableStateHolder()
+    LaunchedEffect(hash) { tabOf(hash)?.let { tab = it } }
     val choice by library.choice.collectAsState()
     val libraryPage by library.page.collectAsState()
 
@@ -148,8 +153,9 @@ private fun BrowserApp() {
         return libraryAddress(current, libraryPage)
     }
 
+    /** Back to the cards or the favorites, wherever somebody came from. */
     fun backToLibrary() {
-        val next = libraryHere()
+        val next = if (tab == HomeTab.FAVORITES) FAVORITES else libraryHere()
         navigateHash(next)
         hash = next
     }
@@ -322,37 +328,45 @@ private fun BrowserApp() {
                     BrowserWholeTile(example, cards, whole, onClick = {}, enabled = false)
                 }
             else ->
-                LibraryScreen(
-                    model = library,
-                    details = details,
-                    onCard = { chosen, place ->
-                        // The click is the gesture the browser needs before any sound. A link to a card is not one.
-                        platform.soundPlayback.unlock()
-                        arrival =
-                            Arrival(
-                                chosen,
-                                place.takeIf { slams },
-                                waits = opening.sounds && chosen.hasOpener,
-                            )
-                        val route = "#card/${chosen.id}"
-                        navigateHash(route)
-                        hash = route
-                    },
-                    onSettings = {
-                        navigateHash("#settings")
-                        hash = "#settings"
-                    },
-                    isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
-                    webNotice = true,
-                    wholeCard =
-                        if (details) {
-                            { one, cards, onClick, isGone ->
-                                BrowserWholeTile(one, cards, whole, onClick, isGone = isGone)
-                            }
-                        } else {
-                            null
+                // What somebody looked at last is still there when they come back from a card.
+                home.SaveableStateProvider("home") {
+                    HomeScreen(
+                        model = library,
+                        details = details,
+                        tab = tabOf(hash) ?: tab,
+                        onTab = {
+                            tab = it
+                            backToLibrary()
                         },
-                )
+                        onCard = { chosen, place ->
+                            // The click is the gesture the browser needs before any sound. A link to a card is not one.
+                            platform.soundPlayback.unlock()
+                            arrival =
+                                Arrival(
+                                    chosen,
+                                    place.takeIf { slams },
+                                    waits = opening.sounds && chosen.hasOpener,
+                                )
+                            val route = "#card/${chosen.id}"
+                            navigateHash(route)
+                            hash = route
+                        },
+                        onSettings = {
+                            navigateHash("#settings")
+                            hash = "#settings"
+                        },
+                        isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
+                        webNotice = true,
+                        wholeCard =
+                            if (details) {
+                                { one, cards, onClick, isGone ->
+                                    BrowserWholeTile(one, cards, whole, onClick, isGone = isGone)
+                                }
+                            } else {
+                                null
+                            },
+                    )
+                }
         }
         val flying = arrival?.takeIf(Arrival::isFlying)
         val loaded = index
@@ -367,6 +381,16 @@ private fun BrowserApp() {
         }
     }
 }
+
+private const val FAVORITES = "#favorites"
+
+/** The address of a card doesn't say. */
+private fun tabOf(hash: String): HomeTab? =
+    when {
+        hash.startsWith(FAVORITES) -> HomeTab.FAVORITES
+        hash.startsWith("#library") -> HomeTab.CARDS
+        else -> null
+    }
 
 /** Every view the app can draw, this page can too. */
 private fun Card.webViews(details: Boolean) = views(details)

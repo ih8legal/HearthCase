@@ -25,6 +25,7 @@ import io.github.ih8legal.hearthsounds.cards.WholeCardKeyer
 import io.github.ih8legal.hearthsounds.data.AndroidCardIndexRepository
 import io.github.ih8legal.hearthsounds.data.CardRepository
 import io.github.ih8legal.hearthsounds.data.DrawingLists
+import io.github.ih8legal.hearthsounds.data.Favorites
 import io.github.ih8legal.hearthsounds.data.GameServers
 import io.github.ih8legal.hearthsounds.data.PartStore
 import io.github.ih8legal.hearthsounds.data.unpacked
@@ -77,6 +78,7 @@ class App :
     }
 
     override val librarySettings by lazy { AndroidLibrarySettings(getSharedPreferences("library", MODE_PRIVATE)) }
+    override val favorites by lazy { Favorites(librarySettings) }
     val repository by lazy { CardRepository({ assets.open("index.json") }, File(filesDir, "cards"), client) }
     private val gameServers by lazy { GameServers(client) }
     val sounds by lazy { SoundStore(cacheDir, gameServers, scope) }

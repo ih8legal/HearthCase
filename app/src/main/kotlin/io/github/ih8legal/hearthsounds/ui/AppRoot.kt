@@ -1,5 +1,6 @@
 package io.github.ih8legal.hearthsounds.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -21,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +64,7 @@ private fun AppRootContent() {
     val nav = rememberNavController()
     val index = (state as? IndexState.Ready)?.index
     var arrival by remember { mutableStateOf<Arrival?>(null) }
+    var tab by rememberSaveable { mutableStateOf(HomeTab.CARDS) }
     val phone = rememberCoroutineScope().coroutineContext[MotionDurationScale]
 
     /** Shows a card's screen, or nothing while the list is still loading after the app was restored. */
@@ -102,9 +105,12 @@ private fun AppRootContent() {
             exitTransition = { fadeOut(tween(FADE_MS)) },
         ) {
             composable(LIBRARY) {
-                LibraryScreen(
+                BackHandler(tab == HomeTab.FAVORITES) { tab = HomeTab.CARDS }
+                HomeScreen(
                     library,
                     details,
+                    tab,
+                    onTab = { tab = it },
                     onCard = { card, place ->
                         // Someone can tap twice, because the library is still there while it fades out.
                         if (nav.currentDestination?.route == LIBRARY) {
@@ -114,6 +120,7 @@ private fun AppRootContent() {
                     },
                     onSettings = { nav.navigate("settings") { launchSingleTop = true } },
                     isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
+                    shade = { ButtonShade() },
                     wholeCard = { card, index, onClick, isGone ->
                         WholeCardTile(card, index, onClick, isGone = isGone)
                     },
@@ -156,7 +163,8 @@ private fun AppRootContent() {
         }
         arrival?.takeIf(Arrival::isFlying)?.let { flying -> index?.let { FlyingCard(flying, it) } }
         val screen by nav.currentBackStackEntryAsState()
-        if (screen?.destination?.route != FULL_SCREEN) ButtonShade()
+        // The library draws it below its bar.
+        if (screen?.destination?.route != FULL_SCREEN && screen?.destination?.route != LIBRARY) ButtonShade()
     }
 }
 
