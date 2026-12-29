@@ -133,6 +133,8 @@
     <string name="delete_this_board">Delete %1$s?</string>
     <string name="delete_board_help">Its sounds stay in your favorites.</string>
     <string name="hold_a_sound">Hold a sound to share it, move it or put it on a board.</string>
+    <string name="dots_of_a_sound">Click the dots on a sound to share it, move it or put it on a board.</string>
+    <string name="empty_board_dots">Click the dots on a sound under "All" and pick this board.</string>
     <string name="sound_menu">Share, move and boards</string>
     <string name="share">Share</string>
     <string name="open_card">Open the card</string>

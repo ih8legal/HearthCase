@@ -825,7 +825,8 @@ async function favoritesShots(name, options) {
     await need(named("button", "Share, move and boards"), "The menu of a sound");
   }
   await shot("sound-menu");
-  await need(named("button", "New board"), "New board");
+  // The other one is behind the menu.
+  await need(named("button", "New board").last(), "New board");
   await write(page, "Golems");
   await need(named("button", "Save"), "Save");
   await shot("board-in-menu");

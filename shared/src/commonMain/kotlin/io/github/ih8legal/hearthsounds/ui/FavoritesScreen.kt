@@ -87,8 +87,10 @@ import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.all_sounds
 import io.github.ih8legal.hearthsounds.resources.cards
 import io.github.ih8legal.hearthsounds.resources.clear_search
+import io.github.ih8legal.hearthsounds.resources.dots_of_a_sound
 import io.github.ih8legal.hearthsounds.resources.edit_board
 import io.github.ih8legal.hearthsounds.resources.empty_board
+import io.github.ih8legal.hearthsounds.resources.empty_board_dots
 import io.github.ih8legal.hearthsounds.resources.empty_board_help
 import io.github.ih8legal.hearthsounds.resources.favorites
 import io.github.ih8legal.hearthsounds.resources.hold_a_sound
@@ -279,6 +281,8 @@ private fun SoundsPage(
 ) {
     val platform = LocalHearthsounds.current
     val favorites = platform.favorites
+    // Nobody thinks of holding something with a mouse, so there are dots to click.
+    val withMouse = roomOfWindow() == Room.COMPUTER
     var boardId by rememberSaveable { mutableStateOf<Int?>(null) }
     val board = boards.find { it.id == boardId }
     var held by remember { mutableStateOf<SavedSound?>(null) }
@@ -304,7 +308,7 @@ private fun SoundsPage(
         if (shown.isEmpty()) {
             when {
                 sounds.isEmpty() -> Empty(stringResource(Res.string.no_favorite_sounds), stringResource(Res.string.no_favorite_sounds_help), below, heart = true)
-                onBoard.isEmpty() -> Empty(stringResource(Res.string.empty_board), stringResource(Res.string.empty_board_help), below)
+                onBoard.isEmpty() -> Empty(stringResource(Res.string.empty_board), stringResource(if (withMouse) Res.string.empty_board_dots else Res.string.empty_board_help), below)
                 else -> Empty(stringResource(Res.string.no_favorite_matches), stringResource(Res.string.no_matches_help), below)
             }
         } else {
@@ -320,7 +324,7 @@ private fun SoundsPage(
                 }
                 item(key = "hint", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        stringResource(Res.string.hold_a_sound),
+                        stringResource(if (withMouse) Res.string.dots_of_a_sound else Res.string.hold_a_sound),
                         Modifier.padding(vertical = 12.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -485,7 +489,6 @@ private fun Pad(
             tap.isAwaited -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(32.dp), color = gold, strokeWidth = 3.dp)
             tap.failed -> Icon(painterResource(Res.drawable.ic_retry), null, Modifier.align(Alignment.Center).size(32.dp), Color.White)
         }
-        // With a mouse, nobody thinks of holding.
         if (roomOfWindow() == Room.COMPUTER) {
             IconButton(onClick = onHold, Modifier.align(Alignment.TopEnd)) {
                 Icon(painterResource(Res.drawable.ic_more), stringResource(Res.string.sound_menu), tint = Color.White)
