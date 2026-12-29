@@ -5,7 +5,6 @@ from card_frames import NOWHERE, matrix, walk as each, purposes, everything
 from dia import shot, trs
 from game_files import Game
 from game_parts import Parts
-from model_motion import Clip
 from unity_file import Reader
 from PIL import Image
 def main():
