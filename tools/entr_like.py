@@ -22,7 +22,7 @@ def play(jobs):
     """jobs: [(json file, out name, moments)]"""
     cp = ":".join(map(str, JARS.glob("*.jar"))); r = subprocess.run(["java", "-Xmx3g", "-cp", cp, "io.github.ih8legal.hearthsounds.entrances.PreviewKt", *[f"{a}|{b}|{c}" for a, b, c in jobs]], capture_output=True, text=True); print(r.stdout[-3000:], r.stderr[-3000:])
 class Shower:
-    cam, up, old = None, 0.0, None
+    cam, up, old, scene = None, 0.0, None, None
     def __init__(self, size=(330, 380), wide=8.0, samples=4):
         g = self.gl = moderngl.create_standalone_context(backend="egl"); self.size = size; self.wide = wide
         self.fbo = g.framebuffer([g.renderbuffer(size, 4, samples=samples)], g.depth_renderbuffer(size, samples=samples)); self.flat = g.framebuffer([g.renderbuffer(size, 4)]); self.card = g.program(FLAT, CARD); self.token = g.program(FLAT, TOKEN); q = np.array([-2, -2.5, 2, -2.5, -2, 2.5, 2, 2.5], "f4"); self.quad = g.vertex_array(self.card, [(g.buffer(q.tobytes()), "2f", "at")]); self.quad2 = g.vertex_array(self.token, [(g.buffer(q.tobytes()), "2f", "at")])
@@ -96,6 +96,7 @@ class Shower:
                 g.disable(moderngl.BLEND); g.disable(moderngl.CULL_FACE)
                 if look: self.oldpic = getattr(self, "oldpic", None) or g.texture((look[0].shape[1], look[0].shape[0]), 4, np.ascontiguousarray(look[0][::-1]).tobytes())
                 c = self.card if token is None else self.token
+                if self.scene: k_, dx_, dz_ = self.scene; m = [m[r * 4 + j] * (1 if j == 1 else k_) if j < 3 else m[r * 4 + 3] + m[r * 4] * dx_ + m[r * 4 + 2] * dz_ for r in range(3) for j in range(4)]
                 for i in range(3): self.set(c, f"place{i}", m[i * 4:i * 4 + 4])
                 self.set(c, "view", self.view); self.set(c, "near", [1 / 32]); self.set(c, "size", [1.15, 1.6]); self.set(c, "box", box)
                 if token is not None: (self.oldpic if look else pic_).use(0); c["picture"].value = 0; g.enable(moderngl.BLEND); g.blend_func = moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA

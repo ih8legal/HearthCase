@@ -17,7 +17,7 @@ fun main(args: Array<String>) {
         val programs = entrance.things.map { ModelProgram(it.paint) { n -> if (n < 0) false to false else entrance.texture(n).let { t -> t.tilesAcross to t.tilesUp } } }
         val floats = java.io.ByteArrayOutputStream()
         var offset = 0
-        val show = EntranceShow(entrance, Random(7))
+        val show = EntranceShow(entrance, Random(7)); val veils = Veils(entrance)
         val moments = if (times.startsWith("n")) { val n = times.drop(1).toInt(); (1..n).map { entrance.length * it / n.toDouble() } } else times.split(",").map(String::toDouble)
         var most = 0
         val frames = buildJsonArray {
@@ -30,11 +30,11 @@ fun main(args: Array<String>) {
                     putJsonArray("draws") {
                         fun numbers(i: Int) = JsonObject(programs[i].numbers(moment, moment).mapValues { (_, v) -> JsonArray(v.map(::JsonPrimitive)) })
                         show.paint(object : EntrancePainter {
-                            override fun mesh(thing: Int, place: FloatArray, tone: FloatArray) { addJsonObject { put("thing", thing); put("place", JsonArray(place.map(::JsonPrimitive))); put("tone", JsonArray(tone.map(::JsonPrimitive))); put("numbers", numbers(thing)); entrance.things[thing].bones?.let { all -> put("bones", JsonArray(all.flatMap { (it?.at(moment) ?: FloatArray(12)).toList() }.map(::JsonPrimitive))) } } }
+                            override fun mesh(thing: Int, place: FloatArray, tone: FloatArray) { addJsonObject { put("thing", thing); put("place", JsonArray(place.map(::JsonPrimitive))); put("tone", JsonArray(tone.zip(veils.tone(thing, moment)) { a, b -> JsonPrimitive(a * b) })); put("numbers", numbers(thing)); entrance.things[thing].bones?.let { all -> put("bones", JsonArray(all.flatMap { (it?.at(moment) ?: FloatArray(12)).toList() }.map(::JsonPrimitive))) } } }
                             override fun squares(thing: Int, corners: FloatArray, count: Int) {
                                 val size = count * 4 * EntrancePainter.CORNER; most += count
                                 val b = ByteBuffer.allocate(size * 4).order(ByteOrder.LITTLE_ENDIAN); for (k in 0 until size) b.putFloat(corners[k]); floats.write(b.array())
-                                addJsonObject { put("thing", thing); put("offset", offset); put("count", count); put("numbers", numbers(thing)) }; offset += size
+                                addJsonObject { put("thing", thing); put("offset", offset); put("count", count); put("tone", JsonArray(veils.tone(thing, moment).map(::JsonPrimitive))); put("numbers", numbers(thing)) }; offset += size
                             }
                         })
                     }
