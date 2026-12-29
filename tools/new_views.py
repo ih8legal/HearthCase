@@ -19,12 +19,19 @@ def main(game, reader, P, cards, frames=20, size=(170, 196), after=2.0):
     for c in cards:
         d = ds[c] = survey_seen.get(f"entrances-8/{by[c]['scene']}.json.gz"); (out / f"{c}.json").write_text(json.dumps(d)); end = min(d["length"], d["lands"] + after)
         jobs.append((out / f"{c}.json", out / f"{c}-played", ",".join(f"{end * (k + .5) / frames:.3f}" for k in range(frames))))
-    entr_like.play(jobs); T = token_like.Tokens(token_like.make(game, reader, P), 520); H = token_like.Tokens(token_like.make(game, reader, P, "/tmp/cache/hero-frames.json", "ed2af57fa6b571741ab047c2c3e0e663", "SKIN"), 520); s = entr_like.Shower(size=size, wide=8.0)
+    entr_like.play(jobs); isHero = {c: by[c]["type"] == "HERO" for c in cards}; pics = {}; first = {c: (by[c].get("classes") or [None])[0] for c in cards}
+    old = {c: next((x["id"] for x in index["cards"] if x["id"].startswith("HERO_") and len(x["id"]) == 7 and x["classes"] == [first[c]]), "HERO_01") for c in cards if isHero[c]}
+    if not all(isHero.values()):
+        T = token_like.Tokens(token_like.make(game, reader, P), 520)
+        for c in cards:
+            if not isHero[c]: pics[c] = np.array(T.picture(c, by[c].get("attack") or 0, by[c].get("health") or 0, elite=by[c].get("rarity") == "LEGENDARY"), copy=True)
+    if any(isHero.values()):
+        H = token_like.Tokens(token_like.make(game, reader, P, "/tmp/cache/hero-frames.json", "ed2af57fa6b571741ab047c2c3e0e663", "SKIN"), 520)
+        for c in {*old, *old.values()}: pics[c] = np.array(H.picture(c, 0, 0, kind="SKIN"), copy=True)
+    print("PICTURES", list(pics)); s = entr_like.Shower(size=size, wide=8.0)
     for path, played, _ in jobs:
         c = path.stem
         try:
-            hero = by[c]["type"] == "HERO"; first = by[c]["classes"][0] if by[c].get("classes") else None; before = next((x["id"] for x in index["cards"] if x["id"].startswith("HERO_") and len(x["id"]) == 7 and x["classes"] == [first]), "HERO_01")
-            pic = np.array((H if hero else T).picture(c, by[c].get("attack") or 0, by[c].get("health") or 0, elite=by[c].get("rarity") == "LEGENDARY", kind="SKIN" if hero else "TOKEN"), copy=True)
-            s.old = (np.array(H.picture(before, 0, 0, kind="SKIN"), copy=True), arrives(ds[c])) if hero else None; s.oldpic = None; s.scene = (.908, .019 / .908, -.245 / .908) if hero else (.92, 0, 0); s.cam = camera(ds[c], hero)
-            shot(c, entr_like.sheet(s.frames(path, str(played), token=pic), frames // 2, f"{c} before {before if hero else '-'}"), 80); print("VIEW", c, "lands", ds[c]["lands"])
+            hero = isHero[c]; s.old = (pics[old[c]], arrives(ds[c])) if hero else None; s.oldpic = None; s.scene = (.908, .019 / .908, -.245 / .908) if hero else (.92, 0, 0); s.cam = camera(ds[c], hero)
+            shot(c, entr_like.sheet(s.frames(path, str(played), token=pics[c]), frames // 2, f"{c}"), 80); print("VIEW", c, "lands", ds[c]["lands"])
         except Exception: traceback.print_exc()
