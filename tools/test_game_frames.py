@@ -178,6 +178,11 @@ class Landings(unittest.TestCase):
         with self.assertRaises(ValueError):
             g.dust_of(self.parts, ("landing", 1))
 
+    def test_the_doors_in_front_of_a_weapon(self):
+        door = {"name": "WeaponSheatheDoor1_mesh", "materials": ["metal"], "below": []}
+        tree = {"name": "Root", "materials": [], "below": [{"name": "Sheathe", "materials": [], "below": [door]}]}
+        self.assertEqual(g.doors_of(tree, {"metal": {"textures": {"_Diffuse": (41, [1, 1], [0, 0])}}}), 41)
+
     def test_the_cracks_dont_show_at_first(self):
         self.assertEqual(g.cracks_of(self.parts, ("landing", 1)), ("textures", 42))
 

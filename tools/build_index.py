@@ -36,7 +36,7 @@ SETS_FILE = pathlib.Path(__file__).with_name("sets.json")
 
 # The number of the index's layout. It goes up when apps made for the old layout can't read the new one, or
 # when apps need something that older lists don't have.
-SCHEMA = 8
+SCHEMA = 9
 
 # The names of the files for whole cards and for the models on diamond cards. The others are named after sets.
 FRAMES, MODELS = "frames", "diamonds"
@@ -59,6 +59,7 @@ ROWS = {
     "entrance": (SOUNDS, "Entrance"),
     "cast": (SOUNDS, "Cast"),
     "play": (SOUNDS, "Play"),
+    "equip": (SOUNDS, "Equip"),
     "attack": (SOUNDS, "Attack"),
     "death": (SOUNDS, "Death"),
     "trigger": (SOUNDS, "Trigger"),
@@ -128,6 +129,9 @@ CLASSES = {
 }
 SILENCED = 188
 
+# Which of the game's sounds for landings belongs to every weapon.
+EQUIP = 3
+
 # What the game plays where nothing should be heard.
 SILENCE = "NullSilence"
 
@@ -175,6 +179,7 @@ class Sounds:
 
         linked = {clip for card in game["cards"].values() for _, lines in card for line in lines for clip in line[0]}
         self._entrances = game.get("entrances", {})
+        self._equips = [clip for clip in game.get("landings", ())[EQUIP : EQUIP + 1] if clip in self.names]
         played = [*game.get("casts", {}).values(), *(own["heard"] for own in self._entrances.values())]
         linked |= {clip for heard in played for clip, *_ in heard}
         self._unlinked = collections.defaultdict(list)
@@ -222,6 +227,8 @@ class Sounds:
             rows += self._by_name(card, voice=False)
         if card["type"] != "HERO":
             rows += self._by_name(card, voice=True)
+        if card["type"] == "WEAPON":
+            rows += [Row(SOUNDS, list(ROWS).index("equip"), ROWS["equip"][1], [clip]) for clip in self._equips]
         return self._finish(rows)
 
     def _is_stinger(self, lines):
@@ -658,7 +665,7 @@ def fetch(url):
 
 
 TYPES = ["HERO", "LOCATION", "MINION", "SPELL", "WEAPON"]
-ON_BOARD = ["SITE", "SKIN", "TOKEN"]
+ON_BOARD = ["SITE", "SKIN", "TOKEN", "WIELDED"]
 
 
 def check_frames(index, frames):
