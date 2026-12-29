@@ -390,7 +390,8 @@ suspend fun Arrival.land(
 ) = coroutineScope {
     if (isBurning) burnAway()
     if (landing == null) return@coroutineScope
-    launch { if (landing == Landing.SOFT) doors = doorPicture() else clouds = dust() }
+    // Doors that come too late would only show up for the moment in which they open.
+    launch { if (landing == Landing.SOFT) doorPicture().let { if (!hasLanded) doors = it } else clouds = dust() }
     launch { if (landing == Landing.HEAVY) cracks = crackPicture() }
     snapshotFlow { hasLanded }.first { it }
     launch {

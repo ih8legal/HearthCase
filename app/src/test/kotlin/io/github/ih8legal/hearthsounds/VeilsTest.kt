@@ -38,6 +38,14 @@ class VeilsTest {
     }
 
     @Test
+    fun `black smoke gets thin as well`() {
+        val smoke = cloud(1f).replace(""""paint": {}""", """"paint": {"color": [0, 0, 0, 1]}""")
+        val veils = veils(smoke)
+        assertEquals(0.6f, veils.at(0, 1.0)[3], 1e-5f)
+        assertTrue(veils.at(0, 4.0)[3] < 0.1f)
+    }
+
+    @Test
     fun `small ones, light, and what is somewhere else stay as they are`() {
         val veils = veils(cloud(0.3f), cloud(1f, blend = "[5, 1, 0, 1]"), cloud(1f, right = 4))
         for (thing in 0..2) assertArrayEquals(nothing, veils.at(thing, 4.0), 0f)

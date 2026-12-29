@@ -18,14 +18,14 @@ class Veils(
         thing: Int,
         moment: Double,
     ): FloatArray {
-        val dark = shadows[thing]
-        if (dark > DARKEST) return floatArrayOf(1f, 1f, 1f, DARKEST / dark.coerceAtMost(1f))
+        val dark = shadows[thing].coerceAtMost(1f)
+        val most = if (dark > DARKEST) DARKEST / dark else 1f
         val gone = ((moment - entrance.lands - CLEARS_AFTER) / CLEARS_FOR).toFloat().coerceIn(0f, 1f)
-        if (!hide[thing] || gone == 0f) return WHITE
+        if (!hide[thing] || gone == 0f) return if (most == 1f) WHITE else floatArrayOf(1f, 1f, 1f, most)
         val left = 1 - (1 - LEFT) * gone * gone * (3 - 2 * gone)
         // If its colors have its alpha in them already, they get as much darker.
         val color = if (entrance.things[thing].blend?.first() == ONE) left else 1f
-        return floatArrayOf(color, color, color, left)
+        return floatArrayOf(color, color, color, left * most)
     }
 
     /** Whether it goes over what is there. Light, which is added to it, doesn't hide it. */
@@ -42,7 +42,7 @@ class Veils(
 
     /** The most alpha that a shadow has, or 0 if it gives the board a color instead. */
     private fun darkest(thing: EntranceThing): Float {
-        val colors = List((entrance.length * 10).toInt() + 1) { thing.paint.color?.at(it / 10.0) ?: return 0f }
+        val colors = List((entrance.length * RATE).toInt() + 1) { thing.paint.color?.at(it / RATE) ?: return 0f }
         return if (colors.all { it.take(3).max() < BLACK }) colors.maxOf { it.last() } else 0f
     }
 
@@ -67,6 +67,9 @@ class Veils(
         private const val CLEARS_AFTER = 0.15
         private const val CLEARS_FOR = 0.55
         private const val LEFT = 0.08f
+
+        /** The tools look at a color so many times a second. */
+        private const val RATE = 30.0
 
         /** From this size on, in the game's unit, something hides a good part of a minion. It has to be about as close as that. */
         private const val CLOUD = 1.2f

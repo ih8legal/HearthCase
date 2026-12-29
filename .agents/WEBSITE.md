@@ -6,27 +6,14 @@ This file goes before `AGENTS.md` and the briefs where they say something else a
 
 ## Order
 
-Each branch goes on from the one before it.
-
-| | Task | Branch | Goes on from |
-|---|---|---|---|
-| 1 | T11 | `task/T11-the-app-in-a-browser` | It has `main` in it already |
-| 2 | T12 | `task/T12-website-settings-card-facts-and-golden-a` | T11 |
-| 3 | T18 | `task/T18-website-whole-cards-normal-and-golden` | T12 |
-| 4 | T20 | `task/T20-website-a-card-lands-on-its-page-like-in` | T18 |
-| 5 | T19 | `task/T19-website-diamond-cards` | T20 |
-| 6 | T21 | `task/T21-website-own-entrances-of-minions-and-her` | T19 |
-| 7 | T22 | `task/T22-website-share-a-clip-with-art` | T21 |
-| 8 | T13 | `task/T13-website-large-screens-mouse-and-keyboard` | T22 |
-| 9 | T23 | `task/T23-website-compare-it-with-the-app-and-get` | T13 |
+T11 to T23 are done and in `main`. Their branches aren't used any more. What is open now is in the table of `.agents/PLAN.md`: the tasks that begin with "The website" and depend on nothing that isn't done. At the moment that is T24, on the branch `task/T24-website-what-the-review-found`.
 
 ## Each time you start, also after a break
 
-1. `git fetch origin`, and look at the brief of each task on its own branch, in this order. Take the first whose status isn't `review`. Its "Handoff" says how far it got.
-2. Check out its branch and pull. If it doesn't have the branch before it yet, merge that one: `git merge origin/<branch before>`.
-3. Do the task as its brief says. Commit and push after every step that works, with "Handoff" up to date.
-4. When everything under "Done when" is true, or written down as described below, set `status: review`, push, and go on with the next task right away. Don't stop to report, and don't ask whether to go on.
-5. Stop after T23. Don't start T14.
+1. `git fetch origin`. If the task's branch isn't there yet, make it from `main`. Otherwise check it out and pull. The brief's "Handoff" says how far it got.
+2. Do the task as its brief says. Commit and push after every step that works, with "Handoff" up to date.
+3. When everything under "Done when" is true, or written down as described below, set `status: review` and push. Don't stop to ask before that.
+4. Don't start T14.
 
 ## CI
 
