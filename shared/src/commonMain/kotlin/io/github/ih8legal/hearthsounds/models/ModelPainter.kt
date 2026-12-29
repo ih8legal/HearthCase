@@ -48,6 +48,7 @@ class ModelPainter(
             val (middle, height, size) = model.view
             program.set("view", floatArrayOf(2 / size, -2 * middle / size, 2 / size, -2 * height / size))
             program.set("tone", WHITE)
+            program.set("veil", WHITE)
             program.set("near", floatArrayOf(0f))
             program.set("deep", DEEP)
             gl.fill(program, paints, moment, seconds, recording?.texture)

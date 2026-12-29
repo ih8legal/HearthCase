@@ -35,6 +35,7 @@ class EntranceGl(
     private var minionPicture: Minion? = null
     private var beforePicture: Minion? = null
     private val replaces = entrance.replaces
+    private val veils = Veils(entrance)
     private var closed = false
 
     /** Everything from here on can be seen through, so the minion comes right before that. */
@@ -178,7 +179,7 @@ class EntranceGl(
             film = next.film
             if (thing >= firstClear) paintMinion()
             // Particles that are meshes are painted one by one, but they only differ in their places and colors.
-            if (last !== next) next.begin()
+            if (last !== next) next.begin(veils.at(thing, moment))
             last = next
             return next
         }
@@ -196,8 +197,9 @@ class EntranceGl(
         /** The other side of a square is the same one. */
         private val cull = if (mesh == null) 0 else about.cull
 
-        fun begin() {
+        fun begin(veil: FloatArray) {
             program.use()
+            program.set("veil", veil)
             program.look(film?.lens ?: board)
             checkNotNull(things).fill(program, paints, moment, moment)
             about.bones?.let { bones ->
@@ -276,10 +278,10 @@ class EntranceGl(
             // The square is ten units wide and high, and its middle is where the picture's middle isn't.
             val box = look.box
             val size = look.inScenes
-            val (right, up) = with(box) { left + width / 2 to bottom + height / 2 }
+            val (right, up) = with(box) { (left + width / 2) * size + look.aside.first to (bottom + height / 2) * size + look.aside.second }
             for (row in 0 until 3) {
                 val (x, y, z, there) = place.copyOfRange(row * 4, row * 4 + 4)
-                val moved = there + (x * right + z * up) * size
+                val moved = there + x * right + z * up
                 program.set("place$row", floatArrayOf(x * box.width / 10 * size, y, z * box.height / 10 * size, moved))
             }
             program.look(board)

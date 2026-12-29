@@ -37,7 +37,7 @@ class ModelProgram(
         buildString {
             for (name in steps.keys) appendLine("uniform sampler2D ${name}Texture;\nuniform vec3 ${name}X, ${name}Y;")
             if (paint.effect?.flow != null) appendLine("uniform sampler2D flowTexture;\nuniform vec3 flowX, flowY;")
-            appendLine("uniform vec4 color, effectColor, effectHow, withColor;")
+            appendLine("uniform vec4 color, effectColor, effectHow, withColor, veil;")
             appendLine("uniform vec3 glowColor, rampDark, rampMiddle, rampLight, rampAlphas;")
             appendLine("uniform vec2 effectPush, withBy, fade, sharp, dissolve, rampRange;")
             appendLine("uniform float pushBy, pushMaskBy, effectBy, maskBy, withLeast, rampAt, stripBy, light;")
@@ -130,7 +130,8 @@ class ModelProgram(
             }
             if (paint.sharp != null) appendLine("  t.a = clamp((t.a - sharp.y) * sharp.x, 0.0, 1.0);")
             if (paint.dissolve != null) {
-                appendLine("  float still = smoothstep(dissolve.x, dissolve.x + dissolve.y, k);")
+                // Where there is nothing at all in its picture, there never is, even before it starts to go away.
+                appendLine("  float still = smoothstep(dissolve.x, dissolve.x + dissolve.y, k) * step(0.004, k);")
                 appendLine("  t.a *= still;")
                 if (paint.mixed) appendLine("  all *= still;")
             }
@@ -152,7 +153,7 @@ class ModelProgram(
             if (paint.shines) appendLine("  t.a = clamp(max(t.r, max(t.g, t.b)), 0.0, 1.0);")
             if (paint.even) appendLine("  t.a = color.a;")
             if (paint.solid) appendLine("  t.a = 1.0;")
-            appendLine("  o = t;")
+            appendLine("  o = t * veil;")
             appendLine("}")
         }
 

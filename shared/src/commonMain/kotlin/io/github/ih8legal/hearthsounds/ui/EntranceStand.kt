@@ -47,8 +47,9 @@ class EntranceStand(
         // While it turns into the card, both have to be in the same place.
         val spot = played.look.at(moves(change))
         val wide = sight.wide * size / spot.size
-        val right = (middle.x + spot.right * unit) / window.width - sight.right / wide
-        val up = (middle.y + spot.up * unit - sight.up / wide * window.width) / window.height
+        val (aside, above) = played.look.aside
+        val right = (middle.x + spot.right * unit) / window.width - aside / wide
+        val up = (middle.y + spot.up * unit - (sight.up + above) / wide * window.width) / window.height
         return (right to up) to wide
     }
 }

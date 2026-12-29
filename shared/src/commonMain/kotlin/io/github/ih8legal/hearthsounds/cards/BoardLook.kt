@@ -14,6 +14,7 @@ import io.github.ih8legal.hearthsounds.data.CardIndex
  * @property low the same for its lower edge, and [high] for the upper one
  * @property isRound if it is an oval
  * @property inScenes how large the game shows it in the scenes in which it comes into play, compared with what it is made of
+ * @property aside how far it lies to the right of the middle of these scenes, and above it
  * @param size how much larger it is shown than the card
  * @param here where its art is, if all of that were to be seen
  * @param onCard the same for the card
@@ -26,13 +27,17 @@ enum class BoardLook(
     val high: Float,
     val isRound: Boolean,
     val inScenes: Float,
+    val aside: Pair<Float, Float>,
     private val size: Float,
     here: Art,
     onCard: Art,
 ) {
-    MINION(CardFace.TOKEN, CardBox.TOKEN, 0.75f, -0.97f, 1.05f, true, 0.92f, 1.1f, Art(-0.889f, -0.877f, 1.839f), Art(-0.873f, -0.222f, 1.727f)),
-    LOCATION(CardFace.SITE, CardBox.TOKEN, 0.8f, -0.97f, 0.97f, false, 1f, 1.15f, Art(-1.09f, -1.032f, 2.165f), Art(-0.947f, -0.127f, 1.868f)),
-    HERO(CardFace.PORTRAIT, CardBox.PORTRAIT, 0.95f, -0.77f, 1.35f, false, 1f, 1.1f, Art(-0.877f, -0.582f, 1.714f), Art(-0.66f, 0.064f, 1.302f)),
+    MINION(CardFace.TOKEN, CardBox.TOKEN, 0.75f, -0.97f, 1.05f, true, 0.92f, 0f to 0f, 1.1f, Art(-0.889f, -0.877f, 1.839f), Art(-0.873f, -0.222f, 1.727f)),
+    LOCATION(CardFace.SITE, CardBox.TOKEN, 0.8f, -0.97f, 0.97f, false, 1f, 0f to 0f, 1.15f, Art(-1.09f, -1.032f, 2.165f), Art(-0.947f, -0.127f, 1.868f)),
+
+    /** In these scenes the frame around a hero is another one, a bit smaller and lower. */
+    HERO(CardFace.PORTRAIT, CardBox.PORTRAIT, 0.95f, -0.77f, 1.35f, false, 0.908f, 0.019f to -0.245f, 0.8f, Art(-0.877f, -0.582f, 1.714f), Art(-0.66f, 0.064f, 1.302f)),
+    WEAPON(CardFace.WIELDED, CardBox.TOKEN, 0.93f, -0.8f, 0.84f, true, 1f, 0f to 0f, 1.2f, Art(-0.681f, -0.667f, 1.385f), Art(-0.705f, -0.059f, 1.436f)),
     ;
 
     /** Where it has to be for its art to be right on top of the card's. */
@@ -82,11 +87,17 @@ val Card.boardLook: BoardLook?
         when {
             type == "MINION" -> BoardLook.MINION
             type == "LOCATION" -> BoardLook.LOCATION
+            type == "WEAPON" -> BoardLook.WEAPON
             becomesHero -> BoardLook.HERO
             else -> null
         }
 
 /** The hero that someone usually starts with who plays this card, which makes them another one. */
-fun CardIndex.heroBefore(card: Card): Card? = if (card.becomesHero) cards.find { FIRST_HERO.matches(it.id) && it.classes == card.classes } else null
+fun CardIndex.heroBefore(card: Card): Card? {
+    if (!card.becomesHero) return null
+    val heroes = cards.filter { FIRST_HERO.matches(it.id) }
+    // Some can be played by several classes, or by all.
+    return card.classes.firstNotNullOfOrNull { name -> heroes.find { it.classes == listOf(name) } } ?: heroes.minByOrNull { it.id }
+}
 
 private val FIRST_HERO = Regex("HERO_\\d\\d")

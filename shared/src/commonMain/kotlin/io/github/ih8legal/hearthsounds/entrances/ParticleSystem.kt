@@ -204,6 +204,9 @@ class Span internal constructor(
     private val low: FloatArray,
     private val high: FloatArray,
 ) {
+    /** The largest number that it can be. */
+    val most: Float get() = high.max()
+
     /**
      * @param share how much of the time is over, from 0 to 1
      * @param pick where a particle's own number is between the lowest and the highest, from 0 to 1
