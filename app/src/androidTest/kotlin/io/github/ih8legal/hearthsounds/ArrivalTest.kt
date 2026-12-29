@@ -105,6 +105,9 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
     fun aSpellOnlyGoesToItsPage() = film("Fireball", "50-spell")
 
     @Test
+    fun aStartingHeroFindsAnEmptyPlace() = film("Uther Lightbringer", "59-starting-hero")
+
+    @Test
     fun aWeaponIsPutDownAndTakenOut() = film("Fiery War Axe", "58-weapon")
 
     private fun change(what: () -> Unit) =

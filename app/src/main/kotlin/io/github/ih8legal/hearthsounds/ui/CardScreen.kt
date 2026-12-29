@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.ih8legal.hearthsounds.App
@@ -106,7 +105,7 @@ fun CardScreen(
             if (views.any(CardView::isWhole)) {
                 {
                     Board(board, card.boardLook, arrival, Modifier.asHighAsForACard().shadedBy(arrival), standing) { one, place ->
-                        WholeCardImage(one, index, place.clearAndSetSemantics {}, large = true, onBoard = true)
+                        OnBoard(one, index, place)
                     }
                 }
             } else {

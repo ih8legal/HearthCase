@@ -16,7 +16,6 @@ Newest first, with the reason, so nobody reopens them by accident.
 
 - A weapon is put down softly, and the doors in front of it open with the sound that the game has for all of them (`Doors.kt`). The owner wanted weapons to have their own animation and sound. A few have an effect of their own in the game, which isn't read yet.
 - Every card with a sound waits for it, also spells, but for three seconds at most.
-- An entrance never pans to the side, because the owner found that confusing: `Camera` only goes back. Heroes keep one size, which is almost the size of the art on their card, and the camera looks up to the new one before it replaces the old one.
 - Dust in front of a minion gets thin after it has landed (`Veils.kt`). On the game's board it is small, but from as close as here it hid some of them until they turned into the card.
 - The notice says whose the art and sounds are and that the app hosts none of them, and nothing about where they come from. The owner wants it that short.
 - Minions that have an animation of their own in the game come into play with it, and so do cards that replace the hero. The owner asked for both. They are under the switch for the slam. What looked wrong or can't be shown is left out, and those cards just slam: `LeftOut` in `tools/entrances.py`.

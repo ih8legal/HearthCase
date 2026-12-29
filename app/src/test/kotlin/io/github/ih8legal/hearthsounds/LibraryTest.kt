@@ -91,7 +91,7 @@ class LibraryTest {
             cost: Int,
             vararg classes: String,
             set: String = "BE",
-        ) = card(name, cost, *classes, type = "WEAPON", set = set)
+        ) = card(name, cost, *classes, type = "WEAPON", set = set, attack = 3)
         val rogue = card("HERO_03", null, "ROGUE", type = "HERO", set = "HERO_SKINS")
         val lich = card("Lich", 9, "ROGUE", type = "HERO")
         val (new, cheap, usual) = listOf(weapon("New", 5, "ROGUE"), weapon("Cheap", 1, "ROGUE"), weapon("Usual", 2, "ROGUE", set = "CORE"))

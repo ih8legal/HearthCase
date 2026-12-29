@@ -37,7 +37,9 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toIntSize
 import androidx.compose.ui.unit.round
 import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.CardBox
@@ -148,20 +150,23 @@ private fun DrawScope.seenLike(
     scale(1 / view.wide, 1 / view.wide, middle)
 }, draw)
 
-/** Fills the window. When the camera looks elsewhere, the ground goes on there as if in a mirror. */
+/**
+ * Fills the window. When the camera looks elsewhere, the ground goes on there as if in a mirror. What of the picture can't
+ * be seen otherwise stays out of it, because some boards have ornaments there.
+ */
 private fun DrawScope.ground(
     picture: ImageBitmap,
     view: BoardView,
 ) {
     val fits = max(size.width / picture.width, size.height / picture.height)
-    val (wide, high) = picture.width * fits to picture.height * fits
-    val corner = Offset((size.width - wide) / 2, (size.height - high) / 2)
+    val part = Size(size.width / fits, size.height / fits).toIntSize()
+    val from = IntOffset((picture.width - part.width) / 2, (picture.height - part.height) / 2)
     val around = if (view.wide == 1f && view.moved == Offset.Zero) 0..0 else -1..1
     for (column in around) {
         for (row in around) {
-            val at = corner + Offset(column * wide, row * high)
-            withTransform({ scale(if (column == 0) 1f else -1f, if (row == 0) 1f else -1f, at + Offset(wide, high) / 2f) }) {
-                paint(picture, at, Size(wide, high))
+            val at = Offset(column * size.width, row * size.height)
+            withTransform({ scale(if (column == 0) 1f else -1f, if (row == 0) 1f else -1f, at + center) }) {
+                paint(picture, at, size, from, part)
             }
         }
     }
@@ -182,8 +187,12 @@ private fun DrawScope.paint(
     picture: ImageBitmap,
     corner: Offset,
     size: Size,
+    from: IntOffset = IntOffset.Zero,
+    part: IntSize = IntSize(picture.width, picture.height),
 ) = drawImage(
     picture,
+    from,
+    part,
     dstOffset = corner.round(),
     // Without the one more there could be a line between two of them.
     dstSize = IntSize(size.width.roundToInt() + 1, size.height.roundToInt() + 1),

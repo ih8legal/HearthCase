@@ -81,6 +81,8 @@ fun CardIndex.heroBefore(card: Card): Card? = if (card.becomesHero) firstHero(ca
 fun CardIndex.weaponBefore(card: Card): Card? =
     cards
         .filter { it.type == "WEAPON" && it.name != card.name && it.classes == card.classes && "NEUTRAL" !in it.classes }
+        // Some are only there for something else that they do.
+        .filter { (it.attack ?: 0) > 1 }
         .minWithOrNull(compareBy({ it.set !in SIMPLE }, { it.cost ?: Int.MAX_VALUE }, { it.id }))
 
 private val FIRST_HERO = Regex("HERO_\\d\\d")

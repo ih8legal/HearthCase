@@ -74,7 +74,7 @@ class OwnEntranceTest : OutsideTest() {
     fun aLegendaryMinionComesIntoPlayInItsOwnWay() {
         OwnEntrance.patience = 90f
         open(slams = true) {
-            val pictures = film("King Plush", "54-own-entrance")
+            val pictures = film("Deathwing", "54-own-entrance")
             assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
             assertThatItIsOver()
         }
@@ -95,7 +95,7 @@ class OwnEntranceTest : OutsideTest() {
     fun aHeroReplacesTheOneBefore() {
         OwnEntrance.patience = 90f
         open(slams = true) {
-            val pictures = film("Lord Jaraxxus", "55-hero")
+            val pictures = film("Frost Lich Jaina", "55-hero")
             assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
             assertThatItIsOver()
         }

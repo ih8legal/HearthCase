@@ -107,7 +107,7 @@ class FavoritesOnPhoneTest : ScreenTest(details = true) {
         bar.assertIsDisplayed()
         shot("77-bottom-bar")
         val cards = compose.onAllNodes(hasScrollToNodeAction() and isOnScreen and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).onFirst()
-        cards.performTouchInput { swipeUp() }
+        cards.performTouchInput { swipeUp(startY = centerY) } // Below that is the bar.
         compose.waitForIdle()
         bar.assertIsNotDisplayed()
         shot("78-bar-is-away")

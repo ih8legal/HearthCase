@@ -14,7 +14,18 @@ import androidx.compose.ui.platform.testTag
 import coil3.compose.AsyncImage
 import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.WholeCard
+import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
+
+/** What was on the board before. Nothing is there until it is painted. */
+@Composable
+internal fun OnBoard(
+    card: Card,
+    index: CardIndex,
+    modifier: Modifier,
+) {
+    AsyncImage(WholeCard(card, index, large = true, onBoard = true), contentDescription = null, modifier, filterQuality = FilterQuality.Medium)
+}
 
 /** What a card looks like on the board. There is nothing to be seen before that is painted. */
 @Composable
