@@ -790,7 +790,8 @@ async function favoritesShots(name, options) {
   const context = await browser.newContext(options);
   const page = await openPage(context, name);
   const shot = async (what) => print(`${name}-${what}`, await page.screenshot({ type: "jpeg", quality: 60 }));
-  const named = (role, label) => page.getByRole(role, { name: label });
+  // A row with a sound has the names of its buttons in its own.
+  const named = (role, label) => page.getByRole(role, { name: label, exact: true });
   const need = async (what, why) => {
     if (!(await press(page, what))) fail(`${why} was not found on ${name}:\n${await outline(page)}`);
   };
