@@ -1,8 +1,9 @@
 """Finds the places for heroes on the game's boards: the ground, the player's tray with the hole for the hero, and the
 frame around it all.
 
-A seat is a list of things to paint, each [mesh, piece, at, texture]:
+A seat is a list of things to paint:
 
+- mesh, piece: like in game_frames.py.
 - at: 12 numbers like in card_frames.py, around the middle of the player's hero. A weapon lies to the left of that.
 - texture: [texture, width, height, right, up], also like there.
 
@@ -61,7 +62,14 @@ def seat_on(parts, lists, board):
             if not texture:
                 continue
             part = rounded((*slot["m_Scale"].values(), *slot["m_Offset"].values()))
-            found.append([lists.mesh(mesh, UV), piece, rounded(times(AROUND, at)), [lists.texture(texture), *part]])
+            found.append(
+                {
+                    "mesh": lists.mesh(mesh, UV),
+                    "piece": piece,
+                    "at": rounded(times(AROUND, at)),
+                    "texture": [lists.texture(texture), *part],
+                }
+            )
             seen.add(kind)
     missing = [kind for kind in NEEDS if kind not in seen]
     if missing:
