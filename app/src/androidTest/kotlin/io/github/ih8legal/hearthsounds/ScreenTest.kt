@@ -2,6 +2,7 @@ package io.github.ih8legal.hearthsounds
 
 import android.app.UiAutomation
 import android.content.Context
+import android.view.WindowInsets
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -128,6 +129,12 @@ abstract class ScreenTest(
         val search = compose.onNode(hasSetTextAction())
         search.performTextReplacement(name)
         search.performImeAction() // The keyboard would leave no room for more than two whole cards.
+        // Everything moves until it is gone, and a tap could miss the card.
+        compose.waitUntil("the keyboard is gone", WAIT_MS) {
+            compose.activity.window.decorView.rootWindowInsets
+                ?.isVisible(WindowInsets.Type.ime()) != true
+        }
+        compose.waitForIdle()
         // Whole cards have their name in the picture.
         val card = (hasText(name) or hasContentDescription(name)) and !hasSetTextAction()
         compose.waitUntilAtLeastOneExists(card, WAIT_MS)
