@@ -33,8 +33,8 @@ def main():
     index = get("index-8.json.gz"); by = {}
     for c in index["cards"]:
         if c.get("scene"): by.setdefault(c["scene"], []).append(c)
-    names = sorted(by); t = time.time(); jobs = [(i, names[i:i + 14]) for i in range(0, len(names), 14)]
-    with multiprocessing.get_context("spawn").Pool(4) as pool:
+    done = set(pathlib.Path(__file__).with_name('seen_already.txt').read_text().split()); names = sorted(n for n in by if n not in done); t = time.time(); jobs = [(i, names[i:i + 14]) for i in range(0, len(names), 14)]
+    with multiprocessing.get_context("spawn").Pool(2, maxtasksperchild=1) as pool:
         for rows in pool.imap_unordered(work, jobs):
             for n, v, b in rows: print("SEEN", n, json.dumps(v), json.dumps(b), by[n][0]["type"], by[n][0]["id"], by[n][0]["name"], flush=True)
     print("SEEN DONE", round(time.time() - t))
