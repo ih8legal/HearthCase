@@ -28,7 +28,7 @@ import shutil
 import sys
 import urllib.request
 
-UA = "Hearthsounds/0.1 (+https://github.com/ih8legal/Hearthsounds)"
+UA = "HearthCase/0.1 (+https://github.com/ih8legal/HearthCase)"
 CARDS_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json"
 ART = "https://art.hearthstonejson.com/v1/512x/{id}.webp"
 
@@ -658,6 +658,7 @@ def fetch(url):
 
 
 TYPES = ["HERO", "LOCATION", "MINION", "SPELL", "WEAPON"]
+ON_BOARD = ["SITE", "SKIN", "TOKEN"]
 
 
 def check_frames(index, frames):
@@ -669,6 +670,9 @@ def check_frames(index, frames):
         for kind in TYPES
         for version in ("normal", "golden", *([DIAMOND] if kind == "MINION" else []))
         if version not in frames["frames"].get(kind, {})
+    ]
+    problems += [
+        f"no frame for a {kind.lower()}" for kind in ON_BOARD if "normal" not in frames["frames"].get(kind, {})
     ]
     marked = sum(1 for c in cards if "mark" in frames["cards"].get(c["id"], {}))
     if marked < len(cards) * 0.7:
@@ -683,9 +687,13 @@ def check_models(index):
 
 
 def check_scenes(index):
-    """The same for minions that come into play in their own way."""
-    scenes = sum("scene" in c for c in index["cards"])
-    return [] if scenes >= 500 else [f"only {scenes} cards with an entrance of their own"]
+    """The same for minions that come into play in their own way, and for heroes that replace another one."""
+    problems = []
+    for kind, least in (("MINION", 500), ("HERO", 25)):
+        scenes = sum("scene" in c and c["type"] == kind for c in index["cards"])
+        if scenes < least:
+            problems.append(f"only {scenes} {kind.lower()} cards with an entrance of their own")
+    return problems
 
 
 def copy_scenes(index, source, folder):

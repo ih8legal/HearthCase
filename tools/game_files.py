@@ -14,7 +14,7 @@ import time
 import urllib.request
 import zlib
 
-UA = "Hearthsounds/0.1 (+https://github.com/ih8legal/Hearthsounds)"
+UA = "HearthCase/0.1 (+https://github.com/ih8legal/HearthCase)"
 PATCH_SERVER = "https://us.version.battle.net/v2/products/hsb"
 REGION = "us"
 INDEX_BLOCK, INDEX_ENTRY, INDEX_SUMMARY, INDEX_FOOTER = 4096, 24, 24, 28
