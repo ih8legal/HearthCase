@@ -795,7 +795,7 @@ async function favoritesShots(name, options) {
   const need = async (what, why) => {
     if (!(await press(page, what))) fail(`${why} was not found on ${name}:\n${await outline(page)}`);
   };
-  await press(page, named("button", "Art only"));
+  await press(page, page.getByRole("button", { name: "Art only" }));
   if (!(await openNamedCard(page, CARD))) fail(`${CARD} was not opened on ${name} for the favorites`);
   await need(named("button", `Add ${CARD} to your favorites`), "The card's heart");
   await page.mouse.move((options.viewport.width * 3) / 4, options.viewport.height / 2);
