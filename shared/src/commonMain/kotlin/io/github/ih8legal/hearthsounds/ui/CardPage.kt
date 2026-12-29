@@ -192,8 +192,8 @@ fun CardPage(
                         bottomStart = if (i == sounds.lastIndex) 20.dp else 6.dp,
                         bottomEnd = if (i == sounds.lastIndex) 20.dp else 6.dp,
                     ),
-                    loved = card.saved(sound) in marked.sounds,
-                    onLove = { platform.favorites.toggle(card.saved(sound)) },
+                    loved = marked.saved(card, sound) != null,
+                    onLove = { platform.favorites.toggle(marked.saved(card, sound) ?: card.saved(sound)) },
                     onShare = {
                         sharing =
                             ShareRequest(card.name, sound.label, artUrl, it) {

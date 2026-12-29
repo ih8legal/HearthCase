@@ -98,7 +98,8 @@ fun HomeScreen(
                     available: Offset,
                     source: NestedScrollSource,
                 ): Offset {
-                    if (consumed.y < 0) shown = false else if (consumed.y > 0) shown = true
+                    // What is too short to scroll must not keep it away.
+                    if (consumed.y < 0) shown = false else if (consumed.y > 0 || available.y > 0) shown = true
                     return Offset.Zero
                 }
             }
@@ -106,16 +107,15 @@ fun HomeScreen(
     // Another page can be too short to scroll, and then the bar couldn't be brought back there.
     LaunchedEffect(tab, aside) { shown = true }
 
-    // Not a function: two references to that count as the same, and the bar would go on with the first tab.
-    val go = { to: HomeTab ->
-        if (to != tab) {
-            player.stop()
-            onTab(to)
-        }
+    // There are other ways to the other tab, such as the phone's and the browser's back.
+    var last by remember { mutableStateOf(tab) }
+    LaunchedEffect(tab) {
+        if (tab != last) player.stop()
+        last = tab
     }
 
     Row(Modifier.fillMaxSize()) {
-        if (aside && index != null) SideBar(tab, go)
+        if (aside && index != null) SideBar(tab, onTab)
         Box(
             Modifier
                 .weight(1f)
@@ -156,7 +156,7 @@ fun HomeScreen(
             shade()
             if (!aside && index != null) {
                 val there by animateFloatAsState(if (shown) 1f else 0f, tween(BAR_MS), label = "bar")
-                BottomBar(tab, go, Modifier.align(Alignment.BottomCenter).graphicsLayer { translationY = size.height * (1 - there) })
+                BottomBar(tab, onTab, Modifier.align(Alignment.BottomCenter).graphicsLayer { translationY = size.height * (1 - there) })
             }
         }
     }

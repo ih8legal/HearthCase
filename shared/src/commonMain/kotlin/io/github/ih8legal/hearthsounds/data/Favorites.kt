@@ -33,6 +33,8 @@ data class Marked(
     /** In the order of the page. A new one comes last, so that the others stay where they were. */
     val sounds: List<SavedSound> = emptyList(),
     val boards: List<SoundBoard> = emptyList(),
+    /** How many boards there ever were. No number is used twice, because a board can be open in another window. */
+    val boardsMade: Int = 0,
 )
 
 fun Card.saved(sound: CardSound) = SavedSound(id, sound.group, sound.label, sound.files)
@@ -48,10 +50,18 @@ class FavoriteSound(
 fun CardIndex.find(sounds: List<SavedSound>): List<FavoriteSound> =
     sounds.mapNotNull { saved ->
         val card = card(saved.card) ?: return@mapNotNull null
-        val same = card.sounds.filter { it.group == saved.group && it.label == saved.label }
-        val sound = same.find { it.files == saved.files } ?: same.firstOrNull() ?: return@mapNotNull null
-        FavoriteSound(saved, card, sound)
+        card.sound(saved)?.let { FavoriteSound(saved, card, it) }
     }
+
+/** Its files come first. The names of several of a kind have numbers, and those change when the game gets another one. */
+private fun Card.sound(saved: SavedSound): CardSound? =
+    sounds.filter { it.group == saved.group }.let { same -> same.find { it.files == saved.files } ?: same.find { it.label == saved.label } }
+
+/** What was kept for a sound, or null if it isn't a favorite. The game may have changed its name or files since. */
+fun Marked.saved(
+    card: Card,
+    sound: CardSound,
+): SavedSound? = sounds.find { it.card == card.id && card.sound(it) == sound }
 
 /** The cards and sounds that somebody has marked with a heart, and the boards they made. Every change is kept right away. */
 class Favorites(
@@ -75,7 +85,10 @@ class Favorites(
     /** @return the number of the new board, or null if it has no name */
     fun addBoard(name: String): Int? {
         val clean = name.clean() ?: return null
-        change { marked -> marked.copy(boards = marked.boards + SoundBoard((marked.boards.maxOfOrNull { it.id } ?: 0) + 1, clean)) }
+        change { marked ->
+            val id = marked.boardsMade + 1
+            marked.copy(boards = marked.boards + SoundBoard(id, clean), boardsMade = id)
+        }
         return state.value.boards
             .last()
             .id
@@ -123,12 +136,18 @@ class Favorites(
         what: (SoundBoard) -> SoundBoard,
     ) = change { marked -> marked.copy(boards = marked.boards.map { if (it.id == id) what(it) else it }) }
 
-    /** Starts from what is kept, because the website can be open twice. A private window keeps nothing, so there it is this. */
+    /** Whether the last change could be kept. A private window keeps nothing, and a browser's store can be full. */
+    private var isKept = true
+
+    /** Starts from what is kept, because the website can be open twice. */
     private fun change(what: (Marked) -> Marked) {
-        val old = read() ?: state.value
+        val old = (if (isKept) read() else null) ?: state.value
         val new = what(old)
         state.value = new
-        if (new != old) store.putString(KEY, json.encodeToString(Marked.serializer(), new))
+        if (new == old) return
+        val text = json.encodeToString(Marked.serializer(), new)
+        store.putString(KEY, text)
+        isKept = store.string(KEY) == text
     }
 
     private fun read(): Marked? {

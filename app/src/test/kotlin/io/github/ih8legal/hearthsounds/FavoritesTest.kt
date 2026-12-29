@@ -1,7 +1,10 @@
 package io.github.ih8legal.hearthsounds
 
+import io.github.ih8legal.hearthsounds.data.Card
+import io.github.ih8legal.hearthsounds.data.CardSound
 import io.github.ih8legal.hearthsounds.data.Favorites
 import io.github.ih8legal.hearthsounds.data.SavedSound
+import io.github.ih8legal.hearthsounds.data.saved
 import io.github.ih8legal.hearthsounds.ui.LibrarySettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -9,7 +12,7 @@ import org.junit.Test
 
 class FavoritesTest {
     private class Kept(
-        val refuses: Boolean = false,
+        var refuses: Boolean = false,
     ) : LibrarySettings {
         val all = mutableMapOf<String, String>()
 
@@ -115,6 +118,8 @@ class FavoritesTest {
         assertEquals("One", favorites.marked.value.boards[0].name)
         favorites.removeBoard(one)
         assertEquals(3, favorites.addBoard("Three"))
+        favorites.removeBoard(3)
+        assertEquals("Another window can still have the old one open", 4, favorites.addBoard("Four"))
     }
 
     @Test
@@ -135,6 +140,36 @@ class FavoritesTest {
         assertEquals("ab", favorites.sounds())
         favorites.toggle(a)
         assertEquals("b", favorites.sounds())
+    }
+
+    @Test
+    fun `nothing is lost when there is no more room to keep it`() {
+        val kept = Kept()
+        val favorites = Favorites(kept)
+        favorites.toggle(a)
+        kept.refuses = true
+        listOf(b, c).forEach(favorites::toggle)
+        assertEquals("abc", favorites.sounds())
+        kept.refuses = false
+        favorites.toggle(d)
+        assertEquals("abcd", Favorites(kept).sounds())
+    }
+
+    @Test
+    fun `a sound is found again when the game renames it or its files`() {
+        fun row(
+            label: String,
+            file: String,
+        ) = CardSound(0, label, listOf(file))
+
+        fun card(vararg rows: CardSound) = Card("CARD", "Card", "BE", listOf("MAGE"), "MINION", "RARE", 1, 1, 1, rows = rows.joinToString("\n") { "0\t${it.label}\t${it.files.single()}" })
+        val favorites = Favorites(Kept())
+        favorites.toggle(card(row("Attack", "x")).let { it.saved(it.sounds.single()) })
+
+        fun found(card: Card) = card.sounds.filter { favorites.marked.value.saved(card, it) != null }.map { it.files.single() }
+        assertEquals("There is another one now", listOf("x"), found(card(row("Attack 1", "new"), row("Attack 2", "x"))))
+        assertEquals("Its file has another name", listOf("new"), found(card(row("Attack", "new"), row("Death", "y"))))
+        assertEquals(emptyList<String>(), found(card(row("Death", "y"))))
     }
 
     @Test
