@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
@@ -170,18 +171,23 @@ fun withStyles(text: String): AnnotatedString =
         piece(text.length)
     }
 
+/** Faces are mostly in the upper half of the art. */
+val upperHalf: Alignment = BiasAlignment(0f, -0.4f)
+
 /** The art is decoration here: the card's name is always next to it. */
 @Composable
 fun Art(
     url: String,
     modifier: Modifier,
     thumbnail: Boolean = false,
+    alignment: Alignment = upperHalf,
 ) {
     CardArtImage(
         url = url,
         modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
         contentScale = ContentScale.Crop,
         thumbnail = thumbnail,
+        alignment = alignment,
     )
 }
 
@@ -251,9 +257,11 @@ fun NumberBadge(
         Text(
             value.toString(),
             color = onColor,
-            fontSize = 16.sp,
+            // The Ceaseless Expanse costs 100.
+            fontSize = if (value < 100) 16.sp else 12.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
+            softWrap = false,
         )
     }
 }

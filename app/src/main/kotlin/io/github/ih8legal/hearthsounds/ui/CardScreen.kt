@@ -24,7 +24,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -58,9 +57,6 @@ private const val TALL = 0.8f
 private const val WHOLE = 0.87f
 
 private val pictureShape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
-
-/** Faces are mostly in the upper half of the art. */
-private val upperHalf = BiasAlignment(0f, -0.4f)
 
 /**
  * Everything about a card.

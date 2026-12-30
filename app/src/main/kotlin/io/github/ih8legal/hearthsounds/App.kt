@@ -23,6 +23,7 @@ import io.github.ih8legal.hearthsounds.cards.FrameList
 import io.github.ih8legal.hearthsounds.cards.WholeCardFetcher
 import io.github.ih8legal.hearthsounds.cards.WholeCardKeyer
 import io.github.ih8legal.hearthsounds.data.AndroidCardIndexRepository
+import io.github.ih8legal.hearthsounds.data.Ahead
 import io.github.ih8legal.hearthsounds.data.CardRepository
 import io.github.ih8legal.hearthsounds.data.DrawingLists
 import io.github.ih8legal.hearthsounds.data.Favorites

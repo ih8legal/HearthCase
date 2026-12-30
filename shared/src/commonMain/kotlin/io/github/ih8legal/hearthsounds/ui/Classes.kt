@@ -170,6 +170,7 @@ private fun Portrait(
                 LocalHearthsounds.current.artUrl(index, face.card),
                 Modifier.absoluteOffset(art * (0.5f - face.x), art * (0.5f - face.y)).requiredSize(art),
                 thumbnail = true,
+                alignment = Alignment.Center,
             )
         } else if (classId == ALL_CLASSES) {
             Icon(painterResource(Res.drawable.ic_cards), null, Modifier.size(size * 0.55f))

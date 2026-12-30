@@ -12,6 +12,9 @@ import coil3.size.Size
 import coil3.toBitmap
 import coil3.transform.Transformation
 
+/** As wide and high as this is enough for a thumbnail, even without the bars, in pixels. */
+private const val THUMBNAIL = 320
+
 /** Applies [ArtTrim] to images as they load. */
 private object TrimBars : Transformation() {
     override val cacheKey: String = "trim-bars-2"
@@ -29,6 +32,8 @@ private object TrimBars : Transformation() {
 /**
  * How card art is requested everywhere. It loads at full size, which is only 512 pixels, because
  * trimming leaves less of it. That also lets a card's page reuse the picture from the library.
+ *
+ * @param thumbnail if it will only be a small part of the screen
  */
 fun artRequest(
     context: Context,
@@ -36,7 +41,7 @@ fun artRequest(
     thumbnail: Boolean = false,
 ): ImageRequest {
     val request = ImageRequest.Builder(context).data(url).transformations(TrimBars)
-    if (!thumbnail) request.size(Size.ORIGINAL)
+    if (thumbnail) request.size(THUMBNAIL) else request.size(Size.ORIGINAL)
     return request.build()
 }
 
