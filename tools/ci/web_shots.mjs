@@ -824,6 +824,8 @@ async function favoritesShots(name, options) {
   } else {
     await need(named("button", "Share, move and boards"), "The menu of a sound");
   }
+  // What screen readers get follows a moment later.
+  await named("button", "Remove from favorites").first().waitFor({ state: "attached", timeout: 10_000 }).catch(() => null);
   await shot("sound-menu");
   // The other one is behind the menu.
   await need(named("button", "New board").last(), "New board");
