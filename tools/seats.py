@@ -17,7 +17,7 @@ HERO = (-7.77, 0, -8.31)  # Where the middle of the player's hero is in the game
 AROUND = [1, 0, 0, -HERO[0], 0, 1, 0, 0, 0, 0, 1, -HERO[2]]
 # These are flat and don't move. What stands in the corners looks odd without the game's light, and nobody would see it.
 NAMES = ("PlaySurface", "HeroTray", "HeroBackPlate_player", "Ground_B")
-FRAME = "_Frame"
+FRAME = "Frame"
 SLOTS = ("_MainTex", "_BotTex")  # The frame has one for our half and one for the opponent's.
 NEEDS = ("PlaySurface", "HeroTray", "HeroBackPlate_player")
 
