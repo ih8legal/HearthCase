@@ -36,7 +36,7 @@ def scenes(game, reader, parts):
     import entrances as E, entrance_show as W
     from unity_file import UnityFile
     from card_frames import NOWHERE
-    from spell_effects import read_tables
+    from card_links import read_tables
     T = read_tables(reader.one("dbf.unity3d")); makes = E.Entrances(parts, reader.unity)
     cards = {n: c for c, n in parts.cards.items() if c in T.collectible}; wanted = {}
     for _, found in reader.many("Card definitions", set(cards), parts.where, E.summons_in):
@@ -91,7 +91,7 @@ def scenes(game, reader, parts):
 def main():
     sys.stdout.reconfigure(line_buffering=True)
     game = Game(); reader = Reader(game); parts = Parts(game, reader)
-    for what in (scenes, boards):
+    for what in (scenes,):
         try: what(game, reader, parts)
         except Exception: traceback.print_exc(file=sys.stdout)
 if __name__ == "__main__": main()
