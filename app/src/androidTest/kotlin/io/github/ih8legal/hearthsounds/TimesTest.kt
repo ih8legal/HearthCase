@@ -8,6 +8,8 @@ import io.github.ih8legal.hearthsounds.audio.SoundStore
 import io.github.ih8legal.hearthsounds.cards.CardPictures
 import io.github.ih8legal.hearthsounds.cards.FrameList
 import io.github.ih8legal.hearthsounds.cards.Seat
+import io.github.ih8legal.hearthsounds.cards.of
+import io.github.ih8legal.hearthsounds.cards.seat
 import io.github.ih8legal.hearthsounds.data.DrawingLists
 import io.github.ih8legal.hearthsounds.data.GameServers
 import io.github.ih8legal.hearthsounds.data.PartStore
@@ -15,6 +17,7 @@ import io.github.ih8legal.hearthsounds.data.unpacked
 import io.github.ih8legal.hearthsounds.entrances.Entrance
 import io.github.ih8legal.hearthsounds.entrances.Entrances
 import io.github.ih8legal.hearthsounds.landing.LandingPictures
+import io.github.ih8legal.hearthsounds.ui.opener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -55,7 +58,7 @@ class TimesTest {
     }
 
     @Test
-    fun measure() =
+    fun measure(): Unit =
         runBlocking {
             val index = app.repository.load().getOrThrow()
             val folder = File(app.cacheDir, "times").also { it.deleteRecursively() }
@@ -77,6 +80,7 @@ class TimesTest {
             file.writeText(report.toString())
             shell("mkdir -p /sdcard/Download/shots")
             shell("cp ${file.path} /sdcard/Download/shots/")
+            Unit
         }
 
     private fun shell(what: String) =
