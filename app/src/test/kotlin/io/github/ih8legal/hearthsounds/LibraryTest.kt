@@ -85,23 +85,18 @@ class LibraryTest {
     }
 
     @Test
-    fun `cards of a class find its usual hero and weapon on the board`() {
+    fun `cards of a class find its usual hero on the board`() {
         fun weapon(
             name: String,
-            cost: Int,
             vararg classes: String,
-            set: String = "BE",
-        ) = card(name, cost, *classes, type = "WEAPON", set = set, attack = 3)
+        ) = card(name, 1, *classes, type = "WEAPON", attack = 3)
         val rogue = card("HERO_03", null, "ROGUE", type = "HERO", set = "HERO_SKINS")
-        val lich = card("Lich", 9, "ROGUE", type = "HERO")
-        val (new, cheap, usual) = listOf(weapon("New", 5, "ROGUE"), weapon("Cheap", 1, "ROGUE"), weapon("Usual", 2, "ROGUE", set = "CORE"))
-        val index = index(rogue, lich, new, cheap, usual, weapon("Anyone", 1, "NEUTRAL"), weapon("Other", 1, "DRUID"))
+        val index = index(rogue, card("Lich", 9, "ROGUE", type = "HERO"), weapon("Own", "ROGUE"), weapon("Second", "ROGUE"), weapon("Anyone", "NEUTRAL"), weapon("Other", "DRUID"))
 
-        fun there(card: Card) = index.standing(card).map { Triple(it.card, it.right, it.leaves) }
-        assertEquals(listOf(Triple(rogue, 0f, true)), there(lich))
-        assertEquals(listOf(Triple(rogue, 1.91f, false), Triple(usual, 0f, true)), there(new))
-        assertEquals(listOf(Triple(rogue, 1.91f, false), Triple(cheap, 0f, true)), there(usual))
-        for (name in listOf("HERO_03", "Anyone", "Other")) assertEquals(emptyList<Any>(), there(index.cards.first { it.name == name }))
+        fun there(name: String) = index.standing(index.cards.first { it.name == name }).map { Triple(it.card, it.right, it.leaves) }
+        assertEquals(listOf(Triple(rogue, 0f, true)), there("Lich"))
+        assertEquals(listOf(Triple(rogue, 1.91f, false)), there("Own"))
+        for (name in listOf("HERO_03", "Anyone", "Other")) assertEquals(emptyList<Any>(), there(name))
     }
 
     @Test

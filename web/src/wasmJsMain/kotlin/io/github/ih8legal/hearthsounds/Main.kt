@@ -32,10 +32,12 @@ import io.github.ih8legal.hearthsounds.ui.Arrival
 import io.github.ih8legal.hearthsounds.ui.Board
 import io.github.ih8legal.hearthsounds.ui.BoardPicture
 import io.github.ih8legal.hearthsounds.cards.boardLook
+import io.github.ih8legal.hearthsounds.cards.Seat
 import io.github.ih8legal.hearthsounds.cards.seat
 import io.github.ih8legal.hearthsounds.cards.standing
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.ih8legal.hearthsounds.ui.BrowserFlightCard
+import io.github.ih8legal.hearthsounds.ui.BrowserToken
 import io.github.ih8legal.hearthsounds.ui.FlyingCard
 import io.github.ih8legal.hearthsounds.ui.browserAsksForLessMotion
 import io.github.ih8legal.hearthsounds.ui.hasOpener
@@ -46,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
@@ -267,6 +270,10 @@ private fun BrowserApp() {
                     if (ground != null) board = BoardPicture(ground, seat.takeIf { around != null })
                 }
                 val standing = remember(card, index) { index.standing(card) }
+                var far by remember(card, index.frames) { mutableStateOf<ImageBitmap?>(null) }
+                if (here?.own != null && card.seat == Seat.HERO) {
+                    LaunchedEffect(card, index.frames) { far = runCatching { whole.wholeBoard(card.set, index) }.getOrNull() }
+                }
                 if (here != null) {
                     LaunchedEffect(here) { here.landOnPage(whole, index) }
                     if (details && opening.sounds) {
@@ -289,7 +296,7 @@ private fun BrowserApp() {
                     backdrop =
                         if (offered.any(CardView::isWhole)) {
                             {
-                                Board(board, card.seat != null, card.boardLook, here, Modifier.fillMaxSize().shadedBy(here), standing) { one, place ->
+                                Board(board, card.seat != null, card.boardLook, here, Modifier.fillMaxSize().shadedBy(here), standing, far) { one, place ->
                                     BrowserFlightCard(one, index, whole, onBoard = true, place.clearAndSetSemantics {})
                                 }
                             }
@@ -388,9 +395,7 @@ private fun BrowserApp() {
             FlyingCard(
                 flying,
                 card = { modifier -> BrowserFlightCard(flying.card, loaded, whole, onBoard = false, modifier) },
-                token = { modifier ->
-                    BrowserFlightCard(flying.card, loaded, whole, onBoard = true, modifier) { flying.hasToken = true }
-                },
+                token = { modifier -> BrowserToken(flying, loaded, whole, modifier) },
             )
         }
     }

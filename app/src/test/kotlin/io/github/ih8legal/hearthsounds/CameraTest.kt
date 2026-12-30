@@ -1,6 +1,7 @@
 package io.github.ih8legal.hearthsounds
 
 import io.github.ih8legal.hearthsounds.cards.BoardLook
+import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.entrances.Camera
 import io.github.ih8legal.hearthsounds.entrances.Entrance
 import kotlinx.serialization.json.Json
@@ -109,6 +110,21 @@ class CameraTest {
             assertTrue("$look ${look.spot.size}", look.spot.size in 0.7f..1.1f)
             assertTrue("$look ${look.spot.up}", look.spot.up in 0.4f..0.8f)
             assertEquals(0f, look.spot.right, 0.05f)
+        }
+    }
+
+    @Test
+    fun `it never looks past the board around a hero`() {
+        for ((right, up) in listOf(20 to 0, -20 to 0, 0 to 20, 0 to -20, -20 to -20)) {
+            val all = camera(entrance(listOf(0, right, 12, up), listOf(1.9, right, 12, up), listOf(2, 0, 0, 0)), BoardLook.HERO).all()
+            assertTrue("It goes back", all.maxOf { it.wide } > REST * 1.4f)
+            for (sight in all) {
+                val (wide, size) = sight.wide / REST to BoardLook.HERO.inScenes
+                val (left, low) = (sight.right - sight.wide / 2) / size to (sight.up - BELOW * wide) / size
+                val high = (sight.up + ABOVE * wide) / size
+                assertTrue("$right $up: $left, $low, $high", left > CardBox.BOARD.left && left + sight.wide / size < -CardBox.BOARD.left)
+                assertTrue("$right $up: $low, $high", low > CardBox.BOARD.bottom && high < CardBox.BOARD.bottom + CardBox.BOARD.height)
+            }
         }
     }
 

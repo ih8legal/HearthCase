@@ -39,8 +39,12 @@ import io.github.ih8legal.hearthsounds.BuildConfig
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import kotlinx.coroutines.delay
 
 private const val FADE_MS = 220
+
+/** Somebody who only scrolls past a card doesn't need anything for it. */
+private const val LOOKS_MS = 600L
 private const val LIBRARY = "library"
 private const val FULL_SCREEN = "picture/{id}/{view}"
 
@@ -94,8 +98,9 @@ private fun AppRootContent() {
         }
         // Nothing flies while the phone's animations are switched off.
         val slams = details && opening.slams && phone?.scaleFactor != 0f
+        val app = LocalContext.current.applicationContext as App
+        val ahead = app.ahead
         if (index != null && slams) {
-            val app = LocalContext.current.applicationContext as App
             LaunchedEffect(index) { app.prepareLandings(index) }
         }
         NavHost(
@@ -123,6 +128,12 @@ private fun AppRootContent() {
                     shade = { ButtonShade() },
                     wholeCard = { card, index, onClick, isGone ->
                         WholeCardTile(card, index, onClick, isGone = isGone)
+                        if (slams) {
+                            LaunchedEffect(card, index) {
+                                delay(LOOKS_MS)
+                                ahead.fetch(card, index)
+                            }
+                        }
                     },
                 )
             }

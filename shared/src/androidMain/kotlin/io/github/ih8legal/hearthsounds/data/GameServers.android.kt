@@ -10,9 +10,14 @@ private val gameClient by lazy {
     OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).build()
 }
 
-/** Keeps the injectable client used by Android's integration tests and the app's shared User-Agent. */
-fun GameServers(client: OkHttpClient): GameServers =
-    GameServers { server, path, range -> downloadRange(client, server, path, range) }
+/**
+ * Keeps the injectable client used by Android's integration tests and the app's shared User-Agent. An entrance has up to 70
+ * small parts, and each of them takes a while to be answered. So a phone asks for more of them at once than a browser.
+ */
+fun GameServers(
+    client: OkHttpClient,
+    most: Int = 10,
+): GameServers = GameServers(most) { server, path, range -> downloadRange(client, server, path, range) }
 
 actual suspend fun downloadRange(server: String, path: String, range: LongRange): ByteArray =
     downloadRange(gameClient, server, path, range)

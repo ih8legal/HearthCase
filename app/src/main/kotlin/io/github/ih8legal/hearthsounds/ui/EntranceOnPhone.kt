@@ -19,16 +19,20 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntSize
 import io.github.ih8legal.hearthsounds.App
+import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.entrances.EntranceScene
 import io.github.ih8legal.hearthsounds.entrances.EntranceStage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executors
 import kotlin.math.min
 
@@ -39,15 +43,24 @@ suspend fun App.prepareEntrance(
 ) {
     val own = arrival.own as? OwnEntrance ?: return
     val scene =
-        try {
-            entrances.load(arrival.card, index)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
+        coroutineScope {
+            // For a new hero, the board is mostly seen from further away.
+            val board = if (arrival.look == BoardLook.HERO) launch { runCatching { cards.wholeBoard(arrival.card.set, index) } } else null
+            try {
+                entrances.load(arrival.card, index).also { withTimeoutOrNull(BOARD_MS) { board?.join() } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            } finally {
+                board?.cancel()
+            }
         }
     if (scene != null) own.played = scene else arrival.own = null
 }
+
+/** It waits so much longer for that at most. */
+private const val BOARD_MS = 1_500L
 
 /** As sharp as this is enough, in pixels. Everything in there moves. */
 private const val WIDEST = 1080
@@ -111,7 +124,8 @@ private suspend fun play(
     size: () -> IntSize,
     places: () -> Pair<Rect, Rect>,
 ) {
-    // Everything that has to do with OpenGL happens on a thread of its own.
+    // The card can burn while the rest is made ready. Everything that has to do with OpenGL happens on a thread of its own.
+    own.isLoaded = true
     Executors.newSingleThreadExecutor { Thread(it, "entrance") }.asCoroutineDispatcher().use { thread ->
         var stage: EntranceStage? = null
         try {

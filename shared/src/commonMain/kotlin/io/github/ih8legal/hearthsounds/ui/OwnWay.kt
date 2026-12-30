@@ -7,6 +7,9 @@ import io.github.ih8legal.hearthsounds.data.Card
  */
 interface OwnWay {
     var isReady: Boolean
+
+    /** Whether everything for it is there, so that it will be ready in a moment. */
+    val isLoaded: Boolean
     val change: Float
 
     /** So many seconds pass until the card is there again. */

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,8 +65,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /** How far above the page the eye is, in the game's unit. A card grows on its way up because it comes closer. */
 private const val EYE = 16f
@@ -130,6 +134,9 @@ class Arrival(
     /** Whether the picture of what it turns into is there. */
     var hasToken by mutableStateOf(look == null)
 
+    /** The same for a weapon's frame, which is in front of its doors. */
+    var hasFrame by mutableStateOf(look != BoardLook.WEAPON)
+
     /** How far that has turned back into the card since it has landed, from 0 to 1. */
     var back by mutableFloatStateOf(if (landing != null && look != null) 0f else 1f)
 
@@ -140,7 +147,7 @@ class Arrival(
     var isHurried by mutableStateOf(false)
 
     /** Whether it may come down, or burn. Before that it hangs above its place, or glows there, but not for long. */
-    val mayLand: Boolean get() = isHurried || (hasSound && own?.isReady != false && (landing == null || hasToken))
+    val mayLand: Boolean get() = isHurried || (hasSound && own?.run { isReady || isLoaded } != false && (landing == null || hasToken && hasFrame))
 
     /** Where the card is on its page. It isn't known before that is there. */
     var to by mutableStateOf<Rect?>(null)
@@ -185,6 +192,9 @@ class Arrival(
     /** How far a weapon's doors are open, from 0 to 1, and what they look like. */
     var open by mutableFloatStateOf(0f)
     var doors by mutableStateOf<ImageBitmap?>(null)
+
+    /** Whether there are doors in front of it, or there will be. */
+    val hasDoors by derivedStateOf { look == BoardLook.WEAPON && open < 1 }
 
     /** How much the cracks in the board still glow, from 1 to 0, and what they look like. */
     var glow by mutableFloatStateOf(0f)
@@ -329,7 +339,7 @@ fun FlyingCard(
                 },
             ) {
                 card(Modifier.fillMaxSize().turning(look) { asCard(change) })
-                if (look != null) token(Modifier.fillMaxSize().turning(look) { asToken(it, change) }.doors(arrival))
+                if (look != null) token(Modifier.fillMaxSize().turning(look) { asToken(it, change) })
             }
         }
     }
@@ -396,6 +406,7 @@ suspend fun Arrival.land(
     launch { if (landing == Landing.SOFT) doorPicture().let { if (!hasLanded) doors = it } else clouds = dust() }
     launch { if (landing == Landing.HEAVY) cracks = crackPicture() }
     snapshotFlow { hasLanded }.first { it }
+    if (!hasFrame) doors = null
     launch {
         if (landing != Landing.SOFT) return@launch
         pass(DOORS_WAIT) {}
@@ -429,22 +440,43 @@ suspend fun Arrival.land(
     }
 }
 
-/** Like in the game, the card glows until its entrance can start, and burns away then. */
+/**
+ * Like in the game, the card glows and burns away before its entrance starts. As long as something for that is missing it
+ * only smolders, so that nobody has to look at a card that does nothing.
+ */
 private suspend fun Arrival.burnAway() =
     coroutineScope {
-        val glowing = launch { pass(HEATS) { heat = it / HEATS } }
-        withTimeoutOrNull((entrancePatience * 1000).toLong()) { snapshotFlow { mayLand }.first { it } }
-        glowing.cancelAndJoin()
-        if (own?.isReady == true && !isHurried) {
-            val before = heat
-            pass(BURNS) {
-                burnt = it / BURNS
-                heat = lerp(before, 1f, (burnt * 3).coerceAtMost(1f)) * (1 - burnt)
+        val glowing =
+            launch {
+                pass(HEATS) { heat = it / HEATS }
+                val start = withFrameNanos { it }
+                while (true) {
+                    withFrameNanos {
+                        val waited = (it - start) / 1e9f
+                        burnt = SMOLDERS * (1 - exp(-waited / SPREADS))
+                        heat = 1 - PULSE * (1 - cos(waited * 2 * PI.toFloat() / PULSES)) / 2
+                    }
+                }
             }
+        val end = TimeSource.Monotonic.markNow() + entrancePatience.toDouble().seconds
+        withTimeoutOrNull(-end.elapsedNow()) { snapshotFlow { mayLand }.first { it } }
+        glowing.cancelAndJoin()
+        val (warm, gone) = heat to burnt
+        if (own != null && mayLand && !isHurried) {
+            pass(BURNS * (1 - gone)) {
+                burnt = gone + it / BURNS
+                val share = (burnt - gone) / (1 - gone)
+                heat = lerp(warm, 1f, (share * 3).coerceAtMost(1f)) * (1 - share)
+            }
+            // The last bit of getting ready mostly takes less than that.
+            withTimeoutOrNull(-end.elapsedNow()) { snapshotFlow { isHurried || own?.isReady != false }.first { it } }
+            if (own?.isReady == false) own = null
         } else {
             own = null
-            val before = heat
-            pass(COOLS) { heat = before * (1 - it / COOLS) }
+            pass(COOLS) {
+                heat = warm * (1 - it / COOLS)
+                burnt = gone * (1 - it / COOLS)
+            }
         }
         hasLanded = true
         burnt = 0f
@@ -455,6 +487,14 @@ private suspend fun Arrival.burnAway() =
 private const val HEATS = 0.35f
 private const val COOLS = 0.2f
 private const val BURNS = 0.5f
+
+/** How much of it is gone at most while it waits, and after how many seconds that is almost so. */
+private const val SMOLDERS = 0.25f
+private const val SPREADS = 1.6f
+
+/** How much its light goes up and down meanwhile, and how many seconds that takes. */
+private const val PULSE = 0.35f
+private const val PULSES = 1.1f
 
 /** Whether something is there by now, or almost. Dust that comes later than that would look odd. */
 private suspend fun isInTime(what: () -> Any?): Boolean = withTimeoutOrNull(LATE_MS) { snapshotFlow(what).first { it != null } } != null

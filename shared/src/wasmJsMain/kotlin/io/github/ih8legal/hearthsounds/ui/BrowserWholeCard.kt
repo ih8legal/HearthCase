@@ -231,6 +231,26 @@ fun BrowserFlightCard(
     }
 }
 
+/** What a card looks like on the board. A weapon is behind its doors at first, and its frame is in front of them. */
+@Composable
+fun BrowserToken(
+    arrival: Arrival,
+    index: CardIndex,
+    cards: BrowserCards,
+    modifier: Modifier,
+) {
+    Box(modifier) {
+        BrowserFlightCard(arrival.card, index, cards, onBoard = true, Modifier.fillMaxSize().doors(arrival)) { arrival.hasToken = true }
+        if (!arrival.hasDoors) return@Box
+        var frame by remember(arrival) { mutableStateOf<ImageBitmap?>(null) }
+        LaunchedEffect(arrival) {
+            frame = runCatching { cards.card(arrival.card, index, PAGE, onBoard = true, isHollow = true) }.getOrNull()
+            if (frame != null) arrival.hasFrame = true
+        }
+        frame?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
+    }
+}
+
 /** What has just landed, until it has turned back into the card. It has to be in the same place. */
 @Composable
 private fun BrowserTokenOnBoard(
@@ -241,11 +261,6 @@ private fun BrowserTokenOnBoard(
 ) {
     val look = arrival.look
     if (arrival.landing == null || look == null || arrival.isOver) return
-    var image by remember(arrival) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(arrival) {
-        image = runCatching { cards.card(arrival.card, index, PAGE, onBoard = true) }.getOrNull()
-        if (image != null) arrival.hasToken = true
-    }
     Box(
         modifier
             .testTag("token")
@@ -261,15 +276,7 @@ private fun BrowserTokenOnBoard(
             },
             contentScale = ContentScale.FillBounds,
         )
-        val shown = image
-        if (shown != null) {
-            Image(
-                shown,
-                contentDescription = null,
-                Modifier.fillMaxSize().graphicsLayer { asToken(look, arrival.change) }.doors(arrival),
-                contentScale = ContentScale.FillBounds,
-            )
-        }
+        BrowserToken(arrival, index, cards, Modifier.fillMaxSize().graphicsLayer { asToken(look, arrival.change) })
     }
 }
 

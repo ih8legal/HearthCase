@@ -85,6 +85,7 @@ class BoardPicture(
  * @param look what the card turns into there, or null if it is a hero without a card around it
  * @param arrival if the card is just coming into play
  * @param standing what is there already, and [piece] shows one of those
+ * @param far all of the board, for an entrance that needs to be seen from further away
  */
 @Composable
 fun Board(
@@ -94,6 +95,7 @@ fun Board(
     arrival: Arrival?,
     modifier: Modifier,
     standing: List<Standing> = emptyList(),
+    far: ImageBitmap? = null,
     piece: @Composable (Card, Modifier) -> Unit = { _, _ -> },
 ) {
     // Where the card is, which is also where its place on the board has to be.
@@ -107,8 +109,14 @@ fun Board(
                     Modifier.fillMaxSize().drawBehind {
                         if (card.isEmpty) return@drawBehind
                         val middle = card.topLeft + placeOnBoard(card.size, look)
+                        val unit = unitOnBoard(card.size, look)
                         seenLike(view(), middle) {
-                            if (shown.seat == null) ground(shown.picture, view()) else seat(shown.picture, shown.seat, middle, unitOnBoard(card.size, look))
+                            if (shown.seat == null) {
+                                ground(shown.picture, view())
+                            } else {
+                                if (far != null && view().isAway) around(far, CardBox.BOARD, shown.seat, middle, unit)
+                                around(shown.picture, shown.seat.box, shown.seat, middle, unit)
+                            }
                         }
                     },
                 )
@@ -163,7 +171,7 @@ private fun DrawScope.ground(
     val fits = max(size.width / picture.width, size.height / picture.height)
     val part = Size(size.width / fits, size.height / fits).toIntSize()
     val from = IntOffset((picture.width - part.width) / 2, (picture.height - part.height) / 2)
-    val around = if (view.wide == 1f && view.moved == Offset.Zero) 0..0 else -1..1
+    val around = if (view.isAway) -1..1 else 0..0
     for (column in around) {
         for (row in around) {
             val at = Offset(column * size.width, row * size.height)
@@ -174,13 +182,14 @@ private fun DrawScope.ground(
     }
 }
 
-private fun DrawScope.seat(
+/** @param middle where the seat is in the window */
+private fun DrawScope.around(
     picture: ImageBitmap,
+    box: CardBox,
     seat: Seat,
     middle: Offset,
     unit: Float,
 ) {
-    val box = seat.box
     val corner = middle + Offset(box.left - seat.fromHero, -(box.bottom + box.height)) * unit
     paint(picture, corner, Size(box.width, box.height) * unit)
 }

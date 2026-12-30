@@ -1,6 +1,7 @@
 package io.github.ih8legal.hearthsounds.entrances
 
 import io.github.ih8legal.hearthsounds.cards.BoardLook
+import io.github.ih8legal.hearthsounds.cards.CardBox
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
@@ -69,7 +70,26 @@ class Camera(
         val wide = early.softly()
         val ways = parts.mapIndexed { i, part -> part?.let { way(it, wide[i]) } ?: (0f to 0f) }
         val (right, up) = ways.map { it.first }.softly() to ways.map { it.second }.softly()
-        moments = times.indices.map { Sight(wide[it], right[it], up[it]) }
+        moments =
+            times.indices.map {
+                val (aside, half) = right[it] to rest / 2 * wide[it]
+                if (look == BoardLook.HERO) {
+                    Sight(wide[it], onBoard(aside, -half, half, SIDES), onBoard(up[it], -below * wide[it], above * wide[it], ENDS))
+                } else {
+                    Sight(wide[it], aside, up[it])
+                }
+            }
+    }
+
+    /** How far it can look to one side without seeing more than there is of the board. */
+    private fun onBoard(
+        way: Float,
+        first: Float,
+        last: Float,
+        board: ClosedFloatingPointRange<Float>,
+    ): Float {
+        val (least, most) = board.start * look.inScenes - first to board.endInclusive * look.inScenes - last
+        return if (least < most) way.coerceIn(least, most) else (least + most) / 2
     }
 
     /**
@@ -170,6 +190,11 @@ class Camera(
         /** How far back and to the side it goes at most. What comes from further away flies into the picture. */
         private const val FARTHEST = 2.3f
         private const val MOST = 3f
+
+        /** What there is of the board to the left and right of the hero, and below and above. */
+        private val SIDES = (CardBox.BOARD.left + EDGE)..(CardBox.BOARD.left + CardBox.BOARD.width - EDGE)
+        private val ENDS = (CardBox.BOARD.bottom + EDGE)..(CardBox.BOARD.bottom + CardBox.BOARD.height - EDGE)
+        private const val EDGE = 0.3f
 
         /** This much more than what it looks at has to be there, in the game's unit. */
         private const val ROOM = 0.12f

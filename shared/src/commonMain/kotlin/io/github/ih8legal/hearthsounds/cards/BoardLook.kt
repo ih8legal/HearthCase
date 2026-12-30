@@ -77,16 +77,7 @@ private val CardIndex.firstHeroes get() = cards.filter { FIRST_HERO.matches(it.i
 /** The one that a hero card makes another one. Some can be played by all classes. */
 fun CardIndex.heroBefore(card: Card): Card? = if (card.becomesHero) firstHero(card) ?: firstHeroes.minByOrNull { it.id } else null
 
-/** One of the simplest weapons of the same class, or null if there is no class or no other one. */
-fun CardIndex.weaponBefore(card: Card): Card? =
-    cards
-        .filter { it.type == "WEAPON" && it.name != card.name && it.classes == card.classes && "NEUTRAL" !in it.classes }
-        // Some are only there for something else that they do.
-        .filter { (it.attack ?: 0) > 1 }
-        .minWithOrNull(compareBy({ it.set !in SIMPLE }, { it.cost ?: Int.MAX_VALUE }, { it.id }))
-
 private val FIRST_HERO = Regex("HERO_\\d\\d")
-private val SIMPLE = setOf("CORE", "LEGACY", "EXPERT1")
 
 /**
  * The places of the game's board that aren't for minions. There are pictures of the board around them.
@@ -124,14 +115,11 @@ class Standing(
     val leaves: Boolean,
 )
 
-/** Cards of a class find its usual hero and weapon there. A hero that somebody starts with has an empty place. */
+/** Cards of a class find its usual hero there. A weapon has an empty place, and so has a hero that somebody starts with. */
 fun CardIndex.standing(card: Card): List<Standing> =
     when (card.boardLook) {
         BoardLook.HERO -> listOfNotNull(heroBefore(card)?.let { Standing(it, BoardLook.HERO, 0f, leaves = true) })
         BoardLook.WEAPON ->
-            listOfNotNull(
-                firstHero(card)?.let { Standing(it, BoardLook.HERO, -Seat.WEAPON.fromHero, leaves = false) },
-                weaponBefore(card)?.let { Standing(it, BoardLook.WEAPON, 0f, leaves = true) },
-            )
+            listOfNotNull(firstHero(card)?.let { Standing(it, BoardLook.HERO, -Seat.WEAPON.fromHero, leaves = false) })
         else -> emptyList()
     }

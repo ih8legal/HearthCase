@@ -214,6 +214,18 @@ class Files(unittest.TestCase):
             [makes._texture((e.FILM, 0)), makes._texture((e.FILM, 2)), makes._texture(("a", 1))], [-1, -3, 7]
         )
 
+    def test_a_new_hero_has_its_own_picture(self):
+        things = {7: ("Texture2D", {}), 8: ("Texture2D", {}), 9: ("Texture2D", {})}
+        parts = some_parts({"one": Things(things, inside=(("own", 7), ("other", 8), ("smoke", 9)))})
+        makes = e.Entrances(parts, "6000")
+        makes.pictures = {"entrance": "own", "second": "other"}
+        parts.numbered = lambda number, kind: ("one", {"own": 7}[number])
+        material = {"queue": 1, "textures": {"_A": (("one", 8), [1, 1], [0, 0]), "_B": (("one", 9), [2, 1], [0, 0])}}
+        self.assertEqual(makes._with_its_own_picture(material), material)  # Minions can show whom they want.
+        makes._picture = "own"
+        found = makes._with_its_own_picture(material)["textures"]
+        self.assertEqual(found, {"_A": (("one", 7), [1, 1], [0, 0]), "_B": (("one", 9), [2, 1], [0, 0])})
+
     def test_the_camera_and_the_board(self):
         shakes = [(0.5, 1, 0.4, lambda share: 1 - share)]
         made, *_ = self.made({"mesh": -1}, shakes=shakes, shade=lambda time: [0.5, 0.5, 1] if time > 1 else [1, 1, 1])
@@ -223,14 +235,16 @@ class Files(unittest.TestCase):
 
 class Works(unittest.TestCase):
     def work(self, entrance):
-        makes = types.SimpleNamespace(odd=collections.Counter(old=1), unknown={"old"}, entrance=entrance)
+        makes = types.SimpleNamespace(
+            odd=collections.Counter(old=1), unknown={"old"}, entrance=entrance, pictures={"one": 5}
+        )
         makes.parts = mock.Mock(numbered=lambda number, kind: ("file", 1) if number != "gone" else None)
         with tempfile.TemporaryDirectory() as folder:
             found = [e.Work(makes, ["https://a/"], Path(folder))(number) for number in ("one", "gone")]
             return found, {file.stem: file.read_text() for file in Path(folder).iterdir()}
 
     def test_each_entrance_gets_a_file(self):
-        found, files = self.work(lambda thing: ({"length": 1}, [["roar", 0, 1]], 0.5))
+        found, files = self.work(lambda thing, picture: ({"length": 1}, [["roar", 0, 1]], 0.5))
         [name] = files
         self.assertEqual(files[name], '{"servers":["https://a/"],"length":1}')
         self.assertEqual(found[0], ("one", name, [["roar", 0, 1]], 0.5, {}, set()))

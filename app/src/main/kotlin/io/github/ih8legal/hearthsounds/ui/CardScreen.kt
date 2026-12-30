@@ -1,5 +1,7 @@
 package io.github.ih8legal.hearthsounds.ui
 
+import androidx.compose.ui.graphics.ImageBitmap
+import io.github.ih8legal.hearthsounds.cards.Seat
 import io.github.ih8legal.hearthsounds.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedContent
@@ -86,6 +88,9 @@ fun CardScreen(
         if (ground != null) board = BoardPicture(ground.asImageBitmap(), seat.takeIf { around != null })
     }
     val standing = remember(card, index) { index.standing(card) }
+    val isFar = arrival?.own != null && card.seat == Seat.HERO
+    var far by remember(card, index) { mutableStateOf<ImageBitmap?>(null) }
+    if (isFar) LaunchedEffect(card, index) { far = runCatching { app.cards.wholeBoard(card.set, index) }.getOrNull()?.asImageBitmap() }
     if (arrival != null) {
         LaunchedEffect(arrival) { arrival.land(app, index) }
         LaunchedEffect(arrival) { app.prepareEntrance(arrival, index) }
@@ -104,7 +109,7 @@ fun CardScreen(
         backdrop =
             if (views.any(CardView::isWhole)) {
                 {
-                    Board(board, card.seat != null, card.boardLook, arrival, Modifier.asHighAsForACard().shadedBy(arrival), standing) { one, place ->
+                    Board(board, card.seat != null, card.boardLook, arrival, Modifier.asHighAsForACard().shadedBy(arrival), standing, far) { one, place ->
                         OnBoard(one, index, place)
                     }
                 }

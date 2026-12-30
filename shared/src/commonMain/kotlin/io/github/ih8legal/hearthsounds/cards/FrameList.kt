@@ -38,15 +38,21 @@ class FrameList(
     val doors: Int? = null,
     /** The textures of the game's boards, by the card set that each of them came with. "" has the first one. */
     private val boards: Map<String, Int> = emptyMap(),
-    /** What is around the hero's place on each board, and which of them came with a set. "" has the first one, too. */
+    /** What is on each board, around the hero's place, and which of them came with a set. "" has the first one, too. */
     private val seats: Map<String, List<SeatPart>> = emptyMap(),
     private val seatOf: Map<String, String> = emptyMap(),
 ) {
-    /** What to paint for the places of a hero and a weapon, or nothing if the list is too old for that. */
-    fun seat(set: String): List<CardLayer> =
-        seats[seatOf[set] ?: seatOf[""]].orEmpty().map {
-            CardLayer(it.mesh, it.piece, it.at, PartPaint.PLAIN, it.texture.texture, it.texture.part, CardLayer.NOTHING, ALL, WHITE, WHITE)
-        }
+    /** What to paint of a set's board in the part of it that a [box] shows, or nothing if the list is too old for that. */
+    fun seat(
+        set: String,
+        box: CardBox,
+    ): List<CardLayer> =
+        seats[seatOf[set] ?: seatOf[""]]
+            .orEmpty()
+            .filter { (it.box.isEmpty() || box.shows(it.box[0], it.box[1], it.box[2], it.box[3])) }
+            .map {
+                CardLayer(it.mesh, it.piece, it.at, PartPaint.PLAIN, it.texture.texture, it.texture.part, CardLayer.NOTHING, ALL, WHITE, WHITE)
+            }
 
     fun board(set: String): Int? = boards[set] ?: boards[""]
 
@@ -150,6 +156,8 @@ class SeatPart(
     val piece: Int,
     val at: List<Float>,
     val texture: TexturePart,
+    /** From where to where it reaches, to the right and then up. */
+    val box: List<Float> = emptyList(),
 )
 
 /** What the game has on file about how one card looks. */

@@ -15,6 +15,8 @@ class BoardView(
     val wide: Float,
     val moved: Offset,
 ) {
+    val isAway get() = wide != 1f || moved != Offset.Zero
+
     companion object {
         val REST = BoardView(1f, Offset.Zero)
     }

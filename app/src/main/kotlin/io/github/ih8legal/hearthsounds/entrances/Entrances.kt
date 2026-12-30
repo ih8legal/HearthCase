@@ -16,8 +16,11 @@ import io.github.ih8legal.hearthsounds.models.ModelPoints
 import io.github.ih8legal.hearthsounds.models.loadScene
 import io.github.ih8legal.hearthsounds.models.loadedWith
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -68,8 +71,8 @@ class Entrances(
         if (name == null || look == null) throw IOException("${card.id} has no entrance of its own")
         return scenes.get("${card.id} ${index.built}") {
             coroutineScope {
-                val minion = async { pictures.draw(card, index, WIDTH, onBoard = true) }
-                val before = async { index.heroBefore(card)?.let { pictures.draw(it, index, WIDTH, onBoard = true) } }
+                val minion = async { pictures.drawOnce(card, index, WIDTH, onBoard = true) }
+                val before = async { index.heroBefore(card)?.let { pictures.drawOnce(it, index, WIDTH, onBoard = true) } }
                 val entrance = find(name, index.schema)
                 parts.loadScene(entrance, entrance.usedTextures, entrance.usedMeshes) { loads ->
                     EntranceScene(
@@ -83,6 +86,22 @@ class Entrances(
                 }
             }
         }
+    }
+
+    /**
+     * Loads what the entrance needs from the internet, if it isn't on the phone. After that it starts almost right away.
+     *
+     * @throws IOException if something can't be loaded
+     */
+    suspend fun fetchAhead(
+        name: String,
+        index: CardIndex,
+        parts: PartStore,
+    ) {
+        val entrance = withContext(Dispatchers.IO) { find(name, index.schema) }
+        val textures = entrance.usedTextures.map { entrance.texture(it).place }
+        val pieces = entrance.usedMeshes.map(entrance::mesh).flatMap { listOf(it.pointsPiece, it.cornersPiece) }.distinct().map(entrance::piece)
+        coroutineScope { for (place in textures + pieces) launch { parts.fetchAhead(place, entrance.servers) } }
     }
 
     /** Its name comes from what is in it, so there is never a newer one with the same name. */
@@ -103,7 +122,7 @@ class Entrances(
     }
 
     private companion object {
-        /** So many pixels are enough for what is about as large as a card. */
-        const val WIDTH = 900
+        /** The card's page and the board on it need the same pictures. Then each of them is only painted once. */
+        const val WIDTH = 1200
     }
 }

@@ -132,8 +132,26 @@ class CardFaceTest {
             "runes": {"Blood": [40, 0.25, 1, 0, 0], "Frost": [41, 0.25, 1, 0.5, 0]},
             "gems": {"COMMON": [[1, 1, 0, 0], [0.6, 0.6, 0.6, 1]], "RARE": [[1, 1, 0.5, 0], [0.1, 0.5, 1, 1]]},
             "ribbons": {"MAGE": [0.4, 0.5, 0.7], "DRUID": [0.4, 0.3, 0.1]},
+            "seats": {"STW": [
+              {"mesh": 0, "piece": 0, "at": [1], "texture": [50, 1, 1, 0, 0], "box": [-20, 20, -4, 20]},
+              {"mesh": 0, "piece": 0, "at": [1], "texture": [51, 1, 1, 0, 0], "box": [-6, -4, -1, 1]},
+              {"mesh": 0, "piece": 0, "at": [1], "texture": [52, 1, 1, 0, 0], "box": [-1, 1, 6, 8]}
+            ], "ICC": [{"mesh": 0, "piece": 0, "at": [1], "texture": [53, 1, 1, 0, 0]}]},
+            "seatOf": {"": "STW", "ICECROWN": "ICC"},
             "cards": {"ID": {"mark": 9, "traits": ["ZERG"]}}}""",
         )
+
+    @Test
+    fun `a picture of a board only needs what is in it`() {
+        fun textures(
+            set: String,
+            box: CardBox,
+        ) = list.seat(set, box).map { it.first }
+        assertEquals(listOf(50), textures("TGT", CardBox.SEAT))
+        assertEquals(listOf(50, 51), textures("TGT", CardBox.WEAPON_SEAT))
+        assertEquals(listOf(50, 51, 52), textures("TGT", CardBox.BOARD))
+        assertEquals("An older list doesn't say where things are", listOf(53), textures("ICECROWN", CardBox.SEAT))
+    }
 
     @Test
     fun `a card's own things go into its frame`() {

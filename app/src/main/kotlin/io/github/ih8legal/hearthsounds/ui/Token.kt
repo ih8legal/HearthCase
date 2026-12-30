@@ -34,13 +34,24 @@ internal fun Token(
     index: CardIndex,
     modifier: Modifier,
 ) {
-    AsyncImage(
-        model = WholeCard(arrival.card, index, large = true, onBoard = true),
-        contentDescription = null, // The card says it all.
-        modifier = modifier,
-        onSuccess = { arrival.hasToken = true },
-        filterQuality = FilterQuality.Medium,
-    )
+    Box(modifier) {
+        AsyncImage(
+            model = WholeCard(arrival.card, index, large = true, onBoard = true),
+            contentDescription = null, // The card says it all.
+            modifier = Modifier.fillMaxSize().doors(arrival),
+            onSuccess = { arrival.hasToken = true },
+            filterQuality = FilterQuality.Medium,
+        )
+        if (arrival.hasDoors) {
+            AsyncImage(
+                model = WholeCard(arrival.card, index, large = true, onBoard = true, isHollow = true),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                onSuccess = { arrival.hasFrame = true },
+                filterQuality = FilterQuality.Medium,
+            )
+        }
+    }
 }
 
 /** Shows what has just landed on the board, until it has turned back into the card. It has to be in the same place. */
@@ -63,7 +74,7 @@ internal fun TokenOnBoard(
             },
             contentScale = ContentScale.FillBounds,
         )
-        Token(arrival, index, Modifier.fillMaxSize().graphicsLayer { asToken(look, arrival.change) }.doors(arrival))
+        Token(arrival, index, Modifier.fillMaxSize().graphicsLayer { asToken(look, arrival.change) })
     }
 }
 
