@@ -14,6 +14,7 @@ Battlegrounds, tokens, other languages, accounts, in-app messages, an app for iP
 
 Newest first, with the reason, so nobody reopens them by accident.
 
+- On a computer, the website opens a card's page next to the library (`LibraryAndCard`). It comes in from the right and looks like on a phone. The library makes room and can still be scrolled and searched. The owner asked for this. On a phone the website looks like the app. The Android app never does it, not even on a tablet.
 - A weapon is put down softly, and the doors in front of it open with the sound that the game has for all of them (`Doors.kt`). The owner wanted weapons to have their own animation and sound. A few have an effect of their own in the game, which isn't read yet.
 - Every card with a sound waits for it, also spells, but for three seconds at most.
 - Dust in front of a minion gets thin after it has landed (`Veils.kt`). On the game's board it is small, but from as close as here it hid some of them until they turned into the card.

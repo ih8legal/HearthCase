@@ -109,11 +109,20 @@ class BrowserSharing(scope: CoroutineScope) : ShareService {
     override suspend fun shareClip(request: ShareRequest): ShareResult {
         val loaded = sound(request)
         val key = "${request.cardName}\u0000${request.soundName}\u0000${loaded.durationMs}"
-        val bytes = made?.takeIf { it.first == key }?.second ?: encodeClip(
-            drawClipPicture(clipArt(request.artUrl), request.cardName, request.soundName, loaded.peaks),
-            loaded.pcm,
-            loaded.durationMs,
-        ).also { made = key to it }
+        val bytes =
+            try {
+                made?.takeIf { it.first == key }?.second ?: encodeClip(
+                    drawClipPicture(clipArt(request.artUrl), request.cardName, request.soundName, loaded.peaks),
+                    loaded.pcm,
+                    loaded.durationMs,
+                ).also { made = key to it }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // The sheet only says that it didn't work.
+                println("CLIP-FAIL ${request.cardName}: $e")
+                throw e
+            }
         val name = FileNames.of(request.cardName, request.soundName, "mp4")
         val outcome = try {
             shareFile(name, "video/mp4", bytes).await()

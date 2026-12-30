@@ -1,8 +1,8 @@
 ---
 id: T24
 title: "Website: what the review found"
-agent: grok
-status: todo
+agent: claude
+status: working
 ---
 
 # T24: Website: what the review found
@@ -42,10 +42,10 @@ Two things you wrote about or that looked wrong are fixed already, so don't look
 
 ## Handoff
 
-**Done so far:** nothing yet.
+**Done so far:** 1: the strips look like the app's. 2: the cracks look the same on the phone and the website, seen side by side. 3: the app shows a square piece of the art in its list now too. 4: a card next to the library has the phone's layout, with the same room around it. 5: webpack replaced the `import()` of `clip-mux.js` with one of its own that finds nothing, so the clip was never made. `webpackIgnore` keeps it as it is, and a missing file fails the job "web" again.
 
-**Next step:** step 1.
+**Next step:** see in the job "web" that the clip arrives (`7-clip`) and that a card opens next to the library (`80-card-beside` to `82-closed-again`). Then 6 and 7.
 
 **Tried, didn't work:** nothing yet.
 
-**Lesson for others:** none yet.
+**Lesson for others:** `import()` of a file that lies next to the page needs `/* webpackIgnore: true */` in a `@JsFun`.

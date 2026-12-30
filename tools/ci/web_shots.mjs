@@ -171,9 +171,13 @@ async function openNamedCard(page, label) {
   await press(page, page.getByRole("button", { name: "Clear search" }));
   await press(page, search);
   await write(page, label);
-  if (!(await press(page, tagged(page, "card-tile").filter({ hasText: label })))) return false;
-  await page.waitForTimeout(400);
-  if (!(await isAtCard(page, true))) return false;
+  const tile = tagged(page, "card-tile").filter({ hasText: label });
+  const opened = async () => (await press(page, tile)) && (await isAtCard(page, true));
+  if (!(await opened())) {
+    // Where the browser thinks that something is follows a moment later, so a click can miss a card that is just moving.
+    console.log(`${label} did not open the first time, with ${await tile.count()} of it there`);
+    if (!(await opened())) return false;
+  }
   // A card may still be in the air. The pictures after this one want it on its page.
   if (!(await waitSettled(page))) fail(`The card stayed in the air on the way to ${label}`);
   return true;
@@ -234,15 +238,7 @@ const HEAVY = [160, 304, 528, 704, 1104, 1696, 2200];
 const GLIDE = [120, 300, 600, 900, 1300];
 
 async function pageThenStrip(page, name, label, shot, moments) {
-  let isOpen = await openNamedCard(page, label);
-  if (!isOpen) {
-    // A click can get lost while the page is busy. The picture shows what was there instead.
-    console.log(`${name}: ${label} didn't open the first time`);
-    print(`${name}-${shot}-missed`, await page.screenshot({ type: "jpeg", quality: 60 }));
-    if (await isAtCard(page, true)) await pressNamed(page, "Back");
-    isOpen = await openNamedCard(page, label);
-  }
-  if (!isOpen) {
+  if (!(await openNamedCard(page, label))) {
     fail(`${label} was not found for ${shot} on ${name}`);
     return;
   }
@@ -510,8 +506,7 @@ async function shareShot(page, name) {
     file = join(dir, "clip.mp4");
     await got.saveAs(file);
   } catch (error) {
-    // Three tries never produced a file. The sheet is what this shot shows. Do not fail the job for it.
-    console.log(`CLIP-OPEN ${name} ${error}`);
+    fail(`The clip never arrived on ${name}: ${error}`);
     await page.keyboard.press("Escape").catch(() => null);
     await page.waitForTimeout(400);
     if (await isAtCard(page, true)) await pressNamed(page, "Back");

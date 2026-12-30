@@ -31,12 +31,13 @@ import org.jetbrains.skia.Shader
 import org.jetbrains.skia.Surface
 import org.jetbrains.skia.Image as SkiaImage
 
-@JsFun("(which, part) => import(new URL('clip-mux.js', document.baseURI).href).then((mod) => mod.clipPush(which, part))")
+// Webpack looks for everything that is imported in the page itself, and finds nothing there. So it has to leave these alone.
+@JsFun("(which, part) => import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href).then((mod) => mod.clipPush(which, part))")
 private external fun clipPush(which: String, part: String): Promise<JsAny>
 
 @JsFun(
     """(rate, channels, duration) =>
-        import(new URL('clip-mux.js', document.baseURI).href)
+        import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href)
             .then((mod) => mod.encodeClip(rate, channels, duration))""",
 )
 private external fun encodeClipJs(
