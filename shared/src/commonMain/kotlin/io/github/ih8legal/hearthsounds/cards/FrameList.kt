@@ -38,7 +38,22 @@ class FrameList(
     val doors: Int? = null,
     /** The textures of the game's boards, by the card set that each of them came with. "" has the first one. */
     private val boards: Map<String, Int> = emptyMap(),
+    /** What is on each board, around the hero's place, and which of them came with a set. "" has the first one, too. */
+    private val seats: Map<String, List<SeatPart>> = emptyMap(),
+    private val seatOf: Map<String, String> = emptyMap(),
 ) {
+    /** What to paint of a set's board in the part of it that a [box] shows, or nothing if the list is too old for that. */
+    fun seat(
+        set: String,
+        box: CardBox,
+    ): List<CardLayer> =
+        seats[seatOf[set] ?: seatOf[""]]
+            .orEmpty()
+            .filter { (it.box.isEmpty() || box.shows(it.box[0], it.box[1], it.box[2], it.box[3])) }
+            .map {
+                CardLayer(it.mesh, it.piece, it.at, PartPaint.PLAIN, it.texture.texture, it.texture.part, CardLayer.NOTHING, ALL, WHITE, WHITE)
+            }
+
     fun board(set: String): Int? = boards[set] ?: boards[""]
 
     fun look(card: String): CardLook = cards[card] ?: CardLook()
@@ -57,7 +72,9 @@ class FrameList(
         version: ArtVersion,
     ): Frame {
         val name = version.code.ifEmpty { "normal" }
-        return frames[kind]?.get(name) ?: throw IOException("The list doesn't say how to draw a $name $kind")
+        // The game shows the golden art of a hero in the same frame.
+        val found = frames[kind]?.let { it[name] ?: it["normal"].takeIf { kind == CardFace.PORTRAIT && version == ArtVersion.GOLDEN } }
+        return found ?: throw IOException("The list doesn't say how to draw a $name $kind")
     }
 
     /** What to paint for a card. The first things come first. */
@@ -133,6 +150,17 @@ class FrameList(
 
 private val ALL = listOf(1f, 1f, 0f, 0f)
 private val WHITE = listOf(1f, 1f, 1f, 1f)
+
+/** Something flat that belongs to a board. */
+@Serializable
+class SeatPart(
+    val mesh: Int,
+    val piece: Int,
+    val at: List<Float>,
+    val texture: TexturePart,
+    /** From where to where it reaches, to the right and then up. */
+    val box: List<Float> = emptyList(),
+)
 
 /** What the game has on file about how one card looks. */
 @Serializable

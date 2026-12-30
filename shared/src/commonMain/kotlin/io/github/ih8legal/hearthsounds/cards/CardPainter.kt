@@ -271,7 +271,7 @@ class CardPainter(
         width: Int,
     ): Painted? {
         if (layers.any { it.first?.isGone == true || it.second?.isGone == true || it.right?.isGone == true }) return null
-        val height = (width / CardBox.RATIO).roundToInt()
+        val height = (width / box.ratio).roundToInt()
         val sheet = sheet?.takeIf { it.width == width && it.height == height } ?: newSheet(width, height)
         Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, sheet.smooth)
         Gl.glViewport(0, 0, width, height)

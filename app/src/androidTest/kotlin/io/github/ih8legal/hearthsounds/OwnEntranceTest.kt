@@ -74,7 +74,7 @@ class OwnEntranceTest : OutsideTest() {
     fun aLegendaryMinionComesIntoPlayInItsOwnWay() {
         OwnEntrance.patience = 90f
         open(slams = true) {
-            val pictures = film("King Plush", "54-own-entrance")
+            val pictures = film("Deathwing", "54-own-entrance")
             assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
             assertThatItIsOver()
         }
@@ -95,9 +95,13 @@ class OwnEntranceTest : OutsideTest() {
     fun aHeroReplacesTheOneBefore() {
         OwnEntrance.patience = 90f
         open(slams = true) {
-            val pictures = film("Lord Jaraxxus", "55-hero")
-            assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
-            assertThatItIsOver()
+            // The first one is a picture above the old one before he is there, and all of the board is behind the second.
+            for ((hero, name) in listOf("Scourgelord Garrosh" to "55-hero", "Lightforged Cariel" to "55-hero-from-far-away")) {
+                val pictures = film(hero, name)
+                assertTrue("Only $pictures pictures of $hero", pictures >= WHOLE_ENTRANCE)
+                assertThatItIsOver()
+                tap("Back")
+            }
         }
     }
 

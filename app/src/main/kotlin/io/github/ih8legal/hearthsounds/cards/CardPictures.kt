@@ -75,6 +75,7 @@ class CardPictures(
 
     /** The full screen shows the same one as the card's page. */
     private val goldenFrames = Loads<String, GoldenFrame>(scope, most = 2)
+    private val boards = Loads<String, Bitmap>(scope, most = 3)
 
     /** What is being drawn for more than one place. It isn't kept here, because Coil does that. */
     private val shared = Loads<String, Bitmap>(scope, most = 0)
@@ -84,6 +85,7 @@ class CardPictures(
 
     /**
      * @param onBoard see [face]
+     * @param isHollow if there should be a hole where its art is
      * @throws IOException if something for it can't be loaded
      */
     suspend fun draw(
@@ -91,9 +93,10 @@ class CardPictures(
         index: CardIndex,
         width: Int,
         onBoard: Boolean = false,
+        isHollow: Boolean = false,
     ): Bitmap =
         withKit(index) { kit ->
-            val art = artOf(index.artUrl(card.id)) ?: throw IOException("The art of ${card.id} can't be loaded")
+            val art = if (isHollow) null else artOf(index.artUrl(card.id)) ?: throw IOException("The art of ${card.id} can't be loaded")
             kit.draw(card.face(kit.list.look(card.id), onBoard), ArtVersion.NORMAL, width, art)
         }
 
@@ -104,6 +107,41 @@ class CardPictures(
         width: Int,
         onBoard: Boolean = false,
     ): Bitmap = shared.get("${card.id} ${index.built} $width $onBoard") { draw(card, index, width, onBoard) }
+
+    /**
+     * The board that came with a card set, around the place of the hero or the weapon.
+     *
+     * @throws IOException if something for it can't be loaded
+     */
+    suspend fun seat(
+        set: String,
+        seat: Seat,
+        index: CardIndex,
+    ): Bitmap =
+        board(set, seat.box, SEAT_WIDTH, index)
+
+    /**
+     * All of that board, for when somebody looks at it from further away.
+     *
+     * @throws IOException if something for it can't be loaded
+     */
+    suspend fun wholeBoard(
+        set: String,
+        index: CardIndex,
+    ): Bitmap = board(set, CardBox.BOARD, BOARD_WIDTH, index)
+
+    private suspend fun board(
+        set: String,
+        box: CardBox,
+        width: Int,
+        index: CardIndex,
+    ): Bitmap =
+        boards.get("$set ${box.left} $width ${index.frames}") {
+            withKit(index) { kit ->
+                val layers = kit.list.seat(set, box).ifEmpty { throw IOException("The list has no places for heroes") }
+                kit.draw(layers, emptyList(), box, width)
+            }
+        }
 
     /** @throws IOException if something for it can't be loaded */
     suspend fun goldenFrame(
@@ -294,7 +332,7 @@ class CardPictures(
         }
 
         /** @param own meshes that aren't in the list, by the numbers that the layers have for them */
-        private suspend fun draw(
+        suspend fun draw(
             layers: List<CardLayer>,
             texts: List<Pair<FrameText, String>>,
             box: CardBox,
@@ -430,6 +468,12 @@ class CardPictures(
         val BLACK = listOf(0f, 0f, 0f, 1f)
 
         const val MOST_AT_ONCE = 3
+
+        /** The textures of the boards aren't sharper than this. */
+        const val SEAT_WIDTH = 1080
+
+        /** It is only seen from further away. */
+        const val BOARD_WIDTH = 1600
 
         /** How long to wait until the right list is asked for again, if only an older one could be had. */
         val NEXT_TRY = 1.minutes

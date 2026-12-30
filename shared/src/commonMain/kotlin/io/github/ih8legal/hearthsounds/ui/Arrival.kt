@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,8 +65,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /** How far above the page the eye is, in the game's unit. A card grows on its way up because it comes closer. */
 private const val EYE = 16f
@@ -117,7 +121,9 @@ class Arrival(
     /** How it lands, if it does. */
     val landing =
         when {
-            look == null || burns -> null
+            from == null || burns -> null
+            // A hero that somebody starts with falls into the empty place.
+            look == null -> Landing.MEDIUM.takeIf { card.isSkin }
             look == BoardLook.HERO -> Landing.HEAVY
             else -> Landing.of(card.type, card.cost)
         }
@@ -126,10 +132,13 @@ class Arrival(
     val needsSoundInTime = landing != null || burns
 
     /** Whether the picture of what it turns into is there. */
-    var hasToken by mutableStateOf(false)
+    var hasToken by mutableStateOf(look == null)
+
+    /** The same for a weapon's frame, which is in front of its doors. */
+    var hasFrame by mutableStateOf(look != BoardLook.WEAPON)
 
     /** How far that has turned back into the card since it has landed, from 0 to 1. */
-    var back by mutableFloatStateOf(if (landing != null) 0f else 1f)
+    var back by mutableFloatStateOf(if (landing != null && look != null) 0f else 1f)
 
     /** Whether its sound can be played now, if there is any. */
     var hasSound by mutableStateOf(!waits)
@@ -138,7 +147,7 @@ class Arrival(
     var isHurried by mutableStateOf(false)
 
     /** Whether it may come down, or burn. Before that it hangs above its place, or glows there, but not for long. */
-    val mayLand: Boolean get() = isHurried || (hasSound && own?.isReady != false && (landing == null || hasToken))
+    val mayLand: Boolean get() = isHurried || (hasSound && own?.run { isReady || isLoaded } != false && (landing == null || hasToken && hasFrame))
 
     /** Where the card is on its page. It isn't known before that is there. */
     var to by mutableStateOf<Rect?>(null)
@@ -183,6 +192,9 @@ class Arrival(
     /** How far a weapon's doors are open, from 0 to 1, and what they look like. */
     var open by mutableFloatStateOf(0f)
     var doors by mutableStateOf<ImageBitmap?>(null)
+
+    /** Whether there are doors in front of it, or there will be. */
+    val hasDoors by derivedStateOf { look == BoardLook.WEAPON && open < 1 }
 
     /** How much the cracks in the board still glow, from 1 to 0, and what they look like. */
     var glow by mutableFloatStateOf(0f)
@@ -303,7 +315,7 @@ fun FlyingCard(
                     Image(
                         cardShadow(),
                         null,
-                        Modifier.fillMaxSize().turning(look) { asCard(it, change) },
+                        Modifier.fillMaxSize().turning(look) { asCard(change) },
                         contentScale = ContentScale.FillBounds,
                     )
                     if (look != null) {
@@ -326,8 +338,8 @@ fun FlyingCard(
                     cameraDistance = EYE * unit / 72 // Android counts it in 72 pixels.
                 },
             ) {
-                card(Modifier.fillMaxSize().turning(look) { asCard(it, change) })
-                if (look != null) token(Modifier.fillMaxSize().turning(look) { asToken(it, change) }.doors(arrival))
+                card(Modifier.fillMaxSize().turning(look) { asCard(change) })
+                if (look != null) token(Modifier.fillMaxSize().turning(look) { asToken(it, change) })
             }
         }
     }
@@ -394,6 +406,7 @@ suspend fun Arrival.land(
     launch { if (landing == Landing.SOFT) doorPicture().let { if (!hasLanded) doors = it } else clouds = dust() }
     launch { if (landing == Landing.HEAVY) cracks = crackPicture() }
     snapshotFlow { hasLanded }.first { it }
+    if (!hasFrame) doors = null
     launch {
         if (landing != Landing.SOFT) return@launch
         pass(DOORS_WAIT) {}
@@ -427,22 +440,43 @@ suspend fun Arrival.land(
     }
 }
 
-/** Like in the game, the card glows until its entrance can start, and burns away then. */
+/**
+ * Like in the game, the card glows and burns away before its entrance starts. As long as something for that is missing it
+ * only smolders, so that nobody has to look at a card that does nothing.
+ */
 private suspend fun Arrival.burnAway() =
     coroutineScope {
-        val glowing = launch { pass(HEATS) { heat = it / HEATS } }
-        withTimeoutOrNull((entrancePatience * 1000).toLong()) { snapshotFlow { mayLand }.first { it } }
-        glowing.cancelAndJoin()
-        if (own?.isReady == true && !isHurried) {
-            val before = heat
-            pass(BURNS) {
-                burnt = it / BURNS
-                heat = lerp(before, 1f, (burnt * 3).coerceAtMost(1f)) * (1 - burnt)
+        val glowing =
+            launch {
+                pass(HEATS) { heat = it / HEATS }
+                val start = withFrameNanos { it }
+                while (true) {
+                    withFrameNanos {
+                        val waited = (it - start) / 1e9f
+                        burnt = SMOLDERS * (1 - exp(-waited / SPREADS))
+                        heat = 1 - PULSE * (1 - cos(waited * 2 * PI.toFloat() / PULSES)) / 2
+                    }
+                }
             }
+        val end = TimeSource.Monotonic.markNow() + entrancePatience.toDouble().seconds
+        withTimeoutOrNull(-end.elapsedNow()) { snapshotFlow { mayLand }.first { it } }
+        glowing.cancelAndJoin()
+        val (warm, gone) = heat to burnt
+        if (own != null && mayLand && !isHurried) {
+            pass(BURNS * (1 - gone)) {
+                burnt = gone + it / BURNS
+                val share = (burnt - gone) / (1 - gone)
+                heat = lerp(warm, 1f, (share * 3).coerceAtMost(1f)) * (1 - share)
+            }
+            // The last bit of getting ready mostly takes less than that.
+            withTimeoutOrNull(-end.elapsedNow()) { snapshotFlow { isHurried || own?.isReady != false }.first { it } }
+            if (own?.isReady == false) own = null
         } else {
             own = null
-            val before = heat
-            pass(COOLS) { heat = before * (1 - it / COOLS) }
+            pass(COOLS) {
+                heat = warm * (1 - it / COOLS)
+                burnt = gone * (1 - it / COOLS)
+            }
         }
         hasLanded = true
         burnt = 0f
@@ -453,6 +487,14 @@ private suspend fun Arrival.burnAway() =
 private const val HEATS = 0.35f
 private const val COOLS = 0.2f
 private const val BURNS = 0.5f
+
+/** How much of it is gone at most while it waits, and after how many seconds that is almost so. */
+private const val SMOLDERS = 0.25f
+private const val SPREADS = 1.6f
+
+/** How much its light goes up and down meanwhile, and how many seconds that takes. */
+private const val PULSE = 0.35f
+private const val PULSES = 1.1f
 
 /** Whether something is there by now, or almost. Dust that comes later than that would look odd. */
 private suspend fun isInTime(what: () -> Any?): Boolean = withTimeoutOrNull(LATE_MS) { snapshotFlow(what).first { it != null } } != null
@@ -479,11 +521,10 @@ fun Modifier.landingPlace(
     return this
         .onGloballyPositioned { if (!arrival.hasLanded) arrival.to = it.place() }
         .drawBehind {
-            arrival.cracks?.let { if (arrival.glow > 0) cracks(it, arrival.glow) }
-            arrival.clouds?.let { dust(it, arrival.puffs) }
+            arrival.cracks?.let { if (arrival.glow > 0) cracks(it, arrival.glow, arrival.look) }
+            arrival.clouds?.let { dust(it, arrival.puffs, arrival.look) }
         }.graphicsLayer {
-            val look = arrival.look
-            if (look != null) asCard(look, arrival.change) else alpha = arrival.change
+            if (arrival.look != null) asCard(arrival.change) else alpha = arrival.change
         }.then(whileBurning)
         .then(lying)
 }
@@ -492,10 +533,11 @@ fun Modifier.landingPlace(
 private fun DrawScope.cracks(
     cracks: ImageBitmap,
     glow: Float,
+    look: BoardLook?,
 ) {
     val unit = size.width / CardBox.CARD.width
     val wide = (CRACKS * unit).roundToInt()
-    val middle = placeOnBoard(size)
+    val middle = placeOnBoard(size, look)
     drawImage(
         cracks,
         dstOffset = IntOffset((middle.x - wide * 0.52f).roundToInt(), (middle.y - wide * 0.48f).roundToInt()),
@@ -509,9 +551,10 @@ private fun DrawScope.cracks(
 private fun DrawScope.dust(
     clouds: ImageBitmap,
     puffs: List<Puff>,
+    look: BoardLook?,
 ) {
     val unit = size.width / CardBox.CARD.width
-    val middle = placeOnBoard(size)
+    val middle = placeOnBoard(size, look)
     val part = IntSize(clouds.width / 2, clouds.height / 2)
     for (puff in puffs) {
         val wide = (puff.size * unit).roundToInt()

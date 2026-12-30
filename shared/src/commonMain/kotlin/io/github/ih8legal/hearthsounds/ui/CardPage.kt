@@ -70,16 +70,22 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.CardSound
+import io.github.ih8legal.hearthsounds.data.saved
 import io.github.ih8legal.hearthsounds.platform.CardArtImage
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.about_this_card
+import io.github.ih8legal.hearthsounds.resources.add_favorite
 import io.github.ih8legal.hearthsounds.resources.back
 import io.github.ih8legal.hearthsounds.resources.ic_back
+import io.github.ih8legal.hearthsounds.resources.ic_heart
+import io.github.ih8legal.hearthsounds.resources.ic_heart_filled
 import io.github.ih8legal.hearthsounds.resources.no_sounds
+import io.github.ih8legal.hearthsounds.resources.remove_favorite
 import io.github.ih8legal.hearthsounds.resources.sounds
 import io.github.ih8legal.hearthsounds.resources.view_art
 import io.github.ih8legal.hearthsounds.share.ShareRequest
@@ -128,6 +134,7 @@ fun CardPage(
     var sharing by remember(card.id) { mutableStateOf<ShareRequest?>(null) }
     val platform = LocalHearthsounds.current
     val artUrl = platform.artUrl(index, card.id)
+    val marked by platform.favorites.marked.collectAsStateWithLifecycle()
     val pager = rememberPagerState { views.size }
     val scope = rememberCoroutineScope()
     DisposableEffect(card.id) { onDispose { platform.soundPlayback.stop() } }
@@ -156,7 +163,7 @@ fun CardPage(
     fun androidx.compose.foundation.lazy.LazyListScope.facts(withChips: Boolean) {
         if (withChips && views.size > 1) {
             item(contentType = "views") {
-                ViewChips(views, pager.targetPage) { scope.launch { pager.animateScrollToPage(it) } }
+                ViewChips(card, views, pager.targetPage) { scope.launch { pager.animateScrollToPage(it) } }
             }
         }
         item(contentType = "title") { Title(card, details) }
@@ -185,6 +192,8 @@ fun CardPage(
                         bottomStart = if (i == sounds.lastIndex) 20.dp else 6.dp,
                         bottomEnd = if (i == sounds.lastIndex) 20.dp else 6.dp,
                     ),
+                    loved = marked.saved(card, sound) != null,
+                    onLove = { platform.favorites.toggle(marked.saved(card, sound) ?: card.saved(sound)) },
                     onShare = {
                         sharing =
                             ShareRequest(card.name, sound.label, artUrl, it) {
@@ -244,6 +253,11 @@ fun CardPage(
                     onBack,
                     Modifier.align(Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
                 )
+                HeartButton(
+                    card,
+                    loved = card.id in marked.cards,
+                    Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
+                )
             }
             LazyColumn(
                 Modifier.weight(1f).fillMaxHeight(),
@@ -282,6 +296,7 @@ fun CardPage(
             if (views.size > 1) {
                 item(contentType = "views") {
                     ViewChips(
+                        card,
                         views,
                         pager.targetPage,
                         Modifier.onPlaced { chipsBottom = it.positionInRoot().y + it.size.height },
@@ -297,11 +312,31 @@ fun CardPage(
             onBack,
             Modifier.align(Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
         )
+        HeartButton(
+            card,
+            loved = card.id in marked.cards,
+            Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
+        )
     }
     sharing?.let { ShareSheet(it) { sharing = null } }
 }
 
-private fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
+@Composable
+private fun HeartButton(
+    card: Card,
+    loved: Boolean,
+    modifier: Modifier,
+) {
+    val favorites = LocalHearthsounds.current.favorites
+    RoundButton(
+        if (loved) Res.drawable.ic_heart_filled else Res.drawable.ic_heart,
+        stringResource(if (loved) Res.string.remove_favorite else Res.string.add_favorite, card.name),
+        { favorites.toggle(card) },
+        modifier,
+        tint = if (loved) extraColors.heading else Color.Unspecified,
+    )
+}
+
 
 @Composable
 private fun ClockShade(scroll: LazyListState) {
@@ -321,6 +356,7 @@ private fun ClockShade(scroll: LazyListState) {
 
 @Composable
 private fun ViewChips(
+    card: Card,
     views: List<CardView>,
     chosen: Int,
     modifier: Modifier = Modifier,
@@ -338,7 +374,7 @@ private fun ViewChips(
             FilterChip(
                 selected = i == chosen,
                 onClick = { onChoose(i) },
-                label = { Text(stringResource(view.label), maxLines = 1) },
+                label = { Text(stringResource(card.nameOf(view)), maxLines = 1) },
                 modifier = Modifier.onPlaced { middles[i] = it.boundsInParent().center.x },
             )
         }

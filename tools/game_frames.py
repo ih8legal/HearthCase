@@ -16,6 +16,8 @@ Like game_art.py, this reads the game's own files and saves none of their pictur
 - cracks: the texture with the glowing cracks that an expensive one leaves in the board.
 - doors: the texture with the closed doors in front of a weapon.
 - boards: {set: the texture of its board}. The one of the first board is under "", for sets without a board of their own.
+- seats: {board: what is on it, around the place of its hero}. See seats.py.
+- seatOf: {set: its board in "seats"}, with "" like above.
 - textures: [file, width, height, format, sideways, up, *place], like in game_art.py.
 - meshes: for each mesh its "points": [piece, start, how many, bytes for each], where in a point its texture places
   are ("uv" and maybe "uv2": [start, size of a number]), its "corners": [piece, start, size of a number], and its
@@ -32,8 +34,10 @@ import pathlib
 
 from card_frames import NOWHERE, actor_of, everything, frame, matrix, texture_of
 from card_links import RUNES, number, read_looks
+from diamond_models import Materials
 from game_files import Game
 from game_parts import UV, UV3, Lists, Parts
+from seats import seat_on
 from unity_file import Reader
 
 # The game's code names these with their numbers.
@@ -235,16 +239,40 @@ def doors_of(tree, materials):
 
 
 def boards_of(parts, rows, sets):
-    """{set: the texture of the place on its board where the minions are}. `rows` is the game's table of boards."""
+    """{board: the board itself} for the first one and all that came with a set. `rows` is the game's table of them."""
     prefabs = {row["m_prefab"].split(".prefab")[0]: number(row["m_prefab"]) for row in rows if row.get("m_prefab")}
     found = {}
     for name in dict.fromkeys([FIRST_BOARD, *sets.values()]):
         thing = parts.numbered(prefabs.get(name), "GameObject")
+        if thing:
+            found[name] = thing
+        else:
+            print(f"The game has no board {name}")
+    return found
+
+
+def grounds_of(parts, boards, sets):
+    """{set: the texture of the place on its board where the minions are}."""
+    found = {}
+    for name, thing in boards.items():
         try:
             found[name] = texture_on(parts, thing, "MeshRenderer", lambda part, _: part.startswith("PlaySurface"))
         except (TypeError, ValueError):
-            print(f"The game has no board {name}")
+            print(f"The board {name} has no ground")
     return {"": found[FIRST_BOARD]} | {of: found[name] for of, name in sets.items() if name in found}
+
+
+def seats_of(parts, lists, boards):
+    """{board: what is on it, around the place of its hero}. See seats.py."""
+    found, materials = {}, Materials(parts)
+    for name, thing in boards.items():
+        try:
+            found[name] = seat_on(parts, lists, materials, thing)
+        except (KeyError, TypeError, ValueError) as e:
+            print(f"The seats on the board {name} can't be used: {e}")
+    if FIRST_BOARD not in found:
+        raise ValueError("the first board has no seats")
+    return found
 
 
 def read_frames(game):
@@ -324,8 +352,10 @@ def read_frames(game):
         cards[card] = {"mark": lists.texture(thing)} if thing else {}
         if look["traits"]:
             cards[card]["traits"] = look["traits"]
-    boards = {of: about["board"] for of, about in json.loads(SETS_FILE.read_text()).items() if "board" in about}
+    sets = {of: about["board"] for of, about in json.loads(SETS_FILE.read_text()).items() if "board" in about}
     rows = next(rows for table in tables.scripts({"BOARD"}) for rows in table.values() if isinstance(rows, list))
+    boards = boards_of(parts, rows, sets)
+    seats = seats_of(parts, lists, boards)
     return {
         "frames": frames,
         "classes": {k: {c: [*map(lists.texture, pair)] for c, pair in v.items()} for k, v in classes.items()},
@@ -337,7 +367,9 @@ def read_frames(game):
         "dust": lists.texture(dust_of(parts, parts.numbered(LANDING, "GameObject"))),
         "cracks": lists.texture(cracks_of(parts, parts.numbered(HEAVY_LANDING, "GameObject"))),
         "doors": lists.texture(doors_of(trees["WIELDED", "normal"], gatherer.materials)),
-        "boards": {of: lists.texture(texture) for of, texture in boards_of(parts, rows, boards).items()},
+        "boards": {of: lists.texture(texture) for of, texture in grounds_of(parts, boards, sets).items()},
+        "seats": seats,
+        "seatOf": {"": FIRST_BOARD} | {of: name for of, name in sets.items() if name in seats},
         "textures": lists.textures,
         "meshes": lists.meshes,
         "fonts": lists.fonts,

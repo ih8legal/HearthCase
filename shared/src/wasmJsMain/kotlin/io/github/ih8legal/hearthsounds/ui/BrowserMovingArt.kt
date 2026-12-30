@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Rect
@@ -57,9 +56,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-/** Faces are mostly in the upper half of the art, as on the card's page in the app. */
-private val upperHalf = BiasAlignment(0f, -0.4f)
 
 @JsFun("() => window.matchMedia('(prefers-reduced-motion: reduce)').matches")
 private external fun prefersReducedMotion(): Boolean

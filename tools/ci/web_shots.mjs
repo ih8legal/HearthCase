@@ -232,7 +232,15 @@ const HEAVY = [160, 304, 528, 704, 1104, 1696, 2200];
 const GLIDE = [120, 300, 600, 900, 1300];
 
 async function pageThenStrip(page, name, label, shot, moments) {
-  if (!(await openNamedCard(page, label))) {
+  let isOpen = await openNamedCard(page, label);
+  if (!isOpen) {
+    // A click can get lost while the page is busy. The picture shows what was there instead.
+    console.log(`${name}: ${label} didn't open the first time`);
+    print(`${name}-${shot}-missed`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    if (await isAtCard(page, true)) await pressNamed(page, "Back");
+    isOpen = await openNamedCard(page, label);
+  }
+  if (!isOpen) {
     fail(`${label} was not found for ${shot} on ${name}`);
     return;
   }
@@ -784,5 +792,72 @@ for (const [width, height] of Object.entries(widths)) {
     await context.close();
   }
 }
+
+/** Hearts, a sound's menu, a board, and whether all of it is still there after the page was loaded again. */
+async function favoritesShots(name, options) {
+  const context = await browser.newContext(options);
+  const page = await openPage(context, name);
+  const shot = async (what) => print(`${name}-${what}`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  // A row with a sound has the names of its buttons in its own.
+  const named = (role, label) => page.getByRole(role, { name: label, exact: true });
+  const need = async (what, why) => {
+    if (!(await press(page, what))) fail(`${why} was not found on ${name}:\n${await outline(page)}`);
+  };
+  await press(page, page.getByRole("button", { name: "Art only" }));
+  if (!(await openNamedCard(page, CARD))) fail(`${CARD} was not opened on ${name} for the favorites`);
+  await need(named("button", `Add ${CARD} to your favorites`), "The card's heart");
+  await page.mouse.move((options.viewport.width * 3) / 4, options.viewport.height / 2);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(1000);
+  await need(named("button", "Add Play to your favorites"), "The heart of a sound");
+  await need(named("button", "Add Attack to your favorites"), "The heart of another sound");
+  await shot("hearts");
+  await pressNamed(page, "Back");
+  await need(named("tab", "Favorites"), "The way to the favorites");
+  await page.waitForTimeout(3000);
+  await shot("favorite-sounds");
+
+  const pad = tagged(page, "pad");
+  if (options.isMobile) {
+    const box = await pad.first().boundingBox({ timeout: 10_000 }).catch(() => null);
+    if (box) {
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(900);
+      await page.mouse.up();
+      await page.waitForTimeout(800);
+    } else {
+      fail(`No pad was found on ${name}:\n${await outline(page)}`);
+    }
+  } else {
+    await need(named("button", "Share, move and boards"), "The menu of a sound");
+  }
+  // What screen readers get follows a moment later.
+  await named("button", "Remove from favorites").first().waitFor({ state: "attached", timeout: 10_000 }).catch(() => null);
+  await shot("sound-menu");
+  // The other one is behind the menu.
+  await need(named("button", "New board").last(), "New board");
+  await write(page, "Golems");
+  await need(named("button", "Save"), "Save");
+  await shot("board-in-menu");
+
+  await page.reload();
+  await tagged(page, "favorites").first().waitFor({ state: "attached", timeout: 60_000 }).catch(() => fail(`The favorites did not open again on ${name}`));
+  await page.waitForTimeout(3000);
+  if ((await pad.count()) !== 2) fail(`${await pad.count()} of 2 sounds are still favorites on ${name}`);
+  await need(page.getByText("Golems", { exact: true }), "The new board");
+  await page.waitForTimeout(500);
+  if ((await pad.count()) !== 1) fail(`${await pad.count()} sounds instead of 1 are on the board on ${name}`);
+  await need(pad, "The pad on the board");
+  await page.waitForTimeout(500);
+  await shot("board");
+  await need(named("tab", "Cards 1"), "The favorite cards");
+  await page.waitForTimeout(1500);
+  await shot("favorite-cards");
+  await context.close();
+}
+await favoritesShots("web-favorites-phone", matrix["web-phone-dark"]);
+await favoritesShots("web-favorites-computer", matrix["web-computer-light"]);
+
 await browser.close();
 process.exit(problems ? 1 : 0);

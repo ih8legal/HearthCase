@@ -82,10 +82,12 @@
 
     <string name="view_art">View art full screen</string>
     <string name="view_card">View card full screen</string>
+    <string name="view_hero">View hero full screen</string>
     <string name="whole_card">Card</string>
     <string name="golden_card">Golden card</string>
     <string name="diamond_card">Diamond card</string>
     <string name="hero">Hero</string>
+    <string name="golden_hero">Golden hero</string>
     <string name="art">Art</string>
     <string name="golden_art">Golden art</string>
     <string name="signature_art">Signature art</string>
@@ -116,6 +118,40 @@
     <string name="making_file">Getting it ready…</string>
     <string name="share_failed">That didn't work. Check your connection and try again.</string>
     <string name="saved_to_phone">Saved in Music/%1$s</string>
+
+    <string name="cards">Cards</string>
+    <string name="favorites">Favorites</string>
+    <string name="add_favorite">Add %1$s to your favorites</string>
+    <string name="remove_favorite">Remove %1$s from your favorites</string>
+    <string name="search_favorites">Search your favorites</string>
+    <string name="last_added">Last added</string>
+    <string name="all_sounds">All</string>
+    <string name="new_board">New board</string>
+    <string name="edit_board">Edit board</string>
+    <string name="board_name">Name</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_board">Delete board</string>
+    <string name="delete_this_board">Delete %1$s?</string>
+    <string name="delete_board_help">Its sounds stay in your favorites.</string>
+    <string name="hold_a_sound">Hold a sound to share it, move it or put it on a board.</string>
+    <string name="dots_of_a_sound">Click the dots on a sound to share it, move it or put it on a board.</string>
+    <string name="empty_board_dots">Click the dots on a sound under "All" and pick this board.</string>
+    <string name="sound_menu">Share, move and boards</string>
+    <string name="share">Share</string>
+    <string name="open_card">Open the card</string>
+    <string name="move">Move</string>
+    <string name="move_earlier">Move earlier</string>
+    <string name="move_later">Move later</string>
+    <string name="on_boards">On your boards</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
+    <string name="no_favorite_sounds">No favorite sounds yet</string>
+    <string name="no_favorite_sounds_help">Open a card and tap the heart next to a sound.</string>
+    <string name="no_favorite_cards">No favorite cards yet</string>
+    <string name="no_favorite_cards_help">Open a card and tap the heart on its picture.</string>
+    <string name="empty_board">Nothing on this board yet</string>
+    <string name="empty_board_help">Hold a sound under "All" and pick this board.</string>
+    <string name="no_favorite_matches">None of your favorites match</string>
 
     <string name="notice">Unofficial fan app, not affiliated with or endorsed by Blizzard Entertainment®. Hearthstone® and its card art and sounds belong to Blizzard Entertainment, Inc. The app itself hosts none of them.</string>
     <string name="about_unofficial">A free, unofficial fan app. It isn't affiliated with, sponsored by or endorsed by Blizzard Entertainment®.</string>

@@ -1,6 +1,7 @@
 package io.github.ih8legal.hearthsounds
 
 import io.github.ih8legal.hearthsounds.cards.BoardLook
+import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.entrances.Camera
 import io.github.ih8legal.hearthsounds.entrances.Entrance
 import kotlinx.serialization.json.Json
@@ -8,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Cards that look like on the board, about as large as a card. */
 class CameraTest {
@@ -15,10 +17,11 @@ class CameraTest {
     private fun entrance(
         vararg at: List<Number>,
         seen: String = "",
+        things: String = "",
     ): Entrance {
         val places = at.joinToString { (time, right, high, up) -> "[$time, 1, 0, 0, $right, 0, 1, 0, $high, 0, 0, 1, $up]" }
         return Json.decodeFromString(
-            """{"servers": [], "files": [], "pieces": [], "textures": [], "meshes": [], "things": [], "length": 5, "lands": 2,
+            """{"servers": [], "files": [], "pieces": [], "textures": [], "meshes": [], "things": [$things], "length": 5, "lands": 2,
             "card": {"at": [$places]$seen}}""",
         )
     }
@@ -26,47 +29,73 @@ class CameraTest {
     private fun camera(
         entrance: Entrance,
         look: BoardLook = BoardLook.MINION,
-    ) = Camera(entrance, look, REST, TALL)
+    ) = Camera(entrance, look, REST, ABOVE, BELOW)
+
+    private fun Camera.all() = (0..300).map { at(it / 60.0) }
+
+    private fun assertNeverJumps(all: List<Camera.Sight>) =
+        assertTrue("It never jumps", all.zipWithNext().all { (a, b) -> abs(a.wide - b.wide) < 0.15f && abs(a.up - b.up) < 0.15f && abs(a.right - b.right) < 0.15f })
 
     @Test
-    fun `it is close when everything is in its place`() {
+    fun `it is close and still when everything is in its place`() {
         val camera = camera(entrance(listOf(0, 0, 0, 0)))
-        for (moment in listOf(0.0, 2.5, 5.0, 9.0)) {
-            val sight = camera.at(moment)
-            assertEquals(REST, sight.wide, 1e-3f)
-            assertEquals(0f, sight.up, 1e-3f)
-        }
+        for (moment in listOf(0.0, 2.5, 5.0, 9.0)) assertEquals(listOf(REST, 0f, 0f), camera.at(moment).numbers())
     }
 
     @Test
-    fun `it goes back for what is above the board or far away, but never looks to the side`() {
-        val camera = camera(entrance(listOf(0, 4, 8, -5), listOf(1, 4, 8, -5), listOf(2, 0, 0, 0)))
-        assertTrue(camera.at(0.5).wide > 2 * REST)
-        assertEquals(REST, camera.at(3.0).wide, 1e-3f)
-        val all = (0..300).map { camera.at(it / 60.0) }
-        assertTrue("It always looks at the same place", all.all { it.up == 0f })
-        assertTrue("It never jumps", all.zipWithNext().all { (a, b) -> abs(a.wide - b.wide) < 0.2f })
+    fun `it follows a minion without going back for it`() {
+        val camera = camera(entrance(listOf(0, 3, 0, -3), listOf(1.5, 3, 0, -3), listOf(2, 0, 0, 0)))
+        val all = camera.all()
+        assertTrue("What it sees keeps its size", all.all { it.wide == REST })
+        assertTrue("${camera.at(1.0).right}", camera.at(1.0).right > 2f)
+        assertTrue("${camera.at(1.0).up}", camera.at(1.0).up < -1f)
+        assertEquals(listOf(REST, 0f, 0f), camera.at(3.5).numbers())
+        assertNeverJumps(all)
     }
 
     @Test
-    fun `a hero never changes its size, and it looks up until the new one comes down`() {
+    fun `it goes back for what would look larger than at the end`() {
+        val camera = camera(entrance(listOf(0, 0, 8, 0), listOf(1.5, 0, 8, 0), listOf(2, 0, 0, 0)))
+        // This is a third larger, because it is a quarter of the way to the camera.
+        assertEquals(REST * 4 / 3, camera.at(0.5).wide, 0.01f)
+        assertEquals(REST, camera.at(3.5).wide, 1e-3f)
+        assertNeverJumps(camera.all())
+    }
+
+    @Test
+    fun `both heroes can be seen until the new one comes down`() {
         val camera = camera(entrance(listOf(0, 0, 2, 2.7), listOf(1.5, 0, 2, 2.7), listOf(2, 0, 0, 0)), BoardLook.HERO)
-        val all = (0..300).map { camera.at(it / 60.0) }
-        assertTrue(all.all { it.wide == REST })
-        assertEquals(0f, all.first().up, 1e-3f)
-        assertTrue("${camera.at(1.0).up}", camera.at(1.0).up > 0.9f)
-        assertEquals(0f, camera.at(2.6).up, 1e-3f)
-        assertTrue("It never jumps", all.zipWithNext().all { (a, b) -> abs(a.up - b.up) < 0.09f })
+        val before = camera.at(1.0)
+        val large = before.wide / REST
+        assertTrue("The upper edge of the new one", before.up + ABOVE * large > 2.7f * 32 / 30 + 1f)
+        assertTrue("The lower edge of the old one", before.up - BELOW * large < -0.9f)
+        assertEquals(listOf(REST, 0f, 0f), camera.at(3.6).numbers())
+        assertNeverJumps(camera.all())
         val still = camera(entrance(listOf(0, 0, 0, 0)), BoardLook.HERO)
-        assertTrue("There is nothing up there", (0..50).all { still.at(it / 10.0).up == 0f })
+        assertTrue("There is nothing up there", still.all().all { it.numbers() == listOf(REST, 0f, 0f) })
     }
 
     @Test
-    fun `there is more to see before anything is there, but not once it is gone`() {
-        val camera = camera(entrance(listOf(0, 0, 0, 0), seen = """, "when": [[2, 3]]"""))
-        assertTrue(camera.at(0.5).wide > 1.4f * REST)
-        assertEquals(REST, camera.at(4.0).wide, 1e-3f)
+    fun `a new hero can also be a picture above the old one`() {
+        val picture = """{"mesh": 0, "at": [1, 0, 0, 0, 0, 1, 0, 3.09, 0, 0, 1, 2.44], "paint": {}}"""
+        val later = """, "when": [[3, 9]]"""
+        val with = camera(entrance(listOf(0, 0, 0, 0), seen = later, things = picture), BoardLook.HERO).at(0.8)
+        assertTrue("The upper edge of the picture", with.up + ABOVE * with.wide / REST > 2.44f * 32 / 29 + 1f)
+        val without = camera(entrance(listOf(0, 0, 0, 0), seen = later), BoardLook.HERO)
+        assertTrue("There is nothing up there", without.all().all { it.numbers() == listOf(REST, 0f, 0f) })
     }
+
+    @Test
+    fun `it is at rest before the card takes the place of what is there`() {
+        // This one never stays where it belongs.
+        val restless = entrance(listOf(0, 1, 9, 2), listOf(4.9, 3, 9, 2))
+        val end = camera(restless).at(restless.isOver.toDouble())
+        assertEquals(REST, end.wide, 0.02f)
+        assertEquals(0f, end.right, 0.02f)
+        assertEquals(0f, end.up, 0.02f)
+    }
+
+    private fun Camera.Sight.numbers() = listOf(wide, right, up).map { (it * 1000).roundToInt() / 1000f + 0f }
 
     @Test
     fun `a hero is there until the new one is in its place for good`() {
@@ -76,23 +105,32 @@ class CameraTest {
     }
 
     @Test
-    fun `a card and what it is on the board have their art in the same place while one becomes the other`() {
+    fun `what is on the board is smaller than the card, and higher up`() {
         for (look in BoardLook.entries) {
-            assertEquals("The card is where it belongs in the end", listOf(1f, 0f, 0f), look.card(1f).let { listOf(it.size, it.right, it.up) })
-            assertTrue("It is larger on the board", look.at(0f).size > look.at(1f).size)
-            assertEquals(BoardLook.MIDDLE, look.at(0f).up, 0f)
-            val end = look.at(1f)
-            for (change in listOf(0f, 0.3f, 0.8f)) {
-                val (token, card) = look.at(change) to look.card(change)
-                assertEquals(token.size, end.size * card.size, 1e-5f)
-                assertEquals(token.right, card.right + end.right * card.size, 1e-5f)
-                assertEquals(token.up, card.up + end.up * card.size, 1e-5f)
+            assertTrue("$look ${look.spot.size}", look.spot.size in 0.7f..1.1f)
+            assertTrue("$look ${look.spot.up}", look.spot.up in 0.4f..0.8f)
+            assertEquals(0f, look.spot.right, 0.05f)
+        }
+    }
+
+    @Test
+    fun `it never looks past the board around a hero`() {
+        for ((right, up) in listOf(20 to 0, -20 to 0, 0 to 20, 0 to -20, -20 to -20)) {
+            val all = camera(entrance(listOf(0, right, 12, up), listOf(1.9, right, 12, up), listOf(2, 0, 0, 0)), BoardLook.HERO).all()
+            assertTrue("It goes back", all.maxOf { it.wide } > REST * 1.4f)
+            for (sight in all) {
+                val (wide, size) = sight.wide / REST to BoardLook.HERO.inScenes
+                val (left, low) = (sight.right - sight.wide / 2) / size to (sight.up - BELOW * wide) / size
+                val high = (sight.up + ABOVE * wide) / size
+                assertTrue("$right $up: $left, $low, $high", left > CardBox.BOARD.left && left + sight.wide / size < -CardBox.BOARD.left)
+                assertTrue("$right $up: $low, $high", low > CardBox.BOARD.bottom && high < CardBox.BOARD.bottom + CardBox.BOARD.height)
             }
         }
     }
 
     private companion object {
         const val REST = 2.7f
-        const val TALL = 1.1f
+        const val ABOVE = 1.3f
+        const val BELOW = 2f
     }
 }

@@ -34,15 +34,15 @@ class WholeCardFetcher(
         try {
             val width = if (data.large) LARGE else options.size.width.pxOrElse { LARGE }.coerceIn(SMALLEST, LARGE)
             val picture =
-                with(pictures) {
-                    if (data.large) drawOnce(data.card, data.index, width, data.onBoard) else draw(data.card, data.index, width, data.onBoard)
+                with(data) {
+                    if (large && !isHollow) pictures.drawOnce(card, index, width, onBoard) else pictures.draw(card, index, width, onBoard, isHollow)
                 }
             // If it counts as made smaller, Coil asks again when it's needed larger.
             ImageFetchResult(picture.asImage(), isSampled = width < LARGE, DataSource.DISK)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (data.onBoard) throw e else readyMade(e)
+            if (data.onBoard || data.isHollow) throw e else readyMade(e)
         }
 
     /** The normal versions of cards also exist as finished pictures. They aren't as sharp, but better than nothing. */

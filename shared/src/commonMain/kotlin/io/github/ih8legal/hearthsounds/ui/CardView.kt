@@ -19,6 +19,7 @@ import io.github.ih8legal.hearthsounds.resources.art
 import io.github.ih8legal.hearthsounds.resources.diamond_card
 import io.github.ih8legal.hearthsounds.resources.golden_art
 import io.github.ih8legal.hearthsounds.resources.golden_card
+import io.github.ih8legal.hearthsounds.resources.golden_hero
 import io.github.ih8legal.hearthsounds.resources.hero
 import io.github.ih8legal.hearthsounds.resources.signature_art
 import io.github.ih8legal.hearthsounds.resources.whole_card
@@ -51,13 +52,20 @@ enum class CardView(
     SIGNATURE_ART(ArtVersion.SIGNATURE, isWhole = false, Res.string.signature_art),
 }
 
+/** What a view of a card is called. Most heroes aren't on a card, but they come in the same two ways. */
+fun Card.nameOf(view: CardView): StringResource =
+    when (view) {
+        CardView.CARD if isSkin -> Res.string.hero
+        CardView.GOLDEN_CARD if isSkin -> Res.string.golden_hero
+        else -> view.label
+    }
+
 /** What there is to see of a card. Whole and diamond views stay out where nothing can draw them. */
 fun Card.views(details: Boolean): List<CardView> {
     if (!details) return listOf(CardView.ART)
     val versions = ArtVersion.of(this).filter { canDrawLooks || it == ArtVersion.NORMAL || it == ArtVersion.DIAMOND }
     return CardView.entries.filter {
         when (it) {
-            CardView.GOLDEN_CARD -> it.version in versions && !isSkin
             CardView.HERO -> becomesHero
             else -> it.version in versions
         }

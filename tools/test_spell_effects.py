@@ -124,11 +124,20 @@ class Casts(unittest.TestCase):
         self.assertEqual(self.heard(effect(machine=own)), [["bang", 0, 1], ["whoosh", 0.75, 1]])
 
     def test_a_sound_can_say_when_the_machine_goes_on(self):
-        through = "AudioPlaythroughAction", {"m_GameObject": 5, "m_VolumeScale": {"variable": "Loud"}}
+        about = {"m_GameObject": 5, "m_VolumeScale": {"variable": "Loud"}}
+        through = "AudioPlaythroughAction", about | {"m_FinishedEvent": "FINISHED"}
         own = machine(Action=([through], {"FINISHED": "Next"}), Next=([plays("bang")], {}))
         sounds = {5: {"clips": ["song"], "loud": 1, "volume": 0.8}}
         self.assertEqual(
             self.heard(effect(machine=own, sounds=sounds), {"song": 2.5}), [["song", 0, 0.4], ["bang", 2.5, 1]]
+        )
+
+    def test_nobody_waits_for_a_sound_that_tells_nothing(self):
+        song = "AudioPlaythroughAction", {"m_GameObject": 5, "m_FinishedEvent": ""}
+        own = machine(Action=([song, waits(1.2)], {"FINISHED": "Next"}), Next=([plays("bang")], {}))
+        sounds = {5: {"clips": ["song"], "loud": 1, "volume": 1}}
+        self.assertEqual(
+            self.heard(effect(machine=own, sounds=sounds), {"song": 12}), [["song", 0, 1], ["bang", 1.2, 1]]
         )
 
     def test_of_several_clips_it_is_the_first(self):

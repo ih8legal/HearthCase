@@ -9,11 +9,14 @@ import kotlinx.coroutines.yield
 /**
  * Fetches parts of the game's files. Android asks Blizzard directly; the browser asks our same-origin relay.
  * The transport is platform-specific, while retrying servers and unpacking game files are shared.
+ *
+ * @param most how many downloads there can be at the same time
  */
 class GameServers(
+    most: Int = MAX_DOWNLOADS,
     private val fetchRange: suspend (server: String, path: String, range: LongRange) -> ByteArray = ::downloadRange,
 ) {
-    private val downloads = Semaphore(MAX_DOWNLOADS)
+    private val downloads = Semaphore(most)
     private val silentSince = mutableMapOf<String, Long>()
     private val silenceLock = Mutex()
 

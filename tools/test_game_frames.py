@@ -188,10 +188,13 @@ class Landings(unittest.TestCase):
 
     def test_a_set_without_a_board_that_can_be_found_gets_none(self):
         rows = [{"m_prefab": "STW.prefab:" + "a" * 32}, {"m_prefab": "ICC.prefab:" + "b" * 32}, {"m_prefab": None}]
+        sets = {"ICECROWN": "ICC", "LEGACY": "STW", "TITANS": "TTN"}
         with contextlib.redirect_stdout(io.StringIO()) as said:
-            boards = g.boards_of(self.parts, rows, {"ICECROWN": "ICC", "LEGACY": "STW", "TITANS": "TTN"})
-        self.assertEqual(boards, {"": ("textures", 51), "LEGACY": ("textures", 51)})
+            boards = g.boards_of(self.parts, rows, sets)
+        self.assertEqual(boards, {"STW": ("board", 1)})
         self.assertEqual(said.getvalue().split("\n")[:2], ["The game has no board ICC", "The game has no board TTN"])
+        grounds = g.grounds_of(self.parts, boards, sets)
+        self.assertEqual(grounds, {"": ("textures", 51), "LEGACY": ("textures", 51)})
 
 
 class Trees(unittest.TestCase):

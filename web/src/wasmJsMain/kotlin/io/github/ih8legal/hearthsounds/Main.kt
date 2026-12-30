@@ -18,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.geometry.Offset
 import io.github.ih8legal.hearthsounds.audio.BrowserThuds
 import io.github.ih8legal.hearthsounds.landing.Landing
@@ -31,16 +30,25 @@ import io.github.ih8legal.hearthsounds.ui.makeOwnEntrance
 import io.github.ih8legal.hearthsounds.ui.shadedBy
 import io.github.ih8legal.hearthsounds.ui.Arrival
 import io.github.ih8legal.hearthsounds.ui.Board
+import io.github.ih8legal.hearthsounds.ui.BoardPicture
+import io.github.ih8legal.hearthsounds.cards.boardLook
+import io.github.ih8legal.hearthsounds.cards.Seat
+import io.github.ih8legal.hearthsounds.cards.seat
+import io.github.ih8legal.hearthsounds.cards.standing
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.ih8legal.hearthsounds.ui.BrowserFlightCard
+import io.github.ih8legal.hearthsounds.ui.BrowserToken
 import io.github.ih8legal.hearthsounds.ui.FlyingCard
 import io.github.ih8legal.hearthsounds.ui.browserAsksForLessMotion
 import io.github.ih8legal.hearthsounds.ui.hasOpener
 import io.github.ih8legal.hearthsounds.ui.landOnPage
 import io.github.ih8legal.hearthsounds.ui.playCardEntrance
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
@@ -60,7 +68,8 @@ import io.github.ih8legal.hearthsounds.ui.BrowserWholePicture
 import io.github.ih8legal.hearthsounds.ui.BrowserWholeTile
 import io.github.ih8legal.hearthsounds.ui.CardPage
 import io.github.ih8legal.hearthsounds.ui.IndexState
-import io.github.ih8legal.hearthsounds.ui.LibraryScreen
+import io.github.ih8legal.hearthsounds.ui.HomeScreen
+import io.github.ih8legal.hearthsounds.ui.HomeTab
 import io.github.ih8legal.hearthsounds.ui.Message
 import io.github.ih8legal.hearthsounds.ui.Notice
 import io.github.ih8legal.hearthsounds.ui.browserCanStore
@@ -140,6 +149,9 @@ private fun BrowserApp() {
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
     var arrival by remember { mutableStateOf<Arrival?>(null) }
     var linked by remember { mutableStateOf(false) }
+    var tab by remember { mutableStateOf(tabOf(hash) ?: HomeTab.CARDS) }
+    val home = rememberSaveableStateHolder()
+    LaunchedEffect(hash) { tabOf(hash)?.let { tab = it } }
     val choice by library.choice.collectAsState()
     val libraryPage by library.page.collectAsState()
 
@@ -148,8 +160,9 @@ private fun BrowserApp() {
         return libraryAddress(current, libraryPage)
     }
 
+    /** Back to the cards or the favorites, wherever somebody came from. */
     fun backToLibrary() {
-        val next = libraryHere()
+        val next = if (tab == HomeTab.FAVORITES) FAVORITES else libraryHere()
         navigateHash(next)
         hash = next
     }
@@ -249,8 +262,18 @@ private fun BrowserApp() {
             card != null && index != null -> {
                 val offered = card.webViews(details)
                 val here = arrival?.takeIf { it.card.id == card.id }
-                var ground by remember(card.set, index.frames) { mutableStateOf<ImageBitmap?>(null) }
-                LaunchedEffect(card.set, index.frames) { ground = runCatching { whole.board(card.set, index) }.getOrNull() }
+                var board by remember(card, index.frames) { mutableStateOf<BoardPicture?>(null) }
+                LaunchedEffect(card, index.frames) {
+                    val seat = card.seat
+                    val around = seat?.let { runCatching { whole.seat(card.set, it, index) }.getOrNull() }
+                    val ground = around ?: runCatching { whole.board(card.set, index) }.getOrNull()
+                    if (ground != null) board = BoardPicture(ground, seat.takeIf { around != null })
+                }
+                val standing = remember(card, index) { index.standing(card) }
+                var far by remember(card, index.frames) { mutableStateOf<ImageBitmap?>(null) }
+                if (here?.own != null && card.seat == Seat.HERO) {
+                    LaunchedEffect(card, index.frames) { far = runCatching { whole.wholeBoard(card.set, index) }.getOrNull() }
+                }
                 if (here != null) {
                     LaunchedEffect(here) { here.landOnPage(whole, index) }
                     if (details && opening.sounds) {
@@ -272,7 +295,11 @@ private fun BrowserApp() {
                     pageTag = if (here?.isOver != false) "card settled" else "card arriving",
                     backdrop =
                         if (offered.any(CardView::isWhole)) {
-                            { Board(ground, Modifier.fillMaxSize().shadedBy(here)) }
+                            {
+                                Board(board, card.seat != null, card.boardLook, here, Modifier.fillMaxSize().shadedBy(here), standing, far) { one, place ->
+                                    BrowserFlightCard(one, index, whole, onBoard = true, place.clearAndSetSemantics {})
+                                }
+                            }
                         } else {
                             null
                         },
@@ -322,37 +349,45 @@ private fun BrowserApp() {
                     BrowserWholeTile(example, cards, whole, onClick = {}, enabled = false)
                 }
             else ->
-                LibraryScreen(
-                    model = library,
-                    details = details,
-                    onCard = { chosen, place ->
-                        // The click is the gesture the browser needs before any sound. A link to a card is not one.
-                        platform.soundPlayback.unlock()
-                        arrival =
-                            Arrival(
-                                chosen,
-                                place.takeIf { slams },
-                                waits = opening.sounds && chosen.hasOpener,
-                            )
-                        val route = "#card/${chosen.id}"
-                        navigateHash(route)
-                        hash = route
-                    },
-                    onSettings = {
-                        navigateHash("#settings")
-                        hash = "#settings"
-                    },
-                    isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
-                    webNotice = true,
-                    wholeCard =
-                        if (details) {
-                            { one, cards, onClick, isGone ->
-                                BrowserWholeTile(one, cards, whole, onClick, isGone = isGone)
-                            }
-                        } else {
-                            null
+                // What somebody looked at last is still there when they come back from a card.
+                home.SaveableStateProvider("home") {
+                    HomeScreen(
+                        model = library,
+                        details = details,
+                        tab = tabOf(hash) ?: tab,
+                        onTab = {
+                            tab = it
+                            backToLibrary()
                         },
-                )
+                        onCard = { chosen, place ->
+                            // The click is the gesture the browser needs before any sound. A link to a card is not one.
+                            platform.soundPlayback.unlock()
+                            arrival =
+                                Arrival(
+                                    chosen,
+                                    place.takeIf { slams },
+                                    waits = opening.sounds && chosen.hasOpener,
+                                )
+                            val route = "#card/${chosen.id}"
+                            navigateHash(route)
+                            hash = route
+                        },
+                        onSettings = {
+                            navigateHash("#settings")
+                            hash = "#settings"
+                        },
+                        isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
+                        webNotice = true,
+                        wholeCard =
+                            if (details) {
+                                { one, cards, onClick, isGone ->
+                                    BrowserWholeTile(one, cards, whole, onClick, isGone = isGone)
+                                }
+                            } else {
+                                null
+                            },
+                    )
+                }
         }
         val flying = arrival?.takeIf(Arrival::isFlying)
         val loaded = index
@@ -360,13 +395,21 @@ private fun BrowserApp() {
             FlyingCard(
                 flying,
                 card = { modifier -> BrowserFlightCard(flying.card, loaded, whole, onBoard = false, modifier) },
-                token = { modifier ->
-                    BrowserFlightCard(flying.card, loaded, whole, onBoard = true, modifier) { flying.hasToken = true }
-                },
+                token = { modifier -> BrowserToken(flying, loaded, whole, modifier) },
             )
         }
     }
 }
+
+private const val FAVORITES = "#favorites"
+
+/** The address of a card doesn't say. */
+private fun tabOf(hash: String): HomeTab? =
+    when {
+        hash.startsWith(FAVORITES) -> HomeTab.FAVORITES
+        hash.startsWith("#library") -> HomeTab.CARDS
+        else -> null
+    }
 
 /** Every view the app can draw, this page can too. */
 private fun Card.webViews(details: Boolean) = views(details)

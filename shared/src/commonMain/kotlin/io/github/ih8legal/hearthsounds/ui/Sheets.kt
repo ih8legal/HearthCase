@@ -178,12 +178,14 @@ val Sort.label: StringResource
             Sort.NEWEST -> Res.string.newest
         }
 
+/** The page of favorites can also keep them in the order they were marked in, which is null here. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SortSheet(
-    chosen: Sort,
+fun <T : Sort?> SortSheet(
+    chosen: T,
     onDismiss: () -> Unit,
-    onChoose: (Sort) -> Unit,
+    offered: List<T>,
+    onChoose: (T) -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp).selectableGroup()) {
@@ -193,7 +195,7 @@ fun SortSheet(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Medium,
             )
-            for (sort in Sort.entries) {
+            for (sort in offered) {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -202,7 +204,7 @@ fun SortSheet(
                         .padding(horizontal = 24.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(sort.label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(sort?.label ?: Res.string.last_added), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     RadioButton(selected = sort == chosen, onClick = null)
                 }
             }

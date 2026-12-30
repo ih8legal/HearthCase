@@ -6,6 +6,7 @@ import io.github.ih8legal.hearthsounds.data.GameFiles
 import io.github.ih8legal.hearthsounds.data.GameServers
 import io.github.ih8legal.hearthsounds.data.Loads
 import io.github.ih8legal.hearthsounds.data.NotOnServer
+import io.github.ih8legal.hearthsounds.data.keep
 import io.github.ih8legal.hearthsounds.data.SoundStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -76,6 +77,19 @@ class SoundStore(
         val result = runCatching { load.await() }
         currentCoroutineContext().ensureActive()
         return result
+    }
+
+    /** Loads the files of a sound that nobody has asked for yet, unless they are on the phone already. */
+    suspend fun fetchAhead(
+        sound: CardSound,
+        index: CardIndex,
+        servers: GameServers,
+    ) {
+        for (name in sound.files) {
+            val file = File(originals, sha1(name))
+            val place = index.game.place(name)
+            if (file.length() == 0L && place != null) servers.fetch(index.game.servers, place, file::keep)
+        }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

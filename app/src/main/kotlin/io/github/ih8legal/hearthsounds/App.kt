@@ -23,8 +23,10 @@ import io.github.ih8legal.hearthsounds.cards.FrameList
 import io.github.ih8legal.hearthsounds.cards.WholeCardFetcher
 import io.github.ih8legal.hearthsounds.cards.WholeCardKeyer
 import io.github.ih8legal.hearthsounds.data.AndroidCardIndexRepository
+import io.github.ih8legal.hearthsounds.data.Ahead
 import io.github.ih8legal.hearthsounds.data.CardRepository
 import io.github.ih8legal.hearthsounds.data.DrawingLists
+import io.github.ih8legal.hearthsounds.data.Favorites
 import io.github.ih8legal.hearthsounds.data.GameServers
 import io.github.ih8legal.hearthsounds.data.PartStore
 import io.github.ih8legal.hearthsounds.data.unpacked
@@ -45,6 +47,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
+import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -64,6 +67,7 @@ class App :
         OkHttpClient
             .Builder()
             .connectTimeout(CONNECT_SECONDS, TimeUnit.SECONDS)
+            .connectionPool(ConnectionPool(KEPT_CONNECTIONS, KEPT_MINUTES, TimeUnit.MINUTES))
             .addInterceptor { chain ->
                 chain.proceed(
                     chain
@@ -77,6 +81,7 @@ class App :
     }
 
     override val librarySettings by lazy { AndroidLibrarySettings(getSharedPreferences("library", MODE_PRIVATE)) }
+    override val favorites by lazy { Favorites(librarySettings) }
     val repository by lazy { CardRepository({ assets.open("index.json") }, File(filesDir, "cards"), client) }
     private val gameServers by lazy { GameServers(client) }
     val sounds by lazy { SoundStore(cacheDir, gameServers, scope) }
@@ -91,6 +96,7 @@ class App :
     val entrances by lazy {
         Entrances(assets::open, File(cacheDir, "entrances"), client::unpacked, { json.decodeFromString<Entrance>(it) }, gameParts, cards, scope)
     }
+    val ahead by lazy { Ahead(this, client, entrances, sounds) }
     val player by lazy { SoundPlayer(this, scope) }
     override val soundPlayback: SoundPlayback by lazy { AndroidSoundPlayback(player, scope) }
     val thuds by lazy { Thuds(sounds) }
@@ -116,6 +122,10 @@ class App :
 
         /** Some networks silently block game servers. The next server shouldn't have to wait long for that. */
         const val CONNECT_SECONDS = 5L
+
+        /** To start a new one takes as long as three answers. */
+        const val KEPT_CONNECTIONS = 12
+        const val KEPT_MINUTES = 5L
 
         /** Tells the free services this app relies on who is asking. */
         const val USER_AGENT = "HearthCase/${BuildConfig.VERSION_NAME} (+https://github.com/ih8legal/HearthCase)"

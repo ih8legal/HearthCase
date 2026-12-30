@@ -105,9 +105,10 @@ private suspend fun play(
             if (!window.isEmpty && !card.isEmpty) {
                 if (stand?.isFor(window, card) != true) stand = EntranceStand(scene, window, card)
                 val moment = own.moment
-                val (middle, wide) = checkNotNull(stand).at(moment, own.change)
+                val shot = checkNotNull(stand).at(moment, own.change)
+                own.view = shot.view
                 val size = window.sharpEnough()
-                show(checkNotNull(stage).image(size.width, size.height, middle, wide, moment))
+                show(checkNotNull(stage).image(size.width, size.height, shot.middle, shot.wide, moment))
             }
             withFrameNanos {
                 // Reading the picture back makes a frame longer than on the phone. The shared clock

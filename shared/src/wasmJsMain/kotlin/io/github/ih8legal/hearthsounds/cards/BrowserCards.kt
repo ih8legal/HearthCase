@@ -54,18 +54,19 @@ class BrowserCards(
     private val letterPainters = HashMap<Int, BrowserLetterPainter>()
     private val landingPictures = LinkedHashMap<String, ImageBitmap>()
 
-    /** A card that stands still. The library and a normal card's page use this. */
+    /** A card that stands still. The library and a normal card's page use this. If it [isHollow], there is a hole where its art is. */
     suspend fun card(
         card: Card,
         index: CardIndex,
         width: Int,
         onBoard: Boolean = false,
+        isHollow: Boolean = false,
     ): ImageBitmap {
-        val key = "card ${card.id} ${index.built} $width $onBoard"
+        val key = "card ${card.id} ${index.built} $width $onBoard $isHollow"
         pictures[key]?.let { return it }
         return lock.withLock {
             pictures[key]?.let { return@withLock it }
-            val image = paintCard(card, index, width, onBoard).asImage()
+            val image = paintCard(card, index, width, onBoard, isHollow).asImage()
             pictures[key] = image
             while (pictures.size > KEPT_PICTURES) pictures.remove(pictures.keys.first())
             image
@@ -131,6 +132,31 @@ class BrowserCards(
             argbImage(Ground.withoutLine(colors, part.width(), part.top), part.width())
         }
 
+    /** The same board around the place of the hero or the weapon. */
+    suspend fun seat(
+        set: String,
+        seat: Seat,
+        index: CardIndex,
+    ): ImageBitmap =
+        board(set, seat.box, SEAT_WIDTH, index)
+
+    /** All of that board, for when somebody looks at it from further away. */
+    suspend fun wholeBoard(
+        set: String,
+        index: CardIndex,
+    ): ImageBitmap = board(set, CardBox.BOARD, BOARD_WIDTH, index)
+
+    private suspend fun board(
+        set: String,
+        box: CardBox,
+        width: Int,
+        index: CardIndex,
+    ): ImageBitmap =
+        landingPicture("board $set ${box.left} $width ${index.frames}", index) { list ->
+            val layers = list.seat(set, box).ifEmpty { throw IOException("The list has no places for heroes") }
+            paint(list, layers, emptyList(), box, width, art = null).asImage()
+        }
+
     private suspend fun colored(
         list: FrameList,
         number: Int,
@@ -181,10 +207,11 @@ class BrowserCards(
         index: CardIndex,
         width: Int,
         onBoard: Boolean,
+        isHollow: Boolean,
     ): Painted {
         val list = frameList(index)
         val face = card.face(list.look(card.id), onBoard)
-        val art = straight(browserArtBytes(card.id, index))
+        val art = if (isHollow) null else straight(browserArtBytes(card.id, index))
         return paint(list, list.layers(face, ArtVersion.NORMAL), texts(list, face, ArtVersion.NORMAL), CardBox.of(face.kind), width, art)
     }
 
@@ -522,6 +549,10 @@ class BrowserCards(
         const val KEPT_PICTURES = 24
         const val KEPT_GOLDEN = 2
         const val KEPT_LANDINGS = 6
+
+        /** The textures of the boards aren't sharper than this. */
+        const val SEAT_WIDTH = 1080
+        const val BOARD_WIDTH = 1200
         const val MOST_TEXTURES = 64
     }
 }

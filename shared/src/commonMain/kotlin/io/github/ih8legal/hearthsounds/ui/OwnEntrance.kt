@@ -26,9 +26,14 @@ class OwnEntrance : OwnWay {
     /** Whether it can start right away. */
     override var isReady by mutableStateOf(false)
 
+    override var isLoaded by mutableStateOf(false)
+
     /** How many seconds of it are over. */
     var moment by mutableDoubleStateOf(0.0)
         private set
+
+    /** How the board is seen now. */
+    var view by mutableStateOf(BoardView.REST)
 
     /** When the card starts to take the minion's place. */
     private var ends by mutableDoubleStateOf(Double.MAX_VALUE)

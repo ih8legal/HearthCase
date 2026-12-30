@@ -4,6 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import io.github.ih8legal.hearthsounds.audio.SoundPlayback
 import io.github.ih8legal.hearthsounds.audio.SoundRepository
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.data.Favorites
 import io.github.ih8legal.hearthsounds.share.ShareService
 import io.github.ih8legal.hearthsounds.ui.LibrarySettings
 
@@ -17,6 +18,7 @@ interface HearthsoundsPlatform {
     val soundPlayback: SoundPlayback
     val shareService: ShareService
     val librarySettings: LibrarySettings
+    val favorites: Favorites
     fun artUrl(index: CardIndex, cardId: String): String
 }
 val LocalHearthsounds = staticCompositionLocalOf<HearthsoundsPlatform> {

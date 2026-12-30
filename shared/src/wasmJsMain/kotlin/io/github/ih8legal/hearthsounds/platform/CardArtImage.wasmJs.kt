@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
@@ -34,10 +35,10 @@ private fun withoutBars(bytes: ByteArray): ImageBitmap {
 }
 
 @Composable
-actual fun CardArtImage(url: String, modifier: Modifier, contentScale: ContentScale, thumbnail: Boolean) {
+actual fun CardArtImage(url: String, modifier: Modifier, contentScale: ContentScale, thumbnail: Boolean, alignment: Alignment) {
     val bitmap = rememberArt(url)
     if (bitmap == null) Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
-    else Image(bitmap, contentDescription = null, modifier = modifier, contentScale = contentScale)
+    else Image(bitmap, contentDescription = null, modifier = modifier, contentScale = contentScale, alignment = alignment)
 }
 
 /** The same picture, fitted, and its size so the full screen can zoom around it. */

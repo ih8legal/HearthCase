@@ -25,6 +25,15 @@ class PartStore(
         return servers.fetch(from, place) { bytes -> read(bytes).also { file.keep(bytes) } }
     }
 
+    /** Loads a part that nobody needs yet, unless it is on the phone already. */
+    suspend fun fetchAhead(
+        place: GamePlace,
+        from: List<String>,
+    ) {
+        val file = File(folder, sha1(place.toString().toByteArray()))
+        if (file.length() == 0L) servers.fetch(from, place, file::keep)
+    }
+
     override fun makeRoom() {
         // The times are read only once, because another load can change them.
         val files = folder.listFiles().orEmpty().map { it to it.lastModified() }.sortedByDescending { it.second }
