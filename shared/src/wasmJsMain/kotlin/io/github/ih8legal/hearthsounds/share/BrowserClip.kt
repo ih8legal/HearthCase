@@ -142,7 +142,9 @@ internal suspend fun encodeClip(
     durationMs: Long,
 ): JsAny {
     // The page's one thread stalls on one enormous string. Hand the bytes over in pieces.
+    println("CLIP-STEP drawn ${rgba.size}")
     push("rgba", Base64.encode(rgba))
+    println("CLIP-STEP pushed")
     push("pcm", Base64.encode(pcm.littleEndian()))
     return encodeClipJs(pcm.sampleRate, pcm.channels, durationMs.toDouble()).await()
 }

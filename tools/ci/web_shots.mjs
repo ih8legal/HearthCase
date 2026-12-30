@@ -434,6 +434,7 @@ async function detailsShots(page, name) {
 async function pressClip(page) {
   const box = await page.getByText("Clip with art").first().boundingBox({ timeout: 5_000 }).catch(() => null);
   if (!box) return false;
+  console.log(`CLIP box ${JSON.stringify(box)}`);
   await page.mouse.click(box.x + box.width / 2, Math.max(4, box.y - 70));
   await page.waitForTimeout(500);
   return true;
@@ -504,6 +505,10 @@ async function shareShot(page, name) {
     await page.keyboard.press("Escape").catch(() => null);
     await pressNamed(page, "Back");
     return;
+  }
+  for (const wait of [500, 3000, 10000]) {
+    await page.waitForTimeout(wait);
+    print(`${name}-pressed-${wait}`, await page.screenshot({ type: "jpeg", quality: 60 }));
   }
   let file;
   try {
@@ -703,6 +708,19 @@ const matrix = {
   "web-computer-light": { viewport: { width: 1280, height: 800 }, colorScheme: "light" },
   "web-computer-dark": { viewport: { width: 1280, height: 800 }, colorScheme: "dark" },
 };
+
+for (const name of ["web-computer-light", "web-phone-light"]) {
+  const context = await browser.newContext(matrix[name]);
+  const page = await openPage(context, name);
+  page.on("console", (m) => console.log(`${name} all: ${m.text().slice(0, 300)}`));
+  await press(page, page.getByRole("button", { name: "Art only" }));
+  await shareShot(page, name);
+  await context.close();
+}
+await otherBrowser(firefox, "web-firefox");
+await otherBrowser(webkit, "web-webkit");
+await browser.close();
+process.exit(problems ? 1 : 0);
 
 for (const [name, options] of Object.entries(matrix)) {
   const context = await browser.newContext(options);
