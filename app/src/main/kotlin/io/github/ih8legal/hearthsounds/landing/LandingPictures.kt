@@ -42,6 +42,16 @@ class LandingPictures(
             picture(Ground.withoutLine(colors, part.width(), part.top), part.width())
         }
 
+    /** Loads the ground that came with a card set from the internet, if it isn't on the phone. */
+    suspend fun fetchBoardAhead(
+        set: String,
+        index: CardIndex,
+        parts: PartStore,
+    ) {
+        val list = lists.of(index).content
+        list.board(set)?.let { parts.fetchAhead(list.texture(it).place, list.servers) }
+    }
+
     private suspend fun load(
         name: String,
         index: CardIndex,

@@ -259,6 +259,7 @@ private fun BrowserApp() {
                     val around = seat?.let { runCatching { whole.seat(card.set, it, index) }.getOrNull() }
                     val ground = around ?: runCatching { whole.board(card.set, index) }.getOrNull()
                     if (ground != null) board = BoardPicture(ground, seat.takeIf { around != null })
+                    here?.hasGround = true
                 }
                 val standing = remember(card, index) { index.standing(card) }
                 var far by remember(card, index.frames) { mutableStateOf<ImageBitmap?>(null) }
@@ -347,6 +348,7 @@ private fun BrowserApp() {
                             chosen,
                             place.takeIf { slams },
                             waits = opening.sounds && chosen.hasOpener,
+                            hasBoard = true,
                         )
                     visit++
                     val route = "#card/${chosen.id}"

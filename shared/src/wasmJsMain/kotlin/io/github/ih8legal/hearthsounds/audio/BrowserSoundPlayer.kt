@@ -90,11 +90,11 @@ class BrowserSoundPlayer(
         if (currentKey == key) end()
     }
 
-    override fun toggle(key: String, sound: SoundClip): Boolean {
+    override fun toggle(key: String, sound: SoundClip, from: Double): Boolean {
         waitingState.value = null
         val current = state.value
         return when {
-            current?.key != key -> start(key, ready?.takeIf { it.first == key }?.second ?: (sound as? BrowserLoadedSound ?: return false))
+            current?.key != key -> start(key, ready?.takeIf { it.first == key }?.second ?: (sound as? BrowserLoadedSound ?: return false), from)
             current.playing -> pause()
             else -> resume()
         }
@@ -108,11 +108,11 @@ class BrowserSoundPlayer(
 
     override fun unlock() = WebAudio.unlock()
 
-    private fun start(key: String, sound: BrowserLoadedSound): Boolean {
+    private fun start(key: String, sound: BrowserLoadedSound, from: Double): Boolean {
         end()
         currentKey = key
         currentSound = sound
-        offset = 0.0
+        offset = from
         return resume()
     }
 

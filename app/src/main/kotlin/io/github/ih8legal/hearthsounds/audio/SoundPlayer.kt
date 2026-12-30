@@ -95,17 +95,19 @@ class SoundPlayer(
     /**
      * Plays the sound, pauses it if it is playing, or carries on if it is paused.
      *
+     * @param from how many seconds of it are left out if it only starts now
      * @return false if the sound can't be played. Mostly its file is gone, because Android or
      * [SoundStore] cleared it to free space, and loading the sound again makes a new one.
      */
     fun toggle(
         key: String,
         sound: LoadedSound,
+        from: Double = 0.0,
     ): Boolean {
         waitingState.value = null
         val current = state.value
         when {
-            current?.key != key -> return start(key, sound)
+            current?.key != key -> return start(key, sound, from)
             current.playing -> pause()
             else -> resume()
         }
@@ -130,11 +132,14 @@ class SoundPlayer(
     private fun start(
         key: String,
         sound: LoadedSound,
+        from: Double,
     ): Boolean {
         end()
         val prepared = ready?.takeIf { it.first == key }?.second
         if (prepared != null) ready = null
-        player = prepared ?: open(sound) ?: return false
+        val opened = prepared ?: open(sound) ?: return false
+        player = opened
+        if (from > AT_ONCE) opened.seekTo((from * 1000).toLong(), MediaPlayer.SEEK_CLOSEST)
         state.value = Playback(key, 0f, playing = false)
         resume()
         return true
@@ -184,5 +189,8 @@ class SoundPlayer(
 
     private companion object {
         const val TICK_MS = 33L
+
+        /** Nobody hears that a sound is so many seconds late. */
+        const val AT_ONCE = 0.05
     }
 }

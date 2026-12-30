@@ -82,6 +82,7 @@ fun CardScreen(
         val around = seat?.let { runCatching { app.cards.seat(card.set, it, index) }.getOrNull() }
         val ground = around ?: runCatching { app.landings.board(card.set, index) }.getOrNull()
         if (ground != null) board = BoardPicture(ground.asImageBitmap(), seat.takeIf { around != null })
+        arrival?.hasGround = true
     }
     val standing = remember(card, index) { index.standing(card) }
     val isFar = arrival?.own != null && card.seat == Seat.HERO
