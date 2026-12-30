@@ -94,9 +94,7 @@ internal fun drawClipPicture(
     for (bar in ClipPicture.bars(peaks)) {
         canvas.drawRRect(RRect.makeLTRB(bar.left, bar.top, bar.right, bar.bottom, bar.radius), paint)
     }
-    val bitmap = Bitmap()
-    surface.readPixels(bitmap, 0, 0)
-    return straight(bitmap)
+    return straight(Bitmap.makeFromImage(surface.makeImageSnapshot()))
 }
 
 private fun Int.asColor(): Color4f {
@@ -187,5 +185,5 @@ private fun imageOf(bitmap: ImageBitmap): Image {
 /** Skia keeps the alpha in the color. The browser's canvas wants them apart. */
 private fun straight(bitmap: Bitmap): ByteArray {
     val info = org.jetbrains.skia.ImageInfo(bitmap.width, bitmap.height, org.jetbrains.skia.ColorType.RGBA_8888, org.jetbrains.skia.ColorAlphaType.UNPREMUL)
-    return bitmap.readPixels(info, bitmap.width * 4) ?: ByteArray(bitmap.width * bitmap.height * 4)
+    return checkNotNull(bitmap.readPixels(info, bitmap.width * 4)) { "The clip's picture can't be read" }
 }

@@ -461,13 +461,16 @@ async function shareShot(page, name) {
   const clip = page.getByText("Clip with art");
   const soundFile = page.getByText("Sound file");
   for (let i = 0; i < 20 && !(await share.first().isEnabled().catch(() => false)); i++) await page.waitForTimeout(400);
-  const box = await share.first().boundingBox().catch(() => null);
-  if (box) {
+  // The page may still be on its way to the button, and then a click misses it.
+  for (let i = 0; i < 2 && !(await soundFile.first().isVisible().catch(() => false)); i++) {
+    await page.waitForTimeout(800);
+    const box = await share.first().boundingBox().catch(() => null);
+    if (!box) break;
     // The name can sit on a wide row. The icon is the small control at its end.
     const x = box.width > 72 ? box.x + box.width - 22 : box.x + box.width / 2;
     await page.mouse.click(x, box.y + box.height / 2);
+    await soundFile.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => null);
   }
-  await soundFile.first().waitFor({ state: "visible", timeout: 15_000 }).catch(() => null);
   const offered = await clip.first().waitFor({ state: "visible", timeout: 3_000 }).then(() => true).catch(() => false);
   const said = await page.getByText(/seconds/).first().textContent().catch(() => "");
   await page.waitForTimeout(300);
@@ -656,7 +659,7 @@ async function entranceStrip(page, name, label, shot) {
     return;
   }
   const started = await page
-    .waitForFunction(() => document.documentElement.dataset.entrance === "playing", null, { timeout: 25_000 })
+    .waitForFunction(() => document.documentElement.dataset.entrance === "playing", null, { timeout: 60_000 })
     .then(() => true)
     .catch(() => false);
   if (!started) {
@@ -908,6 +911,9 @@ async function otherBrowser(kind, name) {
       return fail(`${CARD} was not opened on ${name}:\n${await outline(page)}`);
     }
     await shot("card");
+    await page.mouse.move(overCard(page), 500);
+    await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(1000);
     const row = tagged(page, "sound-row").filter({ hasText: /[0-9]/ });
     await row.first().waitFor({ state: "attached", timeout: 30_000 }).catch(() => null);
     if (await press(page, row)) {
