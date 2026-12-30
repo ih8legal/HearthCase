@@ -163,7 +163,7 @@ fun CardPage(
     fun androidx.compose.foundation.lazy.LazyListScope.facts(withChips: Boolean) {
         if (withChips && views.size > 1) {
             item(contentType = "views") {
-                ViewChips(views, pager.targetPage) { scope.launch { pager.animateScrollToPage(it) } }
+                ViewChips(card, views, pager.targetPage) { scope.launch { pager.animateScrollToPage(it) } }
             }
         }
         item(contentType = "title") { Title(card, details) }
@@ -296,6 +296,7 @@ fun CardPage(
             if (views.size > 1) {
                 item(contentType = "views") {
                     ViewChips(
+                        card,
                         views,
                         pager.targetPage,
                         Modifier.onPlaced { chipsBottom = it.positionInRoot().y + it.size.height },
@@ -355,6 +356,7 @@ private fun ClockShade(scroll: LazyListState) {
 
 @Composable
 private fun ViewChips(
+    card: Card,
     views: List<CardView>,
     chosen: Int,
     modifier: Modifier = Modifier,
@@ -372,7 +374,7 @@ private fun ViewChips(
             FilterChip(
                 selected = i == chosen,
                 onClick = { onChoose(i) },
-                label = { Text(stringResource(view.label), maxLines = 1) },
+                label = { Text(stringResource(card.nameOf(view)), maxLines = 1) },
                 modifier = Modifier.onPlaced { middles[i] = it.boundsInParent().center.x },
             )
         }

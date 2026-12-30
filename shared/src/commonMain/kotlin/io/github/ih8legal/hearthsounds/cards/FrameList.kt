@@ -72,7 +72,9 @@ class FrameList(
         version: ArtVersion,
     ): Frame {
         val name = version.code.ifEmpty { "normal" }
-        return frames[kind]?.get(name) ?: throw IOException("The list doesn't say how to draw a $name $kind")
+        // The game shows the golden art of a hero in the same frame.
+        val found = frames[kind]?.let { it[name] ?: it["normal"].takeIf { kind == CardFace.PORTRAIT && version == ArtVersion.GOLDEN } }
+        return found ?: throw IOException("The list doesn't say how to draw a $name $kind")
     }
 
     /** What to paint for a card. The first things come first. */

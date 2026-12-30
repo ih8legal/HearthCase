@@ -3,6 +3,7 @@ package io.github.ih8legal.hearthsounds
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import io.github.ih8legal.hearthsounds.art.ArtVersion
+import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.cards.CardLayer
 import io.github.ih8legal.hearthsounds.cards.CardLook
 import io.github.ih8legal.hearthsounds.cards.FrameList

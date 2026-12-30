@@ -147,7 +147,7 @@ private fun CardItself(
                 // The hero itself is where it lies on the board.
                 .then(if (onBoard) Modifier.graphicsLayer { lieOnBoard(BoardLook.HERO) } else Modifier)
                 .clip(RoundedCornerShape(24.dp))
-                .clickable(onClickLabel = stringResource(Res.string.view_card), onClick = onClick),
+                .clickable(onClickLabel = stringResource(if (card.isSkin) Res.string.view_hero else Res.string.view_card), onClick = onClick),
         ) {
             // The normal card stays until the other one is there.
             Crossfade(moving?.shown) { shown ->

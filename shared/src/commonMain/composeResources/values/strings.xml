@@ -82,10 +82,12 @@
 
     <string name="view_art">View art full screen</string>
     <string name="view_card">View card full screen</string>
+    <string name="view_hero">View hero full screen</string>
     <string name="whole_card">Card</string>
     <string name="golden_card">Golden card</string>
     <string name="diamond_card">Diamond card</string>
     <string name="hero">Hero</string>
+    <string name="golden_hero">Golden hero</string>
     <string name="art">Art</string>
     <string name="golden_art">Golden art</string>
     <string name="signature_art">Signature art</string>

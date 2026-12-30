@@ -178,10 +178,12 @@ class DetailsTest : ScreenTest(details = true) {
         button("Back").performClick()
         // Hero skins only have a frame around their picture.
         openCard("Magni Bronzebeard")
-        text("Golden art")
-        compose.onNode(hasText("Golden card")).assertDoesNotExist()
-        compose.onNode(hasText("Hero")).assertDoesNotExist()
+        text("Hero").assertIsSelected()
+        for (name in listOf("Card", "Golden card")) compose.onNode(hasText(name)).assertDoesNotExist()
         shot("38-hero-skin")
+        choose("Golden hero")
+        shot("38-golden-hero")
+        choose("Golden art")
     }
 
     @Test

@@ -72,6 +72,7 @@ import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.view_card
+import io.github.ih8legal.hearthsounds.resources.view_hero
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -149,7 +150,7 @@ fun BrowserWholePicture(
                 // The hero itself is where it lies on the board.
                 .then(if (onBoard) Modifier.graphicsLayer { lieOnBoard(BoardLook.HERO) } else Modifier)
                 .clip(RoundedCornerShape(24.dp))
-                .clickable(onClickLabel = stringResource(Res.string.view_card)) {
+                .clickable(onClickLabel = stringResource(if (card.isSkin) Res.string.view_hero else Res.string.view_card)) {
                     if (arrival?.isOver == false) arrival.skip() else onClick()
                 },
             golden = golden,
