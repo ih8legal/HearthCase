@@ -112,7 +112,9 @@ class BrowserSharing(scope: CoroutineScope) : ShareService {
         val bytes =
             try {
                 made?.takeIf { it.first == key }?.second ?: encodeClip(
-                    drawClipPicture(clipArt(request.artUrl), request.cardName, request.soundName, loaded.peaks),
+                    drawClipPicture(clipArt(request.artUrl), loaded.peaks),
+                    request.cardName,
+                    request.soundName,
                     loaded.pcm,
                     loaded.durationMs,
                 ).also { made = key to it }
