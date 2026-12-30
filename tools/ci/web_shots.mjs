@@ -495,10 +495,6 @@ async function shareShot(page, name) {
     await pressNamed(page, "Back");
     return;
   }
-  for (const wait of [500, 3000, 10000]) {
-    await page.waitForTimeout(wait);
-    print(`${name}-pressed-${wait}`, await page.screenshot({ type: "jpeg", quality: 60 }));
-  }
   let file;
   try {
     const got = await download;
@@ -703,8 +699,11 @@ for (const name of ["web-computer-light", "web-phone-light"]) {
   const context = await browser.newContext(matrix[name]);
   const page = await openPage(context, name);
   page.on("console", (m) => console.log(`${name} all: ${m.text().slice(0, 300)}`));
-  await press(page, page.getByRole("button", { name: "Art only" }));
+  await press(page, page.getByRole("button", { name: "All the details" }));
   await shareShot(page, name);
+  await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");
+  await diamondShots(page, name);
+  if (name === "web-computer-light") await besideCheck(page, name);
   await context.close();
 }
 await otherBrowser(firefox, "web-firefox");

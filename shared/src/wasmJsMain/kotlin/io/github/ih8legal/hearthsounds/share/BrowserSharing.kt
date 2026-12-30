@@ -107,9 +107,7 @@ class BrowserSharing(scope: CoroutineScope) : ShareService {
     }
 
     override suspend fun shareClip(request: ShareRequest): ShareResult {
-        println("CLIP-STEP asked")
         val loaded = sound(request)
-        println("CLIP-STEP sound ${loaded.durationMs}")
         val key = "${request.cardName}\u0000${request.soundName}\u0000${loaded.durationMs}"
         val bytes =
             try {
@@ -125,7 +123,6 @@ class BrowserSharing(scope: CoroutineScope) : ShareService {
                 println("CLIP-FAIL ${request.cardName}: $e")
                 throw e
             }
-        println("CLIP-STEP made")
         val name = FileNames.of(request.cardName, request.soundName, "mp4")
         val outcome = try {
             shareFile(name, "video/mp4", bytes).await()
