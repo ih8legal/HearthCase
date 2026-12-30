@@ -15,12 +15,6 @@ import kotlinx.coroutines.await
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Color4f
 import org.jetbrains.skia.FilterTileMode
-import org.jetbrains.skia.Font
-import org.jetbrains.skia.FontMgr
-import org.jetbrains.skia.FontSlant
-import org.jetbrains.skia.FontStyle
-import org.jetbrains.skia.FontWeight
-import org.jetbrains.skia.FontWidth
 import org.jetbrains.skia.Gradient
 import org.jetbrains.skia.IRect
 import org.jetbrains.skia.Image
@@ -46,11 +40,9 @@ private external fun encodeClipJs(
     duration: Double,
 ): Promise<JsAny>
 
-/** The square the phone draws, as raw pixels, the top row first. */
+/** The square the phone draws, as raw pixels, the top row first. The browser writes the names on it, because Skia has no letters here. */
 internal fun drawClipPicture(
     art: ImageBitmap?,
-    cardName: String,
-    soundName: String,
     peaks: FloatArray,
 ): ByteArray {
     val size = ClipPicture.SIZE
@@ -85,11 +77,6 @@ internal fun drawClipPicture(
     )
     canvas.drawRect(Rect.makeLTRB(0f, ClipPicture.SHADE_TOP, size.toFloat(), size.toFloat()), paint)
     paint.shader = null
-    paint.color = ClipPicture.INK
-    val medium = FontStyle(FontWeight.MEDIUM, FontWidth.NORMAL, FontSlant.UPRIGHT)
-    val regular = FontStyle.NORMAL
-    write(canvas, paint, cardName, ClipPicture.CARD_TEXT, medium, ClipPicture.CARD_BASELINE)
-    write(canvas, paint, soundName, ClipPicture.SOUND_TEXT, regular, ClipPicture.SOUND_BASELINE)
     paint.color = ClipPicture.GOLD
     for (bar in ClipPicture.bars(peaks)) {
         canvas.drawRRect(RRect.makeLTRB(bar.left, bar.top, bar.right, bar.bottom, bar.radius), paint)
@@ -103,20 +90,6 @@ private fun Int.asColor(): Color4f {
     val blue = (this and 255) / 255f
     val alpha = (this ushr 24) / 255f
     return Color4f(red, green, blue, alpha)
-}
-
-private fun write(
-    canvas: org.jetbrains.skia.Canvas,
-    paint: Paint,
-    text: String,
-    size: Float,
-    style: FontStyle,
-    baseline: Float,
-) {
-    val face = FontMgr.default.matchFamilyStyle("sans-serif", style) ?: FontMgr.default.matchFamilyStyle(null, FontStyle.NORMAL) ?: return
-    val font = Font(face, size)
-    val fitted = ClipPicture.ellipsize(text, ClipPicture.SIZE - 2 * ClipPicture.EDGE) { font.measureTextWidth(it) }
-    canvas.drawString(fitted, ClipPicture.EDGE, baseline, font, paint)
 }
 
 /** The art with the flat bars cut off, the same cut the phone makes. Null when it can't be loaded. */
@@ -133,12 +106,31 @@ internal suspend fun clipArt(url: String): ImageBitmap? {
     }.getOrNull()
 }
 
+@JsFun(
+    """(text, size, weight, baseline, edge, color) =>
+        import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href)
+            .then((mod) => mod.clipWords(text, size, weight, baseline, edge, color))""",
+)
+private external fun clipWords(
+    text: String,
+    size: Float,
+    weight: Int,
+    baseline: Float,
+    edge: Float,
+    color: String,
+): Promise<JsAny>
+
 /** H.264 and AAC in an MP4. [durationMs] is the sound's own length. */
 internal suspend fun encodeClip(
     rgba: ByteArray,
+    cardName: String,
+    soundName: String,
     pcm: Pcm,
     durationMs: Long,
 ): JsAny {
+    val ink = "#" + (ClipPicture.INK and 0xFFFFFF).toString(16).padStart(6, '0')
+    clipWords(cardName, ClipPicture.CARD_TEXT, 500, ClipPicture.CARD_BASELINE, ClipPicture.EDGE, ink).await()
+    clipWords(soundName, ClipPicture.SOUND_TEXT, 400, ClipPicture.SOUND_BASELINE, ClipPicture.EDGE, ink).await()
     // The page's one thread stalls on one enormous string. Hand the bytes over in pieces.
     push("rgba", Base64.encode(rgba))
     push("pcm", Base64.encode(pcm.littleEndian()))

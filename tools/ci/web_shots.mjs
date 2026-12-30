@@ -143,7 +143,7 @@ async function pressChip(page, label) {
 async function scrollCard(page) {
   const view = page.viewportSize();
   // Same place and gesture as the scroll that reaches the sounds. A drag would also be a click on the picture.
-  await page.mouse.move(view.width / 2, view.height / 2);
+  await page.mouse.move(overCard(page), view.height / 2);
   await page.mouse.wheel(0, 700);
   await page.waitForTimeout(300);
 }
@@ -337,6 +337,7 @@ async function detailsShots(page, name) {
     await page.waitForTimeout(800);
     print(`${name}-31-normal-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
     if (await pressNamed(page, "Signature art")) {
+      await page.waitForTimeout(1500); // Golden art comes by on the way there, and that moves as well.
       await tagged(page, "moving art").first().waitFor({ state: "attached", timeout: 90_000 }).catch(() => null);
       await page.waitForTimeout(600);
       if ((await tagged(page, "moving art").count()) === 0) fail(`Signature art did not start moving on ${name}`);
@@ -935,6 +936,7 @@ async function otherBrowser(kind, name) {
       await page.waitForTimeout(700);
       await shot("sound-playing");
     } else {
+      await shot("no-sound");
       fail(`No sound was loaded on ${name}`);
     }
     await pressNamed(page, "Back");
