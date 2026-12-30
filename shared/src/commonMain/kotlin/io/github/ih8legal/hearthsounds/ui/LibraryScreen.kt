@@ -163,7 +163,7 @@ fun LibraryScreen(
     val focus = LocalFocusManager.current
     var typing by remember { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
-    val room = roomOfWindow()
+    val room = roomOfLibrary()
     val computer = room == Room.COMPUTER
 
     /** Opens a sheet and puts the keyboard away, so it doesn't come back when the sheet closes. */
@@ -245,13 +245,10 @@ fun LibraryScreen(
             }
         }
     }
-    if (computer) {
-        Row(Modifier.fillMaxSize().then(keys)) {
-            LibrarySide(index, chosen, found.count(page), model)
-            pages(Modifier.weight(1f).fillMaxHeight())
-        }
-    } else {
-        pages(Modifier.fillMaxSize().then(keys))
+    // The cards stay the same ones when the side goes away, so they don't lose their place.
+    Row(Modifier.fillMaxSize().then(keys)) {
+        if (computer) LibrarySide(index, chosen, found.count(page), model)
+        pages(Modifier.weight(1f).fillMaxHeight())
     }
 
     if (!computer) {
@@ -500,6 +497,7 @@ private fun Cards(
     // Other results start at the top, but the place is kept when coming back from a card or another page.
     val scroll = key(results.choice.toString()) { rememberLazyGridState() }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    KeepOpenCardInSight(cards, scroll)
     val wide: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
     // The pictures of whole cards have some room around the card already.
     val gap = if (grid && details) 4.dp else 12.dp
@@ -520,10 +518,12 @@ private fun Cards(
             val art = LocalHearthsounds.current.artUrl(index, card.id)
             val stat = results.choice.sort.stat ?: Stat.MANA
             val open = { place: Rect? -> onCard(card, place) }
-            when {
-                !grid -> CardRow(card, art, stat, details, open)
-                details && wholeCard != null -> wholeCard(card, index, open) { isFlying(card) }
-                else -> CardTile(card, art, stat, onClick = { open(null) })
+            Box(Modifier.ifOpen(card), propagateMinConstraints = true) {
+                when {
+                    !grid -> CardRow(card, art, stat, details, open)
+                    details && wholeCard != null -> wholeCard(card, index, open) { isFlying(card) }
+                    else -> CardTile(card, art, stat, onClick = { open(null) })
+                }
             }
         }
         item(key = "notice", span = wide, contentType = "notice") { Notice(Modifier.padding(top = 24.dp), web = webNotice) }

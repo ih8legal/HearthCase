@@ -92,6 +92,8 @@ import io.github.ih8legal.hearthsounds.share.ShareRequest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import io.github.ih8legal.hearthsounds.resources.close
+import io.github.ih8legal.hearthsounds.resources.ic_close
 
 private const val FEW_SOUNDS = 6
 private val widest = 640.dp
@@ -128,6 +130,8 @@ fun CardPage(
         )
     },
     webNotice: Boolean = false,
+    /** Whether it is open next to the library. Then it looks like on a phone, and can be closed. */
+    isBeside: Boolean = false,
     /** A name the website's screenshots look for. The phone does not use one. */
     pageTag: String? = null,
 ) {
@@ -140,7 +144,7 @@ fun CardPage(
     DisposableEffect(card.id) { onDispose { platform.soundPlayback.stop() } }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val scroll = rememberLazyListState()
-    val computer = roomOfWindow() == Room.COMPUTER
+    val computer = !isBeside && roomOfWindow() == Room.COMPUTER
     // Signature art is as tall as a short computer window, so the chips that were just pressed start below it.
     var chipsBottom by remember { mutableFloatStateOf(0f) }
     val windowHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
@@ -307,8 +311,8 @@ fun CardPage(
         }
         ClockShade(scroll)
         RoundButton(
-            Res.drawable.ic_back,
-            stringResource(Res.string.back),
+            if (isBeside) Res.drawable.ic_close else Res.drawable.ic_back,
+            stringResource(if (isBeside) Res.string.close else Res.string.back),
             onBack,
             Modifier.align(Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
         )

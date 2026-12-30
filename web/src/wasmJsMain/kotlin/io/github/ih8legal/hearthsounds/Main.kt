@@ -95,6 +95,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import androidx.compose.runtime.key
+import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.ui.LibraryAndCard
+import io.github.ih8legal.hearthsounds.ui.Room
+import io.github.ih8legal.hearthsounds.ui.roomOfWindow
 
 @JsFun("() => window.location.hash")
 private external fun currentHash(): String
@@ -151,6 +156,8 @@ private fun BrowserApp() {
     var linked by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(tabOf(hash) ?: HomeTab.CARDS) }
     val home = rememberSaveableStateHolder()
+    // A card that somebody picks starts anew, even if it is the one that is open already.
+    var visit by remember { mutableStateOf(0) }
     LaunchedEffect(hash) { tabOf(hash)?.let { tab = it } }
     val choice by library.choice.collectAsState()
     val libraryPage by library.page.collectAsState()
@@ -231,35 +238,13 @@ private fun BrowserApp() {
         for (landing in Landing.entries) runCatching { thuds.prepare(landing, loaded) }
     }
 
-    CompositionLocalProvider(LocalHearthsounds provides platform) {
-        HoldPageGl()
-        when {
-            hash.startsWith("#diamond-check") && index != null -> DiamondCheckScreen(index, diamonds)
-            hash.startsWith("#entrance-check") && index != null -> EntranceCheckScreen(index, entrances)
-            hash.startsWith("#settings") ->
-                SettingsScreen(
-                    VERSION,
-                    index?.built?.take(DAY),
-                    details,
-                    library::showDetails,
-                    opening,
-                    library::openLike,
-                    onBack = { backToLibrary() },
-                    web = true,
-                    keepsNothing = keepsNothing,
-                )
-            card != null && index != null && artRoute -> {
-                val offered = card.webViews(details)
-                val view = offered.find { it.name == artView } ?: CardView.ART
-                val close = {
-                    val back = "#card/${card.id}"
-                    navigateHash(back)
-                    hash = back
-                }
-                if (view.isWhole) BrowserWholeFull(card, view, index, whole, looks, diamonds, close)
-                else BrowserFullArt(card, view, index, platform.artUrl(index, card.id), looks, close)
-            }
-            card != null && index != null -> {
+    // With the first question still open there is no library yet that a card could be next to.
+    val besides = asked != null && roomOfWindow() == Room.COMPUTER
+
+    val page: @Composable (Card, CardIndex) -> Unit = { card, index ->
+        // Its views and its place are still the same after a look at the full screen.
+        home.SaveableStateProvider("card ${card.id} $visit") {
+            key(card.id, visit) {
                 val offered = card.webViews(details)
                 val here = arrival?.takeIf { it.card.id == card.id }
                 var board by remember(card, index.frames) { mutableStateOf<BoardPicture?>(null) }
@@ -292,6 +277,7 @@ private fun BrowserApp() {
                     pagingEnabled = here?.isOver != false,
                     nudge = here?.shake ?: Offset.Zero,
                     quake = here?.quake ?: 0f,
+                    isBeside = besides,
                     pageTag = if (here?.isOver != false) "card settled" else "card arriving",
                     backdrop =
                         if (offered.any(CardView::isWhole)) {
@@ -333,6 +319,81 @@ private fun BrowserApp() {
                     },
                 )
             }
+        }
+    }
+    val cards: @Composable () -> Unit = {
+        // What somebody looked at last is still there when they come back from a card.
+        home.SaveableStateProvider("home") {
+            HomeScreen(
+                model = library,
+                details = details,
+                tab = tabOf(hash) ?: tab,
+                onTab = {
+                    tab = it
+                    backToLibrary()
+                },
+                onCard = { chosen, place ->
+                    // The click is the gesture the browser needs before any sound. A link to a card is not one.
+                    platform.soundPlayback.unlock()
+                    arrival =
+                        Arrival(
+                            chosen,
+                            place.takeIf { slams },
+                            waits = opening.sounds && chosen.hasOpener,
+                        )
+                    visit++
+                    val route = "#card/${chosen.id}"
+                    // After looking at one card after the other, the browser's back still closes the last one at once.
+                    if (cardRoute) replaceHash(route) else navigateHash(route)
+                    hash = route
+                },
+                onSettings = {
+                    navigateHash("#settings")
+                    hash = "#settings"
+                },
+                isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
+                webNotice = true,
+                wholeCard =
+                    if (details) {
+                        { one, cards, onClick, isGone ->
+                            BrowserWholeTile(one, cards, whole, onClick, isGone = isGone)
+                        }
+                    } else {
+                        null
+                    },
+            )
+        }
+    }
+
+    CompositionLocalProvider(LocalHearthsounds provides platform) {
+        HoldPageGl()
+        when {
+            hash.startsWith("#diamond-check") && index != null -> DiamondCheckScreen(index, diamonds)
+            hash.startsWith("#entrance-check") && index != null -> EntranceCheckScreen(index, entrances)
+            hash.startsWith("#settings") ->
+                SettingsScreen(
+                    VERSION,
+                    index?.built?.take(DAY),
+                    details,
+                    library::showDetails,
+                    opening,
+                    library::openLike,
+                    onBack = { backToLibrary() },
+                    web = true,
+                    keepsNothing = keepsNothing,
+                )
+            card != null && index != null && artRoute -> {
+                val offered = card.webViews(details)
+                val view = offered.find { it.name == artView } ?: CardView.ART
+                val close = {
+                    val back = "#card/${card.id}"
+                    navigateHash(back)
+                    hash = back
+                }
+                if (view.isWhole) BrowserWholeFull(card, view, index, whole, looks, diamonds, close)
+                else BrowserFullArt(card, view, index, platform.artUrl(index, card.id), looks, close)
+            }
+            card != null && index != null && !besides -> page(card, index)
             index != null && cardRoute && card == null ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(
@@ -349,45 +410,13 @@ private fun BrowserApp() {
                     BrowserWholeTile(example, cards, whole, onClick = {}, enabled = false)
                 }
             else ->
-                // What somebody looked at last is still there when they come back from a card.
-                home.SaveableStateProvider("home") {
-                    HomeScreen(
-                        model = library,
-                        details = details,
-                        tab = tabOf(hash) ?: tab,
-                        onTab = {
-                            tab = it
-                            backToLibrary()
-                        },
-                        onCard = { chosen, place ->
-                            // The click is the gesture the browser needs before any sound. A link to a card is not one.
-                            platform.soundPlayback.unlock()
-                            arrival =
-                                Arrival(
-                                    chosen,
-                                    place.takeIf { slams },
-                                    waits = opening.sounds && chosen.hasOpener,
-                                )
-                            val route = "#card/${chosen.id}"
-                            navigateHash(route)
-                            hash = route
-                        },
-                        onSettings = {
-                            navigateHash("#settings")
-                            hash = "#settings"
-                        },
-                        isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
-                        webNotice = true,
-                        wholeCard =
-                            if (details) {
-                                { one, cards, onClick, isGone ->
-                                    BrowserWholeTile(one, cards, whole, onClick, isGone = isGone)
-                                }
-                            } else {
-                                null
-                            },
-                    )
-                }
+                LibraryAndCard(
+                    card.takeIf { index != null },
+                    moves = !browserAsksForLessMotion(),
+                    onClose = { backToLibrary() },
+                    library = cards,
+                    page = { open -> if (index != null) page(open, index) },
+                )
         }
         val flying = arrival?.takeIf(Arrival::isFlying)
         val loaded = index

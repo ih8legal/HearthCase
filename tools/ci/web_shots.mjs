@@ -108,6 +108,8 @@ async function openPage(context, name) {
 }
 
 async function pressNamed(page, label) {
+  // On a computer, a card is next to the library and gets closed.
+  if (label === "Back" && (await tagged(page, "open card").count()) > 0) label = "Close";
   if (await press(page, page.getByRole("button", { name: label }))) return true;
   if (await press(page, page.getByRole("radio", { name: label }))) return true;
   return press(page, page.getByText(label));
@@ -420,6 +422,7 @@ async function detailsShots(page, name) {
   await entranceStrip(page, name, "Ragnaros", "56-hidden-pictures");
   await diamondShots(page, name);
   if (name === "web-computer-light") {
+    await besideCheck(page, name);
     await diamondCheck(page, name);
     await entranceCheck(page, name);
   }
@@ -541,6 +544,38 @@ async function shareShot(page, name) {
   await page.keyboard.press("Escape").catch(() => null);
   await page.waitForTimeout(300);
   await pressNamed(page, "Back");
+}
+
+/** On a computer, the library stays next to a card, can be scrolled, and the next card takes the place of the first. */
+async function besideCheck(page, name) {
+  if (!(await openNamedCard(page, "Leper Gnome"))) return fail(`Leper Gnome was not found to be next to the library on ${name}`);
+  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await press(page, page.getByRole("textbox"));
+  await write(page, "dragon");
+  await page.waitForTimeout(800);
+  if (!(await isAtCard(page, true))) fail(`A search closed the card next to it on ${name}`);
+  print(`${name}-80-card-beside`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  const first = await page.evaluate(() => [location.hash, history.length]);
+  const other = tagged(page, "card-tile").nth(1);
+  if (!(await press(page, other))) return fail(`No other card could be picked next to an open one on ${name}`);
+  await page.waitForTimeout(400);
+  const second = await page.evaluate(() => [location.hash, history.length]);
+  if (second[0] === first[0] || !second[0].startsWith("#card/")) fail(`Another card did not open on ${name}: ${second[0]}`);
+  if (second[1] !== first[1]) fail(`Another card left the first one in the history on ${name}`);
+  if (!(await waitSettled(page))) fail(`The second card did not settle on ${name}`);
+  const before = await page.screenshot({ clip: { x: 100, y: 300, width: 500, height: 400 } });
+  await page.mouse.move(400, 600);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(500);
+  if (before.equals(await page.screenshot({ clip: { x: 100, y: 300, width: 500, height: 400 } }))) {
+    fail(`The library could not be scrolled next to a card on ${name}`);
+  }
+  if (!(await isAtCard(page, true))) fail(`Scrolling the library closed the card on ${name}`);
+  print(`${name}-81-next-card-beside`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await page.keyboard.press("Escape");
+  if (!(await isAtCard(page, false))) fail(`Escape did not close the card on ${name}`);
+  await page.waitForTimeout(500);
+  print(`${name}-82-closed-again`, await page.screenshot({ type: "jpeg", quality: 60 }));
 }
 
 /** Whole cards on a dark page. The app's night screenshots use the same name. */
@@ -713,8 +748,8 @@ for (const [name, options] of Object.entries(matrix)) {
   const quiet = await page.screenshot({ type: "jpeg", quality: 60 });
   print(`${name}-card-page`, quiet);
 
-  // The sounds are below the art, which fills a computer's screen.
-  await page.mouse.move(options.viewport.width / 2, options.viewport.height / 2);
+  // The sounds are below the art. On a computer, the card is on the right.
+  await page.mouse.move(options.viewport.width * (options.isMobile ? 0.5 : 0.85), options.viewport.height / 2);
   await page.mouse.wheel(0, 500);
   await page.waitForTimeout(1000);
   const row = tagged(page, "sound-row");
@@ -806,7 +841,7 @@ async function favoritesShots(name, options) {
   await press(page, page.getByRole("button", { name: "Art only" }));
   if (!(await openNamedCard(page, CARD))) fail(`${CARD} was not opened on ${name} for the favorites`);
   await need(named("button", `Add ${CARD} to your favorites`), "The card's heart");
-  await page.mouse.move((options.viewport.width * 3) / 4, options.viewport.height / 2);
+  await page.mouse.move(options.viewport.width * 0.85, options.viewport.height / 2);
   await page.mouse.wheel(0, 500);
   await page.waitForTimeout(1000);
   await need(named("button", "Add Play to your favorites"), "The heart of a sound");
