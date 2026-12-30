@@ -72,8 +72,8 @@ async function openPage(context, name) {
   page.on("pageerror", (e) => { problems++; console.log(`ERROR on ${name}: ${e}`); });
   page.on("console", (m) => {
   const text = m.text();
-  if (text.startsWith("DIAMOND-FAIL") || text.startsWith("ENTRANCE-FAIL") || text.startsWith("CLIP-FAIL")) problems++;
-  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-") || text.startsWith("ENTRANCE-") || text.startsWith("CLIP-")) {
+  if (text.startsWith("DIAMOND-FAIL") || text.startsWith("ENTRANCE-FAIL") || text.startsWith("CLIP-FAIL") || text.startsWith("SOUND-FAIL")) problems++;
+  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-") || text.startsWith("ENTRANCE-") || text.startsWith("CLIP-") || text.startsWith("SOUND-")) {
     console.log(`${name} says: ${text}`);
   }
 });
