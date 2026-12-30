@@ -902,6 +902,7 @@ async function otherBrowser(kind, name) {
     if (!(await pressNamed(page, "All the details"))) fail(`The first question was not shown on ${name}`);
     if (!(await waitForTag(page, "whole card", 60_000))) fail(`No whole card was painted on ${name}`);
     await shot("library");
+    await pressNamed(page, "Switch to list view");
     if (!(await openNamedCard(page, CARD))) {
       await shot("not-opened");
       return fail(`${CARD} was not opened on ${name}:\n${await outline(page)}`);
