@@ -430,12 +430,11 @@ async function detailsShots(page, name) {
   }
 }
 
-/** The words sit under the picture, and a click on the words themselves can miss the card. */
+/** The words belong to the whole choice, with its picture. */
 async function pressClip(page) {
   const box = await page.getByText("Clip with art").first().boundingBox({ timeout: 5_000 }).catch(() => null);
   if (!box) return false;
-  console.log(`CLIP box ${JSON.stringify(box)}`);
-  await page.mouse.click(box.x + box.width / 2, Math.max(4, box.y - 70));
+  await page.mouse.click(box.x + box.width / 2, box.y + Math.min(70, box.height / 2));
   await page.waitForTimeout(500);
   return true;
 }
@@ -461,25 +460,15 @@ async function shareShot(page, name) {
   await share.first().scrollIntoViewIfNeeded().catch(() => null);
   const clip = page.getByText("Clip with art");
   const soundFile = page.getByText("Sound file");
-  let offered = false;
-  for (let i = 0; i < 8 && !offered; i++) {
-    const clipShown = await clip.first().isVisible().catch(() => false);
-    const fileShown = await soundFile.first().isVisible().catch(() => false);
-    if (clipShown || fileShown) {
-      offered = clipShown;
-      break;
-    }
-    if (await share.first().isEnabled().catch(() => false)) {
-      const box = await share.first().boundingBox().catch(() => null);
-      if (!box) break;
-      // The name can sit on a wide row. The icon is the small control at its end.
-      const x = box.width > 72 ? box.x + box.width - 22 : box.x + box.width / 2;
-      await page.mouse.click(x, box.y + box.height / 2);
-      await page.waitForTimeout(700);
-    } else {
-      await page.waitForTimeout(400);
-    }
+  for (let i = 0; i < 20 && !(await share.first().isEnabled().catch(() => false)); i++) await page.waitForTimeout(400);
+  const box = await share.first().boundingBox().catch(() => null);
+  if (box) {
+    // The name can sit on a wide row. The icon is the small control at its end.
+    const x = box.width > 72 ? box.x + box.width - 22 : box.x + box.width / 2;
+    await page.mouse.click(x, box.y + box.height / 2);
   }
+  await soundFile.first().waitFor({ state: "visible", timeout: 15_000 }).catch(() => null);
+  const offered = await clip.first().waitFor({ state: "visible", timeout: 3_000 }).then(() => true).catch(() => false);
   const said = await page.getByText(/seconds/).first().textContent().catch(() => "");
   await page.waitForTimeout(300);
   print(`${name}-7-share`, await page.screenshot({ type: "jpeg", quality: 60 }));
@@ -555,11 +544,12 @@ async function shareShot(page, name) {
 /** On a computer, the library stays next to a card, can be scrolled, and the next card takes the place of the first. */
 async function besideCheck(page, name) {
   if (!(await openNamedCard(page, "Leper Gnome"))) return fail(`Leper Gnome was not found to be next to the library on ${name}`);
+  const opened = await page.evaluate(() => location.hash);
   await press(page, page.getByRole("button", { name: "Clear search" }));
   await press(page, page.getByRole("textbox"));
   await write(page, "dragon");
   await page.waitForTimeout(800);
-  if (!(await isAtCard(page, true))) fail(`A search closed the card next to it on ${name}`);
+  if ((await page.evaluate(() => location.hash)) !== opened) fail(`A search changed the card next to it on ${name}`);
   print(`${name}-80-card-beside`, await page.screenshot({ type: "jpeg", quality: 60 }));
   const first = await page.evaluate(() => [location.hash, history.length]);
   const other = tagged(page, "card-tile").nth(1);
@@ -922,15 +912,25 @@ async function otherBrowser(kind, name) {
     other = await kind.launch(kind === firefox ? { firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } } : {});
     const page = await openPage(await other.newContext({ viewport: { width: 1280, height: 800 } }), name);
     const shot = async (what) => print(`${name}-${what}`, await page.screenshot({ type: "jpeg", quality: 60 }));
-    console.log(`${name} has WebGL 2: ${await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))}`);
+    const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+    console.log(`${name} has WebGL 2: ${webgl}`);
+    if (!webgl) await shot("without-webgl");
+    if (!webgl) return; // Then the page says so, and there is nothing else to see.
     if (!(await pressNamed(page, "All the details"))) fail(`The first question was not shown on ${name}`);
     if (!(await waitForTag(page, "whole card", 60_000))) fail(`No whole card was painted on ${name}`);
     await shot("library");
-    if (!(await openNamedCard(page, CARD))) return fail(`${CARD} was not opened on ${name}`);
+    if (!(await openNamedCard(page, CARD))) {
+      await shot("not-opened");
+      return fail(`${CARD} was not opened on ${name}:\n${await outline(page)}`);
+    }
     await shot("card");
-    if (await press(page, tagged(page, "sound-row"))) {
+    const row = tagged(page, "sound-row").filter({ hasText: /[0-9]/ });
+    await row.first().waitFor({ state: "attached", timeout: 30_000 }).catch(() => null);
+    if (await press(page, row)) {
       await page.waitForTimeout(700);
       await shot("sound-playing");
+    } else {
+      fail(`No sound was loaded on ${name}`);
     }
     await pressNamed(page, "Back");
     await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");

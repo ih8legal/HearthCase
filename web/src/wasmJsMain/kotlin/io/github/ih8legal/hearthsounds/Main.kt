@@ -110,6 +110,9 @@ private external fun navigateHash(hash: String)
 @JsFun("(hash) => { if (window.location.hash === hash) return; history.replaceState(null, '', location.pathname + location.search + hash); }")
 private external fun replaceHash(hash: String)
 
+@JsFun("() => { history.back(); }")
+private external fun goBack()
+
 @JsFun("(s) => encodeURIComponent(s)")
 private external fun encodePart(s: String): String
 
@@ -158,6 +161,8 @@ private fun BrowserApp() {
     val home = rememberSaveableStateHolder()
     // A card that somebody picks starts anew, even if it is the one that is open already.
     var visit by remember { mutableStateOf(0) }
+    // Whether the full screen was opened on the card's page, and not with a link.
+    var fromPage by remember { mutableStateOf(false) }
     LaunchedEffect(hash) { tabOf(hash)?.let { tab = it } }
     val choice by library.choice.collectAsState()
     val libraryPage by library.page.collectAsState()
@@ -223,6 +228,7 @@ private fun BrowserApp() {
             else -> null
         }
     val card = index?.cards?.firstOrNull { it.id == cardId }
+    LaunchedEffect(artRoute) { if (!artRoute) fromPage = false }
     val artView = hash.removePrefix("#art/").substringAfter("/", "")
 
     val name = stringResource(Res.string.app_name)
@@ -298,6 +304,7 @@ private fun BrowserApp() {
                     picture = { view, shown ->
                         val open = {
                             val route = "#art/${card.id}/${view.name}"
+                            fromPage = true
                             navigateHash(route)
                             hash = route
                         }
@@ -386,9 +393,13 @@ private fun BrowserApp() {
                 val offered = card.webViews(details)
                 val view = offered.find { it.name == artView } ?: CardView.ART
                 val close = {
-                    val back = "#card/${card.id}"
-                    navigateHash(back)
-                    hash = back
+                    if (fromPage) {
+                        goBack() // To the card's page, which is the step before. The address says when it is there.
+                    } else {
+                        val back = "#card/${card.id}"
+                        replaceHash(back)
+                        hash = back
+                    }
                 }
                 if (view.isWhole) BrowserWholeFull(card, view, index, whole, looks, diamonds, close)
                 else BrowserFullArt(card, view, index, platform.artUrl(index, card.id), looks, close)
