@@ -662,10 +662,18 @@ async function entranceStrip(page, name, label, shot) {
     fail(`${label} could not be opened for ${shot} on ${name}`);
     return;
   }
-  const started = await page
-    .waitForFunction(() => document.documentElement.dataset.entrance === "playing", null, { timeout: 60_000 })
-    .then(() => true)
-    .catch(() => false);
+  const starts = () =>
+    page
+      .waitForFunction(() => document.documentElement.dataset.entrance === "playing", null, { timeout: 40_000 })
+      .then(() => true)
+      .catch(() => false);
+  let started = await starts();
+  if (!started) {
+    // The first time, everything has to be loaded. If that takes too long, the card just stays. The next time it is there.
+    console.log(`${label} was not loaded in time on ${name}`);
+    await pressNamed(page, "Back");
+    started = (await clickCard(page, label)) && (await starts());
+  }
   if (!started) {
     fail(`${label} did not start its entrance on ${name}`);
     await pressNamed(page, "Back");

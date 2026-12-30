@@ -9,6 +9,7 @@ import io.github.ih8legal.hearthsounds.audio.Pcm
 import io.github.ih8legal.hearthsounds.data.browserFetch
 import kotlin.io.encoding.Base64
 import kotlin.js.JsAny
+import kotlin.js.JsNumber
 import kotlin.js.Promise
 import kotlin.math.max
 import kotlinx.coroutines.await
@@ -26,8 +27,15 @@ import org.jetbrains.skia.Surface
 import org.jetbrains.skia.Image as SkiaImage
 
 // Webpack looks for everything that is imported in the page itself, and finds nothing there. So it has to leave these alone.
-@JsFun("(which, part) => import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href).then((mod) => mod.clipPush(which, part))")
-private external fun clipPush(which: String, part: String): Promise<JsAny>
+@JsFun("() => import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href).then((mod) => mod.clipStart())")
+private external fun clipStart(): Promise<JsNumber>
+
+@JsFun(
+    """(clip, which, part) =>
+        import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href)
+            .then((mod) => mod.clipPush(clip, which, part))""",
+)
+private external fun clipPush(clip: JsNumber, which: String, part: String): Promise<JsAny>
 
 @JsFun(
     """(rate, channels, duration) =>
@@ -107,11 +115,12 @@ internal suspend fun clipArt(url: String): ImageBitmap? {
 }
 
 @JsFun(
-    """(text, size, weight, baseline, edge, color) =>
+    """(clip, text, size, weight, baseline, edge, color) =>
         import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href)
-            .then((mod) => mod.clipWords(text, size, weight, baseline, edge, color))""",
+            .then((mod) => mod.clipWords(clip, text, size, weight, baseline, edge, color))""",
 )
 private external fun clipWords(
+    clip: JsNumber,
     text: String,
     size: Float,
     weight: Int,
@@ -129,19 +138,20 @@ internal suspend fun encodeClip(
     durationMs: Long,
 ): JsAny {
     val ink = "#" + (ClipPicture.INK and 0xFFFFFF).toString(16).padStart(6, '0')
-    clipWords(cardName, ClipPicture.CARD_TEXT, 500, ClipPicture.CARD_BASELINE, ClipPicture.EDGE, ink).await()
-    clipWords(soundName, ClipPicture.SOUND_TEXT, 400, ClipPicture.SOUND_BASELINE, ClipPicture.EDGE, ink).await()
+    val clip = clipStart().await()
+    clipWords(clip, cardName, ClipPicture.CARD_TEXT, 500, ClipPicture.CARD_BASELINE, ClipPicture.EDGE, ink).await()
+    clipWords(clip, soundName, ClipPicture.SOUND_TEXT, 400, ClipPicture.SOUND_BASELINE, ClipPicture.EDGE, ink).await()
     // The page's one thread stalls on one enormous string. Hand the bytes over in pieces.
-    push("rgba", Base64.encode(rgba))
-    push("pcm", Base64.encode(pcm.littleEndian()))
+    push(clip, "rgba", Base64.encode(rgba))
+    push(clip, "pcm", Base64.encode(pcm.littleEndian()))
     return encodeClipJs(pcm.sampleRate, pcm.channels, durationMs.toDouble()).await()
 }
 
-private suspend fun push(which: String, encoded: String) {
+private suspend fun push(clip: JsNumber, which: String, encoded: String) {
     var at = 0
     while (at < encoded.length) {
         val end = minOf(at + 48_000, encoded.length)
-        clipPush(which, encoded.substring(at, end)).await()
+        clipPush(clip, which, encoded.substring(at, end)).await()
         at = end
     }
 }
