@@ -2,6 +2,7 @@ package io.github.ih8legal.hearthsounds.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -164,6 +167,9 @@ fun CardPage(
             view = pager.currentPage,
             last = views.lastIndex,
         )
+    // Keys only go to what has the focus. Next to the library, that would still be nothing after a click on a card.
+    val focus = remember { FocusRequester() }
+    if (isBeside) LaunchedEffect(Unit) { focus.requestFocus() }
     fun androidx.compose.foundation.lazy.LazyListScope.facts(withChips: Boolean) {
         if (withChips && views.size > 1) {
             item(contentType = "views") {
@@ -270,7 +276,12 @@ fun CardPage(
             ) { facts(withChips = true) }
         }
     } else Box(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).then(keys).testTag(pageTag ?: "card-page"),
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .then(keys)
+            .then(if (isBeside) Modifier.focusRequester(focus).focusable() else Modifier)
+            .testTag(pageTag ?: "card-page"),
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyColumn(
