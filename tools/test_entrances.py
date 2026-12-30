@@ -218,13 +218,27 @@ class Files(unittest.TestCase):
         things = {7: ("Texture2D", {}), 8: ("Texture2D", {}), 9: ("Texture2D", {})}
         parts = some_parts({"one": Things(things, inside=(("own", 7), ("other", 8), ("smoke", 9)))})
         makes = e.Entrances(parts, "6000")
-        makes.pictures = {"entrance": "own", "second": "other"}
+        makes.pictures = {"entrance": "own", "second": "other", "third": None}
         parts.numbered = lambda number, kind: ("one", {"own": 7}[number])
-        material = {"queue": 1, "textures": {"_A": (("one", 8), [1, 1], [0, 0]), "_B": (("one", 9), [2, 1], [0, 0])}}
+        material = {
+            "queue": 1,
+            "textures": {
+                "_A": (("one", 8), [1, 1], [0, 0]),
+                "_B": (("one", 9), [2, 1], [0, 0]),
+                "_C": (("one", 10), [1, 1], [0, 0]),
+            },
+        }
         self.assertEqual(makes._with_its_own_picture(material), material)  # Minions can show whom they want.
         makes._picture = "own"
         found = makes._with_its_own_picture(material)["textures"]
-        self.assertEqual(found, {"_A": (("one", 7), [1, 1], [0, 0]), "_B": (("one", 9), [2, 1], [0, 0])})
+        self.assertEqual(
+            found,
+            {
+                "_A": (("one", 7), [1, 1], [0, 0]),
+                "_B": (("one", 9), [2, 1], [0, 0]),
+                "_C": (("one", 10), [1, 1], [0, 0]),
+            },
+        )
 
     def test_the_camera_and_the_board(self):
         shakes = [(0.5, 1, 0.4, lambda share: 1 - share)]

@@ -5,8 +5,10 @@ import android.net.ConnectivityManager
 import io.github.ih8legal.hearthsounds.audio.SoundStore
 import io.github.ih8legal.hearthsounds.entrances.Entrances
 import io.github.ih8legal.hearthsounds.ui.opener
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.io.File
 
@@ -15,13 +17,24 @@ import java.io.File
  * megabytes, so this only happens where the internet doesn't cost anything.
  */
 class Ahead(
-    private val context: Context,
+    context: Context,
     client: OkHttpClient,
     private val entrances: Entrances,
     private val sounds: SoundStore,
 ) {
+    private val network = context.getSystemService(ConnectivityManager::class.java)
+
+    /** The phone can leave the Wi-Fi in the middle of a card, so every single request asks. */
+    private val onlyIfFree =
+        client
+            .newBuilder()
+            .addInterceptor {
+                if (network.isActiveNetworkMetered) throw IOException("This can wait until the internet doesn't cost anything")
+                it.proceed(it.request())
+            }.build()
+
     /** What somebody waits for comes first, so this only takes a few of the downloads. */
-    private val servers = GameServers(client, most = 3)
+    private val servers = GameServers(onlyIfFree, most = 3)
     private val parts = PartStore(File(context.cacheDir, "textures"), servers)
     private val turn = Semaphore(1)
 
@@ -31,12 +44,15 @@ class Ahead(
         index: CardIndex,
     ) {
         turn.withPermit {
-            if (context.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered) return
-            try {
-                card.opener?.let { sounds.fetchAhead(it, index, servers) }
-                card.scene?.let { entrances.fetchAhead(it, index, parts) }
-            } catch (_: IOException) {
-                // Then the card has to wait for it.
+            // Unpacking and saving what arrives would get in the way of somebody who is scrolling.
+            withContext(Dispatchers.IO) {
+                if (network.isActiveNetworkMetered) return@withContext
+                try {
+                    card.opener?.let { sounds.fetchAhead(it, index, servers) }
+                    card.scene?.let { entrances.fetchAhead(it, index, parts) }
+                } catch (_: IOException) {
+                    // Then the card has to wait for it.
+                }
             }
         }
     }

@@ -170,6 +170,10 @@ class FavoritesTest {
         assertEquals("There is another one now", listOf("x"), found(card(row("Attack 1", "new"), row("Attack 2", "x"))))
         assertEquals("Its file has another name", listOf("new"), found(card(row("Attack", "new"), row("Death", "y"))))
         assertEquals(emptyList<String>(), found(card(row("Death", "y"))))
+
+        val twice = card(row("Entrance", "z"), row("Play", "z"))
+        favorites.toggle(twice.saved(twice.sounds[1]))
+        assertEquals("Only their names differ", listOf("Play"), twice.sounds.filter { favorites.marked.value.saved(twice, it) != null }.map { it.label })
     }
 
     @Test

@@ -56,12 +56,14 @@ class Camera(
     init {
         val times = List(ceil(entrance.length * RATE).toInt() + 1) { it / RATE.toDouble() }
         val old = part(0f, 0f, 1f).takeIf { look == BoardLook.HERO }
+        // Finding this goes through the whole entrance, so once has to be enough.
+        val replaces = if (look == BoardLook.HERO) entrance.replaces else 0.0
         // It has to be back before the card takes the place of what is there.
         val back = entrance.isOver - SETTLES
         val parts =
             times.map { moment ->
-                val new = if (entrance.card.isThere(moment)) part(entrance.card.place(moment)) else entrance.pictureAbove(moment)?.let(::part)
-                val before = old.takeIf { moment < entrance.replaces }
+                val new = if (entrance.card.isThere(moment)) part(entrance.card.place(moment)) else entrance.pictureAbove(moment, replaces)?.let(::part)
+                val before = old.takeIf { moment < replaces }
                 if (moment > back) null else listOfNotNull(new, before).reduceOrNull(Part::plus)
             }
         val sizes = parts.map { it?.let(::size) ?: 1f }
@@ -95,9 +97,13 @@ class Camera(
     /**
      * Some new heroes are only a picture above the old one, which is gone long before they are on the board themselves.
      *
+     * @param replaces when it takes the place of the old one
      * @return its place
      */
-    private fun Entrance.pictureAbove(moment: Double): FloatArray? {
+    private fun Entrance.pictureAbove(
+        moment: Double,
+        replaces: Double,
+    ): FloatArray? {
         if (look != BoardLook.HERO || moment > replaces * PICTURE_STAYS) return null
         return things
             .asSequence()

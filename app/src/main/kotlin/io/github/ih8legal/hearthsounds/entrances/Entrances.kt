@@ -101,7 +101,11 @@ class Entrances(
         val entrance = withContext(Dispatchers.IO) { find(name, index.schema) }
         val textures = entrance.usedTextures.map { entrance.texture(it).place }
         val pieces = entrance.usedMeshes.map(entrance::mesh).flatMap { listOf(it.pointsPiece, it.cornersPiece) }.distinct().map(entrance::piece)
-        coroutineScope { for (place in textures + pieces) launch { parts.fetchAhead(place, entrance.servers) } }
+        try {
+            coroutineScope { for (place in textures + pieces) launch { parts.fetchAhead(place, entrance.servers) } }
+        } finally {
+            parts.makeRoom()
+        }
     }
 
     /** Its name comes from what is in it, so there is never a newer one with the same name. */
