@@ -58,6 +58,7 @@ expect object Gl {
     val GL_DEPTH_TEST: Int
     val GL_BLEND: Int
     val GL_CULL_FACE: Int
+    val GL_SCISSOR_TEST: Int
     val GL_FRONT: Int
     val GL_BACK: Int
     val GL_CW: Int
@@ -165,6 +166,7 @@ expect object Gl {
     fun glDeleteRenderbuffers(n: Int, renderbuffers: IntArray, offset: Int)
 
     fun glViewport(x: Int, y: Int, width: Int, height: Int)
+    fun glScissor(x: Int, y: Int, width: Int, height: Int)
     fun glClearColor(red: Float, green: Float, blue: Float, alpha: Float)
     fun glClear(mask: Int)
     fun glColorMask(red: Boolean, green: Boolean, blue: Boolean, alpha: Boolean)

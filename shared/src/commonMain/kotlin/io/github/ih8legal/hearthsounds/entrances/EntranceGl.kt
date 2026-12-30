@@ -51,6 +51,8 @@ class EntranceGl(
     /** The hidden picture that everything goes onto at the time, or null for the screen. */
     private var film: HiddenCanvas? = null
     private var hasMinion = false
+    private var frame: IntArray? = null
+    private var path: (FloatArray) -> FloatArray = { it }
     private val painter = Painter()
 
     init {
@@ -89,6 +91,7 @@ class EntranceGl(
 
     /** Makes everything empty, and lets the next things go onto the screen. */
     private fun clear() {
+        Gl.glDisable(Gl.GL_SCISSOR_TEST)
         // The website's canvas belongs to the page as well, which leaves these switched off. Then old depths would stay,
         // and everything painted later would have holes where something was before.
         Gl.glDepthMask(true)
@@ -118,11 +121,16 @@ class EntranceGl(
         middle: Pair<Float, Float>,
         wide: Float,
         moment: Double,
+        near: Float = 1 / Camera.HIGH,
+        frame: IntArray? = null,
+        path: (FloatArray) -> FloatArray = { it },
     ) {
+        this.frame = frame
+        this.path = path
         show.goTo(moment)
         this.moment = moment
         size = width to height
-        board = floatArrayOf(2 / wide, middle.first * 2 - 1, 2 / wide * width / height, middle.second * 2 - 1).asLens()
+        board = floatArrayOf(2 / wide, middle.first * 2 - 1, 2 / wide * width / height, middle.second * 2 - 1).asLens(near)
         last = null
         hasMinion = false
         clear()
@@ -136,8 +144,9 @@ class EntranceGl(
         if (hasMinion) return
         hasMinion = true
         if (film != null) useScreen() // Nothing on the board may have come after the hidden pictures yet.
+        Gl.glDisable(Gl.GL_SCISSOR_TEST)
         if (moment < replaces) beforePicture?.paint(HERE)
-        if (entrance.card.isThere(moment)) minionPicture?.paint(entrance.card.place(moment))
+        if (entrance.card.isThere(moment)) minionPicture?.paint(path(entrance.card.place(moment)))
         last = null
     }
 
@@ -182,6 +191,13 @@ class EntranceGl(
             if (next.film !== film) next.film?.use() ?: useScreen()
             film = next.film
             if (thing >= firstClear) paintMinion()
+            val inside = frame
+            if (film == null && inside != null) {
+                Gl.glEnable(Gl.GL_SCISSOR_TEST)
+                Gl.glScissor(inside[0], inside[1], inside[2], inside[3])
+            } else {
+                Gl.glDisable(Gl.GL_SCISSOR_TEST)
+            }
             // Particles that are meshes are painted one by one, but they only differ in their places and colors.
             if (last !== next) next.begin(veils.at(thing, moment))
             last = next
@@ -308,7 +324,7 @@ class EntranceGl(
     }
 
     private companion object {
-        private fun FloatArray.asLens() = Lens(this, near = 1 / Camera.HIGH, raised = 0f, deep = 40f)
+        private fun FloatArray.asLens(near: Float = 1 / Camera.HIGH) = Lens(this, near = near, raised = 0f, deep = 40f)
 
         /** A minion isn't flat in the game. What lies on the board, such as cracks, is a bit lower than its picture. */
         private val TOP = floatArrayOf(0.1f)
