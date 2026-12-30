@@ -700,6 +700,7 @@ for (const name of ["web-computer-light", "web-phone-light"]) {
   const page = await openPage(context, name);
   page.on("console", (m) => console.log(`${name} all: ${m.text().slice(0, 300)}`));
   await press(page, page.getByRole("button", { name: "All the details" }));
+  await pressNamed(page, "Switch to list view");
   await shareShot(page, name);
   await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");
   await diamondShots(page, name);
@@ -918,6 +919,7 @@ async function otherBrowser(kind, name) {
     if (!(await pressNamed(page, "All the details"))) fail(`The first question was not shown on ${name}`);
     if (!(await waitForTag(page, "whole card", 60_000))) fail(`No whole card was painted on ${name}`);
     await shot("library");
+    await pressNamed(page, "Switch to list view");
     if (!(await openNamedCard(page, CARD))) {
       await shot("not-opened");
       return fail(`${CARD} was not opened on ${name}:\n${await outline(page)}`);
