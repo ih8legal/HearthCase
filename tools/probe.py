@@ -257,10 +257,42 @@ def golden_heroes(game, reader, parts):
                     ms = [gather.materials.get(m, {}) if m else {} for m in node["materials"]]
                     print("   ", node["active"], node["name"], "|", parts.tree(node["mesh"])["m_Name"] if node["mesh"][0] in parts._files or True else "?", "|", [m.get("name") or m.get("shader") for m in ms], [round(x, 2) for x in at[3::4]])
         except Exception as e: print("NO", n, repr(e)[:200])
+def golden2(game, reader, parts):
+    ids = {"skin": "ed2af57fa6b571741ab047c2c3e0e663", "play": "42cbbd2c4969afb46b3887bb628de19d", "display": "507dfb15a6ef5f14896a2d3e6b3dbd11"}
+    for tag, k in ids.items():
+        name, root = parts.numbered(k, "GameObject"); f = parts.file(name); seen = set()
+        def go(place, depth):
+            if place in seen or depth > 7: return
+            seen.add(place); t = f.tree(place)
+            for c in t["m_Component"]:
+                q = c["component"]["m_PathID"]; kind = f.kind(q)
+                if kind is None: continue
+                x = f.tree(q)
+                if kind == "MeshRenderer":
+                    for m in x["m_Materials"]:
+                        mk = parts.follow(name, m)
+                        if mk: mt = parts.tree(mk); print(tag, "MESH", t["m_IsActive"], t["m_Name"], mt["m_Name"], [(a, parts.tree(parts.follow(mk[0], b["m_Texture"]))["m_Name"]) for a, b in mt["m_SavedProperties"]["m_TexEnvs"] if b["m_Texture"]["m_PathID"]][:5])
+                if kind == "MonoBehaviour":
+                    for a, b in x.items():
+                        if re.search("premium|gold|frame|portrait", a, re.I):
+                            r = b if not isinstance(b, dict) or "m_PathID" not in b else (parts.follow(name, b) and parts.tree(parts.follow(name, b)).get("m_Name", "?")); print(tag, "FIELD", t["m_Name"], a, str(r)[:160])
+                if kind in ("Transform", "RectTransform"):
+                    for ch in x["m_Children"]:
+                        o = f.owner(ch["m_PathID"])
+                        if o: go(o, depth + 1)
+        go(root, 0)
+    # A golden hero's own definition
+    for c in ("HERO_01", "HERO_08", "HERO_10", "HERO_10a", "HERO_01a"):
+        n = parts.cards.get(c)
+        if not n: print("NOCARD", c); continue
+        name, place = parts.numbered(n, "GameObject"); f = parts.file(name)
+        for comp in f.tree(place)["m_Component"]:
+            q = comp["component"]["m_PathID"]
+            if f.kind(q) == "MonoBehaviour": print("DEF", c, {a: b for a, b in f.tree(q).items() if re.search("premium|gold|frame|material|actor", a, re.I) and b})
 def main():
     sys.stdout.reconfigure(line_buffering=True)
     game = Game(); reader = Reader(game); parts = Parts(game, reader)
-    for what in (golden_heroes,):
+    for what in (golden2,):
         try: what(game, reader, parts)
         except Exception: traceback.print_exc(file=sys.stdout)
 if __name__ == "__main__": main()
