@@ -44,7 +44,7 @@ class StylesTest {
         }
 
     @Test
-    fun paintThemAll() =
+    fun paintThemAll(): Unit =
         runBlocking {
             val index = app.repository.load().getOrThrow()
             for (id in listOf("NEW1_030", "EX1_298", "EX1_543")) {
@@ -56,6 +56,7 @@ class StylesTest {
             }
             shell("mkdir -p /sdcard/Download/shots")
             shell("cp -r ${folder.path} /sdcard/Download/shots/")
+            Unit
         }
 
     private fun shell(what: String) = instrumentation.uiAutomation.executeShellCommand(what).let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).readBytes() }
