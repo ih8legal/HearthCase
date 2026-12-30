@@ -52,18 +52,20 @@ object PageGl {
         context = renderTarget?.webGLContext
     }
 
+    /** Runs [block] for something that isn't shown yet. @see drawOn */
+    fun <T> draw(block: (Int) -> T): T = drawOn(target ?: throw IOException("WebGL isn't ready"), block)
+
     /**
      * Runs [block] while Compose's context is current, then binds Compose's framebuffer again.
      *
-     * @param on what is painted on, if that is shown on the page. The graphics chip keeps it, so nothing has to be copied.
+     * @param renderTarget what is painted on. The graphics chip keeps it, so nothing has to be copied to show it on the page.
      * @param block gets the number of the framebuffer that belongs to it
      * @throws IOException if the page has not drawn yet, or has no WebGL 2
      */
-    fun <T> draw(
-        on: WebGLRenderTarget? = null,
+    fun <T> drawOn(
+        renderTarget: WebGLRenderTarget,
         block: (Int) -> T,
     ): T {
-        val renderTarget = on ?: target ?: throw IOException("WebGL isn't ready")
         context = renderTarget.webGLContext
         var held: Held<T>? = null
         var problem: Throwable? = null

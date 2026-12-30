@@ -39,7 +39,7 @@ class WebDiamondStage(
         on: WebGLRenderTarget,
         moment: Double,
         seconds: Double,
-    ) = PageGl.draw(on) { screen ->
+    ) = PageGl.drawOn(on) { screen ->
         paint(moment, seconds, on.size.width, on.size.height) { Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, screen) }
         tidy()
         checkGl()
