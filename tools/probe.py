@@ -88,10 +88,51 @@ def scenes(game, reader, parts):
     sheet = Image.new("RGB", (12 * 152, (len(ims) + 11) // 12 * 152))
     for i, im in enumerate(ims): sheet.paste(im, (i % 12 * 152, i // 12 * 152))
     shot("pics", sheet, 80)
+def corners(game, reader, parts):
+    """Every opaque thing of each board, flattened."""
+    from diamond_models import Materials
+    from card_frames import rounded, times
+    from game_parts import UV
+    from app_like import Painter
+    import app_like
+    lists = Lists(parts, reader.unity); mats = Materials(parts)
+    sets = {of: about["board"] for of, about in json.loads(G.SETS_FILE.read_text()).items() if "board" in about}
+    tables = reader.one("dbf.unity3d"); rows = next(rows for table in tables.scripts({"BOARD"}) for rows in table.values() if isinstance(rows, list))
+    bs = G.boards_of(parts, rows, sets); d = None; ims = []; frames = {}
+    for n, b in bs.items():
+        out, why = [], collections.Counter()
+        for name, at, file, shape, r in S.things_on(parts, b):
+            mesh = parts.follow(file, shape["m_Mesh"])
+            if not mesh: continue
+            box = parts.tree(mesh)["m_LocalAABB"]; c = [*box["m_Center"].values()]; mid = [sum(at[k * 4 + i] * c[i] for i in range(3)) + at[k * 4 + 3] for k in range(3)]
+            for piece, ref in enumerate(r["m_Materials"]):
+                key = parts.follow(file, ref)
+                if not key: continue
+                try: m = mats[key]
+                except Exception as e: why[repr(e)[:50]] += 1; continue
+                slot = next((s for s in ("_MainTex", "_BaseMap", "_BotTex", "_DiffuseTex", "_BaseTex") if s in m["textures"]), None)
+                if not slot: why["no tex " + m["shader"]] += 1; continue
+                if m["queue"] > 2500: why["clear " + m["shader"]] += 1; continue
+                tx, sc, of = m["textures"][slot]
+                try: q = {"mesh": lists.mesh(mesh, UV), "piece": piece, "at": rounded([x * (.12 if 4 <= i < 8 else 1) for i, x in enumerate(times(S.AROUND, at))]), "texture": [lists.texture(tx), *rounded((*sc, *of))]}
+                except Exception as e: why[repr(e)[:50]] += 1; continue
+                out.append(q); why["ok " + m["shader"]] += 1
+        frames[n] = out; print("BOARD", n, len(out), dict(why))
+    d = {"servers": game.servers, "frames": {n: {"normal": {"parts": [{"mesh": q["mesh"], "piece": q["piece"], "at": q["at"], "paint": "plain", "textures": [q["texture"]], "colors": []} for q in s], "texts": {}}} for n, s in frames.items()}, "textures": lists.textures, "meshes": lists.meshes, "fonts": lists.fonts, "pieces": lists.pieces, "files": lists.files}
+    pathlib.Path("/tmp/cache/all.json").write_text(json.dumps(d)); print("SIZE", pathlib.Path("/tmp/cache/all.json").stat().st_size)
+    p = Painter("/tmp/cache/all.json", (480, 360), (-8, 8, -2.7, 9.3))
+    for n in frames:
+        try: p.frame({"kind": n, "has": set(), "classes": ["NEUTRAL"], "art": None, "texts": {}, "rarity": "COMMON"}); im = Image.fromarray(np.asarray(p.shot()).astype(np.uint8)).convert("RGB")
+        except Exception as e: print("NOPE", n, repr(e)[:200]); continue
+        ImageDraw.Draw(im).text((4, 4), n, (255, 255, 255)); ims.append(im)
+    for k in range(0, len(ims), 20):
+        sheet = Image.new("RGB", (5 * 482, (len(ims[k:k + 20]) + 4) // 5 * 362))
+        for i, im in enumerate(ims[k:k + 20]): sheet.paste(im, (i % 5 * 482, i // 5 * 362))
+        shot(f"corner{k // 20}", sheet, 78)
 def main():
     sys.stdout.reconfigure(line_buffering=True)
     game = Game(); reader = Reader(game); parts = Parts(game, reader)
-    for what in (scenes,):
+    for what in (corners,):
         try: what(game, reader, parts)
         except Exception: traceback.print_exc(file=sys.stdout)
 if __name__ == "__main__": main()
