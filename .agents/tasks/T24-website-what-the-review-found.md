@@ -29,10 +29,10 @@ Two things you wrote about or that looked wrong are fixed already, so don't look
 
 ## Done when
 
-- [ ] Strips of the four entrances look like the app's
-- [ ] Cracks, list rows and the room around a card look like the app's
-- [ ] A clip was downloaded in CI and ffprobe likes it, or the reason why not is written down
-- [ ] Firefox and WebKit were tried, and what doesn't work there is written down
+- [x] Strips of the four entrances look like the app's
+- [x] Cracks, list rows and the room around a card look like the app's
+- [x] A clip was downloaded in CI and ffprobe likes it, or the reason why not is written down
+- [x] Firefox and WebKit were tried, and what doesn't work there is written down
 - [ ] The jobs "build", "web" and "on-device" are green
 
 ## Traps
@@ -42,10 +42,17 @@ Two things you wrote about or that looked wrong are fixed already, so don't look
 
 ## Handoff
 
-**Done so far:** 1: the strips look like the app's. 2: the cracks look the same on the phone and the website, seen side by side. 3: the app shows a square piece of the art in its list now too. 4: a card next to the library has the phone's layout, with the same room around it. 5: webpack replaced the `import()` of `clip-mux.js` with one of its own that finds nothing, so the clip was never made. `webpackIgnore` keeps it as it is, and a missing file fails the job "web" again.
+**Done so far:**
+- 1: the strips look like the app's. A diamond card was stretched in full screen, and isn't any more.
+- 2: the cracks look the same on the phone and the website, seen side by side.
+- 3: the app shows a square piece of the art in its list now too.
+- 4: a card next to the library has the phone's layout, with the same room around it.
+- 5: the clip arrives, and ffprobe finds H.264, AAC and the right length. Webpack had replaced the `import()` of `clip-mux.js`, the picture was read into an empty bitmap, Skia had no letters, and the test clicked above the picture.
+- 6: entrances and diamond cards are painted on a `WebGLRenderTarget` of Compose, so nothing is read back. The log says `ENTRANCE-SPEED`. Without a graphics chip, Chromium makes about 10 pictures a second on the runner and WebKit 30. Nobody measured it before.
+- 7: WebKit plays a sound and an entrance. It needed the time on every page of the Ogg stream. Firefox has no WebGL 2 on the runner, so it only shows that it needs it. It wasn't tried otherwise.
 
-**Next step:** see in the job "web" that the clip arrives (`7-clip`) and that a card opens next to the library (`80-card-beside` to `82-closed-again`). Then 6 and 7.
+**Next step:** nothing, once build, web and on-device are green.
 
-**Tried, didn't work:** nothing yet.
+**Tried, didn't work:** `webgl.force-enabled` in Firefox on the runner.
 
-**Lesson for others:** `import()` of a file that lies next to the page needs `/* webpackIgnore: true */` in a `@JsFun`.
+**Lesson for others:** `import()` of a file that lies next to the page needs `/* webpackIgnore: true */` in a `@JsFun`. Compose mixes up letters that are typed while the page is busy, so tests type slowly.

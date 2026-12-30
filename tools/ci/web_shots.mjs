@@ -67,6 +67,8 @@ function fail(why) {
   console.log(`PROBLEM: ${why}`);
 }
 
+const hasWebGl = (page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+
 async function openPage(context, name) {
   const page = await context.newPage();
   page.on("pageerror", (e) => { problems++; console.log(`ERROR on ${name}: ${e}`); });
@@ -100,7 +102,8 @@ async function openPage(context, name) {
     null,
     { timeout: 60_000 },
   ).catch(() => null);
-  if (!drawn) {
+  // Without WebGL 2 the page only says that it needs that.
+  if (!drawn && (await hasWebGl(page))) {
     problems++;
     console.log(`Nothing was drawn on ${name}: ${await page.content()}`);
   }
@@ -899,7 +902,7 @@ async function otherBrowser(kind, name) {
     other = await kind.launch(kind === firefox ? { firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } } : {});
     const page = await openPage(await other.newContext({ viewport: { width: 1280, height: 800 } }), name);
     const shot = async (what) => print(`${name}-${what}`, await page.screenshot({ type: "jpeg", quality: 60 }));
-    const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+    const webgl = await hasWebGl(page);
     console.log(`${name} has WebGL 2: ${webgl}`);
     if (!webgl) await shot("without-webgl");
     if (!webgl) return; // Then the page says so, and there is nothing else to see.
