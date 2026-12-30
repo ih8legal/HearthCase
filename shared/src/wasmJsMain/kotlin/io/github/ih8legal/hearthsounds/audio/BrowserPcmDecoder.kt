@@ -70,11 +70,18 @@ object OggVorbis {
     private const val CONTINUED = 1
     private const val EOS = 4
 
+    /** How many packets come before the sound itself. */
+    private const val HEADERS = 3
+
+    /** Where the first of them says how large blocks are. */
+    private const val BLOCKS_AT = 28
+
     fun bytes(
         sound: GameSound,
         setup: ByteArray,
     ): ByteArray {
         val packets = listOf(sound.identification(), comment(), setup) + sound.packets()
+        val ends = ends(sound)
         val output = ByteAccumulator()
         var sequence = 0
         for (packetIndex in packets.indices) {
@@ -99,15 +106,35 @@ object OggVorbis {
                 if (packetIndex == packets.lastIndex && complete) flags = flags or EOS
                 val granule =
                     when {
-                        packetIndex < 3 -> 0L
-                        packetIndex == packets.lastIndex && complete -> sound.frames.toLong()
-                        else -> -1L
+                        !complete -> -1L
+                        packetIndex < HEADERS -> 0L
+                        else -> ends[packetIndex - HEADERS]
                     }
                 output.write(page(lacing, payload.toByteArray(), granule, sequence++, flags))
                 firstPage = false
             }
         }
         return output.toByteArray()
+    }
+
+    /**
+     * How many samples there are up to the end of each packet. Chrome doesn't need that, but Safari doesn't play a sound
+     * without it. Half of each block overlaps with the one before. The second bit of a packet says whether its block is long.
+     */
+    private fun ends(sound: GameSound): List<Long> {
+        val identification = sound.identification()
+        val sizes = identification[BLOCKS_AT].toInt().let { listOf(1 shl (it and 15), 1 shl (it shr 4 and 15)) }
+        var before = 0
+        var end = 0L
+        val ends =
+            sound.packets().map { packet ->
+                val block = sizes[packet[0].toInt() shr 1 and 1]
+                if (before > 0) end += (before + block) / 4
+                before = block
+                end
+            }
+        // The last block mostly goes on for longer than the sound.
+        return ends.dropLast(1).map { it.coerceAtMost(sound.frames.toLong()) } + sound.frames.toLong()
     }
 
     private fun comment(): ByteArray {
@@ -195,6 +222,7 @@ object BrowserPcmDecoder {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
+                println("SOUND-FAIL ${encoded.size} bytes: $e")
                 throw IOException("This browser couldn't decode the sound. Try again.", e)
             }
         val pcm = Pcm(ShortArray(decoded.samples.length) { decoded.samples[it].toShort() }, decoded.channels, decoded.rate)
