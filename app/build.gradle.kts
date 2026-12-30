@@ -44,9 +44,10 @@ android {
             if (keystorePath != null) signingConfig = signingConfigs.getByName("shared")
         }
         release {
-            if (keystorePath != null) signingConfig = signingConfigs.getByName("shared")
+            signingConfig = signingConfigs.getByName(if (keystorePath != null) "shared" else "debug")
         }
     }
+    testBuildType = providers.gradleProperty("tested").getOrElse("debug")
 
     buildFeatures {
         compose = true
