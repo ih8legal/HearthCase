@@ -21,7 +21,7 @@ FLAT = 0.12  # The app looks straight down, and only paints what isn't far above
 AROUND = [1, 0, 0, -HERO[0], 0, FLAT, 0, 0, 0, 0, 1, -HERO[2]]
 SLOTS = ("_MainTex", "_BaseMap", "_BotTex")  # The frame has one for our half and one for the opponent's.
 NEEDS = ("PlaySurface", "HeroTray", "HeroBackPlate_player")
-SEEN = (-8.6, 8.6, -6.2, 9.8)  # What the app can show at most, to the left and right, below and above
+SEEN = (-8.6, 8.6, -3.7, 9.7)  # What the app can show at most, to the left and right, below and above
 SEE_THROUGH = (
     2500  # The game paints everything with a higher number after the solid things. That is only smoke and light.
 )

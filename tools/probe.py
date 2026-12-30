@@ -233,10 +233,34 @@ def spells(game, reader, parts):
     for c, e in eff.items():
         if new.get(e) != old.get(e): n += 1; print("SPELL", c, "OLD", [(r[1], r[3:], round(lens.get(r[0], 0), 1)) for r in old[e]], "NEW", [(r[1], r[3:], round(lens.get(r[0], 0), 1)) for r in new[e]])
     print("SPELLS", n, "of", len(eff))
+def golden_heroes(game, reader, parts):
+    """Prefabs of heroes in the files of the known ones."""
+    names = {parts.where.get(v) for p in G.PREFABS.values() for v in p.values()}; print("FILES", names); hits = {}
+    for name in names:
+        f = parts.file(name)
+        for number, place in f.inside.items():
+            if f.kind(place) != "GameObject": continue
+            n = f.tree(place)["m_Name"]
+            if re.search("hero", n, re.I): hits[number] = n
+    for k, n in sorted(hits.items(), key=lambda x: x[1]): print("HERO?", k, n)
+    known = set(G.PREFABS["SKIN"].values())
+    for k, n in sorted(hits.items(), key=lambda x: x[1]):
+        if not (k in known or re.search("premium|golden|skin", n, re.I)) or re.search("fx|glow|spell|summon|button|picker|tray", n, re.I): continue
+        try:
+            gather = G.Gatherer(parts); tree = gather.tree(parts.numbered(k, "GameObject")); print("TREE", k, n)
+            def walk(node, at):
+                from card_frames import times
+                here = times(at, node["at"]); yield node, here
+                for b in node["below"]: yield from walk(b, here)
+            for node, at in walk(tree, G.NOWHERE):
+                if node["drawn"] and node["mesh"]:
+                    ms = [gather.materials.get(m, {}) if m else {} for m in node["materials"]]
+                    print("   ", node["active"], node["name"], "|", parts.tree(node["mesh"])["m_Name"] if node["mesh"][0] in parts._files or True else "?", "|", [m.get("name") or m.get("shader") for m in ms], [round(x, 2) for x in at[3::4]])
+        except Exception as e: print("NO", n, repr(e)[:200])
 def main():
     sys.stdout.reconfigure(line_buffering=True)
     game = Game(); reader = Reader(game); parts = Parts(game, reader)
-    for what in (look, garrosh, spells):
+    for what in (golden_heroes,):
         try: what(game, reader, parts)
         except Exception: traceback.print_exc(file=sys.stdout)
 if __name__ == "__main__": main()
