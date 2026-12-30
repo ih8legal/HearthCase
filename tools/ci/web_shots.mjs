@@ -232,7 +232,15 @@ const HEAVY = [160, 304, 528, 704, 1104, 1696, 2200];
 const GLIDE = [120, 300, 600, 900, 1300];
 
 async function pageThenStrip(page, name, label, shot, moments) {
-  if (!(await openNamedCard(page, label))) {
+  let isOpen = await openNamedCard(page, label);
+  if (!isOpen) {
+    // A click can get lost while the page is busy. The picture shows what was there instead.
+    console.log(`${name}: ${label} didn't open the first time`);
+    print(`${name}-${shot}-missed`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    if (await isAtCard(page, true)) await pressNamed(page, "Back");
+    isOpen = await openNamedCard(page, label);
+  }
+  if (!isOpen) {
     fail(`${label} was not found for ${shot} on ${name}`);
     return;
   }

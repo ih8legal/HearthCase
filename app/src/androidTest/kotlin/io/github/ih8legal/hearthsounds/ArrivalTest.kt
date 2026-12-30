@@ -198,11 +198,15 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
             compose.mainClock.advanceTimeBy(LANDS)
             assertFalse("It doesn't fly", arrival.isFlying)
             assertNull("It doesn't slam", arrival.landing)
-            // It waits there until its entrance can start.
-            assertEquals(listOf(1f, 0f), listOf(arrival.change, arrival.burnt))
+            // It smolders there until its entrance can start.
+            assertEquals(1f, arrival.change)
+            assertTrue("${arrival.burnt}", arrival.burnt > 0f)
+            compose.mainClock.advanceTimeBy(5 * LANDS)
+            assertTrue("${arrival.burnt}", arrival.burnt < 0.3f)
+            assertFalse(arrival.hasLanded)
             change { checkNotNull(arrival.own).isReady = true }
             compose.mainClock.advanceTimeBy(BURNS)
-            assertTrue("${arrival.burnt}", arrival.burnt in 0.1f..0.9f)
+            assertTrue("${arrival.burnt}", arrival.burnt in 0.3f..0.95f)
             assertFalse(arrival.hasLanded)
             compose.mainClock.advanceTimeBy(LANDS)
             assertTrue(arrival.hasLanded)
