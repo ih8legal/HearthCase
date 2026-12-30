@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 
-const { chromium } = createRequire(process.env.PLAYWRIGHT + "/")("playwright");
+const { chromium, firefox, webkit } = createRequire(process.env.PLAYWRIGHT + "/")("playwright");
 const address = process.argv[2];
 
 function print(name, picture) {
@@ -890,4 +890,33 @@ await favoritesShots("web-favorites-phone", matrix["web-phone-dark"]);
 await favoritesShots("web-favorites-computer", matrix["web-computer-light"]);
 
 await browser.close();
+
+/** The same few steps in the other browsers. The engine of Safari has no graphics chip here, so it may be missing WebGL. */
+async function otherBrowser(kind, name) {
+  let other;
+  try {
+    other = await kind.launch(kind === firefox ? { firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } } : {});
+    const page = await openPage(await other.newContext({ viewport: { width: 1280, height: 800 } }), name);
+    const shot = async (what) => print(`${name}-${what}`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    console.log(`${name} has WebGL 2: ${await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))}`);
+    if (!(await pressNamed(page, "All the details"))) fail(`The first question was not shown on ${name}`);
+    if (!(await waitForTag(page, "whole card", 60_000))) fail(`No whole card was painted on ${name}`);
+    await shot("library");
+    if (!(await openNamedCard(page, CARD))) return fail(`${CARD} was not opened on ${name}`);
+    await shot("card");
+    if (await press(page, tagged(page, "sound-row"))) {
+      await page.waitForTimeout(700);
+      await shot("sound-playing");
+    }
+    await pressNamed(page, "Back");
+    await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");
+  } catch (error) {
+    fail(`${name} stopped: ${error}`);
+  } finally {
+    await other?.close().catch(() => null);
+  }
+}
+await otherBrowser(firefox, "web-firefox");
+await otherBrowser(webkit, "web-webkit");
+
 process.exit(problems ? 1 : 0);

@@ -22,7 +22,7 @@ fi
 
 browser=$(mktemp -d)
 npm install --silent --no-audit --no-fund --prefix "$browser" playwright@1.66.1
-npx --prefix "$browser" playwright install --with-deps chromium > /dev/null
+npx --prefix "$browser" playwright install --with-deps chromium firefox webkit > /dev/null
 node relay/serve.mjs "$site" 8080 &
 trap 'kill %1' EXIT
 sleep 2

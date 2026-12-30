@@ -3,7 +3,6 @@
 package io.github.ih8legal.hearthsounds.entrances
 
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asComposeImageBitmap
 import io.github.ih8legal.hearthsounds.cards.BrowserCards
 import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.Gl
@@ -33,11 +32,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.yield
 import kotlinx.serialization.json.Json
-import org.jetbrains.skia.Bitmap
-import org.jetbrains.skia.ColorAlphaType
-import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Image
-import org.jetbrains.skia.ImageInfo
 
 /**
  * One entrance the website can draw. [minion] and [before] are the pictures on the board. Their pixels are already
@@ -229,16 +224,6 @@ internal fun rgba(image: ImageBitmap): Triple<ByteArray, Int, Int> {
         bytes[at + 3] = alpha.toByte()
     }
     return Triple(bytes, width, height)
-}
-
-/** One picture from the page's context, the top row first. */
-internal fun topFirst(pixels: ByteArray, width: Int, height: Int): ImageBitmap {
-    val stride = width * 4
-    val flipped = ByteArray(pixels.size)
-    for (y in 0 until height) pixels.copyInto(flipped, (height - 1 - y) * stride, y * stride, y * stride + stride)
-    val info = ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL)
-    val bitmap = Bitmap.makeFromImage(Image.makeRaster(info, flipped, stride))
-    return bitmap.setImmutable().asComposeImageBitmap()
 }
 
 internal fun uploadBoard(pixels: ByteArray, width: Int, height: Int): Int {

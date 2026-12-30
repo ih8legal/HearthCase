@@ -42,6 +42,19 @@ private fun <T> keep(into: HashMap<Int, T>, value: T?): Int {
     return fresh().also { into[it] = made }
 }
 
+/** Gives a framebuffer that Compose has made a number too, for as long as [block] runs. */
+internal fun <T> named(
+    frame: WebGLFramebuffer,
+    block: (Int) -> T,
+): T {
+    val name = keep(frameObjects, frame)
+    try {
+        return block(name)
+    } finally {
+        frameObjects.remove(name)
+    }
+}
+
 private fun <T> take(from: HashMap<Int, T>, names: IntArray, offset: Int, count: Int, drop: (T) -> Unit) {
     for (i in 0 until count) {
         val name = names[offset + i]
