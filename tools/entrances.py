@@ -62,6 +62,7 @@ from unity_file import Reader, UnityFile
 
 SUMMON = "m_CustomSummonSpellPath"
 NEW_HERO = "m_NewHeroFX"
+PICTURE = "m_PortraitTexturePath"
 AFTER = 3  # how many seconds of it still matter when the minion is in its place
 FINE = 0.008  # the app shows about 140 pixels for each unit
 SEE_THROUGH = 2500  # The game paints everything with a higher number after the solid things, the farthest first.
@@ -87,14 +88,14 @@ DARKENING = [[OLD_COLOR, ZERO], [ZERO, NEW_COLOR], [OLD_COLOR, NEW_COLOR]]
 
 
 def summons_in(job):
-    """{number of a card: number of its entrance} from the cards' definitions."""
+    """{number of a card: (number of its entrance, number of its picture)} from the cards' definitions."""
     file, stored, numbers, unity = job
     things = UnityFile(check(file, unpack(stored)), unity)
     out = {}
     for n in numbers:
         for tree in things.parts(things.inside[n]) if things.inside.get(n) else []:
             if number(tree.get(SUMMON)):
-                out[n] = number(tree[SUMMON])
+                out[n] = number(tree[SUMMON]), number(tree.get(PICTURE))
     return out
 
 
@@ -115,6 +116,8 @@ class Entrances(Models):
         super().__init__(parts, unity)
         self._unity, self.odd = unity, collections.Counter()
         self.ambient = [AMBIENT[c] for c in "rgb"]
+        self.pictures = {}  # {number of an entrance: the number of the picture of the card that has it}
+        self._picture = None  # The one of the new hero, if this is an entrance of one.
 
     def of_a_hero(self, thing):
         """The entrance of a card that replaces the hero has another one in it, for the new hero. That one is like those of
@@ -129,9 +132,12 @@ class Entrances(Models):
                 return name, inner if file.kind(inner) == "GameObject" else file.owner(inner)
         return None
 
-    def entrance(self, thing):
-        """(what is in the file, what can be heard, when the minion's own sounds begin)"""
-        show = Show(self.parts, self.of_a_hero(thing) or thing)
+    def entrance(self, thing, picture=None):
+        """(what is in the file, what can be heard, when the minion's own sounds begin). `picture` is the number of the
+        card's one."""
+        hero = self.of_a_hero(thing)
+        self._picture = picture if hero else None
+        show = Show(self.parts, hero or thing)
         self.lists = Lists(self.parts, self._unity)
         self.odd.update({f"{what}" for what in show.odd} | {f"action {what}" for what in show.stage.unknown})
         length = min(LONGEST, show.lands + AFTER)
@@ -347,7 +353,7 @@ class Entrances(Models):
         """The paint of a thing and its mesh, or None if it can't be seen."""
         try:
             film, number = self._shown.get(i, (None, 0))
-            material = self.materials[key] if film is None or film.paint else None
+            material = self._with_its_own_picture(self.materials[key]) if film is None or film.paint else None
             if film:
                 material = film.material(material, number)
             made = self._thing(show, i, piece, material, times if show.changes(i) else times[:1])
@@ -365,6 +371,20 @@ class Entrances(Models):
         if film and film.mask is not None:
             made["paint"]["mask"] = made["paint"]["main"] | {"texture": film_texture(number + 1), "fades": True}
         return made | {"queue": material["queue"], "order": show.nodes[i].order}
+
+    def _with_its_own_picture(self, material):
+        """Some new heroes are only a picture at first. When an entrance was made from another hero's, that is still the
+        one in it, and the game puts the right one there."""
+        if not self._picture:
+            return material
+        slots = {}
+        for name, (texture, *part) in material["textures"].items():
+            inside = self.parts.file(texture[0]).inside
+            number = next((n for n, place in inside.items() if place == texture[1]), None)
+            if number in self.pictures.values() and number != self._picture:
+                texture = self.parts.numbered(self._picture, "Texture2D") or texture
+            slots[name] = (texture, *part)
+        return material | {"textures": slots}
 
     def _texture(self, which):
         return film_texture(which[1]) if which[0] == FILM else super()._texture(which)
@@ -471,7 +491,7 @@ class Work:
         try:
             thing = makes.parts.numbered(number, "GameObject")
             if thing:
-                made, sounds, voice = makes.entrance(thing)
+                made, sounds, voice = makes.entrance(thing, makes.pictures.get(number))
                 text = json.dumps({"servers": self._servers} | made, separators=(",", ":"))
                 name = hashlib.sha1(text.encode()).hexdigest()[:10]
                 (self._folder / f"{name}.json").write_text(text)
@@ -503,12 +523,13 @@ def read_entrances(game, folder, only=()):
     parts = Parts(game, reader)
     collectible = read_tables(reader.one("dbf.unity3d")).collectible
     cards = {n: card for card, n in parts.cards.items() if card in (only or collectible)}
-    wanted = collections.defaultdict(list)
+    wanted, makes = collections.defaultdict(list), Entrances(parts, reader.unity)
     for _, found in reader.many("Card definitions", set(cards), parts.where, summons_in):
-        for n, entrance in found.items():
+        for n, (entrance, picture) in found.items():
             wanted[entrance].append(cards[n])
+            makes.pictures[entrance] = picture
     out, odd, unknown = {"cards": {}, "sounds": {}, "voice": {}}, collections.Counter(), set()
-    work = Work(Entrances(parts, reader.unity), game.servers, folder)
+    work = Work(makes, game.servers, folder)
     # The ones that need the same files come one after the other.
     order = sorted(wanted, key=lambda n: parts.where.get(n) or "")
     with multiprocessing.get_context("fork").Pool(min(os.cpu_count(), MOST_PROCESSES), _begin, (work,)) as pool:

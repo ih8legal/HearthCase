@@ -16,7 +16,7 @@ Like game_art.py, this reads the game's own files and saves none of their pictur
 - cracks: the texture with the glowing cracks that an expensive one leaves in the board.
 - doors: the texture with the closed doors in front of a weapon.
 - boards: {set: the texture of its board}. The one of the first board is under "", for sets without a board of their own.
-- seats: {board: what is around the place of its hero}. See seats.py.
+- seats: {board: what is on it, around the place of its hero}. See seats.py.
 - seatOf: {set: its board in "seats"}, with "" like above.
 - textures: [file, width, height, format, sideways, up, *place], like in game_art.py.
 - meshes: for each mesh its "points": [piece, start, how many, bytes for each], where in a point its texture places
@@ -34,6 +34,7 @@ import pathlib
 
 from card_frames import NOWHERE, actor_of, everything, frame, matrix, texture_of
 from card_links import RUNES, number, read_looks
+from diamond_models import Materials
 from game_files import Game
 from game_parts import UV, UV3, Lists, Parts
 from seats import seat_on
@@ -262,11 +263,11 @@ def grounds_of(parts, boards, sets):
 
 
 def seats_of(parts, lists, boards):
-    """{board: what is around the place of its hero}. See seats.py."""
-    found = {}
+    """{board: what is on it, around the place of its hero}. See seats.py."""
+    found, materials = {}, Materials(parts)
     for name, thing in boards.items():
         try:
-            found[name] = seat_on(parts, lists, thing)
+            found[name] = seat_on(parts, lists, materials, thing)
         except (KeyError, TypeError, ValueError) as e:
             print(f"The seats on the board {name} can't be used: {e}")
     if FIRST_BOARD not in found:

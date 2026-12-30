@@ -362,6 +362,8 @@ class Cast:
             return seconds("m_Delay"), True
         if name.endswith("CameraShakerAction"):
             return seconds("m_Delay") + seconds("m_Time"), True
+        if name == "AudioPlaythroughAction" and not given.get("m_FinishedEvent"):
+            return 0, True  # Nobody waits for it. Some of these are music that goes on long after the card is there.
         if name == "AudioPlaythroughAction":
             _, clips, _ = self.sound(key, given, variables)
             known = [self.lengths[clip] for clip in clips if clip in self.lengths]

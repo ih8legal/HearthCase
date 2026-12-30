@@ -185,10 +185,58 @@ def portraits(game, reader, parts):
                     if "ortrait" in k or "exture" in k:
                         n = number(v) if isinstance(v, str) else None; q = n and parts.numbered(n); print("DEF", want, k, v, q and parts.tree(q).get("m_Name"), q and parts.kind(q))
         except Exception: print("BAD", want); traceback.print_exc(file=sys.stdout, limit=-1)
+def look(game, reader, parts):
+    """The boards from the list, near and far, how much they load, and Garrosh."""
+    from app_like import Painter
+    lists = Lists(parts, reader.unity)
+    sets = {of: about["board"] for of, about in json.loads(G.SETS_FILE.read_text()).items() if "board" in about}
+    tables = reader.one("dbf.unity3d"); rows = next(rows for table in tables.scripts({"BOARD"}) for rows in table.values() if isinstance(rows, list))
+    seats = G.seats_of(parts, lists, G.boards_of(parts, rows, sets)); print("SEATS", len(seats), len(json.dumps(seats)))
+    size = lambda place: place[1] if len(place) > 1 else 0
+    for n, s in seats.items():
+        for name, (l, r, b, t) in (("hero", (-3.2, 3.2, -3.6, 5.4)), ("weapon", (-5.1, 1.3, -3.6, 5.4)), ("all", (-8.5, 8.5, -6, 9.6))):
+            q = [x for x in s if x["box"][0] < r and x["box"][1] > l and x["box"][2] < t and x["box"][3] > b]
+            tx = {x["texture"][0] for x in q}; ms = {x["mesh"] for x in q}; pc = {k for m in ms for k in (lists.meshes[m]["points"][0], lists.meshes[m]["corners"][0])}
+            print("LOAD", n, name, len(q), "textures", len(tx), "MB on chip", round(sum(lists.textures[k][1] * lists.textures[k][2] * 4 * 4 / 3 for k in tx) / 1e6), "MB load", round((sum(lists.textures[k][7] for k in tx) + sum(lists.pieces[k][2] for k in pc)) / 1e6, 1))
+    d = {"servers": game.servers, "frames": {}, "textures": lists.textures, "meshes": lists.meshes, "fonts": lists.fonts, "pieces": lists.pieces, "files": lists.files}
+    for n, s in seats.items(): d["frames"][n] = {"normal": {"parts": [{"mesh": q["mesh"], "piece": q["piece"], "at": q["at"], "paint": "plain", "textures": [q["texture"]], "colors": []} for q in s], "texts": {}}}
+    pathlib.Path("/tmp/cache/wide.json").write_text(json.dumps(d))
+    for tag, size, box, names in (("far", (850, 780), (-8.5, 8.5, -6, 9.6), ("ICC", "ALT", "STW", "TOY")), ("near", (240, 336), (-3.2, 3.2, -3.6, 5.36), list(seats)), ("weapon", (240, 336), (-5.11, 1.29, -3.6, 5.36), list(seats))):
+        p = Painter("/tmp/cache/wide.json", size, box); ims = []
+        for n in names:
+            if n not in seats: continue
+            p.frame({"kind": n, "has": set(), "classes": ["NEUTRAL"], "art": None, "texts": {}, "rarity": "COMMON"}); im = Image.fromarray(np.asarray(p.shot()).astype(np.uint8)).convert("RGB"); ImageDraw.Draw(im).text((4, 4), n, (255, 255, 255)); ims.append(im)
+        w = 2 if tag == "far" else 9; sheet = Image.new("RGB", (w * size[0], (len(ims) + w - 1) // w * size[1]))
+        for i, im in enumerate(ims): sheet.paste(im, (i % w * size[0], i // w * size[1]))
+        shot(tag, sheet, 78)
+def garrosh(game, reader, parts):
+    import entrances as E
+    out = pathlib.Path("/tmp/cache/e"); out.mkdir(exist_ok=True)
+    found = E.read_entrances(game, out, ("CORE_ICC_834", "ICC_834", "EX1_323", "GIL_504", "BOT_238", "ICC_831", "CORE_ICC_831", "CFM_621"))
+    print("FOUND", found)
+    for c, n in found["cards"].items():
+        e = json.loads((out / f"{n}.json").read_text()); print("ENT", c, n, e["lands"], e["length"], len(e["textures"]), [t[1:4] for t in e["textures"]][:8])
+def spells(game, reader, parts):
+    """Which spells change when nobody waits for a sound that tells nothing."""
+    import spell_effects as C, game_sounds as S2
+    from card_links import read_tables
+    T = read_tables(reader.one("dbf.unity3d")); cards = {c: n for c, n in parts.cards.items() if c in T.collectible}; defs = {}
+    for _, found in reader.many("Card definitions", set(cards.values()), parts.where, S2.definitions_in): defs |= found
+    eff = {c: defs[n][1] for c, n in cards.items() if n in defs}; eff = {c: e for c, e in eff.items() if e and c in T.spells}
+    things, roots = C.load(reader, parts, eff.values()); lens = {}
+    for _, (first, found, lasts) in reader.many("Sounds", C.clips_of(things), parts.where, S2.clips_in): lens |= lasts
+    new = {e: C.cast(things, k, parts.beside, lens) for e, k in roots.items()}; old_lasts = C.Cast.lasts
+    def before(self, key, name, given, variables):
+        if name == "AudioPlaythroughAction": given = given | {"m_FinishedEvent": given.get("m_FinishedEvent") or "FINISHED"}
+        return old_lasts(self, key, name, given, variables)
+    C.Cast.lasts = before; old = {e: C.cast(things, k, parts.beside, lens) for e, k in roots.items()}; n = 0
+    for c, e in eff.items():
+        if new.get(e) != old.get(e): n += 1; print("SPELL", c, "OLD", [(r[1], r[3:], round(lens.get(r[0], 0), 1)) for r in old[e]], "NEW", [(r[1], r[3:], round(lens.get(r[0], 0), 1)) for r in new[e]])
+    print("SPELLS", n, "of", len(eff))
 def main():
     sys.stdout.reconfigure(line_buffering=True)
     game = Game(); reader = Reader(game); parts = Parts(game, reader)
-    for what in (portraits, waits):
+    for what in (look, garrosh, spells):
         try: what(game, reader, parts)
         except Exception: traceback.print_exc(file=sys.stdout)
 if __name__ == "__main__": main()
