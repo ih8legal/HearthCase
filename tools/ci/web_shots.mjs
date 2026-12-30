@@ -30,7 +30,8 @@ async function press(page, what) {
 }
 
 async function write(page, text) {
-  await page.keyboard.type(text, { delay: 20 });
+  // Compose mixes letters up that come while it is busy. This is as fast as people type.
+  await page.keyboard.type(text, { delay: 80 });
   await page.waitForTimeout(1500);
 }
 
@@ -167,12 +168,14 @@ async function backToWholeCard(page) {
 /** Clears the search and opens one card. The phone's page throws if the field is selected and then typed over. */
 async function openNamedCard(page, label) {
   const search = page.getByRole("textbox");
-  if (!(await press(page, search))) return false;
-  await press(page, page.getByRole("button", { name: "Clear search" }));
-  await press(page, search);
-  await write(page, label);
   const tile = tagged(page, "card-tile").filter({ hasText: label });
-  const opened = async () => (await press(page, tile)) && (await isAtCard(page, true));
+  const opened = async () => {
+    if (!(await press(page, search))) return false;
+    await press(page, page.getByRole("button", { name: "Clear search" }));
+    await press(page, search);
+    await write(page, label);
+    return (await press(page, tile)) && (await isAtCard(page, true));
+  };
   if (!(await opened())) {
     // Where the browser thinks that something is follows a moment later, so a click can miss a card that is just moving.
     console.log(`${label} did not open the first time, with ${await tile.count()} of it there`);
@@ -262,6 +265,9 @@ async function pageThenStrip(page, name, label, shot, moments) {
   await page.waitForTimeout(300);
 }
 
+/** A card is on the right of a computer's window, and everywhere on a phone. */
+const overCard = (page) => page.viewportSize().width * (page.viewportSize().width > 1000 ? 0.85 : 0.5);
+
 async function scrollToText(page, label) {
   for (let i = 0; i < 48; i++) {
     const found = page.getByText(label);
@@ -269,7 +275,7 @@ async function scrollToText(page, label) {
       await found.first().scrollIntoViewIfNeeded().catch(() => null);
       return true;
     }
-    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height * 0.72);
+    await page.mouse.move(overCard(page), page.viewportSize().height * 0.72);
     await page.mouse.wheel(0, 260);
     await page.waitForTimeout(180);
   }
@@ -608,7 +614,7 @@ async function diamondShots(page, name) {
     return;
   }
   if (!(await pressChip(page, "Diamond card"))) {
-    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height * 0.7);
+    await page.mouse.move(overCard(page), page.viewportSize().height * 0.7);
     await page.mouse.wheel(0, 320);
     await page.waitForTimeout(300);
     if (!(await pressChip(page, "Diamond card"))) {
