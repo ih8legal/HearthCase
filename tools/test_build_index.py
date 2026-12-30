@@ -201,6 +201,12 @@ class CardSounds(unittest.TestCase):
         self.assertEqual(self.labels(game({"A": moments}), card_type="LOCATION"), ["Play"])
         self.assertEqual(self.labels(game({"A": moments}), card_type="WEAPON"), ["Play", "Attack", "Death"])
 
+    def test_every_weapon_is_taken_out(self):
+        found = game({"A": [one("play", "Axe_Play"), one("attack", "Axe_Attack")]}, "hero_weapon_unsheathe")
+        found["landings"] = ["", "", "", next(n for n, s in found["sounds"].items() if s[0] == "hero_weapon_unsheathe")]
+        self.assertEqual(self.labels(found, card_type="WEAPON"), ["Play", "Equip", "Attack"])
+        self.assertEqual(self.labels(found), ["Play", "Attack"])
+
     def test_lines_for_someone_say_who(self):
         play = [
             [["VO_Play"]],
@@ -488,7 +494,7 @@ class Build(unittest.TestCase):
         expected = {"files": [{"key": "aa11", "start": 10}], "cards": {"A": cards["A"]}}
         self.assertEqual(json.loads(text), frames | expected)
         frames["frames"] |= dict.fromkeys(["HERO", "LOCATION", "SPELL", "WEAPON"], {"normal": {}, "golden": {}})
-        frames["frames"] |= {"SKIN": {"normal": {}}, "TOKEN": {"normal": {}}}
+        frames["frames"] |= {"SKIN": {"normal": {}}, "TOKEN": {"normal": {}}, "WIELDED": {"normal": {}}}
         index["cards"][1]["type"] = "SOMETHING_NEW"
         problems = ["no golden frame for a minion", "no diamond frame for a minion", "no frame for a site"]
         self.assertEqual(b.check_frames(index, frames), [*problems, "only 1 cards with the icon of their set"])

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,6 +33,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.ih8legal.hearthsounds.App
+import io.github.ih8legal.hearthsounds.BuildConfig
+import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 
@@ -44,6 +47,14 @@ private const val DAY = 10
 
 @Composable
 fun AppRoot() {
+    val app = LocalContext.current.applicationContext as App
+    CompositionLocalProvider(LocalHearthsounds provides app) {
+        AppRootContent()
+    }
+}
+
+@Composable
+private fun AppRootContent() {
     val library: LibraryViewModel = viewModel()
     val state by library.index.collectAsStateWithLifecycle()
     val chosen by library.details.collectAsStateWithLifecycle()
@@ -72,7 +83,9 @@ fun AppRoot() {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val details = chosen
         if (details == null) {
-            WelcomeScreen(index, onChoose = library::showDetails)
+            WelcomeScreen(index, onChoose = library::showDetails) { card, cards ->
+                WholeCardTile(card, cards, onClick = {}, enabled = false)
+            }
             ButtonShade()
             return@Surface
         }
@@ -95,12 +108,15 @@ fun AppRoot() {
                     onCard = { card, place ->
                         // Someone can tap twice, because the library is still there while it fades out.
                         if (nav.currentDestination?.route == LIBRARY) {
-                            arrival = Arrival(card, place.takeIf { slams }, waits = opening.sounds && card.entrance != null)
+                            arrival = Arrival(card, place.takeIf { slams }, waits = opening.sounds && card.hasOpener)
                             nav.navigate("card/${card.id}") { launchSingleTop = true }
                         }
                     },
                     onSettings = { nav.navigate("settings") { launchSingleTop = true } },
                     isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
+                    wholeCard = { card, index, onClick, isGone ->
+                        WholeCardTile(card, index, onClick, isGone = isGone)
+                    },
                 )
             }
             composable("card/{id}") { entry ->
@@ -128,6 +144,7 @@ fun AppRoot() {
             }
             composable("settings") {
                 SettingsScreen(
+                    BuildConfig.VERSION_NAME,
                     index?.built?.take(DAY),
                     details,
                     library::showDetails,

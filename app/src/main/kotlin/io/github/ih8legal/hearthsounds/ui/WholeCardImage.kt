@@ -33,9 +33,6 @@ import io.github.ih8legal.hearthsounds.cards.WholeCard
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 
-/** Where a card's body is in its picture. What sticks out of it, such as the mana gem, has the rest of the room. */
-const val CARD_EDGE = 0.08f
-
 /**
  * A whole card, as large as there is room.
  *

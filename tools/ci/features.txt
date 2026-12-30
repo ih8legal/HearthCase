@@ -1,0 +1,34 @@
+# What shared offers. tools/ci/same.py fails when this list and the code disagree.
+# sort
+MANA_UP
+MANA_DOWN
+NAME_UP
+NAME_DOWN
+ATTACK_UP
+ATTACK_DOWN
+HEALTH_UP
+HEALTH_DOWN
+NEWEST
+# views
+CARD
+GOLDEN_CARD
+DIAMOND_CARD
+HERO
+ART
+GOLDEN_ART
+SIGNATURE_ART
+# filters
+costs
+types
+rarities
+# share
+SHARED
+SAVED
+DOWNLOADED
+CANCELLED
+READY
+# settings
+all_details
+art_only
+play_entrance
+slam_cards

@@ -59,7 +59,7 @@ class DrawingLists<T>(
         mark: String,
         schema: Int,
     ): DrawingList<T> {
-        val saved = File(folder, "$name.json")
+        val saved = File(folder, "$name-$schema.json") // One from before an update may lack what the app needs now.
         val onPhone = listOf(saved::inputStream) + { bundled("art/$name.json") }
         val found = onPhone.mapNotNull { open -> runCatching { open().use { it.readBytes() } }.getOrNull() }
         val right = found.find { mark.isNotEmpty() && sha1(it).startsWith(mark) }

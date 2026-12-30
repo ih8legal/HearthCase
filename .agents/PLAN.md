@@ -8,20 +8,27 @@ A free, unofficial Android app for browsing Hearthstone card art, hearing each c
 
 ## Out of scope
 
-Battlegrounds, tokens, other languages, favorites, accounts, in-app messages, iPhone.
+Battlegrounds, tokens, other languages, accounts, in-app messages, an app for iPhone.
 
 ## Decisions
 
 Newest first, with the reason, so nobody reopens them by accident.
 
+- A weapon is put down softly, and the doors in front of it open with the sound that the game has for all of them (`Doors.kt`). The owner wanted weapons to have their own animation and sound. A few have an effect of their own in the game, which isn't read yet.
+- Every card with a sound waits for it, also spells, but for three seconds at most.
+- An entrance never pans to the side, because the owner found that confusing: `Camera` only goes back. Heroes keep one size, which is almost the size of the art on their card, and the camera looks up to the new one before it replaces the old one.
+- Dust in front of a minion gets thin after it has landed (`Veils.kt`). On the game's board it is small, but from as close as here it hid some of them until they turned into the card.
+- The notice says whose the art and sounds are and that the app hosts none of them, and nothing about where they come from. The owner wants it that short.
 - Minions that have an animation of their own in the game come into play with it, and so do cards that replace the hero. The owner asked for both. They are under the switch for the slam. What looked wrong or can't be shown is left out, and those cards just slam: `LeftOut` in `tools/entrances.py`.
 - Only minions and locations slam, because the game doesn't put anything else on its board. Whole cards lie on the board that came with their set, by day and by night: the owner didn't like the dust on a dark page. A new set needs its board in `tools/sets.json`, or it gets the first one.
 - What is put on the board turns into its token in the air, lands like that, and turns back into the card after a moment. The owner wanted tokens as large as the card, and to see no seam: `BoardLook` says where both have their art. It is also what own entrances are painted with, from much closer than the game's camera, so `Camera` goes back or follows when something isn't in its place yet.
 - A hero without a card says hello when its page opens, under the same switch as the entrances.
 - Spells have a sound "Cast" that is put together like the game does it, with every whoosh and bang at its time. It also plays when a spell opens, under the same switch as the entrances of minions.
 - A card that is played to become another hero also has the view "Hero", with the frame that heroes have on the board and the card's own art.
+- The website is made from the same code as the app, with Compose Multiplatform. The owner wants both to stay in sync by themselves, and a second set of screens would have to be changed by hand every time. What both need goes into `shared`.
+- The website gets the game's files and the art through a relay of ours (`relay/`), because their servers don't let web pages read them. It only passes them on. Where the website and its relay will run isn't decided. Cloudflare's free plan would do for both (100,000 files a day through the relay), but the owner needs an account there and hasn't said yes.
 - A card from the library slams down on its page like a minion in the game, and its music and voice can be heard then. The owner wanted both, with a way to turn them off, so there is a switch for each. Only whole cards do this, so nothing changes with "Art only".
-- The app and the README say that none of the art or sounds are hosted by us. That is only true as long as nothing of Blizzard's is in this repo, so change those texts if T04 is ever needed.
+- The app and the README say that the app hosts none of the art or sounds itself. That is only true as long as nothing of Blizzard's is in this repo, so change those texts if T04 is ever needed.
 - The app paints the scenes on diamond cards itself too, with OpenGL. Films of them would have to be made and kept in this repo, and they are Blizzard's art.
 - The app paints whole cards itself, normal and golden, from the game's own frames, icons and fonts on Blizzard's server. There are no pictures of newer golden cards anywhere, and ready-made normal ones would be ten times as much to download. HearthstoneJSON's pictures are only for when that fails.
 - Blizzard's card library and news are only for checking how a card should look. Neither the app nor the lists use their pictures.
@@ -31,7 +38,7 @@ Newest first, with the reason, so nobody reopens them by accident.
 - The sounds aren't kept in a private repo. The app couldn't read one without a password that anyone could take out of it, and CI can unpack the sounds again in about two minutes.
 - Don't use the Hearthstone Wiki (wiki.gg) for anything until its host answers the owner's message.
 - No Blizzard art, sounds or logos in this repo. They load at run time.
-- The app reads one index file made by `tools/build_index.py`, so changing a data source never touches app code. One is inside the app. The "Card list" job publishes newer ones on the `card-list` branch, and the app picks them up when it opens. An app only asks for the layout that it can read, which is the number in `index-8.json.gz`. How to draw golden and signature art is in a file for each set, how to draw whole cards in `frames.json`, and the scenes on diamond cards in `diamonds.json`. They are in `art-8` next to it and in `assets/art` in the app. The list has a mark (SHA-1) for each of these files, so the app notices when the one it has isn't the right one. Raise `SCHEMA` in that script if the layout changes in a way that installed apps can't read, or if the app starts to need something that older lists don't have. Once the app is released, also keep publishing the old layout for a while.
+- The app reads one index file made by `tools/build_index.py`, so changing a data source never touches app code. One is inside the app. The "Card list" job publishes newer ones on the `card-list` branch, and the app picks them up when it opens. An app only asks for the layout that it can read, which is the number in `index-9.json.gz`. How to draw golden and signature art is in a file for each set, how to draw whole cards in `frames.json`, and the scenes on diamond cards in `diamonds.json`. They are in `art-9` next to it and in `assets/art` in the app. The list has a mark (SHA-1) for each of these files, so the app notices when the one it has isn't the right one. Raise `SCHEMA` in that script if the layout changes in a way that installed apps can't read, or if the app starts to need something that older lists don't have. Once the app is released, also keep publishing the old layout for a while.
 - Android's standard font and stock Material 3. The owner tried a decorated look and turned it down.
 - The app is called HearthCase, like a showcase. It was Hearthsounds before, and so was this repo. GitHub forwards the old address, which older builds still use, so never make another repo called Hearthsounds. The package and the application id still have the old name.
 - **To do once the signing secrets are set:** remind the owner to change the application id to `io.github.ih8legal.hearthcase`. He asked for this. Everyone has to install the app anew for either of the two, so both should happen at once, and before the first release, because phones take another id for another app.
@@ -68,10 +75,13 @@ Newest first, with the reason, so nobody reopens them by accident.
 - Android's `UiAutomation` remembers what it was told about the screen and often misses what changes just then. Call `refresh()` on every node before you look at it, like `MovingArtTest` does. Without that, a card that was there wasn't found in 24 of 60 tries.
 - Compose's test clicks wait until the screen stops changing. While a sound plays that is only at its end, so tests tap with `input tap`.
 
+- In the scenes of cards that replace the hero, both portraits have the frame `Card_Play_Hero`, which is smaller than the one we paint (`Card_Hero_Skin`) and a quarter of a unit lower. `BoardLook.HERO` has both numbers.
+- On the website, Compose and our painters share one WebGL context, and Compose leaves its samplers, masks and switches behind. `PageGl.draw` clears them first. Without that, things had holes and textures only showed their edge.
+
 ## Build and check
 
 - `python3 -m unittest discover -s tools` checks the tools. It needs only Python.
-- The app needs a card list in `app/src/main/assets/index.json`. CI makes it on every build: `tools/entrances.py`, `tools/game_sounds.py`, `tools/game_art.py`, `tools/game_frames.py` and `tools/diamond_models.py` read the game, and `tools/build_index.py` makes the list and the folders `art` and `entrances` next to it. After an update of the game, or a change in `tools`, that takes about 25 minutes, and most of it is for the entrances. To get one without reading 2 GB, take the published one: `mkdir -p app/src/main/assets && curl -s https://raw.githubusercontent.com/ih8legal/HearthCase/card-list/index-8.json.gz | gunzip > app/src/main/assets/index.json`. The app downloads what it needs of these folders by itself.
+- The app needs a card list in `app/src/main/assets/index.json`. CI makes it on every build: `tools/entrances.py`, `tools/game_sounds.py`, `tools/game_art.py`, `tools/game_frames.py` and `tools/diamond_models.py` read the game, and `tools/build_index.py` makes the list and the folders `art` and `entrances` next to it. After an update of the game, or a change in `tools`, that takes about 25 minutes, and most of it is for the entrances. To get one without reading 2 GB, take the published one: `mkdir -p app/src/main/assets && curl -s https://raw.githubusercontent.com/ih8legal/HearthCase/card-list/index-9.json.gz | gunzip > app/src/main/assets/index.json`. The app downloads what it needs of these folders by itself.
 - `./gradlew :app:testDebugUnitTest :app:assembleDebug` needs the Android SDK, so in most cloud sandboxes only CI can run it.
 - CI also runs the app on an emulator and prints small screenshots into that step's log as base64 JPEGs, between SHOT-BEGIN and SHOT-END lines. Pictures whose name ends with "-large" are printed larger. After REPORT come measurements from the tests, such as how long the card list takes to load.
 
@@ -80,8 +90,13 @@ Newest first, with the reason, so nobody reopens them by accident.
 | Agent | Smoke test passed | Notes (limits, reset time) |
 |---|---|---|
 | Claude | yes | Manager |
+| Antigravity | yes | Free plan. Runs in Google's cloud, started by the owner at antigravity.google.com with the task's branch. How much it can do is counted per week. On December 26, 2026, that was enough for two steps of T11. |
+| Codex | yes | Comments on pull requests can't start it at the moment, so the owner does, with the task's branch. It only has internet and can only build in an environment of Codex Cloud where that is switched on. |
+| Grok | yes | Grok Build has agents in the cloud. The owner starts them. It did all of the website's tasks up to T23 on its own. |
 
 ## Tasks
+
+The website's tasks are for Grok, which works on its own as `.agents/WEBSITE.md` says. Nothing goes into `main` until the owner and Claude have looked at it.
 
 Live status comes from `python3 .agents/relay.py status`, not this table.
 
@@ -99,4 +114,17 @@ Live status comes from `python3 .agents/relay.py status`, not this table.
 | T15 | Let legendary minions come into play in their own way, and hero cards show their hero first. Merged as #11 | T10 |
 | T16 | Open the page of a legendary minion on the board instead of flying its card there, and play the 14 entrances that were left out. Merged as #12 | T15 |
 | T17 | Show tokens as large as the card, let everything that is put on the board land as its token and turn back into the card, play the animations of cards that replace the hero, and greet with heroes that have no card. Merged as #13 | T16 |
+| T11 | The website: library, card pages with art, and sounds, from the same code as the app. In pull request #10 | T10 |
+| T12 | The website: settings, all facts, moving golden and signature art, and the picture in full screen | T11 |
+| T18 | The website: whole cards, normal and golden, and one layer over OpenGL and WebGL | T12 |
+| T20 | The website: a card lands on its page like in the app, with its sounds | T18 |
+| T19 | The website: diamond cards | T18 |
+| T21 | The website: own entrances of minions and heroes | T19, T20 |
+| T22 | The website: share a clip with art | T11 |
+| T13 | The website: a layout for large screens, mouse and keyboard | T21 |
+| T23 | The website: compare it with the app, make it fast, try other browsers, and add a check that keeps both together | T13, T21, T22 |
+| T25 | Weapons with their own sound and doors, heroes in one size, a steady camera, thinner dust, every card waits for its sound, and a shorter notice | T17, T23 |
+| T24 | The website: what the review found | T25 |
+| T26 | Favorites: cards and single sounds, on a page of their own, kept in Android's backup and in the browser | T25, the owner's choice between the mockups |
+| T14 | Publish the website and its relay, and again after every change on `main`. Set a limit per visitor for the relay | T24, and the owner's Cloudflare account |
 | T03 | Release build and signing | T01, the owner's signing secrets |

@@ -14,7 +14,8 @@ Everything in the list comes from the game's own files. build_index.py makes the
   spell_effects.py.
 - entrances: {card: {"voice", "heard"}} for minions that come into play in their own way: after how many
   seconds the card's own sounds begin, and what else is heard, like in casts. entrances.py finds that out.
-- landings: the clips that the game plays when a cheap, a dearer and an expensive minion hit the board.
+- landings: the clips that the game plays when a cheap, a dearer and an expensive minion hit the board, and when a hero
+  takes out a weapon.
 - heroes, characters, names: which character a hero is, what characters are called, and the names of
   cards that are in a condition.
 - runes: which runes a card needs. This has nothing to do with sounds, but it is in the same table, and
@@ -42,11 +43,12 @@ from game_parts import Parts
 from sound_places import PCM_16, VORBIS, find, pieces_start, read_bank, read_bundle, span, take
 from unity_file import Reader, UnityFile
 
-# FX_MinionSummon_Drop, FX_MinionSummonMedium_Drop and FX_MinionSummonLarge_Drop.
+# FX_MinionSummon_Drop, FX_MinionSummonMedium_Drop, FX_MinionSummonLarge_Drop and hero_weapon_unsheathe.
 LANDINGS = [
     "2630d970c5e7b3f4ebd2bd88723877ed",
     "e8156a1774bc01842997caafeda10dff",
     "6333c47f94721cf47973194066d58cb7",
+    "e93c84dd0b39e1e4a85c8515ac51ee04",
 ]
 
 

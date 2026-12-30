@@ -1,5 +1,6 @@
 package io.github.ih8legal.hearthsounds
 
+import io.github.ih8legal.hearthsounds.cards.heroBefore
 import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
@@ -65,6 +66,21 @@ class LibraryTest {
     fun `heroes come after the cards that cost something`() {
         val index = index(card("Jaina", null, "MAGE", type = "HERO"), card("Big", 10, "MAGE"))
         assertEquals(listOf("Big", "Jaina"), names(index))
+    }
+
+    @Test
+    fun `a hero card replaces the hero that its class starts with`() {
+        fun hero(
+            name: String,
+            vararg classes: String,
+            set: String = "BE",
+        ) = card(name, 5, *classes, type = "HERO", set = set)
+        val (warrior, druid, mage) = listOf("HERO_01" to "WARRIOR", "HERO_06" to "DRUID", "HERO_08" to "MAGE").map { (id, of) -> hero(id, of, set = "HERO_SKINS") }
+        val index = index(hero("HERO_06a", "DRUID", set = "HERO_SKINS"), warrior, druid, mage)
+        assertEquals(mage, index.heroBefore(hero("Frost Lich", "MAGE")))
+        assertEquals("The first of several classes", druid, index.heroBefore(hero("Artanis", "DRUID", "MAGE", "PRIEST", "ROGUE")))
+        assertEquals("Everyone can play this one", warrior, index.heroBefore(hero("Reno", "NEUTRAL")))
+        assertNull(index.heroBefore(card("Yeti", 4, "MAGE")))
     }
 
     @Test

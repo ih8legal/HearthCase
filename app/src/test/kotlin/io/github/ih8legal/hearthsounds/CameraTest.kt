@@ -23,7 +23,10 @@ class CameraTest {
         )
     }
 
-    private fun camera(entrance: Entrance) = Camera(entrance, BoardLook.MINION, REST, TALL)
+    private fun camera(
+        entrance: Entrance,
+        look: BoardLook = BoardLook.MINION,
+    ) = Camera(entrance, look, REST, TALL)
 
     @Test
     fun `it is close when everything is in its place`() {
@@ -31,24 +34,31 @@ class CameraTest {
         for (moment in listOf(0.0, 2.5, 5.0, 9.0)) {
             val sight = camera.at(moment)
             assertEquals(REST, sight.wide, 1e-3f)
-            assertEquals(0f, sight.right, 1e-3f)
             assertEquals(0f, sight.up, 1e-3f)
         }
     }
 
     @Test
-    fun `it goes back for what is above the board, and looks after what is far away`() {
-        val still = entrance(listOf(0, 4, 8, -5), listOf(1, 4, 8, -5), listOf(2, 0, 0, 0))
-        val camera = camera(still)
-        val away = camera.at(0.5)
-        val near = 32f / (32 - 8)
-        assertTrue("${away.wide}", away.wide > 2 * REST)
-        assertTrue("All of it can be seen", abs(4 * near - away.right) + 0.75f * 0.92f * near <= away.wide / 2)
-        assertTrue("All of it can be seen", abs(-5 * near - away.up) + 0.97f * 0.92f * near <= away.wide / 2 * TALL)
+    fun `it goes back for what is above the board or far away, but never looks to the side`() {
+        val camera = camera(entrance(listOf(0, 4, 8, -5), listOf(1, 4, 8, -5), listOf(2, 0, 0, 0)))
+        assertTrue(camera.at(0.5).wide > 2 * REST)
         assertEquals(REST, camera.at(3.0).wide, 1e-3f)
-        // It never jumps.
         val all = (0..300).map { camera.at(it / 60.0) }
-        assertTrue(all.zipWithNext().all { (a, b) -> abs(a.wide - b.wide) < 0.2f && abs(a.right - b.right) < 0.25f && abs(a.up - b.up) < 0.25f })
+        assertTrue("It always looks at the same place", all.all { it.up == 0f })
+        assertTrue("It never jumps", all.zipWithNext().all { (a, b) -> abs(a.wide - b.wide) < 0.2f })
+    }
+
+    @Test
+    fun `a hero never changes its size, and it looks up until the new one comes down`() {
+        val camera = camera(entrance(listOf(0, 0, 2, 2.7), listOf(1.5, 0, 2, 2.7), listOf(2, 0, 0, 0)), BoardLook.HERO)
+        val all = (0..300).map { camera.at(it / 60.0) }
+        assertTrue(all.all { it.wide == REST })
+        assertEquals(0f, all.first().up, 1e-3f)
+        assertTrue("${camera.at(1.0).up}", camera.at(1.0).up > 0.9f)
+        assertEquals(0f, camera.at(2.6).up, 1e-3f)
+        assertTrue("It never jumps", all.zipWithNext().all { (a, b) -> abs(a.up - b.up) < 0.09f })
+        val still = camera(entrance(listOf(0, 0, 0, 0)), BoardLook.HERO)
+        assertTrue("There is nothing up there", (0..50).all { still.at(it / 10.0).up == 0f })
     }
 
     @Test

@@ -2,7 +2,6 @@ package io.github.ih8legal.hearthsounds.cards
 
 import android.graphics.Bitmap
 import android.graphics.RectF
-import android.util.Half
 import io.github.ih8legal.hearthsounds.art.ArtVersion
 import io.github.ih8legal.hearthsounds.art.TextureSource
 import io.github.ih8legal.hearthsounds.data.Card
@@ -26,6 +25,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.nio.Buffer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.Executors
@@ -52,36 +52,6 @@ class DiamondFrame(
      */
     val window: FloatArray,
 )
-
-/** A texture's pixels, the lowest row first. */
-class LoadedPixels(
-    val source: TextureSource,
-    val pixels: ByteBuffer,
-)
-
-/** A mesh with the bytes of its points and corners, just like they are in the game's files. */
-class LoadedMesh(
-    val mesh: Mesh,
-    val points: ByteArray,
-    val corners: ByteArray,
-) {
-    /** For each corner of a piece's triangles, the three numbers of its place and the two of its place on the first texture. */
-    fun corners(piece: Int): List<FloatArray> {
-        val points = ByteBuffer.wrap(points).order(ByteOrder.LITTLE_ENDIAN)
-        val corners = ByteBuffer.wrap(corners).order(ByteOrder.LITTLE_ENDIAN)
-        val (uvStart, uvSize) = checkNotNull(mesh.uv)
-        val (from, count) = mesh.piece(piece)
-        return (from until from + count).map { corner ->
-            val at = mesh.cornersStart + corner * mesh.cornerSize
-            val number = if (mesh.cornerSize == 4) corners.getInt(at) else corners.getShort(at).toInt() and 0xffff
-            val point = mesh.pointsStart + number * mesh.pointSize
-            FloatArray(5) { i ->
-                val here = if (i < 3) point + i * 4 else point + uvStart + (i - 3) * uvSize
-                if (i < 3 || uvSize == 4) points.getFloat(here) else Half.toFloat(points.getShort(here))
-            }
-        }
-    }
-}
 
 /**
  * Draws whole cards like the game does. The frames, letters and icons come out of the game's files, and stay on the
@@ -279,7 +249,7 @@ class CardPictures(
         private suspend fun texture(number: Int): GlTexture =
             textures.get(number) {
                 val source = list.texture(number)
-                val pixels = parts.load(source.place, list.servers) { directBuffer(source.pixels(it)) }
+                val pixels = parts.load(source.place, list.servers) { source.pixels(it) }
                 paint { texture(source, pixels) }
             }
 
@@ -347,7 +317,7 @@ class CardPictures(
                         val given =
                             mapOf(
                                 CardLayer.ART to art?.let(::texture)?.also { pictures += it },
-                                CardLayer.BACKDROP to backdrop?.let { texture(it.source, it.pixels.duplicate()) }?.also { pictures += it },
+                                CardLayer.BACKDROP to backdrop?.let { texture(it.source, it.pixels) }?.also { pictures += it },
                             )
                         val painted = layers.map { it.on(meshes.getValue(it.mesh), textures[it.first] ?: given[it.first], textures) }
                         val writing =
@@ -355,7 +325,7 @@ class CardPictures(
                                 val texture = texture(picture).also { pictures += it }
                                 GlLayer(meshes.getValue(room.mesh ?: CardLayer.SQUARE), 0, room.place(), Brush.TEXT, texture)
                             }
-                        paint(painted + writing, box, width)
+                        paint(painted + writing, box, width)?.bitmap()
                     } finally {
                         pictures.forEach(::delete)
                         ownMeshes.values.forEach(::delete)
@@ -409,7 +379,7 @@ class CardPictures(
             width: Int,
         ): Bitmap {
             val shape = GlLayer(mesh(layer.mesh), layer.piece, layer.at, Brush.SHAPE)
-            return paint { checkNotNull(paint(listOf(shape), box, width)) }
+            return paint { checkNotNull(paint(listOf(shape), box, width)).bitmap() }
         }
 
         /**
@@ -481,3 +451,19 @@ class CardPictures(
         }
     }
 }
+
+/** The same bytes the painter used to hand to a bitmap, the first row at the top. */
+private fun Painted.bitmap(): Bitmap {
+    val buffer = ByteBuffer.allocateDirect(pixels.size).order(ByteOrder.nativeOrder()).put(pixels)
+    (buffer as Buffer).rewind()
+    return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { it.copyPixelsFromBuffer(buffer) }
+}
+
+private fun CardPainter.mesh(loaded: LoadedMesh): GlMesh =
+    with(loaded.mesh) {
+        mesh(
+            source = this,
+            points = loaded.points.copyOfRange(pointsStart, pointsStart + pointCount * pointSize),
+            corners = loaded.corners.copyOfRange(cornersStart, cornersStart + cornerCount * cornerSize),
+        )
+    }
