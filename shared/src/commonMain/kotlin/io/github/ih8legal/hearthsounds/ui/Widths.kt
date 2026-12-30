@@ -56,14 +56,14 @@ private fun roomFor(width: Dp): Room =
         else -> Room.COMPUTER
     }
 
-/** How wide an open card is next to the library: like on a phone, with room for the first sounds below its picture. */
+/** How wide an open card is next to the library: like on a phone, with enough room below its picture to say what it does. */
 @Composable
 fun widthOfOpenCard(): Dp {
     val fits = (windowHeight() - ROOM_BELOW_CARD) * WHOLE_ART
     return (windowWidth() * 0.36f).coerceAtMost(fits).coerceIn(OPEN_CARD)
 }
 
-private val ROOM_BELOW_CARD = 150.dp
+private val ROOM_BELOW_CARD = 330.dp
 private val OPEN_CARD = 380.dp..620.dp
 
 /** Which card in the library is the one that is open next to it. */
