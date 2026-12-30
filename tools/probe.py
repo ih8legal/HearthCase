@@ -129,10 +129,66 @@ def corners(game, reader, parts):
         sheet = Image.new("RGB", (5 * 482, (len(ims[k:k + 20]) + 4) // 5 * 362))
         for i, im in enumerate(ims[k:k + 20]): sheet.paste(im, (i % 5 * 482, i // 5 * 362))
         shot(f"corner{k // 20}", sheet, 78)
+def waits(game, reader, parts):
+    """Entrances in which something goes on once a sound is over: when does it, and when is the minion there?"""
+    import entrances as E, entrance_show as W, spell_effects as C
+    from card_links import read_tables
+    T = read_tables(reader.one("dbf.unity3d")); makes = E.Entrances(parts, reader.unity); lens = {}
+    cards = {n: c for c, n in parts.cards.items() if c in T.collectible}; wanted = {}
+    for _, found in reader.many("Card definitions", set(cards), parts.where, E.summons_in):
+        for n, e in found.items(): wanted.setdefault(e, []).append(cards[n])
+    class L(dict):
+        def __contains__(s, c):
+            if MODE == "guess": return False
+            if c not in lens:
+                try: t = parts.numbered(c, "AudioClip"); lens[c] = parts.tree(t)["m_Length"]; NAMES[c] = parts.tree(t)["m_Name"]
+                except Exception as x: lens[c] = None; NAMES[c] = repr(x)[:60]
+            return lens[c] is not None
+        def __getitem__(s, c): return 0 if MODE == "now" else lens[c]
+    NAMES = {}
+    old = W.Stage.__init__
+    def init(self, show, things, beside): old(self, show, things, beside); self.lengths = L()
+    W.Stage.__init__ = init; asked = []
+    lasts = C.Cast.lasts
+    def spy(self, key, name, given, variables):
+        out = lasts(self, key, name, given, variables)
+        if name == "AudioPlaythroughAction": asked.append((given.get("m_FinishedEvent"), self.sound(key, given, variables)[1][:1]))
+        return out
+    C.Cast.lasts = spy
+    for e, ids in wanted.items():
+        thing = parts.numbered(e, "GameObject")
+        if not thing: continue
+        rows = []
+        try:
+            inner = makes.of_a_hero(thing) or thing
+            for MODE in ("guess", "now", "real"):
+                globals()["MODE"] = MODE; asked.clear(); show = W.Show(parts, inner); own = show.lands; show.actor.rests = None
+                away = [t for t in W.moments(6) if not W.is_close(show.actor.at(t), W.NOWHERE)]
+                rows.append((MODE, round(own, 2), round(max(away, default=0) + .017, 2), [round(s[0], 2) for s in show.shakes], sorted({round(h.at, 2) for h in show.stage.heard}), len(show.stage.guessed)))
+            a = sorted({(x, NAMES.get(c[0]) if c else None, c and lens.get(c[0]) and round(lens[c[0]], 2)) for x, c in asked}, key=str)
+            if rows[0][1:5] != rows[1][1:5] or rows[0][1:5] != rows[2][1:5]: print("WAIT", ids[0], "HERO" if inner != thing else "", rows, a)
+        except Exception: print("BAD", ids); traceback.print_exc(file=sys.stdout, limit=-1)
+    print("DONE", len(wanted))
+def portraits(game, reader, parts):
+    from card_links import read_tables, number
+    from unity_file import UnityFile
+    from game_files import check, unpack
+    T = read_tables(reader.one("dbf.unity3d")); cards = {n: c for c, n in parts.cards.items()}
+    for want in ("ICC_834", "ICC_831", "TLC_522", "RLK_071", "ICC_833", "AV_200"):
+        try:
+            name, place = parts.numbered(parts.cards[want], "GameObject"); f = parts.file(name)
+            for c in f.tree(place)["m_Component"]:
+                p = c["component"]["m_PathID"]
+                if f.kind(p) != "MonoBehaviour": continue
+                t = f.tree(p)
+                for k, v in t.items():
+                    if "ortrait" in k or "exture" in k:
+                        n = number(v) if isinstance(v, str) else None; q = n and parts.numbered(n); print("DEF", want, k, v, q and parts.tree(q).get("m_Name"), q and parts.kind(q))
+        except Exception: print("BAD", want); traceback.print_exc(file=sys.stdout, limit=-1)
 def main():
     sys.stdout.reconfigure(line_buffering=True)
     game = Game(); reader = Reader(game); parts = Parts(game, reader)
-    for what in (corners,):
+    for what in (portraits, waits):
         try: what(game, reader, parts)
         except Exception: traceback.print_exc(file=sys.stdout)
 if __name__ == "__main__": main()
