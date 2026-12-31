@@ -361,7 +361,7 @@ class Sounds:
 
 
 def clean(text):
-    """Flavor text without the game's markup."""
+    """A text without the game's markup, in one line."""
     return _one_line(re.sub(r"<[^>]+>|\[x\]", "", text or ""))
 
 
@@ -536,11 +536,27 @@ def game_files(game, names, used):
     }
 
 
+def mark_copies(cards):
+    """Some sets have reprints of older cards, which are the same but for their set. The app shows only one of them
+    among all cards: the oldest one, or the one with an entrance of its own if the oldest has none. `cards` has the
+    newest first. Heroes with the same name are different ones."""
+    same = collections.defaultdict(list)
+    for card in cards:
+        if card["set"] != "HERO_SKINS":
+            text = clean(card.get("text"))
+            traits = [card.get(key) for key in ("cost", "attack", "health", "armor", "kinds", "runes")]
+            same[json.dumps([card["name"], card["type"], card["classes"], text, traits])].append(card)
+    for prints in same.values():
+        shown = next((card for card in reversed(prints) if "scene" in card), prints[-1])
+        for card in prints:
+            if card is not shown:
+                card["copy"] = True
+
+
 def build(cards, table, now, game, art, scenes=None):
     """The whole index, the codes of new sets, and the emotes without a name. `game` is from game_sounds.py, `art` from
     game_art.py, and `scenes` is {card: name of the file with its entrance}."""
     cards = [{"type": "MINION"} | c for c in cards]
-    ids = {c["id"] for c in cards}
     sounds = Sounds(game, cards)
     out, counts, unknown, used = [], {}, [], set()
     for c in cards:
@@ -581,8 +597,6 @@ def build(cards, table, now, game, art, scenes=None):
         ):
             if value:
                 entry[key] = value
-        if c["id"].startswith("CORE_") and c["id"][5:] in ids:
-            entry["copy"] = True
         rows = sounds.of(c)
         if rows:
             entry["sounds"] = as_lines((group, label, *files) for group, label, files in rows)
@@ -597,6 +611,7 @@ def build(cards, table, now, game, art, scenes=None):
     # Newest first: the game numbers its cards as they are added. The app shows them in this order when asked.
     added = {c["id"]: c.get("dbfId", 0) for c in cards}
     out.sort(key=lambda entry: added[entry["id"]], reverse=True)
+    mark_copies(out)
 
     sets = []
     for code, n in counts.items():
