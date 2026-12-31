@@ -7,7 +7,7 @@ plugins {
 val versionNameProvider = providers.gradleProperty("version.name")
 val versionCodeProvider = providers.gradleProperty("version.code").map(String::toInt)
 
-// CI provides the owner's shared signing key. Without it, builds use the default debug key.
+// CI provides the owner's signing key, which only this app has. Without it, builds use the default debug key.
 val keystorePath: String? = providers.environmentVariable("KEYSTORE_PATH").orNull
 
 android {
@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.ih8legal.hearthsounds"
+        applicationId = "io.github.ih8legal.hearthcase"
         minSdk = 30
         targetSdk = 36
         versionCode = versionCodeProvider.get()
