@@ -55,7 +55,7 @@ class Index(unittest.TestCase):
         found = game(links, *fights)
         numbers = {sound[0]: number for number, sound in found["sounds"].items()}
         found |= {"fights": [numbers[name] for name in fights], "pictures": [one["id"] for one in cards]}
-        return b.build_npcs([one | {"place": "NAXX"} for one in cards], {}, PLACES, "2026-12-31", found)
+        return b.build_npcs([one | {"place": "AN_OLD_ONE"} for one in cards], {}, PLACES, "2026-12-31", found)
 
     def test_a_boss_has_what_he_says_in_his_fight(self):
         fights = [
@@ -76,6 +76,10 @@ class Index(unittest.TestCase):
             [{"id": "NAXX", "name": "Curse of Naxxramas", "short": "Naxxramas", "year": 2014, "face": "NAX1_01"}],
         )
         self.assertEqual(index["sets"], [])
+
+    def test_a_boss_who_talks_is_the_face_of_his_place(self):
+        index = self.index([card("NAX1_01"), card("NAX1_99")], {}, "VO_NAX1_01_HP_03")
+        self.assertEqual(index["places"][0]["face"], "NAX1_01")
 
     def test_the_version_with_the_most_to_hear_stays(self):
         bosses = [

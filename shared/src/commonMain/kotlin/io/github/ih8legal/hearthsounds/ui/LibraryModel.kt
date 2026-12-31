@@ -1,5 +1,6 @@
 package io.github.ih8legal.hearthsounds.ui
 
+import io.github.ih8legal.hearthsounds.cards.isBoss
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
@@ -41,14 +42,14 @@ data class Results(
         lines?.filter { page == ALL_CLASSES || page in it.card.pages }?.distinctBy { it.sound.files }
 }
 
-/** What there is among the cards that nobody can collect, in the order of their pages. */
-val NPC_TYPES = listOf("HERO", "MINION", "WEAPON", "SPELL", "LOCATION")
-
 /** Looks for a [choice]. The cards are there right away, and what they say comes a moment later. */
 fun CardIndex.look(choice: Choice): Flow<Results> =
     flow {
         val cards = choice.sort.sort(matching(choice.setId, choice.query, choice.filters))
-        val found = Results(choice, listOf(ALL_CLASSES) + pages(choice.setId), if (places.isEmpty()) cards else cards.sortedBy { NPC_TYPES.indexOf(it.type) })
+        // Most bosses have no mana, and would come last. But a place is known for its bosses.
+        val stat = choice.sort.stat
+        val (first, others) = cards.partition { it.isBoss && stat != null && stat.of(it) == null }
+        val found = Results(choice, listOf(ALL_CLASSES) + pages(choice.setId), first + others)
         if (choice.query.isBlank()) {
             emit(found)
         } else {

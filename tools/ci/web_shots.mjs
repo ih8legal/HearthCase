@@ -962,6 +962,31 @@ async function npcShots(name, options) {
   if (!again) fail(`A link to Maexxna did not open on ${name}:\n${await outline(page)}`);
   await context.close();
 }
+/** What somebody looked at last stays, unless a link asks for something else. */
+async function addressCheck(name, options) {
+  const context = await browser.newContext(options);
+  const page = await openPage(context, name);
+  await press(page, page.getByRole("button", { name: "Art only" }));
+  if (!(await press(page, page.getByText("Name: A to Z", { exact: true })))) fail(`The order can't be chosen on ${name}`);
+  await page.waitForTimeout(1500);
+  for (const list of ["library", "npcs"]) {
+    const wanted = list === "library" ? "#library?sort=NAME_UP" : "#npcs";
+    await page.evaluate((hash) => { location.hash = hash; }, `#${list}`);
+    await page.waitForTimeout(list === "npcs" ? 8000 : 1500);
+    for (let i = 0; i < 6; i++) {
+      const now = await page.evaluate(() => location.hash);
+      if (now !== wanted) fail(`The address is ${now} instead of ${wanted} on ${name}`);
+      await page.waitForTimeout(150);
+    }
+  }
+  await page.evaluate(() => { location.hash = "#library?q=golem&sort=NAME_DOWN"; });
+  await page.waitForTimeout(2000);
+  const now = await page.evaluate(() => location.hash);
+  if (now !== "#library?q=golem&sort=NAME_DOWN") fail(`A link became ${now} on ${name}`);
+  if ((await page.getByRole("textbox").first().inputValue().catch(() => "")) !== "golem") print(`${name}-link`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await context.close();
+}
+await addressCheck("web-address-computer", matrix["web-computer-light"]);
 await npcShots("web-npcs-phone", matrix["web-phone-dark"]);
 await npcShots("web-npcs-computer", matrix["web-computer-light"]);
 await favoritesShots("web-favorites-phone", matrix["web-phone-dark"]);

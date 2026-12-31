@@ -193,7 +193,10 @@ private fun AppRootContent() {
         arrival?.takeIf(Arrival::isFlying)?.let { flying -> index?.let { FlyingCard(flying, flying.card.home(it, npcIndex)) } }
         val screen by nav.currentBackStackEntryAsState()
         // The library draws it below its bar.
-        if (screen?.destination?.route != FULL_SCREEN && screen?.destination?.route != LIBRARY) ButtonShade()
+        if (screen?.destination?.route != FULL_SCREEN && screen?.destination?.route != LIBRARY) {
+            val isNpc = screen?.arguments?.getString("id")?.let { npcIndex?.card(it) } != null
+            NpcTheme(isNpc) { ButtonShade() }
+        }
     }
 }
 

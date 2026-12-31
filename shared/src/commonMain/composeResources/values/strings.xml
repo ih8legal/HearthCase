@@ -198,6 +198,8 @@
     <string name="about_version">Version %1$s, cards from %2$s</string>
     <string name="notice_web">Unofficial fan app, not affiliated with or endorsed by Blizzard Entertainment®. Hearthstone® and its card art and sounds belong to Blizzard Entertainment, Inc. This site itself hosts none of them.</string>
     <string name="about_sources_web">This site itself hosts none of the art or sounds.</string>
+    <string name="npcs_failed">Your NPCs can't be shown</string>
+    <string name="npcs_failed_help">Their list couldn't be opened, but your favorites are still saved. Try again later.</string>
     <string name="load_failed_web">Refresh the page. If that doesn't help, this build was made without its card list.</string>
     <string name="card_gone">This card isn't in the list</string>
     <string name="card_gone_help">It may have left the game. The other cards are still here.</string>

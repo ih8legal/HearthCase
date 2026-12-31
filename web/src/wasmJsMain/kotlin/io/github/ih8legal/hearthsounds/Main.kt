@@ -476,20 +476,23 @@ private fun AddressOf(
         }
         linked = true
     }
-    LaunchedEffect(choice, page, hash, linked) {
-        if (!linked || !hash.startsWith(start)) return@LaunchedEffect
-        val current = choice ?: return@LaunchedEffect
-        val next = libraryAddress(start, current, page)
-        if (currentHash() != next) {
-            replaceHash(next)
-            onHash(next)
-        }
+    // The last address from here. Everything else comes from a link, or from the browser's back.
+    var ours by remember(model) { mutableStateOf("") }
+
+    fun publish() {
+        val next = model.address(start)
+        ours = next
+        if (currentHash() != next) replaceHash(next)
+        onHash(next)
+    }
+    LaunchedEffect(choice, page, linked) {
+        if (linked && currentHash().startsWith(start)) publish()
     }
     LaunchedEffect(hash, linked) {
-        if (!linked || !hash.startsWith(start)) return@LaunchedEffect
-        val parsed = parseLibrary(start, hash) ?: return@LaunchedEffect
-        val current = model.choice.value ?: return@LaunchedEffect
-        if (parsed.choice != current || parsed.page != model.page.value) model.adopt(parsed.choice, parsed.page)
+        if (!linked || !hash.startsWith(start) || hash == ours) return@LaunchedEffect
+        val link = parseLibrary(start, hash) ?: return@LaunchedEffect
+        // An address without anything doesn't ask for anything, so what was looked at last stays.
+        if (hash == start) publish() else model.adopt(link.choice, link.page)
     }
 }
 

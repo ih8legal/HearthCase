@@ -29,6 +29,8 @@ import shutil
 import sys
 import urllib.request
 
+from npcs import place_of
+
 UA = "HearthCase/0.1 (+https://github.com/ih8legal/HearthCase)"
 CARDS_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json"
 ART = "https://art.hearthstonejson.com/v1/512x/{id}.webp"
@@ -442,14 +444,17 @@ def add_heard(index, heard):
 
 def face_of(cards):
     """The card that stands for a place: the hero with the most to say."""
-    return max(cards, key=lambda card: (card["type"] == "HERO", card.get("sounds", "").count("\n"), card["id"]))["id"]
+    return max(cards, key=lambda card: (card["type"] == "HERO", len(card.get("sounds", "").splitlines()), card["id"]))[
+        "id"
+    ]
 
 
 def build_npcs(cards, table, places, now, game):
     """The index of everything that nobody can collect. It is like the other one, but its cards are in places instead of
     classes. `cards` is from npcs.py, and `game` from game_npcs.py."""
     pictures = set(game["pictures"])
-    cards = [card for card in cards if card["id"] in pictures]
+    # places.json may be newer than the list from npcs.py.
+    cards = [card | {"place": place_of(card, places)} for card in cards if card["id"] in pictures]
     cards = best_of_same(cards, NpcSounds(game, cards))
     index, _, _ = build(cards, table, now, game, {"cards": {}}, speaking=NpcSounds)
     place = {card["id"]: card["place"] for card in cards}
