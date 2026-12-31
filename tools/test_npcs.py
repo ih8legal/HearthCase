@@ -55,7 +55,7 @@ class Index(unittest.TestCase):
         found = game(links, *fights)
         numbers = {sound[0]: number for number, sound in found["sounds"].items()}
         found |= {"fights": [numbers[name] for name in fights], "pictures": [one["id"] for one in cards]}
-        return b.build_npcs([one | {"place": "NAXX"} for one in cards], {}, PLACES, "2026-12-31", found)
+        return b.build_npcs([one | {"place": "AN_OLD_ONE"} for one in cards], {}, PLACES, "2026-12-31", found)
 
     def test_a_boss_has_what_he_says_in_his_fight(self):
         fights = [

@@ -330,7 +330,7 @@ private fun SoundsPage(
         }
         if (shown.isEmpty()) {
             when {
-                lack != null && words.isEmpty() -> lack()
+                lack != null -> lack()
                 sounds.isEmpty() -> Empty(stringResource(Res.string.no_favorite_sounds), stringResource(Res.string.no_favorite_sounds_help), below, heart = true)
                 onBoard.isEmpty() -> Empty(stringResource(Res.string.empty_board), stringResource(if (withMouse) Res.string.empty_board_dots else Res.string.empty_board_help), below)
                 else -> Empty(stringResource(Res.string.no_favorite_matches), stringResource(Res.string.no_matches_help), below)
@@ -535,7 +535,7 @@ private fun CardsPage(
     wholeCard: WholeCardMaker?,
 ) {
     if (cards.isEmpty()) {
-        if (lack != null && words.isEmpty()) {
+        if (lack != null) {
             lack()
         } else if (words.isEmpty()) {
             Empty(stringResource(Res.string.no_favorite_cards), stringResource(Res.string.no_favorite_cards_help), below, heart = true)
