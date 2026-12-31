@@ -437,6 +437,7 @@ async function detailsShots(page, name) {
   await entranceStrip(page, name, "King Plush", "54-own-entrance");
   await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");
   await entranceStrip(page, name, "Ragnaros", "56-hidden-pictures");
+  await entranceStrip(page, name, "Blade of The Black Empire", "60-weapon-entrance");
   await diamondShots(page, name);
   if (name === "web-computer-light") {
     await besideCheck(page, name);

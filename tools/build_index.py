@@ -593,7 +593,7 @@ def build(cards, table, now, game, art, scenes=None):
             ("flavor", clean(c.get("flavor"))),
             ("artist", c.get("artist")),
             ("versions", list(art["cards"].get(c["id"], ()))),
-            ("scene", c["type"] in ("MINION", "HERO") and (scenes or {}).get(c["id"])),
+            ("scene", c["type"] in ("MINION", "HERO", "WEAPON") and (scenes or {}).get(c["id"])),
         ):
             if value:
                 entry[key] = value
@@ -709,9 +709,9 @@ def check_models(index):
 
 
 def check_scenes(index):
-    """The same for minions that come into play in their own way, and for heroes that replace another one."""
+    """The same for minions and weapons that come into play in their own way, and for heroes that replace another one."""
     problems = []
-    for kind, least in (("MINION", 500), ("HERO", 25)):
+    for kind, least in (("MINION", 500), ("HERO", 25), ("WEAPON", 15)):
         scenes = sum("scene" in c and c["type"] == kind for c in index["cards"])
         if scenes < least:
             problems.append(f"only {scenes} {kind.lower()} cards with an entrance of their own")
