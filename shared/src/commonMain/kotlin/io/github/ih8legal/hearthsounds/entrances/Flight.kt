@@ -60,12 +60,15 @@ class Flight(
         if (fits < 1) for (i in place.indices) if (i % ROW < RIGHT) place[i] *= fits
         val now = place.seenFrom()
         val aside = inside(now.left, now.right, room.left, room.right)
-        val rises = if (jump.top > 1) smooth((place.large() / depth(place) - 1) / (jump.top - 1)) else 0f
+        // Before it falls it is tilted. It is less high then, but that shouldn't pull it to the edge.
+        val large = place.large() / depth(place)
+        val middle = place[UP] / depth(place)
+        val rises = if (jump.top > 1) smooth((large - 1) / (jump.top - 1)) else 0f
         val wanted =
             when (room.aim) {
                 Aim.NOWHERE -> 0f
-                Aim.UP -> room.high - now.high
-                Aim.DOWN -> room.low - now.low
+                Aim.UP -> room.high - middle - NORTH * large
+                Aim.DOWN -> room.low - middle + SOUTH * large
             } * rises
         val back = inside(now.low + wanted, now.high + wanted, room.low, room.high)
         // Whose middle is behind an edge is still on its way here.
@@ -138,10 +141,10 @@ class Flight(
         const val ROW = 4
 
         /** How far the frame of a legendary minion reaches from its place, with the wing of the dragon around it. */
-        const val WEST = 0.63f
-        const val EAST = 0.98f
-        const val NORTH = 0.92f
-        const val SOUTH = 0.97f
+        const val WEST = 0.69f
+        const val EAST = 1.02f
+        const val NORTH = 1.07f
+        const val SOUTH = 0.9f
 
         /** Nothing gets closer to the eye than this share of the way. */
         const val DEEPEST = 0.9f

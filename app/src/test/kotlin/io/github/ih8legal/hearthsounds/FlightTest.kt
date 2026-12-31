@@ -37,7 +37,7 @@ class FlightTest {
         val deep = 1 - high * near
         val size = pose.place[0] / deep
         val (x, y) = (pose.place[3] + pose.lean[0] * high) / deep to (pose.place[11] + pose.lean[1] * high) / deep
-        return listOf(x - 0.63f * size, x + 0.98f * size, y - 0.97f * size, y + 0.92f * size)
+        return listOf(x - 0.69f * size, x + 1.02f * size, y - 0.9f * size, y + 1.07f * size)
     }
 
     private fun assertInside(edges: List<Float>) {
