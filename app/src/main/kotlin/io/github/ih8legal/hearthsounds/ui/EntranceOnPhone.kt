@@ -93,6 +93,7 @@ fun EntranceOnBoard(
     val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
     AndroidEmbeddedExternalSurface(
         (if (leaves) Modifier.asHighAsAnEntrance() else if (hasRoom) modifier.clip(boardShape) else modifier)
+            .letsTouchesThrough()
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
             .graphicsLayer { alpha = tokenShows(own.change) }
             // Otherwise whoever listens to the screen can't find what is behind it, even where it is empty.

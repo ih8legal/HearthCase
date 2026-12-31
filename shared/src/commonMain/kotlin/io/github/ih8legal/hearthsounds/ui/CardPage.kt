@@ -298,7 +298,7 @@ fun CardPage(
         ) {
             item(contentType = "picture") {
                 // What flies over the board is in front of everything that comes below it.
-                Box(Modifier.zIndex(1f).testTag("picture").fillMaxWidth().fitting(views, pager)) {
+                Box(Modifier.zIndex(1f).letsTouchesThrough().testTag("picture").fillMaxWidth().fitting(views, pager)) {
                     Box(Modifier.fillMaxSize().clip(boardShape)) {
                         backdrop?.invoke()
                         HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = pagingEnabled) { page ->
