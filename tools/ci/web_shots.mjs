@@ -32,6 +32,8 @@ async function press(page, what) {
 /** The button moves while a card opens next to the library, so the first click can miss it. */
 async function clearSearch(page) {
   const button = page.getByRole("button", { name: "Clear search" });
+  // The library may still be on its way back.
+  await button.first().waitFor({ timeout: 10_000 }).catch(() => null);
   for (let i = 0; i < 4 && (await button.count()) > 0; i++) {
     await press(page, button);
     await page.waitForTimeout(500);

@@ -6,6 +6,7 @@ import android.view.Surface
 import androidx.compose.foundation.AndroidEmbeddedExternalSurface
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -115,8 +116,8 @@ fun EntranceOnBoard(
             }
         }
     }
-    // What is below the board can still be touched meanwhile.
-    Box(modifier.pointerInput(own) { detectTapGestures { arrival.skip() } })
+    // What is below the picture can still be touched meanwhile. That is higher up when the next view is smaller.
+    Box(Modifier.fillMaxSize().pointerInput(own) { detectTapGestures { arrival.skip() } })
 }
 
 private fun Rect.sharpEnough(): IntSize {

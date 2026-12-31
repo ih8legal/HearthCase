@@ -66,7 +66,8 @@ suspend fun playCardEntrance(
         // Its row must not start it, because only the entrance knows how much of it is over by then.
         val loaded = loading.await() ?: return@coroutineScope
         val isSilent = player.waiting.value == null && player.playback.value == null
-        if (isSilent && own.change == 0f && own.moment * 1000 < loaded.durationMs) player.toggle(key, loaded, from = own.moment)
+        val isPlaying = arrival.own === own && own.change == 0f
+        if (isSilent && isPlaying && own.moment * 1000 < loaded.durationMs) player.toggle(key, loaded, from = own.moment)
         return@coroutineScope
     }
     player.want(key)

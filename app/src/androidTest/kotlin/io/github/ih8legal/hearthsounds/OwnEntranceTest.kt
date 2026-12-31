@@ -86,12 +86,14 @@ class OwnEntranceTest : OutsideTest() {
         OwnEntrance.patience = 90f
         open(slams = true, dives = true) {
             // This one jumps over what is below the board. Everything for it is on the phone the second time.
-            film("Deathwing", "54-own-entrance-below")
+            assertTrue(film("Deathwing", "54-own-entrance-below") >= WHOLE_ENTRANCE)
             tap("Back")
             tap("Deathwing")
             place("Back")
             Thread.sleep(PICTURES_MS)
+            assertTrue("The entrance plays", change(MOMENT_MS) > MOVES)
             choose("Art")
+            assertTrue("It still does", change(MOMENT_MS) > MOVES)
         }
     }
 
@@ -140,6 +142,7 @@ class OwnEntranceTest : OutsideTest() {
 
     private companion object {
         const val PICTURES_MS = 4_000L
+        const val MOMENT_MS = 700L
 
         /** A film is over when nothing has changed for longer than it takes to load an entrance, or after a minute. */
         const val STILL_MS = 20_000L
