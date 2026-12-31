@@ -1,7 +1,7 @@
 name: Build
 on:
   push:
-    branches: ["debug/whole-cards"]
+    branches: ["debug/voices"]
 permissions:
   contents: read
 concurrency:
@@ -10,7 +10,7 @@ concurrency:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +21,6 @@ jobs:
           path: /tmp/cache
           key: parts-7
           restore-keys: parts-6
-      - run: pip install -q UnityPy==1.25.4 numpy pillow moderngl opencv-python-headless
-      - run: sudo apt-get install -y -qq libegl1 libgles2 libgl1-mesa-dri libegl-mesa0 > /dev/null
+      - run: pip install -q UnityPy==1.25.4 numpy pillow faster-whisper wordfreq rapidfuzz jellyfish
 
-      - run: python tools/probe.py
+      - run: python -u tools/voices.py

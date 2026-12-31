@@ -14,7 +14,7 @@ def machine(**states):
     what an effect can be told to do can be reached that way."""
     states = {name: {"does": does, "ways": onward} for name, (does, onward) in states.items()}
     return {
-        "start": start,
+        "start": "Wait here",
         "ways": {name: name for name in states if name in s.FIRST},
         "states": states,
         "variables": {"Loud": 0.5},
@@ -75,6 +75,37 @@ class Casts(unittest.TestCase):
         )
         self.assertEqual(found, [["hum", 0, 1], ["bang", s.AIMS, 1]])
 
+    def test_a_timeline_only_counts_if_it_has_to_stop_first(self):
+        def found(stops):
+            starts = "TimelinePlay", {"finishOnTimelineStopped": stops}
+            does = machine(Action=([plays("hum"), starts], {"FINISHED": "Next"}), Next=([plays("bang")], {}))
+            return self.heard(effect(machine=does))[-1]
+
+        self.assertEqual([found(False), found(True)], [["bang", 0, 1], ["bang", s.UNKNOWN, 1]])
+
+    def test_the_camera_takes_its_time_to_shake(self):
+        shakes = "MainCameraShakerAction", {"m_Delay": 1.7, "m_Time": 1.0, "m_FinishedEvent": "FINISHED"}
+        does = machine(Action=([plays("hum"), shakes], {"FINISHED": "Next"}), Next=([plays("bang")], {}))
+        self.assertEqual(self.heard(effect(machine=does))[-1], ["bang", 2.7, 1])
+
+    def test_the_effect_at_the_caster_is_over_when_the_missile_leaves(self):
+        hum = "AudioPlaythroughAction", {"m_GameObject": 5}
+        ends = "AudioVolumeFadeAction", {"m_GameObject": 5, "m_TargetVolume": 0, "m_FadeTime": 0.4}
+        hands = machine(
+            Birth=([STATE, hum, waits(1)], {"FINISHED": "Idle"}),
+            Idle=([STATE], {}),
+            Action=([STATE, plays("whoosh")], {}),
+            Death=([STATE, ends], {}),
+        )
+        ball = machine(Birth=([STATE, waits(0.5)], {"FINISHED": "Action"}), Action=([STATE], {}))
+        sounds = {5: {"clips": ["song"], "loud": 1, "volume": 1}}
+        spell = effect(start=("hands", {}), missile=("ball", {}))
+        for length, over in ((5, [1.9]), (1.5, [])):
+            heard = self.heard(
+                spell, {"song": length}, hands=effect(machine=hands, sounds=sounds), ball=effect(machine=ball)
+            )
+            self.assertEqual(heard, [["song", 0, 1, *over], ["whoosh", 1, 1]])
+
     def test_a_machine_takes_the_first_way_that_is_there(self):
         own = machine(
             Action=(
@@ -93,11 +124,20 @@ class Casts(unittest.TestCase):
         self.assertEqual(self.heard(effect(machine=own)), [["bang", 0, 1], ["whoosh", 0.75, 1]])
 
     def test_a_sound_can_say_when_the_machine_goes_on(self):
-        through = "AudioPlaythroughAction", {"m_GameObject": 5, "m_VolumeScale": {"variable": "Loud"}}
+        about = {"m_GameObject": 5, "m_VolumeScale": {"variable": "Loud"}}
+        through = "AudioPlaythroughAction", about | {"m_FinishedEvent": "FINISHED"}
         own = machine(Action=([through], {"FINISHED": "Next"}), Next=([plays("bang")], {}))
         sounds = {5: {"clips": ["song"], "loud": 1, "volume": 0.8}}
         self.assertEqual(
             self.heard(effect(machine=own, sounds=sounds), {"song": 2.5}), [["song", 0, 0.4], ["bang", 2.5, 1]]
+        )
+
+    def test_nobody_waits_for_a_sound_that_tells_nothing(self):
+        song = "AudioPlaythroughAction", {"m_GameObject": 5, "m_FinishedEvent": ""}
+        own = machine(Action=([song, waits(1.2)], {"FINISHED": "Next"}), Next=([plays("bang")], {}))
+        sounds = {5: {"clips": ["song"], "loud": 1, "volume": 1}}
+        self.assertEqual(
+            self.heard(effect(machine=own, sounds=sounds), {"song": 12}), [["song", 0, 1], ["bang", 1.2, 1]]
         )
 
     def test_of_several_clips_it_is_the_first(self):

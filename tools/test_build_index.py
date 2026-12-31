@@ -16,7 +16,8 @@ TABLE = {
 
 
 def game(cards, *more, **rest):
-    """What game_sounds.py makes. `cards` has clips by name here, and nothing links to the clips in `more`."""
+    """What game_sounds.py makes, without what older lists don't have: "casts" and "starts". `cards` has clips by name here,
+    and nothing links to the clips in `more`."""
     names = {clip for card in cards.values() for _, lines in card for line in lines for clip in line[0]} | set(more)
     numbers = {name: f"{i:032x}" for i, name in enumerate(sorted(names), 1)}
     links = {
@@ -114,8 +115,47 @@ class CardSounds(unittest.TestCase):
         cards = [{"id": card, "name": card, "type": "MINION"} for card in "AB"]
         sounds = b.Sounds(found, cards)
         self.assertEqual(
-            [sounds.starts(card, sounds.of(card)) for card in cards], [{"VO_Play": [0.25, 1], "Horns": [0, 0.8]}, {}]
+            [sounds.starts(card, sounds.of(card)) for card in cards], [[["VO_Play", 0.25, 1], ["Horns", 0, 0.8]], []]
         )
+
+    def test_a_minion_that_comes_into_play_in_its_own_way(self):
+        found = game({"A": [one("play", "VO_Play"), one("music", "Horns")], "B": []}, "crash", "roar")
+        clip = {sound[0]: number for number, sound in found["sounds"].items()}
+        found["starts"] = {"A": {clip["VO_Play"]: [0.25, 0.9]}}
+        found["entrances"] = {
+            "A": {"voice": 1.5, "heard": [[clip["crash"], 0, 1], [clip["roar"], 0.7, 0.5, 2]]},
+            "B": {"voice": 0, "heard": [[clip["crash"], 0, 1]]},
+            "C": {"voice": 0, "heard": [[clip["crash"], 0, 1], [clip["roar"], 0, 1], [clip["crash"], 1.1, 0.5]]},
+        }
+        cards = [{"id": card, "name": card, "type": "MINION"} for card in "ABC"]
+        sounds = b.Sounds(found, cards)
+        rows = [sounds.of(card) for card in cards]
+        self.assertEqual(rows[0][0][1:], ("Entrance", ["VO_Play", "Horns", "crash", "roar"]))
+        self.assertEqual(rows[1][0][1:], ("Entrance", ["crash"]))
+        starts = [sounds.starts(card, own) for card, own in zip(cards, rows)]
+        self.assertEqual(starts[:2], [[["VO_Play", 1.75, 0.9], ["Horns", 1.5, 1], ["roar", 0.7, 0.5, 2]], []])
+        # Something can also be heard more than once.
+        self.assertEqual(rows[2][0][1:], ("Entrance", ["crash", "roar"]))
+        self.assertEqual(starts[2], [["crash", 0, 1], ["crash", 1.1, 0.5]])
+
+    def test_a_spell_has_what_is_heard_when_it_is_cast(self):
+        found = game({"A": [one("music", "Horns")]}, "whoosh", "bang", "Lost", "A_Effect")
+        clip = {sound[0]: number for number, sound in found["sounds"].items()}
+        del found["sounds"][clip["Lost"]][1:]
+        found["casts"] = {
+            "A": [
+                [clip["whoosh"], 0, 1],
+                [clip["Lost"], 0.5, 1],
+                [clip["bang"], 1.4, 0.7],
+                [clip["A_Effect"], 2, 1, 0.5],
+            ]
+        }
+        card = {"id": "A", "name": "A", "type": "SPELL"}
+        sounds = b.Sounds(found, [card])
+        rows = sounds.of(card)
+        self.assertEqual([label for _, label, _ in rows], ["Cast", "Music"])
+        self.assertEqual(rows[0][2], ["Horns", "whoosh", "bang", "A_Effect"])
+        self.assertEqual(sounds.starts(card, rows), [["bang", 1.4, 0.7], ["A_Effect", 2, 1, 0.5]])
 
     def test_what_belongs_to_the_same_moment_plays_together(self):
         found = game({"A": [one("attack", "VO_Attack"), one("attack", "1H_Staff_Underlay_Attack")]})
@@ -160,6 +200,12 @@ class CardSounds(unittest.TestCase):
         self.assertEqual(self.labels(game({"A": moments}), card_type="SPELL"), ["Play"])
         self.assertEqual(self.labels(game({"A": moments}), card_type="LOCATION"), ["Play"])
         self.assertEqual(self.labels(game({"A": moments}), card_type="WEAPON"), ["Play", "Attack", "Death"])
+
+    def test_every_weapon_is_taken_out(self):
+        found = game({"A": [one("play", "Axe_Play"), one("attack", "Axe_Attack")]}, "hero_weapon_unsheathe")
+        found["landings"] = ["", "", "", next(n for n, s in found["sounds"].items() if s[0] == "hero_weapon_unsheathe")]
+        self.assertEqual(self.labels(found, card_type="WEAPON"), ["Play", "Equip", "Attack"])
+        self.assertEqual(self.labels(found), ["Play", "Attack"])
 
     def test_lines_for_someone_say_who(self):
         play = [
@@ -308,10 +354,31 @@ class Build(unittest.TestCase):
         self.assertEqual(index["sets"][0], new)
         self.assertEqual(unknown, ["FROZEN_LAKE"])
 
-    def test_core_copies_are_marked(self):
-        cards = [self.card("EX1_116", "LEGACY"), self.card("CORE_EX1_116", "CORE"), self.card("CORE_NEW", "CORE")]
-        index, _, _ = b.build(cards, TABLE, "2026-12-24", SILENT, PLAIN)
-        self.assertEqual([c["id"] for c in index["cards"] if c.get("copy")], ["CORE_EX1_116"])
+    def copies(self, *cards, scenes=None):
+        cards = [card | {"dbfId": number} for number, card in enumerate(cards, 1)]
+        index, _, _ = b.build(cards, TABLE, "2026-12-24", SILENT, PLAIN, scenes)
+        return [c["id"] for c in index["cards"] if c.get("copy")]
+
+    def test_all_reprints_but_the_oldest_card_are_marked(self):
+        def anub(id, set, **more):
+            return self.card(id, set, name="Anub'arak", **more)
+
+        old, new, core = anub("AT_036", "EXPERT1"), anub("WON_076", "BE"), anub("Core_AT_036", "LEGACY")
+        self.assertEqual(self.copies(old, new, core, self.card("OTHER")), ["Core_AT_036", "WON_076"])
+        self.assertEqual(self.copies(old, new, scenes={"WON_076": "1", "AT_036": "2"}), ["WON_076"])
+        self.assertEqual(self.copies(old, new, scenes={"WON_076": "1"}), ["AT_036"])
+        for other in ({"cost": 9}, {"text": "<b>Taunt</b>"}, {"cardClass": "ROGUE"}, {"type": "SPELL"}):
+            self.assertEqual(self.copies(old, anub("NEW", "BE", **other)), [])
+        for one, other in (
+            ("<b>Taunt</b>", "Taunt"),
+            ("[x]Draw a\ncard.", "Draw a card."),
+            ("+1\u00a0Attack", "+1 Attack"),
+        ):
+            self.assertEqual(self.copies(old | {"text": one}, new | {"text": other}), ["WON_076"])
+
+    def test_heroes_with_the_same_name_are_all_shown(self):
+        heroes = [self.card(id, "HERO_SKINS", name="Deathwing", type="HERO") for id in "AB"]
+        self.assertEqual(self.copies(*heroes), [])
 
     def test_multi_class_cards_keep_every_class(self):
         index, _, _ = b.build([self.card("M", classes=["DRUID", "MAGE"])], TABLE, "2026-12-24", SILENT, PLAIN)
@@ -448,8 +515,9 @@ class Build(unittest.TestCase):
         expected = {"files": [{"key": "aa11", "start": 10}], "cards": {"A": cards["A"]}}
         self.assertEqual(json.loads(text), frames | expected)
         frames["frames"] |= dict.fromkeys(["HERO", "LOCATION", "SPELL", "WEAPON"], {"normal": {}, "golden": {}})
+        frames["frames"] |= {"SKIN": {"normal": {}}, "TOKEN": {"normal": {}}, "WIELDED": {"normal": {}}}
         index["cards"][1]["type"] = "SOMETHING_NEW"
-        problems = ["no golden frame for a minion", "no diamond frame for a minion"]
+        problems = ["no golden frame for a minion", "no diamond frame for a minion", "no frame for a site"]
         self.assertEqual(b.check_frames(index, frames), [*problems, "only 1 cards with the icon of their set"])
 
     def test_the_file_for_models(self):
@@ -462,6 +530,12 @@ class Build(unittest.TestCase):
         versions = {card["id"]: card.get("versions") for card in index["cards"]}
         self.assertEqual(versions, {"A": ["golden", "diamond"], "B": None})
         self.assertEqual(b.check_models(index), ["only 1 diamond cards"])
+
+    def test_there_have_to_be_enough_entrances_of_both_kinds(self):
+        minion, hero = ({"type": kind, "scene": "aa11"} for kind in ("MINION", "HERO"))
+        self.assertEqual(b.check_scenes({"cards": [minion] * 500 + [hero] * 25}), [])
+        found = b.check_scenes({"cards": [minion] * 499 + [hero] * 24 + [{"type": "MINION"}]})
+        self.assertEqual(found, [f"only {n} cards with an entrance of their own" for n in ("499 minion", "24 hero")])
 
     def test_flavor_text_is_cleaned(self):
         self.assertEqual(b.clean("[x]One\n<i>two</i>\u00a0three "), "One two three")
@@ -496,6 +570,7 @@ class GameFiles(unittest.TestCase):
         found = {
             "version": "37.2.2.1",
             "servers": ["https://one/", "https://two/"],
+            "casts": {},
             "cards": {"A": [one("play", clip) for clip in clips]},
             "heroes": {},
             "characters": {},
