@@ -108,14 +108,13 @@ class EntranceGl(
     /** Marks where the board is. What comes after [stayOnBoard] is only painted there. */
     private fun mark(frame: BoardFrame) {
         val program = corners ?: return
-        val top = 1 - 2f * frame.top / size.second
-        val low = top - 2f * frame.high / size.second
+        val low = 1 - 2f * frame.high / size.second
         val (wide, high) = size.first.toFloat() to frame.high.toFloat()
 
         fun corner(
             right: Float,
             up: Float,
-        ) = floatArrayOf(right * 2 - 1, low + (top - low) * up, 0f, right * wide, up * high, 1f, 1f, 1f, 1f)
+        ) = floatArrayOf(right * 2 - 1, low + (1 - low) * up, 0f, right * wide, up * high, 1f, 1f, 1f, 1f)
         program.use()
         program.set("board", floatArrayOf(wide, high, frame.round))
         Gl.glEnable(Gl.GL_STENCIL_TEST)
@@ -137,7 +136,7 @@ class EntranceGl(
         val frame = frame ?: return
         Gl.glEnable(Gl.GL_STENCIL_TEST)
         Gl.glEnable(Gl.GL_SCISSOR_TEST)
-        Gl.glScissor(0, size.second - frame.top - frame.high, size.first, frame.high)
+        Gl.glScissor(0, size.second - frame.high, size.first, frame.high)
     }
 
     private fun goAnywhere() {
@@ -443,14 +442,12 @@ void main() {
 }
 
 /**
- * The part of a window that shows the board. It is as wide as the window.
+ * The part of a window that shows the board. It starts at the top.
  *
- * @property top how many pixels there are above it
- * @property high how many pixels it goes down from there
+ * @property high how many pixels it goes down
  * @property round how round its lower corners are, in pixels
  */
 class BoardFrame(
-    val top: Int,
     val high: Int,
     val round: Float,
 )

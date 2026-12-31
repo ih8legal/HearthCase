@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -127,7 +124,6 @@ fun SettingsScreen(
                     }
                 }
             }
-            if (showOpening && details) TryingOut(opening, onOpening)
             Spacer(Modifier.height(4.dp))
             SheetHeading(stringResource(Res.string.about))
             Text(stringResource(Res.string.about_unofficial), style = MaterialTheme.typography.bodyLarge)
@@ -146,56 +142,6 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        }
-    }
-}
-
-/** What isn't decided yet. The owner wants to compare it on a phone. */
-@Composable
-private fun TryingOut(
-    opening: Opening,
-    onOpening: (Opening) -> Unit,
-) {
-    Spacer(Modifier.height(4.dp))
-    SheetHeading(stringResource(Res.string.trying_out))
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-        Column(Modifier.padding(8.dp)) {
-            // A window on a computer has no clock.
-            if (WindowInsets.statusBars.asPaddingValues().calculateTopPadding() > 0.dp) {
-                Text(stringResource(Res.string.behind_the_clock), Modifier.padding(horizontal = 8.dp, vertical = 12.dp), style = MaterialTheme.typography.titleLarge)
-                Column(Modifier.selectableGroup()) {
-                    for (bar in TopBar.entries) BarChoice(bar, chosen = bar == opening.bar) { onOpening(opening.copy(bar = bar)) }
-                }
-            }
-            SwitchRow(Res.string.jump_down, Res.string.jump_down_help, opening.dives, enabled = opening.slams) { onOpening(opening.copy(dives = it)) }
-        }
-    }
-}
-
-@Composable
-private fun BarChoice(
-    bar: TopBar,
-    chosen: Boolean,
-    onChoose: () -> Unit,
-) {
-    val (title, help) =
-        when (bar) {
-            TopBar.BOARD -> Res.string.clock_on_board to Res.string.clock_on_board_help
-            TopBar.DIMMED -> Res.string.clock_dimmed to Res.string.clock_dimmed_help
-            TopBar.SOLID -> Res.string.clock_solid to Res.string.clock_solid_help
-        }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .selectable(chosen, role = Role.RadioButton, onClick = onChoose)
-            .padding(horizontal = 8.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        RadioButton(chosen, onClick = null)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(help), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

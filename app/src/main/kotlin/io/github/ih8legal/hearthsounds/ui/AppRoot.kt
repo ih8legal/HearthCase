@@ -148,8 +148,6 @@ private fun AppRootContent() {
                         details,
                         own,
                         hasEntrance = details && opening.sounds,
-                        bar = opening.bar,
-                        dives = opening.dives,
                         onPicture = { nav.navigate("picture/${card.id}/${it.name}") { launchSingleTop = true } },
                         onBack = { nav.popBackStack() },
                     )

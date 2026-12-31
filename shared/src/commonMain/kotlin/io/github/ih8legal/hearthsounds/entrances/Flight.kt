@@ -8,20 +8,17 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-/** Where something goes at the top of its jump. */
-enum class Aim { NOWHERE, UP, DOWN }
-
 /**
  * Where a minion can be seen on its way, counted from its place on the board in the game's units.
  *
- * @property aim which edge it touches at the top of its jump
+ * @property dives if it touches the lower edge at the top of its jump. Otherwise it stays where it is, if there is room.
  */
 class FlightRoom(
     val left: Float,
     val right: Float,
     val low: Float,
     val high: Float,
-    val aim: Aim,
+    val dives: Boolean,
 )
 
 /**
@@ -64,12 +61,7 @@ class Flight(
         val large = place.large() / depth(place)
         val middle = place[UP] / depth(place)
         val rises = if (jump.top > 1) smooth((large - 1) / (jump.top - 1)) else 0f
-        val wanted =
-            when (room.aim) {
-                Aim.NOWHERE -> 0f
-                Aim.UP -> room.high - middle - NORTH * large
-                Aim.DOWN -> room.low - middle + SOUTH * large
-            } * rises
+        val wanted = if (room.dives) (room.low - middle + SOUTH * large) * rises else 0f
         val back = inside(now.low + wanted, now.high + wanted, room.low, room.high)
         // Whose middle is behind an edge is still on its way here.
         val deep = depth(place)

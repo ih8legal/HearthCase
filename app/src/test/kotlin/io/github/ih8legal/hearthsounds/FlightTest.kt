@@ -1,7 +1,6 @@
 package io.github.ih8legal.hearthsounds
 
 import io.github.ih8legal.hearthsounds.cards.BoardLook
-import io.github.ih8legal.hearthsounds.entrances.Aim
 import io.github.ih8legal.hearthsounds.entrances.Entrance
 import io.github.ih8legal.hearthsounds.entrances.Flight
 import io.github.ih8legal.hearthsounds.entrances.FlightRoom
@@ -26,9 +25,9 @@ class FlightTest {
     }
 
     private fun flight(
-        aim: Aim,
+        dives: Boolean,
         vararg at: List<Number>,
-    ) = Flight(entrance(*at), BoardLook.MINION, FlightRoom(LEFT, RIGHT, LOW, HIGH, aim))
+    ) = Flight(entrance(*at), BoardLook.MINION, FlightRoom(LEFT, RIGHT, LOW, HIGH, dives))
 
     /** The edges of what can be seen of it: left, right, lower and upper. */
     private fun Flight.edges(moment: Double): List<Float> {
@@ -47,17 +46,17 @@ class FlightTest {
 
     @Test
     fun `it lies in its place at the end`() {
-        val pose = flight(Aim.UP, listOf(0, 0, 10, 0), listOf(2, 0, 0, 0)).at(3.0) as Pose
+        val pose = flight(true, listOf(0, 0, 10, 0), listOf(2, 0, 0, 0)).at(3.0) as Pose
         assertArrayEquals(floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f), pose.place, 1e-4f)
         assertArrayEquals(floatArrayOf(0f, 0f), pose.lean, 1e-4f)
     }
 
     @Test
     fun `what jumps never touches the edge of the screen`() {
-        for (aim in Aim.entries) {
+        for (dives in listOf(false, true)) {
             for (high in listOf(1, 6, 10, 16, 29)) {
                 for ((right, up) in listOf(0.0 to 0.0, 0.3 to 0.2, -0.3 to -0.4)) {
-                    val flight = flight(aim, listOf(0, right, high, up), listOf(1.5, 0, high, 0), listOf(2, 0, 0, 0))
+                    val flight = flight(dives, listOf(0, right, high, up), listOf(1.5, 0, high, 0), listOf(2, 0, 0, 0))
                     for (i in 0..60) assertInside(flight.edges(i / 20.0))
                 }
             }
@@ -65,15 +64,15 @@ class FlightTest {
     }
 
     @Test
-    fun `it goes to the edge that it aims for at the top of its jump`() {
-        fun top(aim: Aim) = flight(aim, listOf(0, 0, 10, 0), listOf(1.5, 0, 10, 0), listOf(2, 0, 0, 0)).edges(1.0)
-        assertEquals(LOW, top(Aim.DOWN)[2], 0.02f)
-        assertEquals(HIGH, top(Aim.UP)[3], 0.02f)
+    fun `it goes to the lower edge at the top of its jump, if it should`() {
+        fun lowest(dives: Boolean) = flight(dives, listOf(0, 0, 6, 0), listOf(1.5, 0, 6, 0), listOf(2, 0, 0, 0)).edges(1.0)[2]
+        assertEquals(LOW, lowest(true), 0.02f)
+        assertTrue("${lowest(false)}", lowest(false) > LOW + 0.1f)
     }
 
     @Test
     fun `what comes from far away flies in from there`() {
-        val flight = flight(Aim.NOWHERE, listOf(0, 20, 3, 0), listOf(2, 0, 3, 0), listOf(2.5, 0, 0, 0))
+        val flight = flight(false, listOf(0, 20, 3, 0), listOf(2, 0, 3, 0), listOf(2.5, 0, 0, 0))
         assertTrue("It is still behind the edge", flight.edges(0.5)[0] > RIGHT)
         val left = (0..50).map { flight.edges(it / 20.0)[0] }
         assertTrue("$left", left.zipWithNext().all { (before, after) -> after <= before + 0.05f })
@@ -82,8 +81,8 @@ class FlightTest {
 
     @Test
     fun `it never jumps from one place to another`() {
-        for (aim in Aim.entries) {
-            val flight = flight(aim, listOf(0, 9, 3, 5), listOf(1.5, 0, 10, 0), listOf(2, 0, 0, 0))
+        for (dives in listOf(false, true)) {
+            val flight = flight(dives, listOf(0, 9, 3, 5), listOf(1.5, 0, 10, 0), listOf(2, 0, 0, 0))
             val all = (0..200).map { flight.edges(it / 80.0) }
             val most = all.zipWithNext().maxOf { (a, b) -> a.zip(b).maxOf { (x, y) -> abs(x - y) } }
             assertTrue("$most", most < 0.4f)
@@ -91,7 +90,7 @@ class FlightTest {
     }
 
     @Test
-    fun `there is nothing to paint while it isn't there`() = assertNull(flight(Aim.UP, listOf(0, 0, 0, 0)).at(9.5))
+    fun `there is nothing to paint while it isn't there`() = assertNull(flight(true, listOf(0, 0, 0, 0)).at(9.5))
 
     private companion object {
         /** On a phone. */

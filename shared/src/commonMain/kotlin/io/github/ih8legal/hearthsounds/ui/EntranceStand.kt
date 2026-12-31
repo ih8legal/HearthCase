@@ -7,10 +7,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.ih8legal.hearthsounds.cards.BoardLook
-import io.github.ih8legal.hearthsounds.entrances.Aim
 import io.github.ih8legal.hearthsounds.entrances.BoardFrame
 import io.github.ih8legal.hearthsounds.entrances.Camera
 import io.github.ih8legal.hearthsounds.entrances.Flight
@@ -37,23 +35,8 @@ class BoardView(
     }
 }
 
-/**
- * What there is around the board on a card's page.
- *
- * @property above how much there is above it, behind the phone's clock
- * @property dives if what jumps crosses the lower edge of the board
- * @property rises if it goes as far up as it can
- * @property isRound if the page goes on below the board, which has round corners then
- */
-class AroundBoard(
-    val above: Dp = 0.dp,
-    val dives: Boolean = false,
-    val rises: Boolean = false,
-    val isRound: Boolean = false,
-) {
-    /** What jumps can only be seen there if its canvas is larger than the board. A larger one takes longer to paint. */
-    fun isNeededFor(played: PlayedEntrance): Boolean = (above > 0.dp || dives) && Jump(played.entrance, played.look).top > 1
-}
+/** Whether something jumps across the lower edge of the board. Its canvas has to be larger for that, which takes longer to paint. */
+fun PlayedEntrance.jumpsOut(): Boolean = Jump(entrance, look).top > 1
 
 /** How much of what is below the board something can cover, and how large the canvas is there, in shares of the board's width. */
 private const val DIVES = 0.12f
@@ -63,12 +46,11 @@ private const val BELOW = 0.16f
 private val MARGIN = 8.dp
 
 /** Makes the canvas of an entrance larger than the board, which it has to be in the upper left corner of. */
-fun Modifier.reachingAround(around: AroundBoard): Modifier =
+fun Modifier.reachingOut(): Modifier =
     layout { content, room ->
         val board = (room.maxWidth / WHOLE_ART).roundToInt()
-        val above = around.above.roundToPx()
-        val placed = content.measure(Constraints.fixed(room.maxWidth, above + board + if (around.dives) (room.maxWidth * BELOW).roundToInt() else 0))
-        layout(room.maxWidth, board) { placed.place(0, -above) }
+        val placed = content.measure(Constraints.fixed(room.maxWidth, board + (room.maxWidth * BELOW).roundToInt()))
+        layout(room.maxWidth, board) { placed.place(0, 0) }
     }
 
 /** How round the lower corners of the board are. */
@@ -77,26 +59,24 @@ val BOARD_ROUND = 28.dp
 /** The shape of the board where the page goes on below it. */
 val boardShape = RoundedCornerShape(bottomStart = BOARD_ROUND, bottomEnd = BOARD_ROUND)
 
-/** Where the board is on the screen, if a canvas is there that reaches around it. */
-fun Density.boardIn(
+/** How high the board is in the window of an entrance. */
+fun boardIn(
     window: Rect,
-    around: AroundBoard?,
-): Rect = if (around == null) window else Rect(window.left, window.top + around.above.toPx(), window.right, window.top + around.above.toPx() + window.width / WHOLE_ART)
+    isLarger: Boolean,
+): Float = if (isLarger) window.width / WHOLE_ART else window.height
 
 /**
  * Where to paint an entrance, so that what lands there is where the card has its art.
  *
  * @param window the part of the screen that shows it
- * @param board where the board is on the screen
+ * @param high how high the board is at the top of that
  * @param card where the card is on the screen
- * @param around what else there is
  */
 class EntranceStand(
     private val played: PlayedEntrance,
     private val window: Rect,
-    private val board: Rect,
+    private val high: Float,
     card: Rect,
-    around: AroundBoard,
     density: Density,
 ) {
     private val cardWidth = card.width
@@ -107,7 +87,7 @@ class EntranceStand(
     /** How many of the game's units fit next to each other at the end. */
     private val rest = window.width / unitOnBoard(card.size, played.look) * played.look.inScenes
     private val camera =
-        (window.width / rest).let { unit -> Camera(played.entrance, played.look, rest, above = place.y * SEEN / unit, below = (board.bottom - window.top - place.y) / unit) }
+        (window.width / rest).let { unit -> Camera(played.entrance, played.look, rest, above = place.y * SEEN / unit, below = (high - place.y) / unit) }
 
     private val flight =
         if (played.look == BoardLook.HERO) {
@@ -115,20 +95,20 @@ class EntranceStand(
         } else {
             val unit = window.width / rest
             val margin = with(density) { MARGIN.toPx() }
-            val low = board.bottom - window.top - place.y + if (window.bottom > board.bottom) DIVES * window.width else -margin
-            val aim = if (around.dives) Aim.DOWN else if (around.rises) Aim.UP else Aim.NOWHERE
+            val isLarger = high < window.height
+            val low = high - place.y + if (isLarger) DIVES * window.width else -margin
             Flight(
                 played.entrance,
                 played.look,
-                FlightRoom((margin - place.x) / unit, (window.width - margin - place.x) / unit, -low / unit, (place.y - margin) / unit, aim),
+                FlightRoom((margin - place.x) / unit, (window.width - margin - place.x) / unit, -low / unit, (place.y - margin) / unit, dives = isLarger),
             )
         }
 
     fun isFor(
         window: Rect,
-        board: Rect,
+        high: Float,
         card: Rect,
-    ) = window == this.window && board == this.board && card.width == cardWidth
+    ) = window == this.window && high == this.high && card.width == cardWidth
 
     /** @param change how much it has turned into the card. The camera is at rest then, even if somebody was in a hurry. */
     fun at(
@@ -155,9 +135,9 @@ class EntranceStand(
         pixels: Int,
         round: Float,
     ): BoardFrame? {
-        if (board == window) return null
+        if (high >= window.height) return null
         val sharp = pixels / window.width
-        return BoardFrame(((board.top - window.top) * sharp).roundToInt(), (board.height * sharp).roundToInt(), round * sharp)
+        return BoardFrame((high * sharp).roundToInt(), round * sharp)
     }
 
     /**

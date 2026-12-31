@@ -8,7 +8,6 @@ import android.os.SystemClock
 import androidx.core.graphics.createBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.ih8legal.hearthsounds.ui.OwnEntrance
-import io.github.ih8legal.hearthsounds.ui.TopBar
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -84,7 +83,7 @@ class OwnEntranceTest : OutsideTest() {
     @Test
     fun whatIsBelowTheBoardCanBeUsedMeanwhile() {
         OwnEntrance.patience = 90f
-        open(slams = true, dives = true) {
+        open(slams = true) {
             // This one jumps over what is below the board. Everything for it is on the phone the second time.
             assertTrue(film("Deathwing", "54-own-entrance-below") >= WHOLE_ENTRANCE)
             tap("Back")
@@ -100,7 +99,7 @@ class OwnEntranceTest : OutsideTest() {
     @Test
     fun aMinionBurstsThroughTheBoard() {
         OwnEntrance.patience = 90f
-        open(slams = true, bar = TopBar.SOLID) {
+        open(slams = true) {
             // The hole is a hidden picture, and another one says what shape it has.
             val pictures = film("Ragnaros the Firelord", "56-hidden-pictures")
             assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)

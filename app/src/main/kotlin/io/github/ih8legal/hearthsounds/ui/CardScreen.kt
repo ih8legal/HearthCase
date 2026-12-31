@@ -63,7 +63,6 @@ private val pictureShape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 2
  *
  * @param arrival if the card was just picked in the library
  * @param hasEntrance if its entrance can be heard then
- * @param bar and [dives] see [CardPage]
  */
 @Composable
 fun CardScreen(
@@ -72,8 +71,6 @@ fun CardScreen(
     details: Boolean,
     arrival: Arrival?,
     hasEntrance: Boolean,
-    bar: TopBar,
-    dives: Boolean,
     onPicture: (CardView) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -103,8 +100,6 @@ fun CardScreen(
         onBack,
         onPicture,
         views = views,
-        bar = bar,
-        dives = dives,
         pagingEnabled = arrival?.isOver != false,
         nudge = arrival?.shake ?: Offset.Zero,
         quake = arrival?.quake ?: 0f,
@@ -118,7 +113,7 @@ fun CardScreen(
             } else {
                 null
             },
-        overlay = if (arrival != null) { { around -> EntranceOnBoard(arrival, Modifier.asHighAsForACard(), around) } } else null,
+        overlay = if (arrival != null) { { goesOn -> EntranceOnBoard(arrival, Modifier.asHighAsForACard(), goesOn) } } else null,
         picture = { view, shown ->
             val moving = if (shown) movingArt(card, view, index) else null
             if (view.isWhole) {

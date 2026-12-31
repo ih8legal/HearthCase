@@ -80,21 +80,21 @@ private const val MOST_SHAKE = 14f
  * Plays the entrance over the board. What isn't a part of it can be seen through.
  *
  * @param modifier has to make it as large as the board
- * @param around what there is around the board
+ * @param goesOn if the page goes on below the board
  */
 @Composable
 fun EntranceOnBoard(
     arrival: Arrival,
     modifier: Modifier,
-    around: AroundBoard,
+    goesOn: Boolean,
 ) {
     val own = arrival.own as? OwnEntrance ?: return
     val scene = own.played as? EntranceScene ?: return
-    val isLarger = remember(scene, around) { around.isNeededFor(scene) }
+    val isLarger = remember(scene, goesOn) { goesOn && scene.jumpsOut() }
     var place by remember { mutableStateOf(Rect.Zero) }
     val density = LocalDensity.current
     AndroidEmbeddedExternalSurface(
-        (if (isLarger) Modifier.reachingAround(around) else if (around.isRound) modifier.clip(boardShape) else modifier)
+        (if (isLarger) Modifier.reachingOut() else if (goesOn) modifier.clip(boardShape) else modifier)
             .letsTouchesThrough()
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
             .graphicsLayer { alpha = tokenShows(own.change) }
@@ -107,7 +107,7 @@ fun EntranceOnBoard(
             var size by mutableStateOf(IntSize(width, height))
             surface.onChanged { nowWide, nowHigh -> size = IntSize(nowWide, nowHigh) }
             try {
-                play(arrival, own, scene, surface, around, isLarger, density, { size }) { place to (arrival.to ?: place) }
+                play(arrival, own, scene, surface, isLarger, density, { size }) { place to (arrival.to ?: place) }
             } catch (_: IllegalStateException) {
                 currentCoroutineContext().ensureActive() // Without its part of the screen it is no wonder.
             } finally {
@@ -128,8 +128,7 @@ private fun Rect.sharpEnough(): IntSize {
 /**
  * Gets everything ready, waits until the card has burnt away, and then plays its entrance.
  *
- * @param around what there is around the board
- * @param isLarger if the surface also covers some of that
+ * @param isLarger if the surface also covers some of what is below the board
  * @param size how many pixels it has now
  * @param places which part of the screen that is, and where the card is
  */
@@ -138,7 +137,6 @@ private suspend fun play(
     own: OwnEntrance,
     scene: EntranceScene,
     surface: Surface,
-    around: AroundBoard,
     isLarger: Boolean,
     density: Density,
     size: () -> IntSize,
@@ -158,8 +156,8 @@ private suspend fun play(
             var stand: EntranceStand? = null
             while (own.change < 1) {
                 val (window, card) = places()
-                val board = density.boardIn(window, around.takeIf { isLarger })
-                if (stand?.isFor(window, board, card) != true) stand = EntranceStand(scene, window, board, card, around, density)
+                val high = boardIn(window, isLarger)
+                if (stand?.isFor(window, high, card) != true) stand = EntranceStand(scene, window, high, card, density)
                 val moment = own.moment
                 val shot = stand.at(moment, own.change)
                 own.view = shot.view

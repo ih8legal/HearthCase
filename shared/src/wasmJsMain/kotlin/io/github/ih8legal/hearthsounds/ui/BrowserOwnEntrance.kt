@@ -48,7 +48,7 @@ private const val MOST_SHAKE = 14f
  * Plays the entrance over the board. What isn't a part of it can be seen through.
  *
  * @param modifier has to make it as large as the board
- * @param around what there is around the board
+ * @param goesOn if the page goes on below the board
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -57,7 +57,7 @@ fun BrowserEntranceOnBoard(
     index: CardIndex,
     entrances: BrowserEntrances,
     modifier: Modifier,
-    around: AroundBoard,
+    goesOn: Boolean,
 ) {
     val own = arrival.own as? OwnEntrance ?: return
     var place by remember(own) { mutableStateOf(Rect.Zero) }
@@ -79,12 +79,12 @@ fun BrowserEntranceOnBoard(
             if (arrival.own === own) arrival.own = null
             return@LaunchedEffect
         }
-        isLarger = around.isNeededFor(scene)
+        isLarger = goesOn && scene.jumpsOut()
         own.played = scene
-        play(arrival, own, scene, canvas, around, isLarger, density, { place }, onSize = { size = it }) { isPlaying = it }
+        play(arrival, own, scene, canvas, isLarger, density, { place }, onSize = { size = it }) { isPlaying = it }
     }
     Box(
-        (if (isLarger) Modifier.reachingAround(around) else if (around.isRound) modifier.clip(boardShape) else modifier)
+        (if (isLarger) Modifier.reachingOut() else if (goesOn) modifier.clip(boardShape) else modifier)
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
             .graphicsLayer { alpha = tokenShows(own.change) },
     ) {
@@ -100,7 +100,6 @@ private suspend fun play(
     own: OwnEntrance,
     scene: WebEntranceScene,
     canvas: WebGLRenderTarget,
-    around: AroundBoard,
     isLarger: Boolean,
     density: Density,
     place: () -> Rect,
@@ -127,8 +126,8 @@ private suspend fun play(
             val window = place()
             val card = arrival.to ?: window
             if (!window.isEmpty && !card.isEmpty) {
-                val board = density.boardIn(window, around.takeIf { isLarger })
-                if (stand?.isFor(window, board, card) != true) stand = EntranceStand(scene, window, board, card, around, density)
+                val high = boardIn(window, isLarger)
+                if (stand?.isFor(window, high, card) != true) stand = EntranceStand(scene, window, high, card, density)
                 val moment = own.moment
                 val shot = stand.at(moment, own.change)
                 own.view = shot.view
