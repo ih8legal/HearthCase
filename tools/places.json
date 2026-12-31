@@ -1,0 +1,22 @@
+[
+  {"id": "TUTORIAL", "name": "Tutorial", "year": 2014, "sets": ["TUTORIAL", "MISSIONS"]},
+  {"id": "NAXX", "name": "Curse of Naxxramas", "short": "Naxxramas", "year": 2014, "ids": "NAX\\d"},
+  {"id": "BRM", "name": "Blackrock Mountain", "short": "Blackrock", "year": 2015, "ids": "BRM[AC]"},
+  {"id": "LOE", "name": "The League of Explorers", "short": "Explorers", "year": 2015, "ids": "LOEA"},
+  {"id": "KARA", "name": "One Night in Karazhan", "short": "Karazhan", "year": 2016, "ids": "KARA|KAR_[aA]\\d"},
+  {"id": "ICECROWN", "name": "Icecrown Citadel", "short": "Icecrown", "year": 2017, "ids": "ICCA"},
+  {"id": "DUNGEON_RUN", "name": "Dungeon Run", "year": 2017, "ids": "LOOTA"},
+  {"id": "MONSTER_HUNT", "name": "Monster Hunt", "year": 2018, "ids": "GILA"},
+  {"id": "PUZZLE_LAB", "name": "The Puzzle Lab", "short": "Puzzle Lab", "year": 2018, "ids": "BOTA"},
+  {"id": "RUMBLE_RUN", "name": "Rumble Run", "year": 2018, "ids": "TRLA"},
+  {"id": "DALARAN_HEIST", "name": "The Dalaran Heist", "short": "Dalaran Heist", "year": 2019, "ids": "DALA"},
+  {"id": "TOMBS", "name": "Tombs of Terror", "short": "Tombs", "year": 2019, "ids": "ULDA"},
+  {"id": "GALAKROND", "name": "Galakrond's Awakening", "short": "Galakrond", "year": 2020, "ids": "DRGA"},
+  {"id": "FELFIRE", "name": "Trial by Felfire", "short": "Felfire", "year": 2020, "ids": "BTA"},
+  {"id": "BOOK_OF_HEROES", "name": "Book of Heroes", "short": "Heroes", "year": 2020, "ids": "Story_(?!11)"},
+  {"id": "DUELS", "name": "Duels", "year": 2020, "ids": "PVPDR"},
+  {"id": "BOOK_OF_MERCENARIES", "name": "Book of Mercenaries", "short": "Mercenaries", "year": 2021, "ids": "BOM_"},
+  {"id": "FAELIN", "name": "Book of Heroes: Faelin", "short": "Faelin", "year": 2022, "ids": "Story_11"},
+  {"id": "TB", "name": "Tavern Brawl", "sets": ["TB"]},
+  {"id": "TOKENS", "name": "Tokens", "rest": true}
+]
