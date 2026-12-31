@@ -285,6 +285,7 @@ private fun BrowserApp() {
                     nudge = here?.shake ?: Offset.Zero,
                     quake = here?.quake ?: 0f,
                     isBeside = besides,
+                    dives = opening.dives,
                     pageTag = if (here?.isOver != false) "card settled" else "card arriving",
                     backdrop =
                         if (offered.any(CardView::isWhole)) {
@@ -298,7 +299,7 @@ private fun BrowserApp() {
                         },
                     overlay =
                         if (here?.own != null) {
-                            { leaves -> BrowserEntranceOnBoard(here, index, entrances, Modifier.fillMaxSize(), leaves) }
+                            { around -> BrowserEntranceOnBoard(here, index, entrances, Modifier.fillMaxSize(), around) }
                         } else {
                             null
                         },

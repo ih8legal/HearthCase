@@ -52,6 +52,7 @@ class EntranceGl(
     private var film: HiddenCanvas? = null
     private var hasMinion = false
     private var frame: BoardFrame? = null
+    private var pose: Pose? = null
     private var corners: GlProgram? = null
     private val painter = Painter()
 
@@ -107,13 +108,14 @@ class EntranceGl(
     /** Marks where the board is. What comes after [stayOnBoard] is only painted there. */
     private fun mark(frame: BoardFrame) {
         val program = corners ?: return
-        val low = 1 - 2f * frame.high / size.second
+        val top = 1 - 2f * frame.top / size.second
+        val low = top - 2f * frame.high / size.second
         val (wide, high) = size.first.toFloat() to frame.high.toFloat()
 
         fun corner(
             right: Float,
             up: Float,
-        ) = floatArrayOf(right * 2 - 1, low + (1 - low) * up, 0f, right * wide, up * high, 1f, 1f, 1f, 1f)
+        ) = floatArrayOf(right * 2 - 1, low + (top - low) * up, 0f, right * wide, up * high, 1f, 1f, 1f, 1f)
         program.use()
         program.set("board", floatArrayOf(wide, high, frame.round))
         Gl.glEnable(Gl.GL_STENCIL_TEST)
@@ -135,7 +137,7 @@ class EntranceGl(
         val frame = frame ?: return
         Gl.glEnable(Gl.GL_STENCIL_TEST)
         Gl.glEnable(Gl.GL_SCISSOR_TEST)
-        Gl.glScissor(0, size.second - frame.high, size.first, frame.high)
+        Gl.glScissor(0, size.second - frame.top - frame.high, size.first, frame.high)
     }
 
     private fun goAnywhere() {
@@ -157,6 +159,7 @@ class EntranceGl(
      * @param wide how many units of the game's board fit next to each other
      * @param near one divided by how many units the eye is above the board
      * @param frame the part of the window with the board, if there is more. Only what lands there can be seen outside of it.
+     * @param pose how to paint a minion now, if that isn't like in the game
      */
     fun draw(
         width: Int,
@@ -166,12 +169,14 @@ class EntranceGl(
         moment: Double,
         near: Float = 1 / Camera.HIGH,
         frame: BoardFrame? = null,
+        pose: Pose? = null,
     ) {
         this.frame = frame
+        this.pose = pose
         show.goTo(moment)
         this.moment = moment
         size = width to height
-        board = floatArrayOf(2 / wide, middle.first * 2 - 1, 2 / wide * width / height, middle.second * 2 - 1).asLens(near)
+        board = floatArrayOf(2 / wide, middle.first * 2 - 1, 2 / wide * width / height, middle.second * 2 - 1).asLens(near, pose?.lean ?: NOWHERE)
         last = null
         hasMinion = false
         clear()
@@ -189,7 +194,7 @@ class EntranceGl(
         if (film != null) useScreen() // Nothing on the board may have come after the hidden pictures yet.
         goAnywhere()
         if (moment < replaces) beforePicture?.paint(HERE)
-        if (entrance.card.isThere(moment)) minionPicture?.paint(entrance.card.place(moment))
+        if (entrance.card.isThere(moment)) minionPicture?.paint(pose?.place ?: entrance.card.place(moment), pose?.seen ?: 1f)
         last = null
     }
 
@@ -332,8 +337,13 @@ class EntranceGl(
     ) {
         private val program = GlProgram(ModelProgram.VERTEX, PICTURE)
 
-        fun paint(place: FloatArray) {
+        fun paint(
+            place: FloatArray,
+            seen: Float = 1f,
+        ) {
+            if (seen <= 0) return
             program.use()
+            program.set("seen", floatArrayOf(seen))
             // The square is ten units wide and high, and its middle is where the picture's middle isn't.
             val box = look.box
             val size = look.inScenes
@@ -360,10 +370,16 @@ class EntranceGl(
         set("near", lens.near)
         set("raised", lens.raised)
         set("deep", lens.deep)
+        set("lean", lens.lean)
     }
 
     private companion object {
-        private fun FloatArray.asLens(near: Float = 1 / Camera.HIGH) = Lens(this, near = near, raised = 0f, deep = 40f)
+        private fun FloatArray.asLens(
+            near: Float = 1 / Camera.HIGH,
+            lean: FloatArray = NOWHERE,
+        ) = Lens(this, near = near, raised = 0f, deep = 40f, lean = lean)
+
+        private val NOWHERE = floatArrayOf(0f, 0f)
 
         /** A minion isn't flat in the game. What lies on the board, such as cracks, is a bit lower than its picture. */
         private val TOP = floatArrayOf(0.1f)
@@ -384,10 +400,11 @@ class EntranceGl(
         private const val PICTURE = """#version 300 es
 precision highp float;
 uniform sampler2D picture;
+uniform float seen;
 in vec2 a;
 out vec4 o;
 void main() {
-    o = texture(picture, vec2(1.0 - a.x, a.y));
+    o = texture(picture, vec2(1.0 - a.x, a.y)) * seen;
     if (o.a < 0.02) discard;
 }
 """
@@ -432,12 +449,14 @@ void main() {
 }
 
 /**
- * The part of a window that shows the board. It starts at the top.
+ * The part of a window that shows the board. It is as wide as the window.
  *
- * @property high how many pixels it goes down
+ * @property top how many pixels there are above it
+ * @property high how many pixels it goes down from there
  * @property round how round its lower corners are, in pixels
  */
 class BoardFrame(
+    val top: Int,
     val high: Int,
     val round: Float,
 )

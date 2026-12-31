@@ -70,7 +70,7 @@ class BrowserLibraryModel(
     private val detailsState = MutableStateFlow(if (settings.has(KEY_DETAILS)) settings.boolean(KEY_DETAILS, false) else null)
     override val details: StateFlow<Boolean?> = detailsState.asStateFlow()
 
-    private val openingState = MutableStateFlow(Opening(settings.boolean(KEY_SLAMS, true), settings.boolean(KEY_ENTRANCES, true)))
+    private val openingState = MutableStateFlow(settings.withTests(Opening(settings.boolean(KEY_SLAMS, true), settings.boolean(KEY_ENTRANCES, true))))
     override val opening: StateFlow<Opening> = openingState.asStateFlow()
 
     override val results: StateFlow<Results?> =
@@ -179,6 +179,7 @@ class BrowserLibraryModel(
     override fun openLike(opening: Opening) {
         settings.putBoolean(KEY_SLAMS, opening.slams)
         settings.putBoolean(KEY_ENTRANCES, opening.sounds)
+        settings.keepTests(opening)
         openingState.value = opening
     }
 

@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.content.edit
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.ih8legal.hearthsounds.ui.TopBar
 import org.junit.After
 import kotlin.math.abs
 
@@ -89,9 +90,13 @@ abstract class OutsideTest {
      * Opens the app like someone who wants to see all the details.
      *
      * @param slams if cards slam down on their pages, or come into play in their own way
+     * @param bar what is behind the clock then
+     * @param dives if what jumps crosses the lower edge of the board
      */
     protected fun open(
         slams: Boolean,
+        bar: TopBar = TopBar.BOARD,
+        dives: Boolean = false,
         use: () -> Unit,
     ) {
         context
@@ -101,6 +106,8 @@ abstract class OutsideTest {
                 putBoolean("details", true)
                 putBoolean("slams", slams)
                 putBoolean("entrances", false)
+                putString("bar", bar.name)
+                putBoolean("dives", dives)
             }
         ActivityScenario.launch(MainActivity::class.java).use { use() }
     }

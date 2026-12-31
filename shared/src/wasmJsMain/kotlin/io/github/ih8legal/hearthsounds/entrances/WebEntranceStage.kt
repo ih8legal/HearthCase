@@ -44,10 +44,11 @@ class WebEntranceStage(
         moment: Double,
         near: Float,
         frame: BoardFrame?,
+        pose: Pose?,
     ) = PageGl.drawOn(on) { screen ->
         val painter = checkNotNull(drawn)
         painter.screen = screen
-        painter.draw(on.size.width, on.size.height, middle, wide, moment, near, frame)
+        painter.draw(on.size.width, on.size.height, middle, wide, moment, near, frame, pose)
     }
 
     fun close() {

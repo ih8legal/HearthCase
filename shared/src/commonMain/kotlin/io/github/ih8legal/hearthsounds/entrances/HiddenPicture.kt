@@ -44,6 +44,8 @@ class Lens(
     near: Float,
     raised: Float,
     deep: Float,
+    /** How far everything is moved to the right and up for each unit that it is above the board. */
+    val lean: FloatArray = floatArrayOf(0f, 0f),
 ) {
     val near = floatArrayOf(near)
     val raised = floatArrayOf(raised)

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -106,7 +107,9 @@ private val widest = 640.dp
  * The one card page, in the app and on the website.
  *
  * @param picture draws one view. The second value is false while that view is off to the side.
- * @param overlay is in front of the board. It gets whether it can also cover what is below that.
+ * @param overlay is in front of the board, and can also cover some of what is around that
+ * @param bar what is behind the clock of a phone
+ * @param dives if what jumps on the board crosses its lower edge
  * @param nudge and [quake] are the landing, which only the app has so far
  */
 @Composable
@@ -121,7 +124,7 @@ fun CardPage(
     nudge: Offset = Offset.Zero,
     quake: Float = 0f,
     backdrop: (@Composable () -> Unit)? = null,
-    overlay: (@Composable (leaves: Boolean) -> Unit)? = null,
+    overlay: (@Composable (AroundBoard) -> Unit)? = null,
     picture: @Composable (CardView, Boolean) -> Unit = { _, _ ->
         val platform = LocalHearthsounds.current
         CardArtImage(
@@ -134,6 +137,8 @@ fun CardPage(
         )
     },
     webNotice: Boolean = false,
+    bar: TopBar = TopBar.BOARD,
+    dives: Boolean = false,
     /** Whether it is open next to the library. Then it looks like on a phone, and can be closed. */
     isBeside: Boolean = false,
     /** A name the website's screenshots look for. The phone does not use one. */
@@ -250,7 +255,7 @@ fun CardPage(
                         }
                         picture(view, onScreen)
                     }
-                    overlay?.invoke(false)
+                    overlay?.invoke(AroundBoard())
                 }
                 Box(
                     Modifier
@@ -285,6 +290,12 @@ fun CardPage(
             .testTag(pageTag ?: "card-page"),
         contentAlignment = Alignment.TopCenter,
     ) {
+        val clock = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+        // Without a board, the art goes up to the edge of the screen like before.
+        val shown = if (backdrop == null) TopBar.BOARD else bar
+        val above = if (shown == TopBar.SOLID) clock else 0.dp
+        val around = remember(shown, above, dives) { AroundBoard(above, dives, rises = shown != TopBar.BOARD, isRound = true) }
+        if (shown == TopBar.SOLID) Box(Modifier.fillMaxWidth().height(clock).background(extraColors.bar))
         LazyColumn(
             Modifier.widthIn(max = widest).fillMaxSize().graphicsLayer {
                 translationX = nudge.x.dp.toPx()
@@ -294,13 +305,14 @@ fun CardPage(
                 transformOrigin = TransformOrigin(0.5f, size.width / WHOLE_ART / 2 / size.height)
             },
             state = scroll,
-            contentPadding = PaddingValues(bottom = bottom + 24.dp),
+            contentPadding = PaddingValues(top = above, bottom = bottom + 24.dp),
         ) {
             item(contentType = "picture") {
                 // What flies over the board is in front of everything that comes below it.
-                Box(Modifier.zIndex(1f).letsTouchesThrough().testTag("picture").fillMaxWidth().fitting(views, pager)) {
+                Box(Modifier.zIndex(1f).letsTouchesThrough().then(if (above > 0.dp) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier).testTag("picture").fillMaxWidth().fitting(views, pager)) {
                     Box(Modifier.fillMaxSize().clip(boardShape)) {
                         backdrop?.invoke()
+                        if (shown == TopBar.DIMMED) Box(Modifier.fillMaxWidth().height(clock).background(Color.Black.copy(alpha = 0.5f)))
                         HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = pagingEnabled) { page ->
                             val view = views[page]
                             val onScreen by remember(pager, page) {
@@ -309,7 +321,7 @@ fun CardPage(
                             picture(view, onScreen)
                         }
                     }
-                    overlay?.invoke(true)
+                    overlay?.invoke(around)
                 }
             }
             if (views.size > 1) {
@@ -324,7 +336,7 @@ fun CardPage(
             }
             facts(withChips = false)
         }
-        ClockShade(scroll)
+        ClockShade(scroll, shown)
         RoundButton(
             if (isBeside) Res.drawable.ic_close else Res.drawable.ic_back,
             stringResource(if (isBeside) Res.string.close else Res.string.back),
@@ -358,9 +370,14 @@ private fun HeartButton(
 
 
 @Composable
-private fun ClockShade(scroll: LazyListState) {
+private fun ClockShade(
+    scroll: LazyListState,
+    bar: TopBar,
+) {
     val pictureIsGone by remember(scroll) { derivedStateOf { scroll.firstVisibleItemIndex > 0 } }
-    if (pictureIsGone) {
+    val isScrolled by remember(scroll) { derivedStateOf { scroll.firstVisibleItemIndex > 0 || scroll.firstVisibleItemScrollOffset > 0 } }
+    if (bar != TopBar.BOARD && !isScrolled) return // It is behind what jumps then.
+    if (pictureIsGone || bar == TopBar.SOLID) {
         Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(extraColors.bar))
     } else {
         Box(

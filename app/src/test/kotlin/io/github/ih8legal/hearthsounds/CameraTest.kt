@@ -49,37 +49,25 @@ class CameraTest {
         assertTrue(camera.all().all { it.numbers() == listOf(REST, 0f, 0f) })
     }
 
-    /** How much larger than at the end something is that is so far above the board. */
-    private fun largest(high: Number) = 1 / (1 - high.toFloat() * camera(entrance(listOf(0, 0, high, 0), listOf(2, 0, 0, 0))).near)
+    /** How much larger than at the end something is at the top of its jump. */
+    private fun largest(high: Number) = Jump(entrance(listOf(0, 0, high, 0), listOf(2, 0, 0, 0)), BoardLook.MINION).near.let { 1 / (1 - high.toFloat() * it) }
 
     @Test
-    fun `what jumps comes closer than in the game, but not too close`() {
+    fun `what jumps comes closer than in the game, but fits on the screen`() {
         assertEquals("It hardly leaves the board", 32 / 30f, largest(2), 0.01f)
-        assertEquals("It doesn't jump that high", 2f, largest(8), 0.01f)
-        assertEquals(2.3f, largest(10), 0.01f)
-        assertEquals(2.3f, largest(14), 0.01f)
-        assertEquals("It is as large as in the game", 32 / 12f, largest(20), 0.01f)
-        assertEquals("It would fill the screen", 4f, largest(28), 0.01f)
-        val sizes = (1..56).map { largest(it / 2f) }
-        assertTrue("$sizes", sizes.zipWithNext().all { (lower, higher) -> higher > lower - 0.01f })
+        for (high in listOf(8, 10, 14)) assertEquals(1.9f, largest(high), 0.01f)
+        for (high in listOf(20, 28)) assertEquals("It would fill the screen in the game", 1.9f, largest(high), 0.01f)
     }
 
     @Test
     fun `what is still far away doesn't count`() {
-        val far = camera(entrance(listOf(0, 20, 25, 0), listOf(1, 20, 25, 0), listOf(1.1, 0, 0, 0)))
+        val far = Jump(entrance(listOf(0, 20, 25, 0), listOf(1, 20, 25, 0), listOf(1.1, 0, 0, 0)), BoardLook.MINION)
         assertEquals(1 / 32f, far.near, 1e-6f)
+        assertEquals(1f, far.top, 0f)
     }
 
     @Test
-    fun `it is known how far below the board something can be seen`() {
-        fun lowest(vararg at: List<Number>) = Jump(entrance(*at), BoardLook.MINION).lowest
-        assertEquals("The lower edge of a minion", 0.89f, lowest(listOf(0, 0, 0, 0)), 0.01f)
-        assertEquals("It is a bit larger, and a bit lower", 2.4f, lowest(listOf(0, 0, 2, -1.36), listOf(2, 0, 0, 0)), 0.05f)
-        assertTrue("It jumps", lowest(listOf(0, 0, 10, 0), listOf(2, 0, 0, 0)) > 1.8f)
-    }
-
-    @Test
-    fun `heroes stay as they are in the game`() = assertEquals(1 / 32f, camera(entrance(listOf(0, 0, 10, 0), listOf(2, 0, 0, 0)), BoardLook.HERO).near, 1e-6f)
+    fun `heroes stay as they are in the game`() = assertEquals(1 / 32f, Jump(entrance(listOf(0, 0, 10, 0), listOf(2, 0, 0, 0)), BoardLook.HERO).near, 1e-6f)
 
     @Test
     fun `both heroes can be seen until the new one comes down`() {

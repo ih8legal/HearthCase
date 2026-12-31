@@ -32,8 +32,25 @@ data class Results(
  *
  * @property slams if it slams down on its page
  * @property sounds if its entrance can be heard then
+ * @property bar what is behind the phone's clock on its page
+ * @property dives if what jumps on the board crosses its lower edge, and not the upper one
  */
-data class Opening(val slams: Boolean, val sounds: Boolean)
+data class Opening(val slams: Boolean, val sounds: Boolean, val bar: TopBar = TopBar.BOARD, val dives: Boolean = false)
+
+/** What is behind the phone's clock while a card's page shows the board: only that, or a darker part of it, or a bar above it. */
+enum class TopBar { BOARD, DIMMED, SOLID }
+
+private const val KEY_BAR = "bar"
+private const val KEY_DIVES = "dives"
+
+/** The owner wants to compare these. */
+fun LibrarySettings.withTests(opening: Opening): Opening =
+    opening.copy(bar = TopBar.entries.find { it.name == string(KEY_BAR) } ?: TopBar.BOARD, dives = boolean(KEY_DIVES, false))
+
+fun LibrarySettings.keepTests(opening: Opening) {
+    putString(KEY_BAR, opening.bar.name)
+    putBoolean(KEY_DIVES, opening.dives)
+}
 interface LibraryModel {
     val index: StateFlow<IndexState>
     val choice: StateFlow<Choice?>

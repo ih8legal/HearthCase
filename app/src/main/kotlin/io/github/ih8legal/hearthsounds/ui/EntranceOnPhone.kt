@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import io.github.ih8legal.hearthsounds.App
 import io.github.ih8legal.hearthsounds.cards.BoardLook
@@ -78,21 +79,21 @@ private const val MOST_SHAKE = 14f
  * Plays the entrance over the board. What isn't a part of it can be seen through.
  *
  * @param modifier has to make it as large as the board
- * @param hasRoom if what lands there can also be seen below the board
+ * @param around what there is around the board
  */
 @Composable
 fun EntranceOnBoard(
     arrival: Arrival,
     modifier: Modifier,
-    hasRoom: Boolean,
+    around: AroundBoard,
 ) {
     val own = arrival.own as? OwnEntrance ?: return
     val scene = own.played as? EntranceScene ?: return
-    val leaves = remember(scene, hasRoom) { hasRoom && scene.leavesBoard() }
+    val isLarger = remember(scene, around) { around.isNeededFor(scene) }
     var place by remember { mutableStateOf(Rect.Zero) }
-    val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
+    val density = LocalDensity.current
     AndroidEmbeddedExternalSurface(
-        (if (leaves) Modifier.asHighAsAnEntrance() else if (hasRoom) modifier.clip(boardShape) else modifier)
+        (if (isLarger) Modifier.reachingAround(around) else if (around.isRound) modifier.clip(boardShape) else modifier)
             .letsTouchesThrough()
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
             .graphicsLayer { alpha = tokenShows(own.change) }
@@ -105,7 +106,7 @@ fun EntranceOnBoard(
             var size by mutableStateOf(IntSize(width, height))
             surface.onChanged { nowWide, nowHigh -> size = IntSize(nowWide, nowHigh) }
             try {
-                play(arrival, own, scene, surface, leaves, round, { size }) { place to (arrival.to ?: place) }
+                play(arrival, own, scene, surface, around, isLarger, density, { size }) { place to (arrival.to ?: place) }
             } catch (_: IllegalStateException) {
                 currentCoroutineContext().ensureActive() // Without its part of the screen it is no wonder.
             } finally {
@@ -126,8 +127,8 @@ private fun Rect.sharpEnough(): IntSize {
 /**
  * Gets everything ready, waits until the card has burnt away, and then plays its entrance.
  *
- * @param leaves if there is something below the board that a minion can fly over
- * @param round how round the board's lower corners are, in pixels
+ * @param around what there is around the board
+ * @param isLarger if the surface also covers some of that
  * @param size how many pixels it has now
  * @param places which part of the screen that is, and where the card is
  */
@@ -136,8 +137,9 @@ private suspend fun play(
     own: OwnEntrance,
     scene: EntranceScene,
     surface: Surface,
-    leaves: Boolean,
-    round: Float,
+    around: AroundBoard,
+    isLarger: Boolean,
+    density: Density,
     size: () -> IntSize,
     places: () -> Pair<Rect, Rect>,
 ) {
@@ -155,14 +157,14 @@ private suspend fun play(
             var stand: EntranceStand? = null
             while (own.change < 1) {
                 val (window, card) = places()
-                val high = boardIn(window, leaves)
-                if (stand?.isFor(window, high, card) != true) stand = EntranceStand(scene, window, high, card)
+                val board = density.boardIn(window, around.takeIf { isLarger })
+                if (stand?.isFor(window, board, card) != true) stand = EntranceStand(scene, window, board, card, around, density)
                 val moment = own.moment
                 val shot = stand.at(moment, own.change)
                 own.view = shot.view
                 val (width, height) = size()
-                val frame = stand.frame(width, round)
-                withContext(thread) { checkNotNull(stage).draw(width, height, shot.middle, shot.wide, moment, shot.near, frame) }
+                val frame = stand.frame(width, with(density) { BOARD_ROUND.toPx() })
+                withContext(thread) { checkNotNull(stage).draw(width, height, shot.middle, shot.wide, moment, shot.near, frame, shot.pose) }
                 withFrameNanos {
                     own.goOn((it - last) / 1e9)
                     last = it

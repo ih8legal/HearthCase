@@ -1,18 +1,23 @@
 package io.github.ih8legal.hearthsounds.ui
 
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.ih8legal.hearthsounds.cards.BoardLook
+import io.github.ih8legal.hearthsounds.entrances.Aim
 import io.github.ih8legal.hearthsounds.entrances.BoardFrame
 import io.github.ih8legal.hearthsounds.entrances.Camera
+import io.github.ih8legal.hearthsounds.entrances.Flight
+import io.github.ih8legal.hearthsounds.entrances.FlightRoom
 import io.github.ih8legal.hearthsounds.entrances.Jump
 import io.github.ih8legal.hearthsounds.entrances.PlayedEntrance
+import io.github.ih8legal.hearthsounds.entrances.Pose
 import kotlin.math.roundToInt
 
 /**
@@ -32,19 +37,39 @@ class BoardView(
     }
 }
 
-/** How much of what is below the board something can fly over, in shares of the board's width. */
-private const val BELOW = 0.6f
-
 /**
- * Makes the canvas of an entrance as large as the board, and larger if there is something below it that a minion can fly over.
+ * What there is around the board on a card's page.
+ *
+ * @property above how much there is above it, behind the phone's clock
+ * @property dives if what jumps crosses the lower edge of the board
+ * @property rises if it goes as far up as it can
+ * @property isRound if the page goes on below the board, which has round corners then
  */
-fun Modifier.asHighAsAnEntrance(): Modifier = wrapContentHeight(Alignment.Top, unbounded = true).fillMaxWidth().aspectRatio(1 / (1 / WHOLE_ART + BELOW))
+class AroundBoard(
+    val above: Dp = 0.dp,
+    val dives: Boolean = false,
+    val rises: Boolean = false,
+    val isRound: Boolean = false,
+) {
+    /** What jumps can only be seen there if its canvas is larger than the board. A larger one takes longer to paint. */
+    fun isNeededFor(played: PlayedEntrance): Boolean = (above > 0.dp || dives) && Jump(played.entrance, played.look).top > 1
+}
 
-/** Whether it takes such a large canvas to show an entrance. A larger one takes longer to paint. */
-fun PlayedEntrance.leavesBoard(): Boolean = Jump(entrance, look).lowest > LEAVES
+/** How much of what is below the board something can cover, and how large the canvas is there, in shares of the board's width. */
+private const val DIVES = 0.12f
+private const val BELOW = 0.16f
 
-/** So many of the game's units fit below what lands on the board, or a bit more. */
-private const val LEAVES = 1.8f
+/** Whatever jumps stays so far away from the edges of the screen. */
+private val MARGIN = 8.dp
+
+/** Makes the canvas of an entrance larger than the board, which it has to be in the upper left corner of. */
+fun Modifier.reachingAround(around: AroundBoard): Modifier =
+    layout { content, room ->
+        val board = (room.maxWidth / WHOLE_ART).roundToInt()
+        val above = around.above.roundToPx()
+        val placed = content.measure(Constraints.fixed(room.maxWidth, above + board + if (around.dives) (room.maxWidth * BELOW).roundToInt() else 0))
+        layout(room.maxWidth, board) { placed.place(0, -above) }
+    }
 
 /** How round the lower corners of the board are. */
 val BOARD_ROUND = 28.dp
@@ -52,24 +77,27 @@ val BOARD_ROUND = 28.dp
 /** The shape of the board where the page goes on below it. */
 val boardShape = RoundedCornerShape(bottomStart = BOARD_ROUND, bottomEnd = BOARD_ROUND)
 
-/** How high the board is in the window of an entrance. */
-fun boardIn(
+/** Where the board is on the screen, if a canvas is there that reaches around it. */
+fun Density.boardIn(
     window: Rect,
-    leaves: Boolean,
-): Float = if (leaves) window.width / WHOLE_ART else window.height
+    around: AroundBoard?,
+): Rect = if (around == null) window else Rect(window.left, window.top + around.above.toPx(), window.right, window.top + around.above.toPx() + window.width / WHOLE_ART)
 
 /**
  * Where to paint an entrance, so that what lands there is where the card has its art.
  *
  * @param window the part of the screen that shows it
- * @param high how high the board is at the top of that
+ * @param board where the board is on the screen
  * @param card where the card is on the screen
+ * @param around what else there is
  */
 class EntranceStand(
     private val played: PlayedEntrance,
     private val window: Rect,
-    private val high: Float,
+    private val board: Rect,
     card: Rect,
+    around: AroundBoard,
+    density: Density,
 ) {
     private val cardWidth = card.width
 
@@ -79,13 +107,28 @@ class EntranceStand(
     /** How many of the game's units fit next to each other at the end. */
     private val rest = window.width / unitOnBoard(card.size, played.look) * played.look.inScenes
     private val camera =
-        (window.width / rest).let { unit -> Camera(played.entrance, played.look, rest, above = place.y * SEEN / unit, below = (high - place.y) / unit) }
+        (window.width / rest).let { unit -> Camera(played.entrance, played.look, rest, above = place.y * SEEN / unit, below = (board.bottom - window.top - place.y) / unit) }
+
+    private val flight =
+        if (played.look == BoardLook.HERO) {
+            null
+        } else {
+            val unit = window.width / rest
+            val margin = with(density) { MARGIN.toPx() }
+            val low = board.bottom - window.top - place.y + if (window.bottom > board.bottom) DIVES * window.width else -margin
+            val aim = if (around.dives) Aim.DOWN else if (around.rises) Aim.UP else Aim.NOWHERE
+            Flight(
+                played.entrance,
+                played.look,
+                FlightRoom((margin - place.x) / unit, (window.width - margin - place.x) / unit, -low / unit, (place.y - margin) / unit, aim),
+            )
+        }
 
     fun isFor(
         window: Rect,
-        high: Float,
+        board: Rect,
         card: Rect,
-    ) = window == this.window && high == this.high && card.width == cardWidth
+    ) = window == this.window && board == this.board && card.width == cardWidth
 
     /** @param change how much it has turned into the card. The camera is at rest then, even if somebody was in a hurry. */
     fun at(
@@ -99,7 +142,7 @@ class EntranceStand(
         val seen = Offset(sight.right, -sight.up) * ((1 - still) * unit)
         val (aside, above) = played.look.aside
         val middle = place - seen - Offset(aside, -above) * unit
-        return Shot(middle.x / window.width to 1 - middle.y / window.height, wide, camera.near, BoardView(wide / rest, -seen / window.width))
+        return Shot(middle.x / window.width to 1 - middle.y / window.height, wide, flight?.near ?: (1 / Camera.HIGH), BoardView(wide / rest, -seen / window.width), flight?.at(moment))
     }
 
     /**
@@ -112,9 +155,9 @@ class EntranceStand(
         pixels: Int,
         round: Float,
     ): BoardFrame? {
-        if (high >= window.height) return null
+        if (board == window) return null
         val sharp = pixels / window.width
-        return BoardFrame((high * sharp).roundToInt(), round * sharp)
+        return BoardFrame(((board.top - window.top) * sharp).roundToInt(), (board.height * sharp).roundToInt(), round * sharp)
     }
 
     /**
@@ -122,12 +165,14 @@ class EntranceStand(
      * @property wide how many units fit next to each other
      * @property near one divided by how many units the eye is above the board
      * @property view the same for the board
+     * @property pose how to paint a minion then
      */
     class Shot(
         val middle: Pair<Float, Float>,
         val wide: Float,
         val near: Float,
         val view: BoardView,
+        val pose: Pose?,
     )
 
     private companion object {

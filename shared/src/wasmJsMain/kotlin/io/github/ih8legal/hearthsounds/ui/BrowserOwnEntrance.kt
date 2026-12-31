@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.webgl.WebGLRenderTarget
 import androidx.compose.ui.platform.webgl.rememberWebGLRenderTarget
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.entrances.BrowserEntrances
@@ -47,7 +48,7 @@ private const val MOST_SHAKE = 14f
  * Plays the entrance over the board. What isn't a part of it can be seen through.
  *
  * @param modifier has to make it as large as the board
- * @param hasRoom if what lands there can also be seen below the board
+ * @param around what there is around the board
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -56,15 +57,15 @@ fun BrowserEntranceOnBoard(
     index: CardIndex,
     entrances: BrowserEntrances,
     modifier: Modifier,
-    hasRoom: Boolean,
+    around: AroundBoard,
 ) {
     val own = arrival.own as? OwnEntrance ?: return
     var place by remember(own) { mutableStateOf(Rect.Zero) }
     var isPlaying by remember(own) { mutableStateOf(false) }
-    var leaves by remember(own) { mutableStateOf(false) }
+    var isLarger by remember(own) { mutableStateOf(false) }
     var size by remember(own) { mutableStateOf(IntSize(2, 2)) }
     val canvas = rememberWebGLRenderTarget(size)
-    val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
+    val density = LocalDensity.current
     LaunchedEffect(own) {
         val scene =
             try {
@@ -78,12 +79,12 @@ fun BrowserEntranceOnBoard(
             if (arrival.own === own) arrival.own = null
             return@LaunchedEffect
         }
-        leaves = hasRoom && scene.leavesBoard()
+        isLarger = around.isNeededFor(scene)
         own.played = scene
-        play(arrival, own, scene, canvas, leaves, round, { place }, onSize = { size = it }) { isPlaying = it }
+        play(arrival, own, scene, canvas, around, isLarger, density, { place }, onSize = { size = it }) { isPlaying = it }
     }
     Box(
-        (if (leaves) Modifier.asHighAsAnEntrance() else if (hasRoom) modifier.clip(boardShape) else modifier)
+        (if (isLarger) Modifier.reachingAround(around) else if (around.isRound) modifier.clip(boardShape) else modifier)
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
             .graphicsLayer { alpha = tokenShows(own.change) },
     ) {
@@ -99,8 +100,9 @@ private suspend fun play(
     own: OwnEntrance,
     scene: WebEntranceScene,
     canvas: WebGLRenderTarget,
-    leaves: Boolean,
-    round: Float,
+    around: AroundBoard,
+    isLarger: Boolean,
+    density: Density,
     place: () -> Rect,
     onSize: (IntSize) -> Unit,
     onPlaying: (Boolean) -> Unit,
@@ -125,13 +127,13 @@ private suspend fun play(
             val window = place()
             val card = arrival.to ?: window
             if (!window.isEmpty && !card.isEmpty) {
-                val high = boardIn(window, leaves)
-                if (stand?.isFor(window, high, card) != true) stand = EntranceStand(scene, window, high, card)
+                val board = density.boardIn(window, around.takeIf { isLarger })
+                if (stand?.isFor(window, board, card) != true) stand = EntranceStand(scene, window, board, card, around, density)
                 val moment = own.moment
                 val shot = stand.at(moment, own.change)
                 own.view = shot.view
                 onSize(window.sharpEnough())
-                stage.draw(canvas, shot.middle, shot.wide, moment, shot.near, stand.frame(canvas.size.width, round))
+                stage.draw(canvas, shot.middle, shot.wide, moment, shot.near, stand.frame(canvas.size.width, with(density) { BOARD_ROUND.toPx() }), shot.pose)
                 onPlaying(true)
                 pictures++
             }

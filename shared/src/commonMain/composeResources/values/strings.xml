@@ -36,6 +36,16 @@
     <string name="slam_cards_help">Minions and locations turn into what they are on the board and land there, like in the game. Many legendary ones have their own entrance, and hero cards replace the hero, so their page opens on the board and plays that. Other cards just go there.</string>
     <string name="play_entrance">Play its entrance</string>
     <string name="play_entrance_help">Its music and voice, or how a spell sounds when it is cast. If it slams, with a thud. Heroes without a card greet you.</string>
+    <string name="trying_out">Trying out</string>
+    <string name="behind_the_clock">Behind the clock</string>
+    <string name="clock_on_board">The board</string>
+    <string name="clock_on_board_help">It goes up to the edge of the screen.</string>
+    <string name="clock_dimmed">A darker strip</string>
+    <string name="clock_dimmed_help">Cards jump in front of it.</string>
+    <string name="clock_solid">A solid bar</string>
+    <string name="clock_solid_help">Like in the library. Cards jump over it.</string>
+    <string name="jump_down">Jump over the lower edge</string>
+    <string name="jump_down_help">What jumps at you covers a bit of what is below the board, instead of going up.</string>
     <string name="art_only">Art only</string>
     <string name="art_only_help">The card's picture and sounds, with a few facts.</string>
     <string name="all_details">All the details</string>

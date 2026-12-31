@@ -412,6 +412,7 @@ class ModelProgram(
             precision highp int;
             uniform vec4 place0, place1, place2, view, tone;
             uniform float near, raised, deep;
+            uniform vec2 lean;
             uniform highp sampler2D recording;
             uniform ivec4 tape;
             uniform ivec2 frames;
@@ -452,7 +453,7 @@ class ModelProgram(
               vec3 n = vec3(dot(place0.xyz, face), dot(place1.xyz, face), dot(place2.xyz, face));
               faces = abs(n.y) / max(length(n), 0.0001);
               float w = 1.0 - q.y * near;
-              gl_Position = vec4(q.x * view.x + view.y * w, q.z * view.z + view.w * w, -(q.y + raised) / deep * w, w);
+              gl_Position = vec4((q.x + lean.x * q.y) * view.x + view.y * w, (q.z + lean.y * q.y) * view.z + view.w * w, -(q.y + raised) / deep * w, w);
             }
 
             """.trimIndent()

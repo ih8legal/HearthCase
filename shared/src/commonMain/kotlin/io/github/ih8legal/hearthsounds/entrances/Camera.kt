@@ -8,8 +8,8 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Looks at the board from so close that what lands there is as large as it is at the end. For minions it never moves, even if
- * they jump up so high that they are larger than the board. For heroes it looks at the old one and the new one at the same
+ * Looks at the board from so close that what lands there is as large as it is at the end. For minions it never moves,
+ * see [Flight] for them. For heroes it looks at the old one and the new one at the same
  * time, and only goes back if there is no room for both. When the card takes their place, it doesn't move any longer.
  *
  * @param rest how many of the game's units fit next to each other once everything is in its place
@@ -47,9 +47,6 @@ class Camera(
         operator fun plus(other: Part) =
             Part(min(left, other.left), max(right, other.right), min(low, other.low), max(high, other.high), max(large, other.large))
     }
-
-    /** One divided by how many units it is above the board. The lower it is, the larger is what jumps up. */
-    val near: Float = Jump(entrance, look).near
 
     /** For each moment: how many times as much as at rest can be seen, and where it looks. */
     private val moments: List<Sight> = if (look == BoardLook.HERO) follow(entrance) else listOf(Sight(1f, 0f, 0f))
