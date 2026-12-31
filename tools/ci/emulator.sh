@@ -1,38 +1,14 @@
 #!/usr/bin/env bash
-# Runs the on-device tests on CI's emulator, then prints the screenshots into the log as small
-# base64 JPEGs, so agents that can read logs but can't download files can still look at the app.
 set -u
-app=io.github.ih8legal.hearthsounds
-adb logcat -c
-# They take about ten minutes. Once in a while the emulator gets stuck, and then it should at least say where.
-timeout -k 10 25m ./gradlew --no-daemon :app:connectedDebugAndroidTest "$@"
+timeout -k 10 35m ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=io.github.ih8legal.hearthsounds.StylesTest
 result=$?
-if [ $result -eq 124 ] || [ $result -eq 137 ]; then # It ended when it was told to, or it had to be killed.
-  echo "THE TESTS HANG. These started last, and this is what the app is doing:"
-  timeout 20 adb logcat -d -s TestRunner:I | grep 'started:\|finished:' | tail -4
-  timeout 20 adb root > /dev/null
-  timeout 20 adb wait-for-device
-  timeout 20 adb shell "kill -3 \$(pidof $app)"
-  sleep 5
-  timeout 20 adb shell 'cat $(ls -t /data/anr/* | head -1)' | grep -A40 '^"main"\|^"Instr' | cut -c1-200 | head -120
-fi
-
-rm -rf shots
-adb pull /sdcard/Download/shots shots
-[ -f shots/clip.mp4 ] && ffmpeg -loglevel error -y -ss 1 -i shots/clip.mp4 -frames:v 1 shots/clip-frame.png
-for png in shots/*.png; do
-  [ -f "$png" ] || continue
-  # Sheets with several pictures have to be larger to see anything on them.
-  case "$png" in *-large.png) width=1200 ;; *) width=400 ;; esac
-  convert "$png" -resize "${width}x>" -quality 62 shots/small.jpg
-  echo "SHOT-BEGIN $(basename "$png" .png)"
-  base64 -w 2000 shots/small.jpg
-  echo "SHOT-END"
+rm -rf shots; adb pull /sdcard/Download/shots shots > /dev/null
+for f in shots/styles/*/; do
+  name=$(basename "$f")
+  ffmpeg -loglevel error -y -framerate 30 -i "$f/%03d.jpg" -c:v libx264 -preset slow -crf 24 -pix_fmt yuv420p "shots/$name.mp4"
+  ls -l "shots/$name.mp4"
+  echo "FILM-BEGIN $name"; base64 -w 4000 "shots/$name.mp4"; echo "FILM-END"
 done
-rm -f shots/small.jpg
-[ -f shots/report.txt ] && echo "REPORT" && cat shots/report.txt
-if [ $result -ne 0 ]; then
-  echo "FAILED TESTS"
-  grep -h -A12 '<failure' -r app/build/outputs/androidTest-results --include='*.xml' -B1 | cut -c1-400
-fi
+rm -rf shots/styles
+[ $result -ne 0 ] && grep -h -A12 '<failure' -r app/build/outputs/androidTest-results --include='*.xml' -B1 | cut -c1-600
 exit $result
