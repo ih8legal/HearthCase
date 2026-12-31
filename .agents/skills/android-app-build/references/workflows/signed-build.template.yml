@@ -1,5 +1,6 @@
 # Template: build, sign with the shared key when secrets exist, upload APKs.
 # Copy to .github/workflows/build.yml, then change the paths, branches and artifact name.
+# Then run references/check-actions.py on the repo: the versions below get old.
 name: Build
 
 on:
@@ -22,16 +23,16 @@ jobs:
     #   run:
     #     working-directory: lsposed      # for a project that lives in a subfolder
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: gradle/actions/setup-gradle@v4
-        # with:
-        #   build-root-directory: lsposed
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic # the open-source one
 
       # Secrets are not available to pull requests from forks, so this step is skipped there
       # and the build falls back to the default debug key. The test is on an env var because
@@ -52,7 +53,7 @@ jobs:
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease -Pversion.name=ci-${{ github.run_number }}-${GITHUB_SHA::7}
 
       - name: Upload APKs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: app-apks
           path: |

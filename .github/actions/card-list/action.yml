@@ -19,7 +19,7 @@ runs:
     # gets a new layout, or when there is one more.
     - name: Find the lists of the game's sounds, art, card frames, models and entrances
       id: lists
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       with:
         path: |
           game-sounds.json
@@ -30,7 +30,7 @@ runs:
         key: game-7-${{ hashFiles('tools/*.py') }}-${{ steps.game.outputs.version }}
         restore-keys: game-7-
 
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v7
       if: steps.lists.outputs.cache-hit != 'true' && steps.game.outputs.version != 'unknown'
       with:
         python-version: "3.12"
@@ -61,7 +61,7 @@ runs:
 
     - name: Keep the lists for the next time
       if: steps.make.outcome == 'success' && steps.make.outputs.whole == 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v6
       with:
         path: |
           game-sounds.json
