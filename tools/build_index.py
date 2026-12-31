@@ -472,7 +472,8 @@ def check_npcs(index):
         n = sum(card["type"] == kind for card in index["cards"])
         if n < least:
             problems.append(f"only {n} {kind.lower()} cards that nobody can collect")
-    talking = sum(f"{NPC_GROUPS.index(FIGHT)}\t" in card.get("sounds", "")[:2] for card in index["cards"])
+    fight = f"{NPC_GROUPS.index(FIGHT)}\t"
+    talking = sum(any(row.startswith(fight) for row in card.get("sounds", "").splitlines()) for card in index["cards"])
     if talking < 300:
         problems.append(f"only {talking} bosses who say something in their fight")
     return problems

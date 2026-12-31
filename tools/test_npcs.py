@@ -90,6 +90,10 @@ class Index(unittest.TestCase):
         found = b.check_npcs(self.index([card("NAX1_01")], {}))
         self.assertEqual(len(found), 5)
 
+    def test_a_boss_counts_even_if_his_card_has_sounds_too(self):
+        index = self.index([card("NAX1_01")], {"NAX1_01": [one("attack", "Bite")]}, "VO_NAX1_01_HP_03")
+        self.assertIn("only 1 bosses who say something in their fight", b.check_npcs(index))
+
 
 if __name__ == "__main__":
     unittest.main()
