@@ -842,9 +842,9 @@ for (const [width, height] of Object.entries(widths)) {
       await page.waitForTimeout(400);
       print(`${name}-filters`, await page.screenshot({ type: "jpeg", quality: 60 }));
       await page.keyboard.press("Escape");
-      await page.waitForTimeout(300);
-      const stillFiltering = await page.getByText("Mana cost", { exact: true }).first().isVisible().catch(() => false);
-      if (stillFiltering) {
+      // What screen readers get follows a moment later. Once the sheet is gone, the tab for the NPCs is where its button was.
+      const closed = page.getByText("Mana cost", { exact: true }).first().waitFor({ state: "detached", timeout: 3000 });
+      if (!(await closed.then(() => true, () => false))) {
         await press(page, page.getByRole("button", { name: /^Show / }));
         await page.waitForTimeout(300);
       }
