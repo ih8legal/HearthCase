@@ -156,8 +156,7 @@ class EntranceGl(
      * @param middle where the minion lands in the window, both from 0 to 1 and from its lower left corner
      * @param wide how many units of the game's board fit next to each other
      * @param near one divided by how many units the eye is above the board
-     * @param frame the part of the window with the board. Only what lands there can be seen outside of it, unless that is a
-     * hero.
+     * @param frame the part of the window with the board, if there is more. Only what lands there can be seen outside of it.
      */
     fun draw(
         width: Int,
@@ -188,7 +187,7 @@ class EntranceGl(
         if (hasMinion) return
         hasMinion = true
         if (film != null) useScreen() // Nothing on the board may have come after the hidden pictures yet.
-        if (look == BoardLook.HERO) stayOnBoard() else goAnywhere()
+        goAnywhere()
         if (moment < replaces) beforePicture?.paint(HERE)
         if (entrance.card.isThere(moment)) minionPicture?.paint(entrance.card.place(moment))
         last = null

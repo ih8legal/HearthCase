@@ -101,7 +101,6 @@ import io.github.ih8legal.hearthsounds.resources.ic_close
 
 private const val FEW_SOUNDS = 6
 private val widest = 640.dp
-private val pictureShape = RoundedCornerShape(bottomStart = BOARD_ROUND, bottomEnd = BOARD_ROUND)
 
 /**
  * The one card page, in the app and on the website.
@@ -300,7 +299,7 @@ fun CardPage(
             item(contentType = "picture") {
                 // What flies over the board is in front of everything that comes below it.
                 Box(Modifier.zIndex(1f).testTag("picture").fillMaxWidth().fitting(views, pager)) {
-                    Box(Modifier.fillMaxSize().clip(pictureShape)) {
+                    Box(Modifier.fillMaxSize().clip(boardShape)) {
                         backdrop?.invoke()
                         HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = pagingEnabled) { page ->
                             val view = views[page]

@@ -14,6 +14,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
@@ -63,7 +64,7 @@ fun BrowserEntranceOnBoard(
     var leaves by remember(own) { mutableStateOf(false) }
     var size by remember(own) { mutableStateOf(IntSize(2, 2)) }
     val canvas = rememberWebGLRenderTarget(size)
-    val round = if (hasRoom) with(LocalDensity.current) { BOARD_ROUND.toPx() } else 0f
+    val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
     LaunchedEffect(own) {
         val scene =
             try {
@@ -82,7 +83,7 @@ fun BrowserEntranceOnBoard(
         play(arrival, own, scene, canvas, leaves, round, { place }, onSize = { size = it }) { isPlaying = it }
     }
     Box(
-        (if (leaves) Modifier.asHighAsAnEntrance() else modifier)
+        (if (leaves) Modifier.asHighAsAnEntrance() else if (hasRoom) modifier.clip(boardShape) else modifier)
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
             .graphicsLayer { alpha = tokenShows(own.change) },
     ) {

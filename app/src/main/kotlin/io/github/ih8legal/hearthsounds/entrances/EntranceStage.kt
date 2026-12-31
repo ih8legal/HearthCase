@@ -40,7 +40,7 @@ internal class EntranceStage(
      * @param middle where the minion lands in the window, both from 0 to 1 and from its lower left corner
      * @param wide how many units of the game's board fit next to each other
      * @param near one divided by how many units the eye is above the board
-     * @param frame the part of the window with the board
+     * @param frame the part of the window with the board, if there is more
      */
     fun draw(
         width: Int,
@@ -49,7 +49,7 @@ internal class EntranceStage(
         wide: Float,
         moment: Double,
         near: Float,
-        frame: BoardFrame,
+        frame: BoardFrame?,
     ) {
         checkNotNull(drawn).draw(width, height, middle, wide, moment, near, frame)
         checkGl()

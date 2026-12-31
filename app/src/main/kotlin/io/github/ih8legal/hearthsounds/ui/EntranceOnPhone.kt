@@ -14,8 +14,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -87,11 +90,13 @@ fun EntranceOnBoard(
     val scene = own.played as? EntranceScene ?: return
     val leaves = remember(scene, hasRoom) { hasRoom && scene.leavesBoard() }
     var place by remember { mutableStateOf(Rect.Zero) }
-    val round = if (hasRoom) with(LocalDensity.current) { BOARD_ROUND.toPx() } else 0f
+    val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
     AndroidEmbeddedExternalSurface(
-        (if (leaves) Modifier.asHighAsAnEntrance() else modifier)
+        (if (leaves) Modifier.asHighAsAnEntrance() else if (hasRoom) modifier.clip(boardShape) else modifier)
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
-            .graphicsLayer { alpha = tokenShows(own.change) },
+            .graphicsLayer { alpha = tokenShows(own.change) }
+            // Otherwise whoever listens to the screen can't find what is behind it, even where it is empty.
+            .clearAndSetSemantics { hideFromAccessibility() },
         isOpaque = false,
         surfaceSize = place.sharpEnough(),
     ) {

@@ -3,6 +3,7 @@ package io.github.ih8legal.hearthsounds.ui
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -47,6 +48,9 @@ private const val LEAVES = 1.8f
 
 /** How round the lower corners of the board are. */
 val BOARD_ROUND = 28.dp
+
+/** The shape of the board where the page goes on below it. */
+val boardShape = RoundedCornerShape(bottomStart = BOARD_ROUND, bottomEnd = BOARD_ROUND)
 
 /** How high the board is in the window of an entrance. */
 fun boardIn(
@@ -99,7 +103,7 @@ class EntranceStand(
     }
 
     /**
-     * The board on a canvas.
+     * The board on a canvas, or null if there is nothing else on it.
      *
      * @param pixels how wide that is
      * @param round how round the board's lower corners are, in pixels of the screen
@@ -107,7 +111,8 @@ class EntranceStand(
     fun frame(
         pixels: Int,
         round: Float,
-    ): BoardFrame {
+    ): BoardFrame? {
+        if (high >= window.height) return null
         val sharp = pixels / window.width
         return BoardFrame((high * sharp).roundToInt(), round * sharp)
     }
