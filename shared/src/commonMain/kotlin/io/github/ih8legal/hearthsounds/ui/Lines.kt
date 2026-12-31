@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Line
+import io.github.ih8legal.hearthsounds.data.searchKey
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.*
 import org.jetbrains.compose.resources.pluralStringResource
@@ -157,8 +158,10 @@ internal fun marked(
 ): AnnotatedString =
     buildAnnotatedString {
         append(text)
-        for (word in query.split(' ', '-').filter(String::isNotBlank)) {
-            for (found in Regex("(?<![\\p{L}\\d])" + Regex.escape(word), RegexOption.IGNORE_CASE).findAll(text)) {
+        for (word in searchKey(query.replace('-', ' ')).split(' ').filter(String::isNotEmpty)) {
+            // The search doesn't care about apostrophes, so "guldan" is in "Gul'dan".
+            val letters = word.toList().joinToString("['’]?") { Regex.escape(it.toString()) }
+            for (found in Regex("(?<![\\p{L}\\d])$letters", RegexOption.IGNORE_CASE).findAll(text)) {
                 addStyle(SpanStyle(fontWeight = FontWeight.Bold), found.range.first, found.range.last + 1)
             }
         }
