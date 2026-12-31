@@ -535,8 +535,9 @@ private fun Cards(
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(if (grid) gap else 3.dp),
     ) {
-        if (!lines.isNullOrEmpty()) {
-            item(key = "found", span = wide, contentType = "found") { Found(cards.size, lines.size, asLines = false) { onLines(it) } }
+        // It is there before the lines are. The grid stays with the card at the top, so what comes in above it can't be seen.
+        if (lines == null || lines.isNotEmpty()) {
+            item(key = "found", span = wide, contentType = "found") { Found(cards.size, lines?.size, asLines = false) { onLines(it) } }
         }
         items(
             cards,

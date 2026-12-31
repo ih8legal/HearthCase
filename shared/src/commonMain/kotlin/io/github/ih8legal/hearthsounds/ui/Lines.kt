@@ -53,17 +53,23 @@ import io.github.ih8legal.hearthsounds.resources.*
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Whether to show the cards that have the words of the search in their name, or what cards say with these words in it. */
+/**
+ * Whether to show the cards that have the words of the search in their name, or what cards say with these words in it.
+ *
+ * @param lines how many of those there are, or null while that isn't known yet
+ */
 @Composable
 internal fun Found(
     cards: Int,
-    lines: Int,
+    lines: Int?,
     asLines: Boolean,
     onLines: (Boolean) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(!asLines, { onLines(false) }, { Text(pluralStringResource(Res.plurals.found_cards, cards, formatNumber(cards))) }, enabled = cards > 0)
-        FilterChip(asLines, { onLines(true) }, { Text(pluralStringResource(Res.plurals.found_lines, lines, formatNumber(lines))) })
+        if (lines != null) {
+            FilterChip(asLines, { onLines(true) }, { Text(pluralStringResource(Res.plurals.found_lines, lines, formatNumber(lines))) })
+        }
     }
 }
 
