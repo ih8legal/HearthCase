@@ -122,6 +122,16 @@ class OwnEntranceTest : OutsideTest() {
     }
 
     @Test
+    fun aWeaponIsMadeNextToItsHero() {
+        OwnEntrance.patience = 90f
+        open(slams = true) {
+            val pictures = film("Blade of The Black Empire", "60-weapon-entrance")
+            assertTrue("Only $pictures pictures", pictures >= WHOLE_ENTRANCE)
+            assertThatItIsOver()
+        }
+    }
+
+    @Test
     fun withoutAnimationsTheCardIsJustThere() {
         open(slams = true) {
             search("King Plush")

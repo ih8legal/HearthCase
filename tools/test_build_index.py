@@ -376,6 +376,13 @@ class Build(unittest.TestCase):
         ):
             self.assertEqual(self.copies(old | {"text": one}, new | {"text": other}), ["WON_076"])
 
+    def test_the_index_has_the_words_of_sounds_that_a_card_has(self):
+        found = game({"A": [one("play", "VO_A_Play")]}, "VO_Nobody")
+        numbers = {sound[0]: number for number, sound in found["sounds"].items()}
+        found["words"] = {numbers["VO_A_Play"]: "I am\\n<i>here</i>!\t", numbers["VO_Nobody"]: "Hello?"}
+        index, _, _ = b.build([self.card("A")], TABLE, "2026-12-24", found, PLAIN)
+        self.assertEqual(index["words"], "VO_A_Play\tI am here!")
+
     def test_heroes_with_the_same_name_are_all_shown(self):
         heroes = [self.card(id, "HERO_SKINS", name="Deathwing", type="HERO") for id in "AB"]
         self.assertEqual(self.copies(*heroes), [])
@@ -531,11 +538,12 @@ class Build(unittest.TestCase):
         self.assertEqual(versions, {"A": ["golden", "diamond"], "B": None})
         self.assertEqual(b.check_models(index), ["only 1 diamond cards"])
 
-    def test_there_have_to_be_enough_entrances_of_both_kinds(self):
-        minion, hero = ({"type": kind, "scene": "aa11"} for kind in ("MINION", "HERO"))
-        self.assertEqual(b.check_scenes({"cards": [minion] * 500 + [hero] * 25}), [])
-        found = b.check_scenes({"cards": [minion] * 499 + [hero] * 24 + [{"type": "MINION"}]})
-        self.assertEqual(found, [f"only {n} cards with an entrance of their own" for n in ("499 minion", "24 hero")])
+    def test_there_have_to_be_enough_entrances_of_each_kind(self):
+        minion, hero, weapon = ({"type": kind, "scene": "aa11"} for kind in ("MINION", "HERO", "WEAPON"))
+        self.assertEqual(b.check_scenes({"cards": [minion] * 500 + [hero] * 25 + [weapon] * 15}), [])
+        found = b.check_scenes({"cards": [minion] * 499 + [hero] * 24 + [weapon] * 14 + [{"type": "MINION"}]})
+        kinds = ("499 minion", "24 hero", "14 weapon")
+        self.assertEqual(found, [f"only {n} cards with an entrance of their own" for n in kinds])
 
     def test_flavor_text_is_cleaned(self):
         self.assertEqual(b.clean("[x]One\n<i>two</i>\u00a0three "), "One two three")

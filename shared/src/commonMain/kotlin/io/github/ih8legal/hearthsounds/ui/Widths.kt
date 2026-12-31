@@ -7,6 +7,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -71,12 +73,18 @@ private val OPEN_CARD = 380.dp..620.dp
 internal fun Modifier.ifOpen(card: Card): Modifier =
     if (LocalBeside.current?.card == card.id) border(3.dp, extraColors.gold, RoundedCornerShape(16.dp)) else this
 
-/** Keeps the card that is open in sight, because the cards move closer together when it opens. */
+/**
+ * Keeps the card that is open in sight, because the cards move closer together when it opens.
+ *
+ * @param before how many other things come before the [cards]
+ */
 @Composable
 internal fun KeepOpenCardInSight(
     cards: List<Card>,
     scroll: LazyGridState,
+    before: Int = 0,
 ) {
+    val first by rememberUpdatedState(before)
     val open = LocalBeside.current?.card ?: return
     LaunchedEffect(open) {
         val place = cards.indexOfFirst { it.id == open }
@@ -85,9 +93,9 @@ internal fun KeepOpenCardInSight(
         val page = scroll.layoutInfo
         val isInSight =
             page.visibleItemsInfo.any {
-                it.index == place && it.offset.y >= page.viewportStartOffset && it.offset.y + it.size.height <= page.viewportEndOffset
+                it.key == open && it.offset.y >= page.viewportStartOffset && it.offset.y + it.size.height <= page.viewportEndOffset
             }
-        if (!isInSight) scroll.animateScrollToItem(place, -page.viewportSize.height / 4)
+        if (!isInSight) scroll.animateScrollToItem(first + place, -page.viewportSize.height / 4)
     }
 }
 

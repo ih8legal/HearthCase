@@ -4,7 +4,7 @@
     pip install UnityPy==1.25.4
     python3 tools/entrances.py --out entrances
 
-About a thousand minions have an entrance of their own. A card's definition names it as "m_CustomSummonSpellPath". It is
+About a thousand minions have an entrance of their own, and so do some weapons. A card's definition names it as "m_CustomSummonSpellPath". It is
 a prefab, and entrance_show.py finds out what happens in it.
 
 The result is a folder with a file for each entrance, whose name is the start of its SHA-1, and "entrances.json" with

@@ -22,6 +22,8 @@ Everything in the list comes from the game's own files. build_index.py makes the
   HearthstoneJSON leaves it out.
 - sounds: for each clip's number, [name, header checksum, file, *place]. How a place works is in
   sound_places.py. A clip that can't be fetched on its own only has a name.
+- words: {clip: what is said in it}, for those whose words are in the game's own texts. These are most of the lines of
+  heroes, and hardly any of minions.
 - files, headers, servers: the files with sounds as [key, where the pieces start], the Vorbis headers by
   checksum, and where to get the files.
 
@@ -33,6 +35,7 @@ import base64
 import collections
 import json
 import pathlib
+import re
 import sys
 
 import spell_effects
@@ -104,6 +107,27 @@ def read_back(stored, first, place):
     return 0, None
 
 
+def key_of(name):
+    """What the name of a sound and the names in the game's texts have in common."""
+    name = re.sub(r"\.wav$", "", name.strip(), flags=re.I).lower()
+    return re.sub(r"[^a-z0-9]+", "", name[max(name.find("vo_"), 0) :])
+
+
+def read_words(texts):
+    """{key_of(sound): what is said in it} from the game's files with texts for its voices. Each of their lines has the
+    name of the text, the text, a comment, and mostly the name of the sound."""
+    words = {}
+    for text in texts:
+        for line in text.splitlines():
+            name, said, *more = [*line.split("\t"), ""]
+            if not said.strip() or said.startswith("(DNT)") or "{0}" in said:
+                continue
+            for known in (name, *more[1:2]):
+                if "vo_" in known.lower():
+                    words.setdefault(key_of(known), said.strip())
+    return words
+
+
 def music_of(moment):
     """Most music is for when the card is played, and then it is just "music"."""
     return "music" if moment == "play" else f"music {moment}"
@@ -154,6 +178,8 @@ def read_game(game, entrances):
             sounds[number] = [name, place[0], len(files), *place[1:]] if place else [name]
         files.append([key, start + (first or 0)])
 
+    texts = [game.read(file).decode("utf-8-sig", "replace") for file in game.files if file[0].endswith("_AUDIO.txt")]
+    said = read_words(texts)
     heard = {effect: spell_effects.cast(things, key, parts.beside, lengths) for effect, key in roots.items()}
     asked = {line[1][2] for line in lines if len(line) > 1 and line[1][1] == "card"}
     return {
@@ -169,6 +195,7 @@ def read_game(game, entrances):
         "characters": tables.characters,
         "names": {card: tables.names[card] for card in sorted(asked) if card in tables.names},
         "runes": {card: runes for card, runes in tables.runes.items() if card in cards},
+        "words": {n: said[key_of(name)] for n, (name, *_) in sounds.items() if key_of(name) in said},
         "files": files,
         "sounds": sounds,
     }
@@ -202,14 +229,17 @@ def main():
     found = read_game(game, entrances)
     add_headers(found, known)
     placed = sum(1 for sound in found["sounds"].values() if len(sound) > 1)
-    if len(found["cards"]) < 5000 or placed < 25000:
-        sys.exit(f"Not written: only {len(found['cards'])} cards with sounds and {placed} sounds to fetch")
+    if len(found["cards"]) < 5000 or placed < 25000 or len(found["words"]) < 10000:
+        sys.exit(
+            f"Not written: only {len(found['cards'])} cards with sounds, {placed} sounds to fetch and words for "
+            f"{len(found['words'])}"
+        )
     head = {"version": game.version, "servers": game.servers}
     part = args.out.with_suffix(".part")
     part.write_text(json.dumps(head | found, ensure_ascii=False, separators=(",", ":")))
     part.replace(args.out)  # so a half-written list never counts as one
     print(f"{len(found['cards'])} cards with sounds in Hearthstone {game.version}")
-    print(f"{placed} of {len(found['sounds'])} sounds can be fetched one by one")
+    print(f"{placed} of {len(found['sounds'])} sounds can be fetched one by one, {len(found['words'])} have words")
 
 
 if __name__ == "__main__":

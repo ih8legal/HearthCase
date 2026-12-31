@@ -124,6 +124,26 @@ class ScreensTest : ScreenTest(details = false) {
     }
 
     @Test
+    fun whatHeroesSayCanBeFoundAndPlayed() {
+        waitForPage("All")
+        compose.onNode(hasSetTextAction()).performTextReplacement("dragon")
+        compose.waitUntilAtLeastOneExists(hasText(" lines", substring = true) and isOnScreen, WAIT_MS)
+        shot("61-lines-found")
+        compose.onNode(hasText(" lines", substring = true) and isOnScreen).performClick()
+        compose.waitUntilAtLeastOneExists(hasTestTag("line-row") and isOnScreen, WAIT_MS)
+        shot("62-lines")
+        compose.onAllNodes(hasTestTag("line-row") and isOnScreen).onFirst().performClick()
+        val player = (compose.activity.application as App).player
+        compose.waitUntil("a line plays", WAIT_MS) { player.playback.value?.playing == true }
+
+        // The same words are on the page of whoever says them.
+        compose.onAllNodes(hasContentDescription("Open ", substring = true) and isOnScreen).onFirst().performClick()
+        button("Back")
+        scrollTo("dragon")
+        shot("63-words-on-a-page")
+    }
+
+    @Test
     fun aSetWithOneClassAndTheNotice() {
         chooseSet("Path of Arthas")
         // The two at the bottom are always there.

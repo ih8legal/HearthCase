@@ -87,8 +87,8 @@ private const val LIGHT_OF_CRACKS = 0.6f
 /**
  * A card that was just picked in the library. Like in the game, what is put on the board rises, turns into what it is there,
  * and comes down hard on its page. After a moment it turns back into the card. Other cards only go there, but they wait in
- * the air for their sound as well. The best minions,
- * and heroes that replace another one, do none of that: their page opens on the board, where they come into play in their
+ * the air for their sound as well. The best minions
+ * and weapons, and heroes that replace another one, do none of that: their page opens on the board, where they come into play in their
  * own way.
  *
  * @property from its place in the library, on the whole screen, or null if it should just be there
@@ -138,7 +138,7 @@ class Arrival(
     var hasToken by mutableStateOf(look == null)
 
     /** The same for a weapon's frame, which is in front of its doors. */
-    var hasFrame by mutableStateOf(look != BoardLook.WEAPON)
+    var hasFrame by mutableStateOf(look != BoardLook.WEAPON || burns)
 
     /** How far that has turned back into the card since it has landed, from 0 to 1. */
     var back by mutableFloatStateOf(if (landing != null && look != null) 0f else 1f)
@@ -199,8 +199,8 @@ class Arrival(
     var open by mutableFloatStateOf(0f)
     var doors by mutableStateOf<ImageBitmap?>(null)
 
-    /** Whether there are doors in front of it, or there will be. */
-    val hasDoors by derivedStateOf { look == BoardLook.WEAPON && open < 1 }
+    /** Whether there are doors in front of it, or there will be. They are open when a weapon comes into play in its own way. */
+    val hasDoors by derivedStateOf { look == BoardLook.WEAPON && !burns && open < 1 }
 
     /** How much the cracks in the board still glow, from 1 to 0, and what they look like. */
     var glow by mutableFloatStateOf(0f)

@@ -9,6 +9,17 @@
         <item quantity="other">Search %1$s %2$s cards</item>
     </plurals>
     <string name="clear_search">Clear search</string>
+    <plurals name="found_cards">
+        <item quantity="one">%1$s card</item>
+        <item quantity="other">%1$s cards</item>
+    </plurals>
+    <plurals name="found_lines">
+        <item quantity="one">%1$s line</item>
+        <item quantity="other">%1$s lines</item>
+    </plurals>
+    <string name="quoted">“%1$s”</string>
+    <string name="said_by">%1$s, %2$s</string>
+    <string name="open_named">Open %1$s</string>
     <string name="change_set">%1$s, change set</string>
     <string name="show_list">Switch to list view</string>
     <string name="show_grid">Switch to card view</string>

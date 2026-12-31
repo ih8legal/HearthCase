@@ -20,7 +20,27 @@ data class CardIndex(
     val models: String = "",
     /** The files with what the game plays when a cheap, a dearer and an expensive minion land on the board. */
     val landings: List<String> = emptyList(),
+    /** A line for each file in which something is said that the game has a text for: its name, a tab, and the text. */
+    @SerialName("words") private val wordRows: String = "",
 ) {
+    private val words: Map<String, String> by lazy {
+        wordRows.lines().filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
+    }
+
+    /** What is said in a sound, or null if nobody has written that down. */
+    fun words(sound: CardSound): String? = sound.files.mapNotNull(words::get).distinct().joinToString(" ").ifEmpty { null }
+
+    /**
+     * Everything that is said by a card, the heroes first. Something that a hero says about a card is there for both of them.
+     * It takes a moment to go through all sounds, so this waits until somebody looks for one.
+     */
+    val lines: List<Line> by lazy {
+        if (words.isEmpty()) return@lazy emptyList()
+        cards.sortedBy { it.type != "HERO" }.flatMap { card ->
+            card.readSounds().mapNotNull { sound -> words(sound)?.let { Line(card, sound, it) } }.distinctBy(Line::words)
+        }
+    }
+
     private val byId: Map<String, Card> by lazy { cards.associateBy { it.id } }
 
     fun card(id: String): Card? = byId[id]
@@ -99,7 +119,10 @@ data class Card(
     val searchName: String by lazy { searchKey(name) }
 
     /** Sorting out all 55,000 rows takes a moment, so each card's wait until someone opens it. */
-    val sounds: List<CardSound> by lazy {
+    val sounds: List<CardSound> by lazy { readSounds() }
+
+    /** The same, for somebody who only wants to have a quick look at them. */
+    internal fun readSounds(): List<CardSound> =
         rows.lines().mapNotNull { row ->
             val parts = row.split('\t')
             val group = parts.first().toIntOrNull()
@@ -109,7 +132,6 @@ data class Card(
                 else -> CardSound(group, parts[1], parts.drop(2))
             }
         }
-    }
 
     private fun starts(): Map<String, List<SoundStart>> =
         startRows
@@ -149,6 +171,16 @@ data class CardSound(
     /** For the files that don't start right away and as loud as they are. Some are heard more than once. */
     val starts: Map<String, List<SoundStart>> = emptyMap(),
 )
+
+/** Something that a card says, and in which of its sounds. */
+class Line(
+    val card: Card,
+    val sound: CardSound,
+    val words: String,
+) {
+    /** With a space before each word. */
+    val searchWords: String = " ${searchKey(words.replace('-', ' '))}"
+}
 
 /** When one of several sounds starts, and how loud it is, from 0 to 1. */
 data class SoundStart(
