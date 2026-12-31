@@ -43,24 +43,34 @@ class CameraTest {
     }
 
     @Test
-    fun `it follows a minion without going back for it`() {
-        val camera = camera(entrance(listOf(0, 3, 0, -3), listOf(1.5, 3, 0, -3), listOf(2, 0, 0, 0)))
-        val all = camera.all()
-        assertTrue("What it sees keeps its size", all.all { it.wide == REST })
-        assertTrue("${camera.at(1.0).right}", camera.at(1.0).right > 2f)
-        assertTrue("${camera.at(1.0).up}", camera.at(1.0).up < -1f)
-        assertEquals(listOf(REST, 0f, 0f), camera.at(3.5).numbers())
-        assertNeverJumps(all)
+    fun `it never moves for a minion`() {
+        val camera = camera(entrance(listOf(0, 9, 8, -5), listOf(1.5, 0, 8, 0), listOf(2, 0, 0, 0)))
+        assertTrue(camera.all().all { it.numbers() == listOf(REST, 0f, 0f) })
+    }
+
+    /** How much larger than at the end something is that is so far above the board. */
+    private fun largest(high: Number) = 1 / (1 - high.toFloat() * camera(entrance(listOf(0, 0, high, 0), listOf(2, 0, 0, 0))).near)
+
+    @Test
+    fun `what jumps comes closer than in the game, but not too close`() {
+        assertEquals("It hardly leaves the board", 32 / 30f, largest(2), 0.01f)
+        assertEquals("It doesn't jump that high", 2f, largest(8), 0.01f)
+        assertEquals(2.3f, largest(10), 0.01f)
+        assertEquals(2.3f, largest(14), 0.01f)
+        assertEquals("It is as large as in the game", 32 / 12f, largest(20), 0.01f)
+        assertEquals("It would fill the screen", 4f, largest(28), 0.01f)
+        val sizes = (1..56).map { largest(it / 2f) }
+        assertTrue("$sizes", sizes.zipWithNext().all { (lower, higher) -> higher > lower - 0.01f })
     }
 
     @Test
-    fun `it goes back for what would look larger than at the end`() {
-        val camera = camera(entrance(listOf(0, 0, 8, 0), listOf(1.5, 0, 8, 0), listOf(2, 0, 0, 0)))
-        // This is a third larger, because it is a quarter of the way to the camera.
-        assertEquals(REST * 4 / 3, camera.at(0.5).wide, 0.01f)
-        assertEquals(REST, camera.at(3.5).wide, 1e-3f)
-        assertNeverJumps(camera.all())
+    fun `what is still far away doesn't count`() {
+        val far = camera(entrance(listOf(0, 20, 25, 0), listOf(1, 20, 25, 0), listOf(1.1, 0, 0, 0)))
+        assertEquals(1 / 32f, far.near, 1e-6f)
     }
+
+    @Test
+    fun `heroes stay as they are in the game`() = assertEquals(1 / 32f, camera(entrance(listOf(0, 0, 10, 0), listOf(2, 0, 0, 0)), BoardLook.HERO).near, 1e-6f)
 
     @Test
     fun `both heroes can be seen until the new one comes down`() {
@@ -89,7 +99,7 @@ class CameraTest {
     fun `it is at rest before the card takes the place of what is there`() {
         // This one never stays where it belongs.
         val restless = entrance(listOf(0, 1, 9, 2), listOf(4.9, 3, 9, 2))
-        val end = camera(restless).at(restless.isOver.toDouble())
+        val end = camera(restless, BoardLook.HERO).at(restless.isOver.toDouble())
         assertEquals(REST, end.wide, 0.02f)
         assertEquals(0f, end.right, 0.02f)
         assertEquals(0f, end.up, 0.02f)

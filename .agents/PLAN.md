@@ -14,6 +14,9 @@ Battlegrounds, tokens, other languages, accounts, in-app messages, an app for iP
 
 Newest first, with the reason, so nobody reopens them by accident.
 
+- The camera never moves while a minion comes into play (`Camera`). The owner didn't like it panning and zooming, and wanted tokens to jump at whoever watches, over the edge of the board. So a minion that jumps in the game comes even closer here, and only its token can be seen outside of the board. Its canvas reaches below the board for that (`asHighAsAnEntrance`). Heroes still have a camera that shows the old one and the new one.
+- An entrance waits 0.7 seconds for its sound at most. A late sound joins in where it would be by then. Nothing lands before the board is there. The card smolders from the first moment, so that it can be seen.
+- People get the release build. Phones run it much faster than the debug build. The tests on the emulator still use that one.
 - On a computer, the website opens a card's page next to the library (`LibraryAndCard`). It comes in from the right and looks like on a phone. The library makes room and can still be scrolled and searched. The owner asked for this. On a phone the website looks like the app. The Android app never does it, not even on a tablet.
 - A weapon is put down softly, and the doors in front of it open with the sound that the game has for all of them (`Doors.kt`). The owner wanted weapons to have their own animation and sound. A few have an effect of their own in the game, which isn't read yet.
 - Every card with a sound waits for it, also spells, but for three seconds at most.
@@ -86,7 +89,7 @@ Newest first, with the reason, so nobody reopens them by accident.
 
 - `python3 -m unittest discover -s tools` checks the tools. It needs only Python.
 - The app needs a card list in `app/src/main/assets/index.json`. CI makes it on every build: `tools/entrances.py`, `tools/game_sounds.py`, `tools/game_art.py`, `tools/game_frames.py` and `tools/diamond_models.py` read the game, and `tools/build_index.py` makes the list and the folders `art` and `entrances` next to it. After an update of the game, or a change in `tools`, that takes about 25 minutes, and most of it is for the entrances. To get one without reading 2 GB, take the published one: `mkdir -p app/src/main/assets && curl -s https://raw.githubusercontent.com/ih8legal/HearthCase/card-list/index-10.json.gz | gunzip > app/src/main/assets/index.json`. The app downloads what it needs of these folders by itself.
-- `./gradlew :app:testDebugUnitTest :app:assembleDebug` needs the Android SDK, so in most cloud sandboxes only CI can run it.
+- `./gradlew :app:testDebugUnitTest :app:assembleRelease` needs the Android SDK, so in most cloud sandboxes only CI can run it.
 - CI also runs the app on an emulator and prints small screenshots into that step's log as base64 JPEGs, between SHOT-BEGIN and SHOT-END lines. Pictures whose name ends with "-large" are printed larger. After REPORT come measurements from the tests, such as how long the card list takes to load.
 
 ## Agents

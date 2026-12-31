@@ -202,6 +202,13 @@ actual object Gl {
     actual val GL_DEPTH_TEST: Int = 0x0B71
     actual val GL_BLEND: Int = 0x0BE2
     actual val GL_CULL_FACE: Int = 0x0B44
+    actual val GL_SCISSOR_TEST: Int = 0x0C11
+    actual val GL_STENCIL_TEST: Int = 0x0B90
+    actual val GL_STENCIL_BUFFER_BIT: Int = 0x0400
+    actual val GL_ALWAYS: Int = 0x0207
+    actual val GL_EQUAL: Int = 0x0202
+    actual val GL_KEEP: Int = 0x1E00
+    actual val GL_REPLACE: Int = 0x1E01
     actual val GL_FRONT: Int = 0x0404
     actual val GL_BACK: Int = 0x0405
     actual val GL_CW: Int = 0x0900
@@ -412,6 +419,14 @@ actual object Gl {
         take(renderbufferObjects, renderbuffers, offset, n) { context().deleteRenderbuffer(it) }
 
     actual fun glViewport(x: Int, y: Int, width: Int, height: Int) = context().viewport(x, y, width, height)
+
+    actual fun glScissor(x: Int, y: Int, width: Int, height: Int) = context().scissor(x, y, width, height)
+
+    actual fun glStencilFunc(func: Int, ref: Int, mask: Int) = context().stencilFunc(func, ref, mask)
+
+    actual fun glStencilOp(fail: Int, depthFail: Int, pass: Int) = context().stencilOp(fail, depthFail, pass)
+
+    actual fun glStencilMask(mask: Int) = context().stencilMask(mask)
 
     actual fun glClearColor(red: Float, green: Float, blue: Float, alpha: Float) = context().clearColor(red, green, blue, alpha)
 

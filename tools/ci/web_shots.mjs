@@ -585,6 +585,9 @@ async function darkWholeShots(page, name) {
     fail(`Settings was not found on ${name}`);
     return;
   }
+  // A busy page sometimes misses the first click.
+  const isOpen = await page.getByText("All the details").first().waitFor({ timeout: 3_000 }).then(() => true, () => false);
+  if (!isOpen) await pressNamed(page, "Settings");
   if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
   await pressNamed(page, "Back");
   await press(page, page.getByRole("button", { name: "Clear search" }));

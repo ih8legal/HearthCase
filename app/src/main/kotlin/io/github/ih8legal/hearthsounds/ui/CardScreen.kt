@@ -113,7 +113,7 @@ fun CardScreen(
             } else {
                 null
             },
-        overlay = if (arrival != null) { { EntranceOnBoard(arrival, Modifier.asHighAsForACard()) } } else null,
+        overlay = if (arrival != null) { { leaves -> EntranceOnBoard(arrival, Modifier.asHighAsForACard(), leaves) } } else null,
         picture = { view, shown ->
             val moving = if (shown) movingArt(card, view, index) else null
             if (view.isWhole) {

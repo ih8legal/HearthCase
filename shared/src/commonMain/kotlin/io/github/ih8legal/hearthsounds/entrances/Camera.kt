@@ -10,9 +10,9 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Looks at the board from so close that what lands there is as large as it is at the end. It follows what is on its way, and
- * looks at the old hero and the new one at the same time. It only goes back for what would look larger than at the end, or
- * if there is no room for both heroes. When the card takes their place, it doesn't move any longer.
+ * Looks at the board from so close that what lands there is as large as it is at the end. For minions it never moves, even if
+ * they jump up so high that they are larger than the board. For heroes it looks at the old one and the new one at the same
+ * time, and only goes back if there is no room for both. When the card takes their place, it doesn't move any longer.
  *
  * @param rest how many of the game's units fit next to each other once everything is in its place
  * @param above how many of them fit above that place then, and [below] it
@@ -50,14 +50,40 @@ class Camera(
             Part(min(left, other.left), max(right, other.right), min(low, other.low), max(high, other.high), max(large, other.large))
     }
 
-    /** For each moment: how many times as much as at rest can be seen, and where it looks. */
-    private val moments: List<Sight>
+    /** One divided by how many units it is above the board. The lower it is, the larger is what jumps up. */
+    val near: Float = if (look == BoardLook.HERO) 1 / HIGH else nearFor(entrance)
 
-    init {
-        val times = List(ceil(entrance.length * RATE).toInt() + 1) { it / RATE.toDouble() }
-        val old = part(0f, 0f, 1f).takeIf { look == BoardLook.HERO }
+    /** For each moment: how many times as much as at rest can be seen, and where it looks. */
+    private val moments: List<Sight> = if (look == BoardLook.HERO) follow(entrance) else listOf(Sight(1f, 0f, 0f))
+
+    /**
+     * It looks better if something that jumps in the game comes even closer here. What hardly leaves the board stays as it is,
+     * and nothing gets so close that it is only a blur.
+     */
+    private fun nearFor(entrance: Entrance): Float {
+        val places = entrance.times().filter(entrance.card::isThere).map(entrance.card::place)
+        val flight = places.filter { it[7] > LOW && it.isSeen() }.map { it[7] to it.large() }
+        val most = flight.maxOfOrNull { (high, large) -> large * HIGH / max(HIGH - high, CLOSEST) } ?: return 1 / HIGH
+        if (most <= JUMPS) return 1 / HIGH
+        val wanted = (most + (LARGE - most).coerceAtLeast(0f) * ((most - JUMPS) / JUMPS_MORE).coerceAtMost(1f)).coerceAtMost(LARGEST)
+        // Nothing flies past the eye, even before it can be seen.
+        val nearest = min(1 / LOWEST, PASSES / places.maxOf { it[7] }).coerceAtLeast(1 / HIGH)
+        return flight.minOf { (high, large) -> (1 - large / wanted) / high }.coerceIn(0f, nearest)
+    }
+
+    /** Some come from far away, and are only large before they get here. */
+    private fun FloatArray.isSeen(): Boolean {
+        val near = HIGH / max(HIGH - this[7], CLOSEST)
+        return abs(this[3]) * near < ASIDE && abs(this[11]) * near < ASIDE
+    }
+
+    private fun Entrance.times() = List(ceil(length * RATE).toInt() + 1) { it / RATE.toDouble() }
+
+    private fun follow(entrance: Entrance): List<Sight> {
+        val times = entrance.times()
+        val old = part(0f, 0f, 1f)
         // Finding this goes through the whole entrance, so once has to be enough.
-        val replaces = if (look == BoardLook.HERO) entrance.replaces else 0.0
+        val replaces = entrance.replaces
         // It has to be back before the card takes the place of what is there.
         val back = entrance.isOver - SETTLES
         val parts =
@@ -72,15 +98,10 @@ class Camera(
         val wide = early.softly()
         val ways = parts.mapIndexed { i, part -> part?.let { way(it, wide[i]) } ?: (0f to 0f) }
         val (right, up) = ways.map { it.first }.softly() to ways.map { it.second }.softly()
-        moments =
-            times.indices.map {
-                val (aside, half) = right[it] to rest / 2 * wide[it]
-                if (look == BoardLook.HERO) {
-                    Sight(wide[it], onBoard(aside, -half, half, SIDES), onBoard(up[it], -below * wide[it], above * wide[it], ENDS))
-                } else {
-                    Sight(wide[it], aside, up[it])
-                }
-            }
+        return times.indices.map {
+            val half = rest / 2 * wide[it]
+            Sight(wide[it], onBoard(right[it], -half, half, SIDES), onBoard(up[it], -below * wide[it], above * wide[it], ENDS))
+        }
     }
 
     /** How far it can look to one side without seeing more than there is of the board. */
@@ -104,7 +125,7 @@ class Camera(
         moment: Double,
         replaces: Double,
     ): FloatArray? {
-        if (look != BoardLook.HERO || moment > replaces * PICTURE_STAYS) return null
+        if (moment > replaces * PICTURE_STAYS) return null
         return things
             .asSequence()
             .filter { it.system == null && it.film == null && (it.mesh ?: -1) >= 0 && it.isThere(moment) }
@@ -126,15 +147,19 @@ class Camera(
     }
 
     private fun part(place: FloatArray): Part {
-        fun large(column: Int) = hypot(hypot(place[column], place[column + 4]), place[column + 8])
         val near = HIGH / max(HIGH - place[7], CLOSEST)
-        return part(place[3] * near, place[11] * near, max(large(0), large(2)) * near)
+        return part(place[3] * near, place[11] * near, place.large() * near)
+    }
+
+    /** How many times as large as at the end something is, without a camera. */
+    private fun FloatArray.large(): Float {
+        fun side(column: Int) = hypot(hypot(this[column], this[column + 4]), this[column + 8])
+        return max(side(0), side(2))
     }
 
     /** How many times as much as at rest there has to be for it. */
     private fun size(part: Part): Float {
-        // One thing alone always has enough room.
-        val high = if (look == BoardLook.HERO) (part.high - part.low) / (above + below) else 1f
+        val high = (part.high - part.low) / (above + below)
         return max(part.large, high).coerceIn(1f, FARTHEST)
     }
 
@@ -189,6 +214,24 @@ class Camera(
 
         /** Something can't come closer to it than this. */
         private const val CLOSEST = 3f
+
+        /** What is closer to the board than this isn't on its way through the air. */
+        private const val LOW = 0.5f
+
+        /** Who is so far away from the middle can't be seen. */
+        private const val ASIDE = 3.5f
+
+        /** Whatever is so many times as large as at the end jumps, and so much more until it is sure. */
+        private const val JUMPS = 1.1f
+        private const val JUMPS_MORE = 0.2f
+
+        /** How large something is at the top of its jump then, or at most, and how far above the board the eye still is. */
+        private const val LARGE = 2.3f
+        private const val LARGEST = 4f
+        private const val LOWEST = 16f
+
+        /** How far up to the eye something gets at most, if it wouldn't get farther in the game. */
+        private const val PASSES = 0.8f
 
         /** So many times a second it can want something else. */
         private const val RATE = 30

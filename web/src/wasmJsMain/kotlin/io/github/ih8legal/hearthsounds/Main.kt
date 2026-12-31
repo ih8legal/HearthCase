@@ -298,7 +298,7 @@ private fun BrowserApp() {
                         },
                     overlay =
                         if (here?.own != null) {
-                            { BrowserEntranceOnBoard(here, index, entrances, Modifier.fillMaxSize()) }
+                            { leaves -> BrowserEntranceOnBoard(here, index, entrances, Modifier.fillMaxSize(), leaves) }
                         } else {
                             null
                         },

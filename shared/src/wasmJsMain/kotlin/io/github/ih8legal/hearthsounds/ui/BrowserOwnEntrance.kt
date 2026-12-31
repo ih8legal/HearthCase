@@ -15,6 +15,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -45,6 +46,7 @@ private const val MOST_SHAKE = 14f
  * Plays the entrance over the board. What isn't a part of it can be seen through.
  *
  * @param modifier has to make it as large as the board
+ * @param leaves if what lands there can also be seen below the board
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -53,12 +55,14 @@ fun BrowserEntranceOnBoard(
     index: CardIndex,
     entrances: BrowserEntrances,
     modifier: Modifier,
+    leaves: Boolean,
 ) {
     val own = arrival.own as? OwnEntrance ?: return
     var place by remember(own) { mutableStateOf(Rect.Zero) }
     var isPlaying by remember(own) { mutableStateOf(false) }
     var size by remember(own) { mutableStateOf(IntSize(2, 2)) }
     val canvas = rememberWebGLRenderTarget(size)
+    val round = with(LocalDensity.current) { ROUND.toPx() }
     LaunchedEffect(own) {
         val scene =
             try {
@@ -73,12 +77,13 @@ fun BrowserEntranceOnBoard(
             return@LaunchedEffect
         }
         own.played = scene
-        play(arrival, own, scene, canvas, { place }, onSize = { size = it }) { isPlaying = it }
+        play(arrival, own, scene, canvas, leaves, round, { place }, onSize = { size = it }) { isPlaying = it }
     }
+    // What is below the board can still be used meanwhile.
+    Box(modifier.pointerInput(own) { detectTapGestures { arrival.skip() } })
     Box(
-        modifier
+        (if (leaves) Modifier.asHighAsAnEntrance() else modifier)
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
-            .pointerInput(own) { detectTapGestures { arrival.skip() } }
             .graphicsLayer { alpha = tokenShows(own.change) },
     ) {
         if (isPlaying && canvas != null) Image(canvas.painter, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -91,6 +96,8 @@ private suspend fun play(
     own: OwnEntrance,
     scene: WebEntranceScene,
     canvas: WebGLRenderTarget,
+    leaves: Boolean,
+    round: Float,
     place: () -> Rect,
     onSize: (IntSize) -> Unit,
     onPlaying: (Boolean) -> Unit,
@@ -115,12 +122,13 @@ private suspend fun play(
             val window = place()
             val card = arrival.to ?: window
             if (!window.isEmpty && !card.isEmpty) {
-                if (stand?.isFor(window, card) != true) stand = EntranceStand(scene, window, card)
+                val high = boardIn(window, leaves)
+                if (stand?.isFor(window, high, card) != true) stand = EntranceStand(scene, window, high, card)
                 val moment = own.moment
-                val shot = checkNotNull(stand).at(moment, own.change)
+                val shot = stand.at(moment, own.change)
                 own.view = shot.view
                 onSize(window.sharpEnough())
-                stage.draw(canvas, shot.middle, shot.wide, moment)
+                stage.draw(canvas, shot.middle, shot.wide, moment, shot.near, stand.frame(canvas.size.width, round))
                 onPlaying(true)
                 pictures++
             }

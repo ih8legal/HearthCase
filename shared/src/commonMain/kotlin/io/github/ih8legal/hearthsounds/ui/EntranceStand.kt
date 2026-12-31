@@ -1,9 +1,17 @@
 package io.github.ih8legal.hearthsounds.ui
 
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.dp
+import io.github.ih8legal.hearthsounds.entrances.BoardFrame
 import io.github.ih8legal.hearthsounds.entrances.Camera
 import io.github.ih8legal.hearthsounds.entrances.PlayedEntrance
+import kotlin.math.roundToInt
 
 /**
  * How the board is seen while a camera moves over it.
@@ -22,15 +30,34 @@ class BoardView(
     }
 }
 
+/** How much of what is below the board something can fly over, in shares of the board's width. */
+private const val BELOW = 0.6f
+
+/**
+ * Makes the canvas of an entrance as large as the board, and larger if there is something below it that a minion can fly over.
+ */
+fun Modifier.asHighAsAnEntrance(): Modifier = wrapContentHeight(Alignment.Top, unbounded = true).fillMaxWidth().aspectRatio(1 / (1 / WHOLE_ART + BELOW))
+
+/** How round the lower corners of the board are. */
+internal val ROUND = 28.dp
+
+/** How high the board is in the window of an entrance. */
+fun boardIn(
+    window: Rect,
+    leaves: Boolean,
+): Float = if (leaves) window.width / WHOLE_ART else window.height
+
 /**
  * Where to paint an entrance, so that what lands there is where the card has its art.
  *
  * @param window the part of the screen that shows it
+ * @param high how high the board is at the top of that
  * @param card where the card is on the screen
  */
 class EntranceStand(
     private val played: PlayedEntrance,
     private val window: Rect,
+    private val high: Float,
     card: Rect,
 ) {
     private val cardWidth = card.width
@@ -41,12 +68,13 @@ class EntranceStand(
     /** How many of the game's units fit next to each other at the end. */
     private val rest = window.width / unitOnBoard(card.size, played.look) * played.look.inScenes
     private val camera =
-        (window.width / rest).let { unit -> Camera(played.entrance, played.look, rest, above = place.y * SEEN / unit, below = (window.height - place.y) / unit) }
+        (window.width / rest).let { unit -> Camera(played.entrance, played.look, rest, above = place.y * SEEN / unit, below = (high - place.y) / unit) }
 
     fun isFor(
         window: Rect,
+        high: Float,
         card: Rect,
-    ) = window == this.window && card.width == cardWidth
+    ) = window == this.window && high == this.high && card.width == cardWidth
 
     /** @param change how much it has turned into the card. The camera is at rest then, even if somebody was in a hurry. */
     fun at(
@@ -60,17 +88,28 @@ class EntranceStand(
         val seen = Offset(sight.right, -sight.up) * ((1 - still) * unit)
         val (aside, above) = played.look.aside
         val middle = place - seen - Offset(aside, -above) * unit
-        return Shot(middle.x / window.width to 1 - middle.y / window.height, wide, BoardView(wide / rest, -seen / window.width))
+        return Shot(middle.x / window.width to 1 - middle.y / window.height, wide, camera.near, BoardView(wide / rest, -seen / window.width))
+    }
+
+    /** The board on a canvas that is [pixels] wide. Its corners are only round if there is something below it. */
+    fun frame(
+        pixels: Int,
+        round: Float,
+    ): BoardFrame {
+        val sharp = pixels / window.width
+        return BoardFrame((high * sharp).roundToInt(), if (high < window.height) round * sharp else 0f)
     }
 
     /**
      * @property middle where something lands, from the lower left corner and both from 0 to 1
      * @property wide how many units fit next to each other
+     * @property near one divided by how many units the eye is above the board
      * @property view the same for the board
      */
     class Shot(
         val middle: Pair<Float, Float>,
         val wide: Float,
+        val near: Float,
         val view: BoardView,
     )
 

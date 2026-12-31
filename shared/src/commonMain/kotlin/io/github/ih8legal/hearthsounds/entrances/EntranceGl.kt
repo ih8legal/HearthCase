@@ -51,6 +51,8 @@ class EntranceGl(
     /** The hidden picture that everything goes onto at the time, or null for the screen. */
     private var film: HiddenCanvas? = null
     private var hasMinion = false
+    private var frame: BoardFrame? = null
+    private var corners: GlProgram? = null
     private val painter = Painter()
 
     init {
@@ -64,6 +66,7 @@ class EntranceGl(
                 )
             painted = entrance.things.map(::PaintedThing)
             squares = Squares()
+            corners = GlProgram(FLAT, CORNERS_LEFT_OUT)
             minionPicture = Minion(minion)
             beforePicture = before?.let(::Minion)
             rehearse()
@@ -93,10 +96,51 @@ class EntranceGl(
         // and everything painted later would have holes where something was before.
         Gl.glDepthMask(true)
         Gl.glColorMask(true, true, true, true)
+        goAnywhere()
         films.forEach(HiddenCanvas::clean)
         useScreen()
         Gl.glClearColor(0f, 0f, 0f, 0f)
-        Gl.glClear(Gl.GL_COLOR_BUFFER_BIT or Gl.GL_DEPTH_BUFFER_BIT)
+        Gl.glStencilMask(ALL_MARKS)
+        Gl.glClear(Gl.GL_COLOR_BUFFER_BIT or Gl.GL_DEPTH_BUFFER_BIT or Gl.GL_STENCIL_BUFFER_BIT)
+    }
+
+    /** Marks where the board is. What comes after [stayOnBoard] is only painted there. */
+    private fun mark(frame: BoardFrame) {
+        val program = corners ?: return
+        val low = 1 - 2f * frame.high / size.second
+        val (wide, high) = size.first.toFloat() to frame.high.toFloat()
+
+        fun corner(
+            right: Float,
+            up: Float,
+        ) = floatArrayOf(right * 2 - 1, low + (1 - low) * up, 0f, right * wide, up * high, 1f, 1f, 1f, 1f)
+        program.use()
+        program.set("board", floatArrayOf(wide, high, frame.round))
+        Gl.glEnable(Gl.GL_STENCIL_TEST)
+        Gl.glStencilFunc(Gl.GL_ALWAYS, 1, ALL_MARKS)
+        Gl.glStencilOp(Gl.GL_KEEP, Gl.GL_KEEP, Gl.GL_REPLACE)
+        Gl.glColorMask(false, false, false, false)
+        Gl.glDepthMask(false)
+        Gl.glDisable(Gl.GL_DEPTH_TEST)
+        Gl.glDisable(Gl.GL_CULL_FACE)
+        squares?.draw(corner(0f, 0f) + corner(1f, 0f) + corner(0f, 1f) + corner(1f, 1f), 1)
+        Gl.glEnable(Gl.GL_DEPTH_TEST)
+        Gl.glStencilOp(Gl.GL_KEEP, Gl.GL_KEEP, Gl.GL_KEEP)
+        Gl.glStencilFunc(Gl.GL_EQUAL, 1, ALL_MARKS)
+        Gl.glDisable(Gl.GL_STENCIL_TEST)
+    }
+
+    /** The marks need something that not every canvas has. Without them, only the round corners are missing. */
+    private fun stayOnBoard() {
+        val frame = frame ?: return
+        Gl.glEnable(Gl.GL_STENCIL_TEST)
+        Gl.glEnable(Gl.GL_SCISSOR_TEST)
+        Gl.glScissor(0, size.second - frame.high, size.first, frame.high)
+    }
+
+    private fun goAnywhere() {
+        Gl.glDisable(Gl.GL_STENCIL_TEST)
+        Gl.glDisable(Gl.GL_SCISSOR_TEST)
     }
 
     private fun useScreen() {
@@ -111,6 +155,9 @@ class EntranceGl(
      * @param width of the window, in pixels
      * @param middle where the minion lands in the window, both from 0 to 1 and from its lower left corner
      * @param wide how many units of the game's board fit next to each other
+     * @param near one divided by how many units the eye is above the board
+     * @param frame the part of the window with the board. Only what lands there can be seen outside of it, unless that is a
+     * hero.
      */
     fun draw(
         width: Int,
@@ -118,17 +165,22 @@ class EntranceGl(
         middle: Pair<Float, Float>,
         wide: Float,
         moment: Double,
+        near: Float = 1 / Camera.HIGH,
+        frame: BoardFrame? = null,
     ) {
+        this.frame = frame
         show.goTo(moment)
         this.moment = moment
         size = width to height
-        board = floatArrayOf(2 / wide, middle.first * 2 - 1, 2 / wide * width / height, middle.second * 2 - 1).asLens()
+        board = floatArrayOf(2 / wide, middle.first * 2 - 1, 2 / wide * width / height, middle.second * 2 - 1).asLens(near)
         last = null
         hasMinion = false
         clear()
         things?.begin()
+        frame?.let(::mark)
         show.paint(painter)
         paintMinion()
+        goAnywhere()
         things?.end()
     }
 
@@ -136,6 +188,7 @@ class EntranceGl(
         if (hasMinion) return
         hasMinion = true
         if (film != null) useScreen() // Nothing on the board may have come after the hidden pictures yet.
+        if (look == BoardLook.HERO) stayOnBoard() else goAnywhere()
         if (moment < replaces) beforePicture?.paint(HERE)
         if (entrance.card.isThere(moment)) minionPicture?.paint(entrance.card.place(moment))
         last = null
@@ -151,6 +204,8 @@ class EntranceGl(
         films = emptyList()
         squares?.close()
         squares = null
+        corners?.delete()
+        corners = null
         minionPicture?.close()
         beforePicture?.close()
         minionPicture = null
@@ -182,6 +237,7 @@ class EntranceGl(
             if (next.film !== film) next.film?.use() ?: useScreen()
             film = next.film
             if (thing >= firstClear) paintMinion()
+            if (film == null) stayOnBoard() else goAnywhere()
             // Particles that are meshes are painted one by one, but they only differ in their places and colors.
             if (last !== next) next.begin(veils.at(thing, moment))
             last = next
@@ -308,12 +364,13 @@ class EntranceGl(
     }
 
     private companion object {
-        private fun FloatArray.asLens() = Lens(this, near = 1 / Camera.HIGH, raised = 0f, deep = 40f)
+        private fun FloatArray.asLens(near: Float = 1 / Camera.HIGH) = Lens(this, near = near, raised = 0f, deep = 40f)
 
         /** A minion isn't flat in the game. What lies on the board, such as cracks, is a bit lower than its picture. */
         private val TOP = floatArrayOf(0.1f)
 
         private const val ROWS = 12
+        private const val ALL_MARKS = 0xFF
         private const val FEW = 256
 
         /** There are no larger numbers for the corners. */
@@ -336,6 +393,29 @@ void main() {
 }
 """
 
+        private const val FLAT = """#version 300 es
+layout(location = ${GlThings.AT}) in vec3 at;
+layout(location = ${GlThings.UV}) in vec2 uv;
+out vec2 a;
+void main() {
+    a = uv;
+    gl_Position = vec4(at.xy, 0.0, 1.0);
+}
+"""
+
+        /** The lower corners of the board are round. */
+        private const val CORNERS_LEFT_OUT = """#version 300 es
+precision highp float;
+uniform vec3 board;
+in vec2 a;
+out vec4 o;
+void main() {
+    vec2 off = board.z - vec2(min(a.x, board.x - a.x), a.y);
+    if (off.x > 0.0 && off.y > 0.0 && length(off) > board.z) discard;
+    o = vec4(0.0);
+}
+"""
+
         private fun indexBytes(): ByteArray {
             val bytes = ByteArray(MOST * CORNERS.size * 2)
             var at = 0
@@ -351,6 +431,17 @@ void main() {
         }
     }
 }
+
+/**
+ * The part of a window that shows the board. It starts at the top.
+ *
+ * @property high how many pixels it goes down
+ * @property round how round its lower corners are, in pixels
+ */
+class BoardFrame(
+    val high: Int,
+    val round: Float,
+)
 
 /** What a hidden picture is painted on. It belongs to the thread and the context that make it. */
 private class HiddenCanvas(
