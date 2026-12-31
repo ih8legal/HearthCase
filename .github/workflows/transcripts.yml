@@ -36,7 +36,9 @@ jobs:
           [ -f transcripts.json ] || echo '{}' > transcripts.json
           cp transcripts.json lists/
           # One computer for each 1,000 sounds, so that a few new cards don't start all of them.
-          echo "parts=$(cd tools && python3 transcripts.py count --lists ../lists --known ../lists/transcripts.json --most 14)" >> "$GITHUB_OUTPUT"
+          parts=$(python3 tools/transcripts.py count --lists lists --known lists/transcripts.json --most 14)
+          echo "$parts"
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v7
         with:

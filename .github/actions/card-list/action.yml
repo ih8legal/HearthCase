@@ -90,7 +90,8 @@ runs:
         done
         # What a computer heard in sounds without words. It is only missing before the "Transcripts" job ran for the first time.
         heard=()
-        if curl -fsS --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/transcripts/transcripts.json.gz" | gunzip > transcripts.json; then
+        if curl -fsS --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/transcripts/transcripts.json.gz" | gunzip > new-transcripts.json; then
+          mv new-transcripts.json transcripts.json
           heard=(--transcripts transcripts.json)
         else
           echo "::warning::There are no transcripts."
