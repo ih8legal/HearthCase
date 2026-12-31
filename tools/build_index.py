@@ -361,7 +361,7 @@ class Sounds:
 
 
 def clean(text):
-    """Flavor text without the game's markup."""
+    """A text without the game's markup, in one line."""
     return _one_line(re.sub(r"<[^>]+>|\[x\]", "", text or ""))
 
 
@@ -536,6 +536,12 @@ def game_files(game, names, used):
     }
 
 
+def words_of(words, names, used):
+    """[(sound file, what is said in it)] for the files that some card has."""
+    rows = {names[clip]: clean(said) for clip, said in words.items() if names.get(clip) in used}
+    return sorted((name, said) for name, said in rows.items() if said)
+
+
 def mark_copies(cards):
     """Some sets have reprints of older cards, which are the same but for their set. The app shows only one of them
     among all cards: the oldest one, or the one with an entrance of its own if the oldest has none. `cards` has the
@@ -543,7 +549,7 @@ def mark_copies(cards):
     same = collections.defaultdict(list)
     for card in cards:
         if card["set"] != "HERO_SKINS":
-            text = re.sub(r"<[^>]*>", "", card.get("text", ""))
+            text = clean(card.get("text"))
             traits = [card.get(key) for key in ("cost", "attack", "health", "armor", "kinds", "runes")]
             same[json.dumps([card["name"], card["type"], card["classes"], text, traits])].append(card)
     for prints in same.values():
@@ -593,7 +599,7 @@ def build(cards, table, now, game, art, scenes=None):
             ("flavor", clean(c.get("flavor"))),
             ("artist", c.get("artist")),
             ("versions", list(art["cards"].get(c["id"], ()))),
-            ("scene", c["type"] in ("MINION", "HERO") and (scenes or {}).get(c["id"])),
+            ("scene", c["type"] in ("MINION", "HERO", "WEAPON") and (scenes or {}).get(c["id"])),
         ):
             if value:
                 entry[key] = value
@@ -641,6 +647,7 @@ def build(cards, table, now, game, art, scenes=None):
         "cards": out,
         "landings": landings,
         "game": game_files(game, sounds.names, used),
+        "words": as_lines(words_of(game.get("words", {}), sounds.names, used)),
     }
     return index, sorted(set(unknown)), sounds.unknown
 
@@ -709,9 +716,9 @@ def check_models(index):
 
 
 def check_scenes(index):
-    """The same for minions that come into play in their own way, and for heroes that replace another one."""
+    """The same for minions and weapons that come into play in their own way, and for heroes that replace another one."""
     problems = []
-    for kind, least in (("MINION", 500), ("HERO", 25)):
+    for kind, least in (("MINION", 500), ("HERO", 25), ("WEAPON", 15)):
         scenes = sum("scene" in c and c["type"] == kind for c in index["cards"])
         if scenes < least:
             problems.append(f"only {scenes} {kind.lower()} cards with an entrance of their own")
