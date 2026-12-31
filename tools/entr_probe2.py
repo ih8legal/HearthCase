@@ -17,7 +17,7 @@ CARDS = {"KingKrush": "CORE_EX1_543", "Ragnaros": "CORE_EX1_298", "LichKing": "I
 def main(cards=CARDS, frames=12, wide=8.0, apart=()):
     t = time.time(); game = Game(); reader = Reader(game); parts = Parts(game, reader); wanted = {}
     numbers = {n: c for c, n in parts.cards.items() if c in cards.values()}
-    for _, found in reader.many("Card definitions", set(numbers), parts.where, summons_in): wanted |= {numbers[n]: e for n, e in found.items()}
+    for _, found in reader.many("Card definitions", set(numbers), parts.where, summons_in): wanted |= {numbers[n]: e[0] for n, e in found.items()}
     print("WANTED", wanted)
     makes = Named(parts, reader.unity); jobs = []; out = pathlib.Path("/tmp/entr"); out.mkdir(exist_ok=True)
     for name, c in cards.items():
