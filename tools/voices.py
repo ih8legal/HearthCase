@@ -28,6 +28,12 @@ def audio_in(job):
                     for d in c.samples.values(): out[c.m_Name] = d; break
                 except Exception as e: out[c.m_Name] = repr(e)
     return out
+def decode_audio(b):
+    import wave
+    w = wave.open(b); n, width, rate = w.getnchannels(), w.getsampwidth(), w.getframerate(); raw = w.readframes(w.getnframes())
+    a = np.frombuffer(raw, {2: '<i2', 4: '<i4'}[width]).astype(np.float32) / (1 << (8 * width - 1)); a = a.reshape(-1, n).mean(axis=1)
+    k = max(1, int(rate / 16000)); a = np.convolve(a, np.ones(k) / k, 'same') if k > 1 else a
+    return np.interp(np.arange(0, len(a), rate / 16000), np.arange(len(a)), a).astype(np.float32)
 def job_names(): return json.loads(pathlib.Path("/tmp/names.json").read_text())
 def main():
     t0 = time.time(); random.seed(7); g = Game(); r = Reader(g); parts = Parts(g, r); strings = {}
@@ -76,7 +82,7 @@ def main():
     for _, found in r.many("Sounds", clips, parts.where, audio_in): sound |= found
     bad = {k: v for k, v in sound.items() if isinstance(v, str)}; sound = {k: v for k, v in sound.items() if not isinstance(v, str)}
     print("SOUNDS", len(sound), "of", len({x[3] for x in take}), "bad", list(bad.items())[:3], round(time.time() - t0), "s")
-    from faster_whisper import WhisperModel, decode_audio
+    from faster_whisper import WhisperModel
     heard = {c: decode_audio(io.BytesIO(d)) for c, d in sound.items()}; take = [x for x in take if x[3] in heard]; print("SECONDS", round(sum(len(a) for a in heard.values()) / 16000))
     def hint(card):
         c = by.get(card, {}); extra = [w for w in re.findall(r"[A-Z][A-Za-z']+", re.sub(r"<[^>]*>", " ", (c.get("text") or "") + " " + (c.get("flavor") or ""))) if w.lower().replace("'", "") in odd]
