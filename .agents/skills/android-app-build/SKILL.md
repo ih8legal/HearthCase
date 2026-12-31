@@ -74,7 +74,7 @@ What changed in versions already looked at:
 **In all the user's repos at once:**
 - Change the default branch, and any other branch that has a workflow of its own (Flexboard's `lsposed-module`, the adblock `debug/**` branches).
 - Leave the branches of open pull requests alone, because they get the change when main is merged into them. Check first with `git merge-tree --write-tree` that the edit won't conflict.
-- Where main only takes pull requests with a passing check, open one. With `[skip ci]` its check stays pending, so tell the user it needs one build (`workflow_dispatch` on that branch) before it can be merged.
+- Where main only takes pull requests with a passing check, open one. With `[skip ci]` its check stays pending, so tell the user it needs one build before it can be merged. That build has to come from a push: one started with `workflow_dispatch` passed and the merge stayed blocked. `gh api -X PUT repos/OWNER/REPO/pulls/N/update-branch` pushes a merge of main and starts it; for a branch that isn't behind, push a commit without `[skip ci]`. Merge when `mergeable_state` is `clean`, not by using an admin's right to bypass the rules, and give the squash commit a message without `[skip ci]`.
 - In a repo with `.agents/skills/android-app-build`, update that copy too.
 
 ## 4. Signing secrets (every APK project)
