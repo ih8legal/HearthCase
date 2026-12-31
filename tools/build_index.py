@@ -361,7 +361,7 @@ class Sounds:
 
 
 def clean(text):
-    """Flavor text without the game's markup."""
+    """A text without the game's markup, in one line."""
     return _one_line(re.sub(r"<[^>]+>|\[x\]", "", text or ""))
 
 
@@ -543,7 +543,7 @@ def mark_copies(cards):
     same = collections.defaultdict(list)
     for card in cards:
         if card["set"] != "HERO_SKINS":
-            text = re.sub(r"<[^>]*>", "", card.get("text", ""))
+            text = clean(card.get("text"))
             traits = [card.get(key) for key in ("cost", "attack", "health", "armor", "kinds", "runes")]
             same[json.dumps([card["name"], card["type"], card["classes"], text, traits])].append(card)
     for prints in same.values():

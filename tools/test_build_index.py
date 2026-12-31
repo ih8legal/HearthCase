@@ -369,7 +369,12 @@ class Build(unittest.TestCase):
         self.assertEqual(self.copies(old, new, scenes={"WON_076": "1"}), ["AT_036"])
         for other in ({"cost": 9}, {"text": "<b>Taunt</b>"}, {"cardClass": "ROGUE"}, {"type": "SPELL"}):
             self.assertEqual(self.copies(old, anub("NEW", "BE", **other)), [])
-        self.assertEqual(self.copies(old | {"text": "<b>Taunt</b>"}, new | {"text": "Taunt"}), ["WON_076"])
+        for one, other in (
+            ("<b>Taunt</b>", "Taunt"),
+            ("[x]Draw a\ncard.", "Draw a card."),
+            ("+1\u00a0Attack", "+1 Attack"),
+        ):
+            self.assertEqual(self.copies(old | {"text": one}, new | {"text": other}), ["WON_076"])
 
     def test_heroes_with_the_same_name_are_all_shown(self):
         heroes = [self.card(id, "HERO_SKINS", name="Deathwing", type="HERO") for id in "AB"]
