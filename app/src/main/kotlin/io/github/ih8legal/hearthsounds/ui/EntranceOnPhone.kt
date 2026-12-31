@@ -75,16 +75,17 @@ private const val MOST_SHAKE = 14f
  * Plays the entrance over the board. What isn't a part of it can be seen through.
  *
  * @param modifier has to make it as large as the board
- * @param leaves if what lands there can also be seen below the board
+ * @param hasRoom if what lands there can also be seen below the board
  */
 @Composable
 fun EntranceOnBoard(
     arrival: Arrival,
     modifier: Modifier,
-    leaves: Boolean,
+    hasRoom: Boolean,
 ) {
     val own = arrival.own as? OwnEntrance ?: return
     val scene = own.played as? EntranceScene ?: return
+    val leaves = remember(scene, hasRoom) { hasRoom && scene.leavesBoard() }
     var place by remember { mutableStateOf(Rect.Zero) }
     val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
     // What is below the board can still be touched meanwhile.

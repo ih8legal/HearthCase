@@ -135,7 +135,7 @@ class OwnEntranceTest : OutsideTest() {
         const val COLUMNS = 6
         const val ROWS = 4
         const val WIDTH = 300
-        const val HEIGHT = 345
+        const val HEIGHT = 510
 
         /** Up to here there is the clock. */
         const val CLOCK = 20

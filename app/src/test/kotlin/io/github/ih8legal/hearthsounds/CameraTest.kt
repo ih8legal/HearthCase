@@ -4,6 +4,7 @@ import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.CardBox
 import io.github.ih8legal.hearthsounds.entrances.Camera
 import io.github.ih8legal.hearthsounds.entrances.Entrance
+import io.github.ih8legal.hearthsounds.entrances.Jump
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -67,6 +68,14 @@ class CameraTest {
     fun `what is still far away doesn't count`() {
         val far = camera(entrance(listOf(0, 20, 25, 0), listOf(1, 20, 25, 0), listOf(1.1, 0, 0, 0)))
         assertEquals(1 / 32f, far.near, 1e-6f)
+    }
+
+    @Test
+    fun `it is known how far below the board something can be seen`() {
+        fun lowest(vararg at: List<Number>) = Jump(entrance(*at), BoardLook.MINION).lowest
+        assertEquals("The lower edge of a minion", 0.89f, lowest(listOf(0, 0, 0, 0)), 0.01f)
+        assertEquals("It is a bit larger, and a bit lower", 2.4f, lowest(listOf(0, 0, 2, -1.36), listOf(2, 0, 0, 0)), 0.05f)
+        assertTrue("It jumps", lowest(listOf(0, 0, 10, 0), listOf(2, 0, 0, 0)) > 1.8f)
     }
 
     @Test

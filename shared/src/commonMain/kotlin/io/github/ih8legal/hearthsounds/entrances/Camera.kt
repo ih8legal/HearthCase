@@ -3,9 +3,7 @@ package io.github.ih8legal.hearthsounds.entrances
 import io.github.ih8legal.hearthsounds.cards.BoardLook
 import io.github.ih8legal.hearthsounds.cards.CardBox
 import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.exp
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
@@ -51,33 +49,10 @@ class Camera(
     }
 
     /** One divided by how many units it is above the board. The lower it is, the larger is what jumps up. */
-    val near: Float = if (look == BoardLook.HERO) 1 / HIGH else nearFor(entrance)
+    val near: Float = Jump(entrance, look).near
 
     /** For each moment: how many times as much as at rest can be seen, and where it looks. */
     private val moments: List<Sight> = if (look == BoardLook.HERO) follow(entrance) else listOf(Sight(1f, 0f, 0f))
-
-    /**
-     * It looks better if something that jumps in the game comes even closer here. What hardly leaves the board stays as it is,
-     * and nothing gets so close that it is only a blur.
-     */
-    private fun nearFor(entrance: Entrance): Float {
-        val places = entrance.times().filter(entrance.card::isThere).map(entrance.card::place)
-        val flight = places.filter { it[7] > LOW && it.isSeen() }.map { it[7] to it.large() }
-        val most = flight.maxOfOrNull { (high, large) -> large * HIGH / max(HIGH - high, CLOSEST) } ?: return 1 / HIGH
-        if (most <= JUMPS) return 1 / HIGH
-        val wanted = (most + (LARGE - most).coerceAtLeast(0f) * ((most - JUMPS) / JUMPS_MORE).coerceAtMost(1f)).coerceAtMost(LARGEST)
-        // Nothing flies past the eye, even before it can be seen.
-        val nearest = min(1 / LOWEST, PASSES / places.maxOf { it[7] }).coerceAtLeast(1 / HIGH)
-        return flight.minOf { (high, large) -> (1 - large / wanted) / high }.coerceIn(0f, nearest)
-    }
-
-    /** Some come from far away, and are only large before they get here. */
-    private fun FloatArray.isSeen(): Boolean {
-        val near = HIGH / max(HIGH - this[7], CLOSEST)
-        return abs(this[3]) * near < ASIDE && abs(this[11]) * near < ASIDE
-    }
-
-    private fun Entrance.times() = List(ceil(length * RATE).toInt() + 1) { it / RATE.toDouble() }
 
     private fun follow(entrance: Entrance): List<Sight> {
         val times = entrance.times()
@@ -151,12 +126,6 @@ class Camera(
         return part(place[3] * near, place[11] * near, place.large() * near)
     }
 
-    /** How many times as large as at the end something is, without a camera. */
-    private fun FloatArray.large(): Float {
-        fun side(column: Int) = hypot(hypot(this[column], this[column + 4]), this[column + 8])
-        return max(side(0), side(2))
-    }
-
     /** How many times as much as at rest there has to be for it. */
     private fun size(part: Part): Float {
         val high = (part.high - part.low) / (above + below)
@@ -213,28 +182,10 @@ class Camera(
         const val HIGH = 32f
 
         /** Something can't come closer to it than this. */
-        private const val CLOSEST = 3f
-
-        /** What is closer to the board than this isn't on its way through the air. */
-        private const val LOW = 0.5f
-
-        /** Who is so far away from the middle can't be seen. */
-        private const val ASIDE = 3.5f
-
-        /** Whatever is so many times as large as at the end jumps, and so much more until it is sure. */
-        private const val JUMPS = 1.1f
-        private const val JUMPS_MORE = 0.2f
-
-        /** How large something is at the top of its jump then, or at most, and how far above the board the eye still is. */
-        private const val LARGE = 2.3f
-        private const val LARGEST = 4f
-        private const val LOWEST = 16f
-
-        /** How far up to the eye something gets at most, if it wouldn't get farther in the game. */
-        private const val PASSES = 0.8f
+        internal const val CLOSEST = 3f
 
         /** So many times a second it can want something else. */
-        private const val RATE = 30
+        internal const val RATE = 30
 
         /** How far back and to the side it goes at most. What comes from further away flies into the picture. */
         private const val FARTHEST = 2.3f

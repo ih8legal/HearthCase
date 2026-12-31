@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
 import io.github.ih8legal.hearthsounds.entrances.BoardFrame
 import io.github.ih8legal.hearthsounds.entrances.Camera
+import io.github.ih8legal.hearthsounds.entrances.Jump
 import io.github.ih8legal.hearthsounds.entrances.PlayedEntrance
 import kotlin.math.roundToInt
 
@@ -37,6 +38,12 @@ private const val BELOW = 0.6f
  * Makes the canvas of an entrance as large as the board, and larger if there is something below it that a minion can fly over.
  */
 fun Modifier.asHighAsAnEntrance(): Modifier = wrapContentHeight(Alignment.Top, unbounded = true).fillMaxWidth().aspectRatio(1 / (1 / WHOLE_ART + BELOW))
+
+/** Whether it takes such a large canvas to show an entrance. A larger one takes longer to paint. */
+fun PlayedEntrance.leavesBoard(): Boolean = Jump(entrance, look).lowest > LEAVES
+
+/** So many of the game's units fit below what lands on the board, or a bit more. */
+private const val LEAVES = 1.8f
 
 /** How round the lower corners of the board are. */
 val BOARD_ROUND = 28.dp

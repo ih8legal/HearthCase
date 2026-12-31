@@ -46,7 +46,7 @@ private const val MOST_SHAKE = 14f
  * Plays the entrance over the board. What isn't a part of it can be seen through.
  *
  * @param modifier has to make it as large as the board
- * @param leaves if what lands there can also be seen below the board
+ * @param hasRoom if what lands there can also be seen below the board
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -55,11 +55,12 @@ fun BrowserEntranceOnBoard(
     index: CardIndex,
     entrances: BrowserEntrances,
     modifier: Modifier,
-    leaves: Boolean,
+    hasRoom: Boolean,
 ) {
     val own = arrival.own as? OwnEntrance ?: return
     var place by remember(own) { mutableStateOf(Rect.Zero) }
     var isPlaying by remember(own) { mutableStateOf(false) }
+    var leaves by remember(own) { mutableStateOf(false) }
     var size by remember(own) { mutableStateOf(IntSize(2, 2)) }
     val canvas = rememberWebGLRenderTarget(size)
     val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
@@ -76,6 +77,7 @@ fun BrowserEntranceOnBoard(
             if (arrival.own === own) arrival.own = null
             return@LaunchedEffect
         }
+        leaves = hasRoom && scene.leavesBoard()
         own.played = scene
         play(arrival, own, scene, canvas, leaves, round, { place }, onSize = { size = it }) { isPlaying = it }
     }
