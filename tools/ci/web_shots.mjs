@@ -130,6 +130,15 @@ async function pressNamed(page, label) {
   return press(page, page.getByText(label));
 }
 
+/** The button moves while a card next to the library closes, so the first click can miss it. */
+async function openSettings(page) {
+  for (let i = 0; i < 3; i++) {
+    await pressNamed(page, "Settings");
+    if (await page.getByText("All the details").first().waitFor({ timeout: 3_000 }).then(() => true, () => false)) return true;
+  }
+  return false;
+}
+
 /** A chip can be partly off the page. Its words still count when enough of them can be pressed. */
 async function chipBox(page, label) {
   const box = await page.getByText(label, { exact: true }).first().boundingBox({ timeout: 1_000 }).catch(() => null);
@@ -300,11 +309,10 @@ async function scrollToText(page, label) {
 async function detailsShots(page, name) {
   if (await isAtCard(page, true)) await page.goBack().catch(() => null);
   await page.waitForTimeout(600);
-  if (!(await pressNamed(page, "Settings"))) {
-    fail(`Settings was not found on ${name}`);
+  if (!(await openSettings(page))) {
+    fail(`The settings did not open on ${name}`);
     return;
   }
-  await page.waitForTimeout(400);
   if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
   await page.waitForTimeout(500);
   print(`${name}-25-settings`, await page.screenshot({ type: "jpeg", quality: 60 }));
@@ -612,13 +620,10 @@ async function besideCheck(page, name) {
 async function darkWholeShots(page, name) {
   if (await isAtCard(page, true)) await page.goBack().catch(() => null);
   await page.waitForTimeout(400);
-  if (!(await pressNamed(page, "Settings"))) {
-    fail(`Settings was not found on ${name}`);
+  if (!(await openSettings(page))) {
+    fail(`The settings did not open on ${name}`);
     return;
   }
-  // A busy page sometimes misses the first click.
-  const isOpen = await page.getByText("All the details").first().waitFor({ timeout: 3_000 }).then(() => true, () => false);
-  if (!isOpen) await pressNamed(page, "Settings");
   if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
   await pressNamed(page, "Back");
   await clearSearch(page);
@@ -842,9 +847,9 @@ for (const [width, height] of Object.entries(widths)) {
       await page.waitForTimeout(400);
       print(`${name}-filters`, await page.screenshot({ type: "jpeg", quality: 60 }));
       await page.keyboard.press("Escape");
-      await page.waitForTimeout(300);
-      const stillFiltering = await page.getByText("Mana cost", { exact: true }).first().isVisible().catch(() => false);
-      if (stillFiltering) {
+      // What screen readers get follows a moment later. Once the sheet is gone, the tab for the NPCs is where its button was.
+      const closed = page.getByText("Mana cost", { exact: true }).first().waitFor({ state: "detached", timeout: 3000 });
+      if (!(await closed.then(() => true, () => false))) {
         await press(page, page.getByRole("button", { name: /^Show / }));
         await page.waitForTimeout(300);
       }
@@ -932,6 +937,63 @@ async function favoritesShots(name, options) {
   await shot("favorite-cards");
   await context.close();
 }
+/** What nobody can collect: the places, one of them, and a boss. A link to him works without the list of cards. */
+async function npcShots(name, options) {
+  const context = await browser.newContext(options);
+  const page = await openPage(context, name);
+  const shot = async (what) => print(`${name}-${what}`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await press(page, page.getByRole("button", { name: "All the details" }));
+  const need = async (what, why) => {
+    if (!(await press(page, what))) fail(`${why} was not found on ${name}:\n${await outline(page)}`);
+  };
+  await need(page.getByRole("tab", { name: "NPCs", exact: true }), "The way to the NPCs");
+  const place = page.getByText("Curse of Naxxramas");
+  await place.first().waitFor({ state: "attached", timeout: 60_000 }).catch(() => null);
+  await page.waitForTimeout(3000);
+  await shot("places");
+  await need(place, "Naxxramas");
+  await page.waitForTimeout(6000);
+  if (!page.url().includes("#npcs?page=NAXX")) fail(`The address of a place is ${page.url()} on ${name}`);
+  await shot("place");
+  await press(page, page.getByRole("textbox"));
+  await write(page, "Maexxna");
+  await page.waitForTimeout(2000);
+  await need(page.getByRole("button", { name: "Maexxna" }), "Maexxna");
+  if (!(await isAtCard(page, true))) fail(`Maexxna was not opened on ${name}`);
+  await page.waitForTimeout(6000);
+  await shot("boss");
+  await page.reload();
+  const again = await page.getByText("During the fight").or(page.getByText("Found in")).first().waitFor({ state: "attached", timeout: 60_000 }).then(() => true, () => false);
+  if (!again) fail(`A link to Maexxna did not open on ${name}:\n${await outline(page)}`);
+  await context.close();
+}
+/** What somebody looked at last stays, unless a link asks for something else. */
+async function addressCheck(name, options) {
+  const context = await browser.newContext(options);
+  const page = await openPage(context, name);
+  await press(page, page.getByRole("button", { name: "Art only" }));
+  if (!(await press(page, page.getByText("Name: A to Z", { exact: true })))) fail(`The order can't be chosen on ${name}`);
+  await page.waitForTimeout(1500);
+  for (const list of ["library", "npcs"]) {
+    const wanted = list === "library" ? "#library?sort=NAME_UP" : "#npcs";
+    await page.evaluate((hash) => { location.hash = hash; }, `#${list}`);
+    await page.waitForTimeout(list === "npcs" ? 8000 : 1500);
+    for (let i = 0; i < 6; i++) {
+      const now = await page.evaluate(() => location.hash);
+      if (now !== wanted) fail(`The address is ${now} instead of ${wanted} on ${name}`);
+      await page.waitForTimeout(150);
+    }
+  }
+  await page.evaluate(() => { location.hash = "#library?q=golem&sort=NAME_DOWN"; });
+  await page.waitForTimeout(2000);
+  const now = await page.evaluate(() => location.hash);
+  if (now !== "#library?q=golem&sort=NAME_DOWN") fail(`A link became ${now} on ${name}`);
+  if ((await page.getByRole("textbox").first().inputValue().catch(() => "")) !== "golem") print(`${name}-link`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await context.close();
+}
+await addressCheck("web-address-computer", matrix["web-computer-light"]);
+await npcShots("web-npcs-phone", matrix["web-phone-dark"]);
+await npcShots("web-npcs-computer", matrix["web-computer-light"]);
 await favoritesShots("web-favorites-phone", matrix["web-phone-dark"]);
 await favoritesShots("web-favorites-computer", matrix["web-computer-light"]);
 

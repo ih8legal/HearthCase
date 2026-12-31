@@ -46,10 +46,13 @@ class FavoriteSound(
     val sound: CardSound,
 )
 
-/** Those that the list still has. The others stay marked, because a card can come back. */
-fun CardIndex.find(sounds: List<SavedSound>): List<FavoriteSound> =
+/** Those that the list or the [others] still have. The others stay marked, because a card can come back. */
+fun CardIndex.find(
+    sounds: List<SavedSound>,
+    others: CardIndex? = null,
+): List<FavoriteSound> =
     sounds.mapNotNull { saved ->
-        val card = card(saved.card) ?: return@mapNotNull null
+        val card = card(saved.card) ?: others?.card(saved.card) ?: return@mapNotNull null
         card.sound(saved)?.let { FavoriteSound(saved, card, it) }
     }
 
@@ -68,6 +71,9 @@ fun Marked.saved(
     card: Card,
     sound: CardSound,
 ): SavedSound? = sounds.find { it.card == card.id && card.sound(it) == sound }
+
+/** Whether something in it is missing from the [index]. That may be there with what nobody can collect. */
+fun Marked.hasOthersThan(index: CardIndex): Boolean = cards.any { index.card(it) == null } || sounds.any { index.card(it.card) == null }
 
 /** The cards and sounds that somebody has marked with a heart, and the boards they made. Every change is kept right away. */
 class Favorites(

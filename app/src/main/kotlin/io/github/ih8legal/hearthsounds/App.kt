@@ -83,6 +83,9 @@ class App :
     override val librarySettings by lazy { AndroidLibrarySettings(getSharedPreferences("library", MODE_PRIVATE)) }
     override val favorites by lazy { Favorites(librarySettings) }
     val repository by lazy { CardRepository({ assets.open("index.json") }, File(filesDir, "cards"), client) }
+
+    /** What nobody can collect. */
+    val npcRepository by lazy { CardRepository({ assets.open("npcs.json") }, File(filesDir, "npcs"), client, "npcs") }
     private val gameServers by lazy { GameServers(client) }
     val sounds by lazy { SoundStore(cacheDir, gameServers, scope) }
     override val soundRepository: SoundRepository by lazy { AndroidSoundRepository(sounds) }

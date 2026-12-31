@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.ih8legal.hearthsounds.cards.isBoss
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.FavoriteSound
@@ -82,7 +83,10 @@ import io.github.ih8legal.hearthsounds.data.Sort
 import io.github.ih8legal.hearthsounds.data.SoundBoard
 import io.github.ih8legal.hearthsounds.data.Stat
 import io.github.ih8legal.hearthsounds.data.find
+import io.github.ih8legal.hearthsounds.data.hasOthersThan
+import io.github.ih8legal.hearthsounds.data.home
 import io.github.ih8legal.hearthsounds.data.matches
+import io.github.ih8legal.hearthsounds.data.sorted
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.all_sounds
@@ -110,6 +114,8 @@ import io.github.ih8legal.hearthsounds.resources.no_favorite_matches
 import io.github.ih8legal.hearthsounds.resources.no_favorite_sounds
 import io.github.ih8legal.hearthsounds.resources.no_favorite_sounds_help
 import io.github.ih8legal.hearthsounds.resources.no_matches_help
+import io.github.ih8legal.hearthsounds.resources.npcs_failed
+import io.github.ih8legal.hearthsounds.resources.npcs_failed_help
 import io.github.ih8legal.hearthsounds.resources.search_favorites
 import io.github.ih8legal.hearthsounds.resources.sort
 import io.github.ih8legal.hearthsounds.resources.sound_menu
@@ -127,12 +133,14 @@ private val padShape = RoundedCornerShape(16.dp)
 /**
  * What somebody has marked with a heart: the sounds as pads on boards, and the cards.
  *
+ * @param npcState the list with what nobody can collect, if somebody needed it already
  * @param below how much the bar covers at the bottom
  * @param onBarBack brings that bar back, because a page can be too short to scroll
  */
 @Composable
 internal fun FavoritesScreen(
     index: CardIndex,
+    npcState: IndexState?,
     details: Boolean,
     below: Dp,
     onBarBack: () -> Unit,
@@ -142,8 +150,21 @@ internal fun FavoritesScreen(
 ) {
     val platform = LocalHearthsounds.current
     val marked by platform.favorites.marked.collectAsStateWithLifecycle()
-    val sounds = remember(index, marked.sounds) { index.find(marked.sounds) }
-    val cards = remember(index, marked.cards) { marked.cards.asReversed().mapNotNull(index::card) }
+    val npcs = (npcState as? IndexState.Ready)?.index
+    // Some favorites may only be missing because their list isn't there yet, or can't be read.
+    val missing = remember(index, marked) { marked.hasOthersThan(index) }
+    val lack: (@Composable () -> Unit)? =
+        when {
+            !missing || npcs != null -> null
+            npcState is IndexState.Failed -> {
+                { Empty(stringResource(Res.string.npcs_failed), stringResource(Res.string.npcs_failed_help), below) }
+            }
+            else -> {
+                { Box(Modifier.fillMaxSize().padding(bottom = below), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
+            }
+        }
+    val sounds = remember(index, npcs, marked.sounds) { index.find(marked.sounds, npcs) }
+    val cards = remember(index, npcs, marked.cards) { marked.cards.asReversed().mapNotNull { index.card(it) ?: npcs?.card(it) } }
     var sort by remember { mutableStateOf(Sort.entries.find { it.name == platform.librarySettings.string(KEY_SORT) }) }
     var sorting by remember { mutableStateOf(false) }
     // Null while nobody searches.
@@ -221,10 +242,10 @@ internal fun FavoritesScreen(
         val words = query.orEmpty().trim()
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             if (page == SOUNDS) {
-                SoundsPage(index, sounds, marked.boards, words, below, onBarBack) { onCard(it, null) }
+                SoundsPage({ it.home(index, npcs) }, sounds, marked.boards, words, below, lack, onBarBack) { onCard(it, null) }
             } else {
-                val shown = remember(cards, words, sort) { (sort?.sort(index.cards.filter(cards.toSet()::contains)) ?: cards).filter { it.matches(words) } }
-                CardsPage(index, shown, words, details, below, sort?.stat ?: Stat.MANA, onCard, isFlying, wholeCard)
+                val shown = remember(cards, words, sort) { (sort?.let { index.sorted(cards, npcs, it) } ?: cards).filter { it.matches(words) } }
+                CardsPage({ it.home(index, npcs) }, shown, words, details, below, lack, sort?.stat ?: Stat.MANA, onCard, isFlying, wholeCard)
             }
         }
     }
@@ -272,11 +293,12 @@ private fun Tabs(
 
 @Composable
 private fun SoundsPage(
-    index: CardIndex,
+    indexOf: (Card) -> CardIndex,
     sounds: List<FavoriteSound>,
     boards: List<SoundBoard>,
     words: String,
     below: Dp,
+    lack: (@Composable () -> Unit)?,
     onBarBack: () -> Unit,
     onOpen: (Card) -> Unit,
 ) {
@@ -308,6 +330,7 @@ private fun SoundsPage(
         }
         if (shown.isEmpty()) {
             when {
+                lack != null -> lack()
                 sounds.isEmpty() -> Empty(stringResource(Res.string.no_favorite_sounds), stringResource(Res.string.no_favorite_sounds_help), below, heart = true)
                 onBoard.isEmpty() -> Empty(stringResource(Res.string.empty_board), stringResource(if (withMouse) Res.string.empty_board_dots else Res.string.empty_board_help), below)
                 else -> Empty(stringResource(Res.string.no_favorite_matches), stringResource(Res.string.no_matches_help), below)
@@ -321,7 +344,7 @@ private fun SoundsPage(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(shown, key = { it.key }) { one ->
-                    Pad(index, one, Modifier.animateItem(), onHold = { held = one.saved })
+                    Pad(indexOf(one.card), one, Modifier.animateItem(), onHold = { held = one.saved })
                 }
                 item(key = "hint", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
@@ -339,7 +362,7 @@ private fun SoundsPage(
     val one = sounds.find { it.saved == held }
     if (one != null) {
         SoundSheet(
-            index,
+            indexOf(one.card),
             one,
             boards,
             place = shown.indexOf(one),
@@ -500,18 +523,21 @@ private fun Pad(
 
 @Composable
 private fun CardsPage(
-    index: CardIndex,
+    indexOf: (Card) -> CardIndex,
     cards: List<Card>,
     words: String,
     details: Boolean,
     below: Dp,
+    lack: (@Composable () -> Unit)?,
     stat: Stat,
     onCard: (Card, Rect?) -> Unit,
     isFlying: (Card) -> Boolean,
     wholeCard: WholeCardMaker?,
 ) {
     if (cards.isEmpty()) {
-        if (words.isEmpty()) {
+        if (lack != null) {
+            lack()
+        } else if (words.isEmpty()) {
             Empty(stringResource(Res.string.no_favorite_cards), stringResource(Res.string.no_favorite_cards_help), below, heart = true)
         } else {
             Empty(stringResource(Res.string.no_favorite_matches), stringResource(Res.string.no_matches_help), below)
@@ -533,10 +559,12 @@ private fun CardsPage(
     ) {
         items(cards, key = { it.id }) { card ->
             Box(Modifier.animateItem().ifOpen(card)) {
-                if (details && wholeCard != null) {
-                    wholeCard(card, index, { onCard(card, it) }) { isFlying(card) }
+                if (details && wholeCard != null && card.isBoss) {
+                    Named(card.name) { wholeCard(card, indexOf(card), { onCard(card, it) }) { isFlying(card) } }
+                } else if (details && wholeCard != null) {
+                    wholeCard(card, indexOf(card), { onCard(card, it) }) { isFlying(card) }
                 } else {
-                    CardTile(card, LocalHearthsounds.current.artUrl(index, card.id), stat, onClick = { onCard(card, null) })
+                    CardTile(card, LocalHearthsounds.current.artUrl(indexOf(card), card.id), stat, onClick = { onCard(card, null) })
                 }
             }
         }

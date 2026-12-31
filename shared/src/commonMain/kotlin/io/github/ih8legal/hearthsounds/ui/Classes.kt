@@ -73,6 +73,10 @@ private val faces =
         "NEUTRAL" to Face("EX1_506", 0.43f, 0.48f, zoom = 1.6f),
     )
 
+/** The name of a page: a class, or a place with NPCs. */
+@Composable
+fun CardIndex.pageName(page: String): String = place(page)?.short ?: if (page == ALL_CLASSES && places.isNotEmpty()) stringResource(Res.string.all_npcs) else className(page)
+
 @Composable
 fun className(classId: String): String =
     if (classId == ALL_CLASSES) stringResource(Res.string.all_classes) else Names.of(Names.classes, classId)
@@ -104,7 +108,7 @@ fun ClassTabs(
                 TabRowDefaults.PrimaryIndicator(
                     Modifier.tabIndicatorOffset(chosen, matchContentSize = true),
                     width = Dp.Unspecified,
-                    color = extraColors.gold,
+                    color = extraColors.ring,
                 )
             },
             divider = {},
@@ -117,7 +121,7 @@ fun ClassTabs(
                     selectedContentColor = extraColors.onBar,
                     unselectedContentColor = extraColors.onBar.copy(alpha = 0.8f),
                 ) {
-                    val ring = if (i == chosen) extraColors.gold else Color.Transparent
+                    val ring = if (i == chosen) extraColors.ring else Color.Transparent
                     if (short) {
                         Row(
                             Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -125,7 +129,7 @@ fun ClassTabs(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Portrait(index, classId, 32.dp, ring)
-                            TabName(classId)
+                            TabName(index, classId)
                         }
                     } else {
                         Column(
@@ -134,7 +138,7 @@ fun ClassTabs(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Portrait(index, classId, 48.dp, ring)
-                            TabName(classId)
+                            TabName(index, classId)
                         }
                     }
                 }
@@ -144,8 +148,11 @@ fun ClassTabs(
 }
 
 @Composable
-private fun TabName(classId: String) {
-    Text(className(classId), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+private fun TabName(
+    index: CardIndex,
+    page: String,
+) {
+    Text(index.pageName(page), style = MaterialTheme.typography.labelMedium, maxLines = 1)
 }
 
 @Composable
@@ -155,7 +162,7 @@ private fun Portrait(
     size: Dp,
     ring: Color? = null,
 ) {
-    val face = faces[classId]
+    val face = faces[classId] ?: index.place(classId)?.let { Face(it.face, 0.5f, 0.36f, zoom = 1.7f) }
     Box(
         Modifier
             .size(size)
@@ -173,7 +180,7 @@ private fun Portrait(
                 alignment = Alignment.Center,
             )
         } else if (classId == ALL_CLASSES) {
-            Icon(painterResource(Res.drawable.ic_cards), null, Modifier.size(size * 0.55f))
+            Icon(painterResource(if (index.places.isEmpty()) Res.drawable.ic_cards else Res.drawable.ic_npcs), null, Modifier.size(size * 0.55f))
         } else {
             // A class that is newer than the app.
             Text(className(classId).take(1), style = MaterialTheme.typography.titleMedium)

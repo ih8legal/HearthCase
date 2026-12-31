@@ -1,13 +1,14 @@
 package io.github.ih8legal.hearthsounds.ui
 
+import io.github.ih8legal.hearthsounds.cards.isBoss
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Filters
 import io.github.ih8legal.hearthsounds.data.Line
 import io.github.ih8legal.hearthsounds.data.Sort
-import io.github.ih8legal.hearthsounds.data.classes
 import io.github.ih8legal.hearthsounds.data.matching
+import io.github.ih8legal.hearthsounds.data.pages
 import io.github.ih8legal.hearthsounds.data.saying
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +25,7 @@ data class Choice(val setId: String, val query: String = "", val filters: Filter
 /** The cards for a [choice], which stays with them so the screen knows when they changed. */
 data class Results(
     val choice: Choice,
-    /** All classes together, then each class that the set has cards for. The search and the filters don't change them. */
+    /** All cards together, then those of each class or place that the set has any for. The search and the filters don't change them. */
     val pages: List<String>,
     /** All that match, in the chosen order. */
     private val cards: List<Card>,
@@ -32,22 +33,23 @@ data class Results(
     private val lines: List<Line>? = emptyList(),
 ) {
     /** A card with several classes is on the page of each of them. */
-    fun cards(page: String): List<Card> = if (page == ALL_CLASSES) cards else cards.filter { page in it.classes }
+    fun cards(page: String): List<Card> = if (page == ALL_CLASSES) cards else cards.filter { page in it.pages }
 
     fun count(page: String): Int = cards(page).size
 
     /** Each sound once, even if several cards of the page have it. */
     fun lines(page: String): List<Line>? =
-        lines?.filter { page == ALL_CLASSES || page in it.card.classes }?.distinctBy { it.sound.files }
+        lines?.filter { page == ALL_CLASSES || page in it.card.pages }?.distinctBy { it.sound.files }
 }
 
 /** Looks for a [choice]. The cards are there right away, and what they say comes a moment later. */
 fun CardIndex.look(choice: Choice): Flow<Results> =
     flow {
-        val classes = classes(choice.setId)
-        // A set with one class has nothing to separate.
-        val pages = listOf(ALL_CLASSES) + if (classes.size > 1) classes else emptyList()
-        val found = Results(choice, pages, choice.sort.sort(matching(choice.setId, choice.query, choice.filters)))
+        val cards = choice.sort.sort(matching(choice.setId, choice.query, choice.filters))
+        // Most bosses have no mana, and would come last. But a place is known for its bosses.
+        val stat = choice.sort.stat
+        val (first, others) = cards.partition { it.isBoss && stat != null && stat.of(it) == null }
+        val found = Results(choice, listOf(ALL_CLASSES) + pages(choice.setId), first + others)
         if (choice.query.isBlank()) {
             emit(found)
         } else {

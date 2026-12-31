@@ -4,6 +4,7 @@ import androidx.compose.runtime.snapshotFlow
 import io.github.ih8legal.hearthsounds.audio.LandingSounds
 import io.github.ih8legal.hearthsounds.audio.SoundPlayback
 import io.github.ih8legal.hearthsounds.audio.SoundRepository
+import io.github.ih8legal.hearthsounds.cards.isBoss
 import io.github.ih8legal.hearthsounds.cards.isSkin
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
@@ -23,8 +24,17 @@ private const val OWN_MS = 700L
 
 fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
 
-/** What is heard when someone opens its page: what it does when it is played, or how a hero without a card says hello. */
-val Card.opener: CardSound? get() = if (isSkin) sounds.find { it.label == "Greetings" } else entrance
+/**
+ * What is heard when someone opens its page: what it does when it is played, or how a hero without a card says hello. A boss
+ * says what he says when his fight starts.
+ */
+val Card.opener: CardSound?
+    get() =
+        when {
+            isBoss -> sounds.find { it.label.startsWith("Start of the fight") } ?: sounds.find { it.label == "Greetings" }
+            isSkin -> sounds.find { it.label == "Greetings" }
+            else -> entrance
+        }
 
 /** Whether there is anything to wait for before it can be put down. Every weapon makes a sound when it is taken out. */
 val Card.hasOpener: Boolean get() = opener != null || type == "WEAPON"

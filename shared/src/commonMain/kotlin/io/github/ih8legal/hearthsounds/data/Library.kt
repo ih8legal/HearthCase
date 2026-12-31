@@ -81,11 +81,41 @@ private fun <T> Iterable<T>.inClassOrder(id: (T) -> String) = sortedBy { classOr
 fun CardIndex.classes(setId: String): List<String> =
     cards.filter { it.isIn(setId) }.flatMap(Card::classes).distinct().inClassOrder { it }
 
-/** How many cards a set has for a class, or for all of them. */
+/** The list that a card is in: this one, or [npcs] with what nobody can collect. */
+fun Card.home(
+    index: CardIndex,
+    npcs: CardIndex?,
+): CardIndex = npcs?.takeIf { place != null } ?: index
+
+/**
+ * Cards of this list and of [npcs] in one order. Neither says when a card came out, so the newest ones go by the year of their
+ * set or place, and each list's own order counts within that.
+ */
+fun CardIndex.sorted(
+    cards: Collection<Card>,
+    npcs: CardIndex?,
+    sort: Sort,
+): List<Card> {
+    val chosen = cards.toSet()
+    val all = (this.cards + npcs?.cards.orEmpty()).filter(chosen::contains)
+    if (sort != Sort.NEWEST || all.none { it.place != null }) return sort.sort(all)
+    return all.sortedByDescending { card -> card.place?.let { npcs?.place(it) }?.year ?: set(card.set)?.year ?: 0 }
+}
+
+/** The pages after the one with all cards: the classes of a set, or the places where players met what nobody can collect. */
+fun CardIndex.pages(setId: String): List<String> =
+    if (places.isEmpty()) {
+        // A set with one class has nothing to separate.
+        classes(setId).takeIf { it.size > 1 }.orEmpty()
+    } else {
+        places.map(Place::id)
+    }
+
+/** How many cards a set has for a page. */
 fun CardIndex.count(
     setId: String,
-    classId: String,
-): Int = cards.count { it.isIn(setId) && (classId == ALL_CLASSES || classId in it.classes) }
+    page: String,
+): Int = cards.count { it.isIn(setId) && (page == ALL_CLASSES || page in it.pages) }
 
 /** If each word of the search is in the card's name or in [also]. */
 fun Card.matches(

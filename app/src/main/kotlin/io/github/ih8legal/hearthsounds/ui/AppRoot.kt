@@ -39,6 +39,8 @@ import io.github.ih8legal.hearthsounds.BuildConfig
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.data.hasOthersThan
+import io.github.ih8legal.hearthsounds.data.home
 import kotlinx.coroutines.delay
 
 private const val FADE_MS = 220
@@ -67,6 +69,11 @@ private fun AppRootContent() {
     val opening by library.opening.collectAsStateWithLifecycle()
     val nav = rememberNavController()
     val index = (state as? IndexState.Ready)?.index
+    // Most people come for the cards, so the list of NPCs waits until somebody wants one of them.
+    var needsNpcs by rememberSaveable { mutableStateOf(false) }
+    val npcs: NpcViewModel? = if (needsNpcs) viewModel<NpcViewModel>() else null
+    val npcState = npcs?.index?.collectAsStateWithLifecycle()?.value
+    val npcIndex = (npcState as? IndexState.Ready)?.index
     var arrival by remember { mutableStateOf<Arrival?>(null) }
     var tab by rememberSaveable { mutableStateOf(HomeTab.CARDS) }
     val phone = rememberCoroutineScope().coroutineContext[MotionDurationScale]
@@ -78,12 +85,18 @@ private fun AppRootContent() {
         content: @Composable (CardIndex, Card) -> Unit,
     ) {
         if (index == null) return
-        val card = id?.let(index::card)
+        val card = id?.let { index.card(it) ?: npcIndex?.card(it) }
         if (card != null) {
-            content(index, card)
+            if (card.place != null) NpcScreen { content(card.home(index, npcIndex), card) } else content(index, card)
         } else {
-            // A newer list came in, and the card is no longer in it.
-            LaunchedEffect(id) { nav.popBackStack(LIBRARY, inclusive = false) }
+            LaunchedEffect(id, npcState) {
+                when (npcState) {
+                    null -> needsNpcs = true
+                    IndexState.Loading -> {}
+                    // A newer list came in, and the card is no longer in it.
+                    else -> nav.popBackStack(LIBRARY, inclusive = false)
+                }
+            }
         }
     }
 
@@ -100,6 +113,10 @@ private fun AppRootContent() {
         val slams = details && opening.slams && phone?.scaleFactor != 0f
         val app = LocalContext.current.applicationContext as App
         val ahead = app.ahead
+        val marked by app.favorites.marked.collectAsStateWithLifecycle()
+        LaunchedEffect(tab, index, marked) {
+            if (tab == HomeTab.NPCS || (tab == HomeTab.FAVORITES && index != null && marked.hasOthersThan(index))) needsNpcs = true
+        }
         if (index != null && slams) {
             LaunchedEffect(index) { app.prepareLandings(index) }
         }
@@ -110,9 +127,10 @@ private fun AppRootContent() {
             exitTransition = { fadeOut(tween(FADE_MS)) },
         ) {
             composable(LIBRARY) {
-                BackHandler(tab == HomeTab.FAVORITES) { tab = HomeTab.CARDS }
+                BackHandler(tab != HomeTab.CARDS) { tab = HomeTab.CARDS }
                 HomeScreen(
                     library,
+                    npcs,
                     details,
                     tab,
                     onTab = { tab = it },
@@ -172,10 +190,13 @@ private fun AppRootContent() {
                 )
             }
         }
-        arrival?.takeIf(Arrival::isFlying)?.let { flying -> index?.let { FlyingCard(flying, it) } }
+        arrival?.takeIf(Arrival::isFlying)?.let { flying -> index?.let { FlyingCard(flying, flying.card.home(it, npcIndex)) } }
         val screen by nav.currentBackStackEntryAsState()
         // The library draws it below its bar.
-        if (screen?.destination?.route != FULL_SCREEN && screen?.destination?.route != LIBRARY) ButtonShade()
+        if (screen?.destination?.route != FULL_SCREEN && screen?.destination?.route != LIBRARY) {
+            val isNpc = screen?.arguments?.getString("id")?.let { npcIndex?.card(it) } != null
+            NpcTheme(isNpc) { ButtonShade() }
+        }
     }
 }
 

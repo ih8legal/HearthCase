@@ -13,6 +13,9 @@ import kotlinx.coroutines.CoroutineScope
 
 class BrowserHearthsoundsPlatform(scope: CoroutineScope) : HearthsoundsPlatform {
     override val cardList: CardIndexRepository = BrowserCardRepository()
+
+    /** What nobody can collect. */
+    val npcList: CardIndexRepository = BrowserCardRepository("npcs")
     override val soundRepository = BrowserSoundStore(GameServers(), scope)
     override val soundPlayback = BrowserSoundPlayer(scope)
     override val shareService = BrowserSharing(scope)

@@ -275,7 +275,7 @@ def seats_of(parts, lists, boards):
     return found
 
 
-def read_frames(game):
+def read_frames(game, also=()):
     reader = Reader(game)
     parts = Parts(game, reader)
     gatherer, lists = Gatherer(parts), Lists(parts, reader.unity)
@@ -342,7 +342,7 @@ def read_frames(game):
             ]
             factions[name] = [part_of(material) for material in pair]
     tables = reader.one("dbf.unity3d")
-    looks = read_looks(tables)
+    looks = read_looks(tables, also)
     marks = {
         reference: referred(reference) for reference in {look["mark"] for look in looks.values() if look.get("mark")}
     }
@@ -381,9 +381,11 @@ def read_frames(game):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=pathlib.Path, required=True)
+    parser.add_argument("--npcs", type=pathlib.Path, help="made by npcs.py")
     args = parser.parse_args()
     game = Game()
-    found = read_frames(game)
+    also = {card["id"] for card in json.loads(args.npcs.read_text())} if args.npcs else ()
+    found = read_frames(game, also)
     head = {"version": game.version, "servers": game.servers}
     part = args.out.with_suffix(".part")
     part.write_text(json.dumps(head | found, separators=(",", ":")))

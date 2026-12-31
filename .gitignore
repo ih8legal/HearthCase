@@ -16,6 +16,7 @@ __pycache__/
 *.pyc
 # Made by CI from public card data, never committed
 app/src/main/assets/index.json
+app/src/main/assets/npcs.json
 app/src/main/assets/art/
 app/src/main/assets/entrances/
 shots/

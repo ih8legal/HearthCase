@@ -3,6 +3,7 @@
 
     python3 tools/build_index.py --game-sounds game-sounds.json --game-art game-art.json \\
         --game-frames game-frames.json --game-models game-models.json --game-entrances game-entrances \\
+        --npcs npc-cards.json --game-npcs game-npcs.json \\
         --out app/src/main/assets/index.json
 
 Cards and their normal art come from HearthstoneJSON. Which sounds a card has, how its golden and signature
@@ -13,7 +14,7 @@ a source can be swapped here without touching it.
 
 Next to the index it makes a folder "art", with a file for each set that says how to draw its golden and
 signature art, one for whole cards and one for the models. The folder "entrances" has a file for each way to
-come into play. The app only gets the ones it needs.
+come into play. The app only gets the ones it needs. "npcs.json" is a second index, for what nobody can collect.
 """
 
 import argparse
@@ -28,11 +29,14 @@ import shutil
 import sys
 import urllib.request
 
+from npcs import place_of
+
 UA = "HearthCase/0.1 (+https://github.com/ih8legal/HearthCase)"
 CARDS_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json"
 ART = "https://art.hearthstonejson.com/v1/512x/{id}.webp"
 
 SETS_FILE = pathlib.Path(__file__).with_name("sets.json")
+PLACES_FILE = pathlib.Path(__file__).with_name("places.json")
 
 # The number of the index's layout. It goes up when apps made for the old layout can't read the new one, or
 # when apps need something that older lists don't have.
@@ -50,8 +54,11 @@ GROUPS = [
     "When playing certain cards",
     "Holidays",
     "Error messages",
+    "During the fight",
 ]
-SOUNDS, HEROES, EMOTES, MATCH, CARDS, HOLIDAYS, ERRORS = range(7)
+SOUNDS, HEROES, EMOTES, MATCH, CARDS, HOLIDAYS, ERRORS, FIGHT = range(8)
+# On the page of a boss, his fight comes right after the sounds that all cards have. Those stay the first group.
+NPC_GROUPS = [SOUNDS, FIGHT, EMOTES, MATCH, HEROES, CARDS, HOLIDAYS, ERRORS]
 
 # The moments a card makes a sound, in the order of its page, with the group and name of their rows.
 # The numbers are the game's own for what heroes say.
@@ -199,6 +206,9 @@ class Sounds:
 
     def of(self, card):
         """The rows of a card's page: [(group number, label, names of the files that play together)]."""
+        return self._finish(self._rows(card))
+
+    def _rows(self, card):
         rows, together, played = [], collections.defaultdict(list), []
         for i, (moment, lines) in enumerate(self._game["cards"].get(card["id"], [])):
             if by_a_hero(moment, lines):
@@ -229,7 +239,7 @@ class Sounds:
             rows += self._by_name(card, voice=True)
         if card["type"] == "WEAPON":
             rows += [Row(SOUNDS, list(ROWS).index("equip"), ROWS["equip"][1], [clip]) for clip in self._equips]
-        return self._finish(rows)
+        return rows
 
     def _is_stinger(self, lines):
         return all("Stinger" in self.names.get(clip, "") for line in lines for clip in line[0])
@@ -372,6 +382,108 @@ def _one_line(text):
 FIXED = "[x]"
 
 
+# When a boss says something, by what is in the name of the sound, and what that is called on his page
+IN_FIGHTS = [
+    (r"emote|response", "Answers an emote"),
+    (r"hero_?power|(^|_)hp(_|\d|$)", "Hero power"),
+    (r"defeat_?player|player_?(defeat|loss)|boss_?win", "Wins"),
+    (r"death|defeat|victory|loss", "Loses"),
+    (r"intro|start|turn_?0?1(_|$)", "Start of the fight"),
+    (r"idle|thinking", "Waiting"),
+    (r"(^|_)(boss_?)?attack", "Attack"),
+    (r"exchange|lorebook|mission\d+[a-z]?_", "Talking"),
+]
+REACTS = "Reacts"
+# The order of these on his page
+FIGHT_ROWS = ["Start of the fight", REACTS, "Hero power", "Attack", "Waiting", "Talking", "Answers an emote"]
+FIGHT_ROWS += ["Wins", "Loses"]
+
+
+class NpcSounds(Sounds):
+    """The same for what nobody can collect. The game's files link a boss to very little of what he says in a fight, but
+    the names of these sounds begin with his card's id."""
+
+    def __init__(self, game, cards):
+        super().__init__(game, cards)
+        self._fights = set(game["fights"])
+
+    def lines(self, card):
+        """The clips with what a boss says during his fight."""
+        clips = [clip for clip in self._unlinked.get(card["id"], []) if clip in self._fights]
+        return clips if card["type"] == "HERO" else []
+
+    def _rows(self, card):
+        return super()._rows(card) + [self._line(card, clip) for clip in self.lines(card)]
+
+    def _line(self, card, clip):
+        name = re.sub(r"^VO_", "", self.names[clip], flags=re.I)[len(card["id"]) :].lower()
+        label = next((label for words, label in IN_FIGHTS if re.search(words, name)), REACTS)
+        return Row(FIGHT, FIGHT_ROWS.index(label), label, [clip])
+
+    def _finish(self, rows):
+        return [(NPC_GROUPS.index(group), label, files) for group, label, files in super()._finish(rows)]
+
+
+def best_of_same(cards, sounds):
+    """Many NPCs are in the game more than once, such as a boss for both difficulties. This leaves the one with the most
+    to hear for each name in a place."""
+    same = collections.defaultdict(list)
+    for card in cards:
+        same[card["name"], card["type"], card["place"]].append(card)
+    return [max(several, key=lambda card: (len(sounds.of(card)), -len(card["id"]))) for several in same.values()]
+
+
+def face_of(cards):
+    """The card that stands for a place: the hero with the most to say."""
+    return max(cards, key=lambda card: (card["type"] == "HERO", len(card.get("sounds", "").splitlines()), card["id"]))[
+        "id"
+    ]
+
+
+def build_npcs(cards, table, places, now, game):
+    """The index of everything that nobody can collect. It is like the other one, but its cards are in places instead of
+    classes. `cards` is from npcs.py, and `game` from game_npcs.py."""
+    pictures = set(game["pictures"])
+    # places.json may be newer than the list from npcs.py.
+    cards = [card | {"place": place_of(card, places)} for card in cards if card["id"] in pictures]
+    cards = best_of_same(cards, NpcSounds(game, cards))
+    index, _, _ = build(cards, table, now, game, {"cards": {}}, speaking=NpcSounds)
+    place = {card["id"]: card["place"] for card in cards}
+    counts = collections.Counter(place.values())
+    for card in index["cards"]:
+        card["place"] = place[card["id"]]
+        card.pop("copy", None)
+    # Sets without any collectible card have no name. Nobody misses it, because the place says more.
+    index["sets"] = [one for one in index["sets"] if one["id"] in table]
+    index["places"] = [
+        {
+            "id": one["id"],
+            "name": one["name"],
+            "short": one.get("short", one["name"]),
+            **({"year": one["year"]} if "year" in one else {}),
+            "face": face_of([card for card in index["cards"] if card["place"] == one["id"]]),
+        }
+        for one in places
+        if counts[one["id"]]
+    ]
+    index["groups"] = [GROUPS[group] for group in NPC_GROUPS]
+    return index
+
+
+def check_npcs(index):
+    """Problems that mean the index of NPCs must not replace a good one."""
+    problems = []
+    for kind, least in (("HERO", 600), ("MINION", 1000), ("WEAPON", 100), ("SPELL", 500)):
+        n = sum(card["type"] == kind for card in index["cards"])
+        if n < least:
+            problems.append(f"only {n} {kind.lower()} cards that nobody can collect")
+    fight = f"{NPC_GROUPS.index(FIGHT)}\t"
+    talking = sum(any(row.startswith(fight) for row in card.get("sounds", "").splitlines()) for card in index["cards"])
+    if talking < 300:
+        problems.append(f"only {talking} bosses who say something in their fight")
+    return problems
+
+
 def card_text(card):
     """What it says on a card, with line breaks where the game has them. Of the game's markup, <b> and <i> are left,
     and [x] at the start of a text that mustn't have more lines than these. The game also has spaces that don't break,
@@ -486,10 +598,10 @@ def add_art(index, art):
     return files
 
 
-def add_frames(index, frames):
+def add_frames(index, frames, npcs=None):
     """The file that says how to draw whole cards. The index gets a mark for it, like for the files with art. `frames`
-    is from game_frames.py."""
-    ids = {card["id"] for card in index["cards"]}
+    is from game_frames.py, and `npcs` is the other index, if there is one."""
+    ids = {card["id"] for one in (index, npcs or {"cards": ()}) for card in one["cards"]}
     text = json.dumps(
         frames
         | {
@@ -498,7 +610,8 @@ def add_frames(index, frames):
         },
         separators=(",", ":"),
     )
-    index["frames"] = hashlib.sha1(text.encode()).hexdigest()[:12]
+    for one in filter(None, (index, npcs)):
+        one["frames"] = hashlib.sha1(text.encode()).hexdigest()[:12]
     return text
 
 
@@ -559,11 +672,11 @@ def mark_copies(cards):
                 card["copy"] = True
 
 
-def build(cards, table, now, game, art, scenes=None):
+def build(cards, table, now, game, art, scenes=None, speaking=Sounds):
     """The whole index, the codes of new sets, and the emotes without a name. `game` is from game_sounds.py, `art` from
-    game_art.py, and `scenes` is {card: name of the file with its entrance}."""
+    game_art.py, `scenes` is {card: name of the file with its entrance}, and `speaking` makes the rows of sounds."""
     cards = [{"type": "MINION"} | c for c in cards]
-    sounds = Sounds(game, cards)
+    sounds = speaking(game, cards)
     out, counts, unknown, used = [], {}, [], set()
     for c in cards:
         code = c.get("set")
@@ -743,6 +856,8 @@ def main():
     parser.add_argument("--game-frames", required=True, type=pathlib.Path, help="made by game_frames.py")
     parser.add_argument("--game-models", required=True, type=pathlib.Path, help="made by diamond_models.py")
     parser.add_argument("--game-entrances", required=True, type=pathlib.Path, help="a folder made by entrances.py")
+    parser.add_argument("--npcs", required=True, type=pathlib.Path, help="made by npcs.py")
+    parser.add_argument("--game-npcs", required=True, type=pathlib.Path, help="made by game_npcs.py")
     args = parser.parse_args()
 
     cards = fetch(CARDS_URL)
@@ -754,14 +869,18 @@ def main():
     index, unknown, emotes = build(cards, table, now, game, art, scenes)
     files = add_art(index, art)
     frames = json.loads(args.game_frames.read_text())
-    files[FRAMES] = add_frames(index, frames)
+    places = json.loads(PLACES_FILE.read_text())
+    npcs = build_npcs(json.loads(args.npcs.read_text()), table, places, now, json.loads(args.game_npcs.read_text()))
+    files[FRAMES] = add_frames(index, frames, npcs)
     files[MODELS] = add_models(index, json.loads(args.game_models.read_text()))
 
     problems = check(index) + check_frames(index, frames) + check_models(index) + check_scenes(index)
+    problems += check_npcs(npcs)
     if problems:
         sys.exit("Index not written: " + "; ".join(problems))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    args.out.with_name("npcs.json").write_text(json.dumps(npcs, ensure_ascii=False, separators=(",", ":")))
     folder = args.out.with_name("art")
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir()
@@ -796,6 +915,12 @@ def main():
         print(f"  {s['name']}: {s['count']} cards, {voiced} with sounds")
     for emote, heroes in emotes.items():
         print(f"Left out because it has no name in build_index.py yet: {emote}, which {heroes} heroes have")
+    kinds = collections.Counter(card["type"].lower() for card in npcs["cards"])
+    rows = sum(len(card["sounds"].splitlines()) for card in npcs["cards"] if "sounds" in card)
+    print(f"NPCs: {dict(kinds)}, {rows} rows of sounds, {len(npcs['words'].splitlines())} sounds with words")
+    for place in npcs["places"]:
+        kinds = collections.Counter(card["type"].lower() for card in npcs["cards"] if card["place"] == place["id"])
+        print(f"  {place['name']}: {dict(kinds)}")
     if unknown:
         print("Not in tools/sets.json yet: " + ", ".join(unknown))
     new = sorted({c["type"] for c in index["cards"]} - set(TYPES))

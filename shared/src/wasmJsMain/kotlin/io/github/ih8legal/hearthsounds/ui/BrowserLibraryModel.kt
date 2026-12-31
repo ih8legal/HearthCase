@@ -53,6 +53,8 @@ class BrowserLibraryModel(
     private val repository: CardIndexRepository,
     private val settings: LibrarySettings,
     private val scope: CoroutineScope,
+    /** What the names of its own settings start with. */
+    private val own: String = "",
 ) : LibraryModel {
     private val indexState = MutableStateFlow<IndexState>(IndexState.Loading)
     override val index: StateFlow<IndexState> = indexState.asStateFlow()
@@ -60,10 +62,10 @@ class BrowserLibraryModel(
     private val choiceState = MutableStateFlow<Choice?>(null)
     override val choice: StateFlow<Choice?> = choiceState.asStateFlow()
 
-    private val pageState = MutableStateFlow(readSession(KEY_PAGE) ?: ALL_CLASSES)
+    private val pageState = MutableStateFlow(readSession(own + KEY_PAGE) ?: ALL_CLASSES)
     override val page: StateFlow<String> = pageState.asStateFlow()
 
-    private val gridState = MutableStateFlow(settings.boolean(KEY_GRID, true))
+    private val gridState = MutableStateFlow(settings.boolean(own + KEY_GRID, true))
     override val grid: StateFlow<Boolean> = gridState.asStateFlow()
 
     private val detailsState = MutableStateFlow(if (settings.has(KEY_DETAILS)) settings.boolean(KEY_DETAILS, false) else null)
@@ -85,10 +87,10 @@ class BrowserLibraryModel(
                 onSuccess = { loaded ->
                     choiceState.value =
                         Choice(
-                            loaded.setOrAll(readSession(KEY_SET)),
-                            readSession(KEY_QUERY).orEmpty(),
-                            readSession(KEY_FILTERS)?.let { runCatching { json.decodeFromString<Filters>(it) }.getOrNull() } ?: Filters(),
-                            Sort.entries.find { it.name == settings.string(KEY_SORT) } ?: Sort.MANA_UP,
+                            loaded.setOrAll(readSession(own + KEY_SET)),
+                            readSession(own + KEY_QUERY).orEmpty(),
+                            readSession(own + KEY_FILTERS)?.let { runCatching { json.decodeFromString<Filters>(it) }.getOrNull() } ?: Filters(),
+                            Sort.entries.find { it.name == settings.string(own + KEY_SORT) } ?: Sort.MANA_UP,
                         )
                     indexState.value = IndexState.Ready(loaded)
                     try {
@@ -112,23 +114,23 @@ class BrowserLibraryModel(
     private fun CardIndex.setOrAll(id: String?): String = id?.takeIf { set(it) != null } ?: ALL_CARDS
 
     override fun chooseSet(id: String) {
-        writeSession(KEY_SET, id)
+        writeSession(own + KEY_SET, id)
         choiceState.value = choiceState.value?.copy(setId = id)
     }
 
     override fun choosePage(page: String) {
         pageState.value = page
-        writeSession(KEY_PAGE, page)
+        writeSession(own + KEY_PAGE, page)
     }
 
     /** Puts a shared link back in one step. Typing still waits, so letters stay in order. */
     fun adopt(choice: Choice, page: String) {
         pendingSearch?.cancel()
-        writeSession(KEY_SET, choice.setId)
-        writeSession(KEY_QUERY, choice.query)
-        writeSession(KEY_FILTERS, json.encodeToString(choice.filters))
-        settings.putString(KEY_SORT, choice.sort.name)
-        writeSession(KEY_PAGE, page)
+        writeSession(own + KEY_SET, choice.setId)
+        writeSession(own + KEY_QUERY, choice.query)
+        writeSession(own + KEY_FILTERS, json.encodeToString(choice.filters))
+        settings.putString(own + KEY_SORT, choice.sort.name)
+        writeSession(own + KEY_PAGE, page)
         choiceState.value = choice
         pageState.value = page
     }
@@ -137,7 +139,7 @@ class BrowserLibraryModel(
     private var pendingSearch: Job? = null
 
     override fun search(text: String) {
-        writeSession(KEY_QUERY, text)
+        writeSession(own + KEY_QUERY, text)
         pendingSearch?.cancel()
         pendingSearch =
             scope.launch {
@@ -148,17 +150,17 @@ class BrowserLibraryModel(
     }
 
     override fun filter(filters: Filters) {
-        writeSession(KEY_FILTERS, json.encodeToString(filters))
+        writeSession(own + KEY_FILTERS, json.encodeToString(filters))
         choiceState.value = choiceState.value?.copy(filters = filters)
     }
 
     override fun sort(sort: Sort) {
-        settings.putString(KEY_SORT, sort.name)
+        settings.putString(own + KEY_SORT, sort.name)
         choiceState.value = choiceState.value?.copy(sort = sort)
     }
 
     override fun showGrid(grid: Boolean) {
-        settings.putBoolean(KEY_GRID, grid)
+        settings.putBoolean(own + KEY_GRID, grid)
         gridState.value = grid
     }
 

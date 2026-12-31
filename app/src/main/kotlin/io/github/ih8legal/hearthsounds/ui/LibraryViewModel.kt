@@ -9,6 +9,7 @@ import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.data.CardRepository
 import io.github.ih8legal.hearthsounds.data.Filters
 import io.github.ih8legal.hearthsounds.data.Sort
 import kotlinx.coroutines.Dispatchers
@@ -27,10 +28,15 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class LibraryViewModel(
+open class LibraryViewModel protected constructor(
     app: Application,
     private val saved: SavedStateHandle,
+    private val repository: CardRepository,
+    /** What the names of its own settings start with. */
+    private val own: String,
 ) : AndroidViewModel(app), LibraryModel {
+    constructor(app: Application, saved: SavedStateHandle) : this(app, saved, (app as App).repository, "")
+
     private val settings = (app as App).librarySettings
 
     private val indexState = MutableStateFlow<IndexState>(IndexState.Loading)
@@ -42,7 +48,7 @@ class LibraryViewModel(
     /** The page that was looked at last. The chosen set may not have it. */
     override val page: StateFlow<String> = saved.getStateFlow(KEY_PAGE, ALL_CLASSES)
 
-    private val gridState = MutableStateFlow(settings.boolean(KEY_GRID, true))
+    private val gridState = MutableStateFlow(settings.boolean(own + KEY_GRID, true))
     override val grid: StateFlow<Boolean> = gridState.asStateFlow()
 
     /** If cards come with everything there is to know about them, or null if the person wasn't asked yet. */
@@ -59,7 +65,6 @@ class LibraryViewModel(
 
     init {
         viewModelScope.launch {
-            val repository = (app as App).repository
             repository.load().fold(
                 onSuccess = { index ->
                     // Android can close the app in the background. What was looked for comes back after that, but it isn't
@@ -69,7 +74,7 @@ class LibraryViewModel(
                             index.setOrAll(saved[KEY_SET]),
                             saved.get<String>(KEY_QUERY).orEmpty(),
                             saved.get<String>(KEY_FILTERS)?.let { json.decodeFromString<Filters>(it) } ?: Filters(),
-                            Sort.entries.find { it.name == settings.string(KEY_SORT) } ?: Sort.MANA_UP,
+                            Sort.entries.find { it.name == settings.string(own + KEY_SORT) } ?: Sort.MANA_UP,
                         )
                     indexState.value = IndexState.Ready(index)
                     repository.refresh(index)?.let(::replace)
@@ -108,12 +113,12 @@ class LibraryViewModel(
     }
 
     override fun sort(sort: Sort) {
-        settings.putString(KEY_SORT, sort.name)
+        settings.putString(own + KEY_SORT, sort.name)
         choiceState.value = choiceState.value?.copy(sort = sort)
     }
 
     override fun showGrid(grid: Boolean) {
-        settings.putBoolean(KEY_GRID, grid)
+        settings.putBoolean(own + KEY_GRID, grid)
         gridState.value = grid
     }
 
@@ -143,3 +148,9 @@ class LibraryViewModel(
         val json = Json { ignoreUnknownKeys = true }
     }
 }
+
+/** The same for what nobody can collect. */
+class NpcViewModel(
+    app: Application,
+    saved: SavedStateHandle,
+) : LibraryViewModel(app, saved, (app as App).npcRepository, "npcs-")

@@ -22,6 +22,8 @@ data class CardIndex(
     val landings: List<String> = emptyList(),
     /** A line for each file in which something is said that the game has a text for: its name, a tab, and the text. */
     @SerialName("words") private val wordRows: String = "",
+    /** Where players met the cards of the list with what nobody can collect. In the other list they have classes instead. */
+    val places: List<Place> = emptyList(),
 ) {
     private val words: Map<String, String> by lazy {
         wordRows.lines().filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
@@ -45,6 +47,8 @@ data class CardIndex(
 
     fun card(id: String): Card? = byId[id]
 
+    fun place(id: String): Place? = places.find { it.id == id }
+
     fun set(id: String): CardSet? = sets.firstOrNull { it.id == id }
 
     fun artUrl(cardId: String): String = art.replace("{id}", cardId)
@@ -59,6 +63,18 @@ data class CardSet(
     val count: Int,
     /** The start of the SHA-1 of the file that says how to draw the set's golden and signature art. */
     val art: String? = null,
+)
+
+/** An adventure or the like. */
+@Serializable
+data class Place(
+    val id: String,
+    val name: String,
+    /** The same, where there is little room. */
+    val short: String,
+    val year: Int? = null,
+    /** The card with the face that stands for it. */
+    val face: String,
 )
 
 @Serializable
@@ -103,6 +119,8 @@ data class Card(
     val versions: List<String> = emptyList(),
     /** The name of the file that says how it comes into play, if it does that in its own way. */
     val scene: String? = null,
+    /** The id of the [Place] where players met it, if nobody can collect it. */
+    val place: String? = null,
     /** A line for each row on the card's page, with tabs in it. */
     @SerialName("sounds") private val rows: String = "",
     /**
@@ -112,6 +130,9 @@ data class Card(
      */
     @SerialName("starts") private val startRows: String = "",
 ) {
+    /** The pages that it is on in the library. */
+    val pages: List<String> get() = place?.let(::listOf) ?: classes
+
     /** The [text] without what is only there for its place on the card. */
     val plainText: String? by lazy { text?.removePrefix("[x]")?.replace(SPACES, " ")?.trim() }
 

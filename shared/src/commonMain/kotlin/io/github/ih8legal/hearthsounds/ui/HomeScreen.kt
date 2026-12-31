@@ -46,18 +46,21 @@ import io.github.ih8legal.hearthsounds.resources.favorites
 import io.github.ih8legal.hearthsounds.resources.ic_cards
 import io.github.ih8legal.hearthsounds.resources.ic_heart
 import io.github.ih8legal.hearthsounds.resources.ic_heart_filled
+import io.github.ih8legal.hearthsounds.resources.ic_npcs
+import io.github.ih8legal.hearthsounds.resources.npcs
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The two places that the bar at the bottom leads to. */
+/** The places that the bar at the bottom leads to. */
 enum class HomeTab(
     val label: StringResource,
     val icon: DrawableResource,
     val chosenIcon: DrawableResource,
 ) {
     CARDS(Res.string.cards, Res.drawable.ic_cards, Res.drawable.ic_cards),
+    NPCS(Res.string.npcs, Res.drawable.ic_npcs, Res.drawable.ic_npcs),
     FAVORITES(Res.string.favorites, Res.drawable.ic_heart, Res.drawable.ic_heart_filled),
 }
 
@@ -66,14 +69,16 @@ private const val BAR_MS = 250
 private const val TAB_MS = 180
 
 /**
- * The library and the favorites, with a bar at the bottom to go from one to the other. The bar makes room while somebody
+ * The library, what nobody can collect, and the favorites, with a bar at the bottom to go from one to the other. The bar makes room while somebody
  * scrolls down, and comes back when they scroll up. Where there is little height or a lot of width, it stands at the side.
  *
+ * @param npcs has what nobody can collect. Its list is only loaded when somebody wants to see it.
  * @param shade is drawn over the pages, but below the bar
  */
 @Composable
 fun HomeScreen(
     model: LibraryModel,
+    npcs: LibraryModel?,
     details: Boolean,
     tab: HomeTab,
     onTab: (HomeTab) -> Unit,
@@ -86,6 +91,7 @@ fun HomeScreen(
 ) {
     val state by model.index.collectAsStateWithLifecycle()
     val index = (state as? IndexState.Ready)?.index
+    val npcState = npcs?.index?.collectAsStateWithLifecycle()?.value
     val player = LocalHearthsounds.current.soundPlayback
     val aside = roomOfWindow() == Room.COMPUTER || windowHeight() < SHORT
     val pages = rememberSaveableStateHolder()
@@ -115,7 +121,7 @@ fun HomeScreen(
     }
 
     Row(Modifier.fillMaxSize()) {
-        if (aside && index != null) SideBar(tab, onTab)
+        if (aside && index != null) NpcTheme(tab == HomeTab.NPCS) { SideBar(tab, onTab) }
         Box(
             Modifier
                 .weight(1f)
@@ -129,6 +135,7 @@ fun HomeScreen(
                     if (page == HomeTab.FAVORITES && index != null) {
                         FavoritesScreen(
                             index,
+                            npcState,
                             details,
                             below,
                             onBarBack = { shown = true },
@@ -139,6 +146,21 @@ fun HomeScreen(
                             isFlying,
                             wholeCard,
                         )
+                    } else if (page == HomeTab.NPCS) {
+                        NpcScreen {
+                            if (npcs != null) {
+                                LibraryScreen(
+                                    npcs,
+                                    details,
+                                    onCard,
+                                    onSettings,
+                                    isFlying,
+                                    webNotice = webNotice,
+                                    below = below,
+                                    wholeCard = wholeCard,
+                                )
+                            }
+                        }
                     } else {
                         LibraryScreen(
                             model,
@@ -156,7 +178,8 @@ fun HomeScreen(
             shade()
             if (!aside && index != null) {
                 val there by animateFloatAsState(if (shown) 1f else 0f, tween(BAR_MS), label = "bar")
-                BottomBar(tab, onTab, Modifier.align(Alignment.BottomCenter).graphicsLayer { translationY = size.height * (1 - there) })
+                val place = Modifier.align(Alignment.BottomCenter).graphicsLayer { translationY = size.height * (1 - there) }
+                NpcTheme(tab == HomeTab.NPCS) { BottomBar(tab, onTab, place) }
             }
         }
     }

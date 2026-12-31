@@ -1,5 +1,5 @@
 name: Make the card list
-description: Makes app/src/main/assets/index.json, with art/ and entrances/ next to it, from today's card data and the current Hearthstone version.
+description: Makes app/src/main/assets/index.json, with npcs.json, art/ and entrances/ next to it, from today's card data and the current Hearthstone version.
 
 outputs:
   version:
@@ -12,9 +12,12 @@ runs:
     - name: Look up the game's version
       id: game
       shell: bash
-      run: echo "version=$(python3 tools/game_sounds.py --version || echo unknown)" >> "$GITHUB_OUTPUT"
+      run: |
+        echo "version=$(python3 tools/game_sounds.py --version || echo unknown)" >> "$GITHUB_OUTPUT"
+        echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
 
-    # These lists stay the same until the game or these tools change. If new ones can't be made, the last
+    # These lists stay the same until the game or these tools change. They are made again each week all the same, because
+    # HearthstoneJSON can get the art of a card later than the game. If new ones can't be made, the last
     # ones are used: most of the game's files don't change. The number in the key goes up when one of them
     # gets a new layout, or when there is one more.
     - name: Find the lists of the game's sounds, art, card frames, models and entrances
@@ -27,8 +30,10 @@ runs:
           game-frames.json
           game-models.json
           game-entrances
-        key: game-7-${{ hashFiles('tools/*.py') }}-${{ steps.game.outputs.version }}
-        restore-keys: game-7-
+          npc-cards.json
+          game-npcs.json
+        key: game-8-${{ hashFiles('tools/*.py', 'tools/places.json') }}-${{ steps.game.outputs.version }}-${{ steps.game.outputs.week }}
+        restore-keys: game-8-
 
     - uses: actions/setup-python@v7
       if: steps.lists.outputs.cache-hit != 'true' && steps.game.outputs.version != 'unknown'
@@ -56,7 +61,10 @@ runs:
         mv new-entrances game-entrances
         mv new-sounds.json game-sounds.json
         timeout 10m python tools/game_art.py --out game-art.json
-        timeout 10m python tools/game_frames.py --out game-frames.json
+        python tools/npcs.py --out new-npcs.json
+        timeout 10m python tools/game_npcs.py --npcs new-npcs.json --out game-npcs.json
+        mv new-npcs.json npc-cards.json
+        timeout 10m python tools/game_frames.py --npcs npc-cards.json --out game-frames.json
         timeout 10m python tools/diamond_models.py --out game-models.json
 
     - name: Keep the lists for the next time
@@ -69,13 +77,15 @@ runs:
           game-frames.json
           game-models.json
           game-entrances
-        key: game-7-${{ hashFiles('tools/*.py') }}-${{ steps.game.outputs.version }}
+          npc-cards.json
+          game-npcs.json
+        key: game-8-${{ hashFiles('tools/*.py', 'tools/places.json') }}-${{ steps.game.outputs.version }}-${{ steps.game.outputs.week }}
 
     # Every sound comes from the game, so it's better to stop here than to make a list without any.
     - name: Make the card list
       shell: bash
       run: |
-        for list in game-sounds.json game-art.json game-frames.json game-models.json game-entrances/entrances.json; do
+        for list in game-sounds.json game-art.json game-frames.json game-models.json game-entrances/entrances.json npc-cards.json game-npcs.json; do
           if [ ! -f "$list" ]; then
             echo "::error::The game couldn't be read, and there is no earlier $list to use."
             exit 1
@@ -83,5 +93,5 @@ runs:
         done
         python3 tools/build_index.py --game-sounds game-sounds.json --game-art game-art.json \
           --game-frames game-frames.json --game-models game-models.json --game-entrances game-entrances \
-          --out app/src/main/assets/index.json
+          --npcs npc-cards.json --game-npcs game-npcs.json --out app/src/main/assets/index.json
         ls -l app/src/main/assets
