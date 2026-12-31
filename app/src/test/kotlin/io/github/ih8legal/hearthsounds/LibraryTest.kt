@@ -22,6 +22,7 @@ import io.github.ih8legal.hearthsounds.data.home
 import io.github.ih8legal.hearthsounds.data.matching
 import io.github.ih8legal.hearthsounds.data.pages
 import io.github.ih8legal.hearthsounds.data.saying
+import io.github.ih8legal.hearthsounds.data.sorted
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -80,6 +81,11 @@ class LibraryTest {
         assertEquals(listOf("DRUID", "MAGE"), cards.pages("BE"))
         assertEquals(npcs, boss.home(cards, npcs))
         assertEquals(cards, cards.cards.first().home(cards, npcs))
+
+        // The set is from 2026 and the place from 2014, so its boss comes last, even if somebody found him first.
+        val both = listOf(boss, cards.cards.first())
+        assertEquals(listOf("Yeti", "Kel'Thuzad"), cards.sorted(both, npcs, Sort.NEWEST).map(Card::name))
+        assertEquals(listOf("Kel'Thuzad", "Yeti"), cards.sorted(both, npcs, Sort.NAME_UP).map(Card::name))
     }
 
     @Test

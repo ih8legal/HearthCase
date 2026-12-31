@@ -77,6 +77,10 @@ class Index(unittest.TestCase):
         )
         self.assertEqual(index["sets"], [])
 
+    def test_a_boss_who_talks_is_the_face_of_his_place(self):
+        index = self.index([card("NAX1_01"), card("NAX1_99")], {}, "VO_NAX1_01_HP_03")
+        self.assertEqual(index["places"][0]["face"], "NAX1_01")
+
     def test_the_version_with_the_most_to_hear_stays(self):
         bosses = [
             card("NAX1_01H", "Anub'Rekhan"),

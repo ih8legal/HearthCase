@@ -92,7 +92,6 @@ fun HomeScreen(
     val state by model.index.collectAsStateWithLifecycle()
     val index = (state as? IndexState.Ready)?.index
     val npcState = npcs?.index?.collectAsStateWithLifecycle()?.value
-    val npcIndex = (npcState as? IndexState.Ready)?.index
     val player = LocalHearthsounds.current.soundPlayback
     val aside = roomOfWindow() == Room.COMPUTER || windowHeight() < SHORT
     val pages = rememberSaveableStateHolder()
@@ -136,7 +135,7 @@ fun HomeScreen(
                     if (page == HomeTab.FAVORITES && index != null) {
                         FavoritesScreen(
                             index,
-                            npcIndex,
+                            npcState,
                             details,
                             below,
                             onBarBack = { shown = true },

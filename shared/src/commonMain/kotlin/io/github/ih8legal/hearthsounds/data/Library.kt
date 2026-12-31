@@ -87,6 +87,21 @@ fun Card.home(
     npcs: CardIndex?,
 ): CardIndex = npcs?.takeIf { place != null } ?: index
 
+/**
+ * Cards of this list and of [npcs] in one order. Neither says when a card came out, so the newest ones go by the year of their
+ * set or place, and each list's own order counts within that.
+ */
+fun CardIndex.sorted(
+    cards: Collection<Card>,
+    npcs: CardIndex?,
+    sort: Sort,
+): List<Card> {
+    val chosen = cards.toSet()
+    val all = (this.cards + npcs?.cards.orEmpty()).filter(chosen::contains)
+    if (sort != Sort.NEWEST || all.none { it.place != null }) return sort.sort(all)
+    return all.sortedByDescending { card -> card.place?.let { npcs?.place(it) }?.year ?: set(card.set)?.year ?: 0 }
+}
+
 /** The pages after the one with all cards: the classes of a set, or the places where players met what nobody can collect. */
 fun CardIndex.pages(setId: String): List<String> =
     if (places.isEmpty()) {

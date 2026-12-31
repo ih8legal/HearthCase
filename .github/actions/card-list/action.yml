@@ -12,9 +12,12 @@ runs:
     - name: Look up the game's version
       id: game
       shell: bash
-      run: echo "version=$(python3 tools/game_sounds.py --version || echo unknown)" >> "$GITHUB_OUTPUT"
+      run: |
+        echo "version=$(python3 tools/game_sounds.py --version || echo unknown)" >> "$GITHUB_OUTPUT"
+        echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
 
-    # These lists stay the same until the game or these tools change. If new ones can't be made, the last
+    # These lists stay the same until the game or these tools change. They are made again each week all the same, because
+    # HearthstoneJSON can get the art of a card later than the game. If new ones can't be made, the last
     # ones are used: most of the game's files don't change. The number in the key goes up when one of them
     # gets a new layout, or when there is one more.
     - name: Find the lists of the game's sounds, art, card frames, models and entrances
@@ -29,7 +32,7 @@ runs:
           game-entrances
           npc-cards.json
           game-npcs.json
-        key: game-8-${{ hashFiles('tools/*.py') }}-${{ steps.game.outputs.version }}
+        key: game-8-${{ hashFiles('tools/*.py', 'tools/places.json') }}-${{ steps.game.outputs.version }}-${{ steps.game.outputs.week }}
         restore-keys: game-8-
 
     - uses: actions/setup-python@v7
@@ -76,7 +79,7 @@ runs:
           game-entrances
           npc-cards.json
           game-npcs.json
-        key: game-8-${{ hashFiles('tools/*.py') }}-${{ steps.game.outputs.version }}
+        key: game-8-${{ hashFiles('tools/*.py', 'tools/places.json') }}-${{ steps.game.outputs.version }}-${{ steps.game.outputs.week }}
 
     # Every sound comes from the game, so it's better to stop here than to make a list without any.
     - name: Make the card list

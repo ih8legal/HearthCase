@@ -433,7 +433,9 @@ def best_of_same(cards, sounds):
 
 def face_of(cards):
     """The card that stands for a place: the hero with the most to say."""
-    return max(cards, key=lambda card: (card["type"] == "HERO", card.get("sounds", "").count("\n"), card["id"]))["id"]
+    return max(cards, key=lambda card: (card["type"] == "HERO", len(card.get("sounds", "").splitlines()), card["id"]))[
+        "id"
+    ]
 
 
 def build_npcs(cards, table, places, now, game):
