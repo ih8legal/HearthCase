@@ -77,7 +77,7 @@ data class Card(
     val runes: String? = null,
     val flavor: String? = null,
     val artist: String? = null,
-    /** A reprint of a card that is also in the index under its first set. */
+    /** The same card as another one in the index, but in a different set. Only its own set shows it. */
     val copy: Boolean = false,
     /** Its other versions, "golden", "signature" or "diamond". */
     val versions: List<String> = emptyList(),

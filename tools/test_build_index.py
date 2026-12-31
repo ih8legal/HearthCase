@@ -354,10 +354,26 @@ class Build(unittest.TestCase):
         self.assertEqual(index["sets"][0], new)
         self.assertEqual(unknown, ["FROZEN_LAKE"])
 
-    def test_core_copies_are_marked(self):
-        cards = [self.card("EX1_116", "LEGACY"), self.card("CORE_EX1_116", "CORE"), self.card("CORE_NEW", "CORE")]
-        index, _, _ = b.build(cards, TABLE, "2026-12-24", SILENT, PLAIN)
-        self.assertEqual([c["id"] for c in index["cards"] if c.get("copy")], ["CORE_EX1_116"])
+    def copies(self, *cards, scenes=None):
+        cards = [card | {"dbfId": number} for number, card in enumerate(cards, 1)]
+        index, _, _ = b.build(cards, TABLE, "2026-12-24", SILENT, PLAIN, scenes)
+        return [c["id"] for c in index["cards"] if c.get("copy")]
+
+    def test_all_reprints_but_the_oldest_card_are_marked(self):
+        def anub(id, set, **more):
+            return self.card(id, set, name="Anub'arak", **more)
+
+        old, new, core = anub("AT_036", "EXPERT1"), anub("WON_076", "BE"), anub("Core_AT_036", "LEGACY")
+        self.assertEqual(self.copies(old, new, core, self.card("OTHER")), ["Core_AT_036", "WON_076"])
+        self.assertEqual(self.copies(old, new, scenes={"WON_076": "1", "AT_036": "2"}), ["WON_076"])
+        self.assertEqual(self.copies(old, new, scenes={"WON_076": "1"}), ["AT_036"])
+        for other in ({"cost": 9}, {"text": "<b>Taunt</b>"}, {"cardClass": "ROGUE"}, {"type": "SPELL"}):
+            self.assertEqual(self.copies(old, anub("NEW", "BE", **other)), [])
+        self.assertEqual(self.copies(old | {"text": "<b>Taunt</b>"}, new | {"text": "Taunt"}), ["WON_076"])
+
+    def test_heroes_with_the_same_name_are_all_shown(self):
+        heroes = [self.card(id, "HERO_SKINS", name="Deathwing", type="HERO") for id in "AB"]
+        self.assertEqual(self.copies(*heroes), [])
 
     def test_multi_class_cards_keep_every_class(self):
         index, _, _ = b.build([self.card("M", classes=["DRUID", "MAGE"])], TABLE, "2026-12-24", SILENT, PLAIN)
