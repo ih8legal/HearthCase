@@ -14,7 +14,7 @@ Battlegrounds, tokens, other languages, accounts, in-app messages, an app for iP
 
 Newest first, with the reason, so nobody reopens them by accident.
 
-- The camera never moves while a minion comes into play. The owner didn't like it panning and zooming, and wanted tokens to jump at whoever watches. So a minion that jumps in the game comes even closer here (`Jump`), but all of it always stays on the screen (`Flight`): the owner doesn't want it to be cut off by the edges. It can cover what is around the board. Only its token can be seen there. Heroes still have a camera (`Camera`) that shows the old one and the new one.
+- The camera never moves while a minion comes into play. The owner didn't like it panning and zooming, and wanted tokens to jump at whoever watches. So a minion that jumps in the game comes even closer here (`Jump`), but all of it stays on the screen (`Flight`): the owner doesn't want a jump to be cut off by the edges. Those that fly in from the side, such as Deathwing, still do. It can cover what is around the board. Only its token can be seen there. Heroes still have a camera (`Camera`) that shows the old one and the new one.
 - Not decided yet, so there are switches for it under "Trying out" in the settings: whether there is a bar or a darker strip behind the clock that tokens jump over (`TopBar`), and whether they cross the lower edge of the board instead.
 - An entrance waits 0.7 seconds for its sound at most. A late sound joins in where it would be by then. Nothing lands before the board is there. The card smolders from the first moment, so that it can be seen.
 - People get the release build. Phones run it much faster than the debug build. The tests on the emulator still use that one.

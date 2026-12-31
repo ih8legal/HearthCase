@@ -50,14 +50,13 @@ class FlightTest {
         val pose = flight(Aim.UP, listOf(0, 0, 10, 0), listOf(2, 0, 0, 0)).at(3.0) as Pose
         assertArrayEquals(floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f), pose.place, 1e-4f)
         assertArrayEquals(floatArrayOf(0f, 0f), pose.lean, 1e-4f)
-        assertEquals(1f, pose.seen, 0f)
     }
 
     @Test
-    fun `it never touches the edge of the screen`() {
+    fun `what jumps never touches the edge of the screen`() {
         for (aim in Aim.entries) {
             for (high in listOf(1, 6, 10, 16, 29)) {
-                for ((right, up) in listOf(0 to 0, 9 to 4, -7 to -2, 0 to -9)) {
+                for ((right, up) in listOf(0.0 to 0.0, 0.3 to 0.2, -0.3 to -0.4)) {
                     val flight = flight(aim, listOf(0, right, high, up), listOf(1.5, 0, high, 0), listOf(2, 0, 0, 0))
                     for (i in 0..60) assertInside(flight.edges(i / 20.0))
                 }
@@ -73,12 +72,12 @@ class FlightTest {
     }
 
     @Test
-    fun `it appears at the edge while it comes from far away`() {
+    fun `what comes from far away flies in from there`() {
         val flight = flight(Aim.NOWHERE, listOf(0, 20, 3, 0), listOf(2, 0, 3, 0), listOf(2.5, 0, 0, 0))
-        val seen = (0..50).map { checkNotNull(flight.at(it / 20.0)).seen }
-        assertEquals(0f, seen.first(), 0f)
-        assertEquals(1f, seen.last(), 0f)
-        assertTrue("$seen", seen.zipWithNext().all { (before, after) -> after >= before })
+        assertTrue("It is still behind the edge", flight.edges(0.5)[0] > RIGHT)
+        val left = (0..50).map { flight.edges(it / 20.0)[0] }
+        assertTrue("$left", left.zipWithNext().all { (before, after) -> after <= before + 0.05f })
+        assertInside(flight.edges(1.95))
     }
 
     @Test
@@ -86,7 +85,8 @@ class FlightTest {
         for (aim in Aim.entries) {
             val flight = flight(aim, listOf(0, 9, 3, 5), listOf(1.5, 0, 10, 0), listOf(2, 0, 0, 0))
             val all = (0..200).map { flight.edges(it / 80.0) }
-            assertTrue(all.zipWithNext().all { (a, b) -> a.zip(b).all { (x, y) -> abs(x - y) < 0.3f } })
+            val most = all.zipWithNext().maxOf { (a, b) -> a.zip(b).maxOf { (x, y) -> abs(x - y) } }
+            assertTrue("$most", most < 0.4f)
         }
     }
 

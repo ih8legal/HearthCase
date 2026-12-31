@@ -29,17 +29,15 @@ class FlightRoom(
  *
  * @property place its place, like in the game's scene
  * @property lean how far everything is moved to the right and up for each unit that it is above the board
- * @property seen how much of it can be seen, from 0 to 1
  */
 class Pose(
     val place: FloatArray,
     val lean: FloatArray,
-    val seen: Float,
 )
 
 /**
- * Keeps a minion on the screen while it comes into play. In the game it can come from far away, or be larger than the screen.
- * If there isn't enough room where it is, it is moved, and what is around it in the air moves with it.
+ * Keeps a minion on the screen when it jumps. In the game it can be larger than that. If there isn't enough room where it is,
+ * it is moved, and what is around it in the air moves with it. Those that fly in from far away still do that.
  */
 class Flight(
     entrance: Entrance,
@@ -70,8 +68,14 @@ class Flight(
                 Aim.DOWN -> room.low - now.low
             } * rises
         val back = inside(now.low + wanted, now.high + wanted, room.low, room.high)
-        // It appears at the edge while it is still far behind that.
-        val far = max(abs(aside) / (room.right - room.left), abs(back) / (room.high - room.low))
+        // Whose middle is behind an edge is still on its way here.
+        val deep = depth(place)
+        val far =
+            max(
+                abs(inside(place[RIGHT] / deep, place[RIGHT] / deep, room.left, room.right)),
+                abs(inside(place[UP] / deep, place[UP] / deep, room.low, room.high)),
+            )
+        val stays = 1 - smooth(far / ARRIVES)
         val height = place[HEIGHT]
 
         /** What is high up moves because the eye does. The rest only counts for the minion itself. */
@@ -84,8 +88,7 @@ class Flight(
             place[axis] += units - lean * height
             return lean
         }
-        val lean = floatArrayOf(move(aside, RIGHT), move(wanted + back, UP))
-        return Pose(place, lean, 1 - smooth((far - APPEARS) / APPEARS_FOR))
+        return Pose(place, floatArrayOf(move(aside * stays, RIGHT), move((wanted + back) * stays, UP)))
     }
 
     /** How much larger everything is there than on the board, as one divided by that. */
@@ -146,8 +149,7 @@ class Flight(
         /** The eye doesn't move farther than this for each unit. What is higher up than the minion would fly away. */
         const val LEANS = 0.12f
 
-        /** It can't be seen while it would be so many times the size of the screen farther out, and appears in between. */
-        const val APPEARS = 0.1f
-        const val APPEARS_FOR = 0.3f
+        /** What is so many units behind an edge isn't moved at all. */
+        const val ARRIVES = 1.6f
     }
 }

@@ -194,7 +194,7 @@ class EntranceGl(
         if (film != null) useScreen() // Nothing on the board may have come after the hidden pictures yet.
         goAnywhere()
         if (moment < replaces) beforePicture?.paint(HERE)
-        if (entrance.card.isThere(moment)) minionPicture?.paint(pose?.place ?: entrance.card.place(moment), pose?.seen ?: 1f)
+        if (entrance.card.isThere(moment)) minionPicture?.paint(pose?.place ?: entrance.card.place(moment))
         last = null
     }
 
@@ -337,13 +337,8 @@ class EntranceGl(
     ) {
         private val program = GlProgram(ModelProgram.VERTEX, PICTURE)
 
-        fun paint(
-            place: FloatArray,
-            seen: Float = 1f,
-        ) {
-            if (seen <= 0) return
+        fun paint(place: FloatArray) {
             program.use()
-            program.set("seen", floatArrayOf(seen))
             // The square is ten units wide and high, and its middle is where the picture's middle isn't.
             val box = look.box
             val size = look.inScenes
@@ -400,11 +395,10 @@ class EntranceGl(
         private const val PICTURE = """#version 300 es
 precision highp float;
 uniform sampler2D picture;
-uniform float seen;
 in vec2 a;
 out vec4 o;
 void main() {
-    o = texture(picture, vec2(1.0 - a.x, a.y)) * seen;
+    o = texture(picture, vec2(1.0 - a.x, a.y));
     if (o.a < 0.02) discard;
 }
 """
