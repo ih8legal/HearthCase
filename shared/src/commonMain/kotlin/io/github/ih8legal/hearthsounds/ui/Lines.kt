@@ -98,6 +98,9 @@ internal fun Lines(
     ) {
         item(span = { GridItemSpan(maxLineSpan) }, contentType = "found") { Found(cards, lines.size, asLines = true) { if (!it) onCards() } }
         items(lines, key = { it.card.keyOf(it.sound) }, contentType = { "line" }) { LineRow(it, index, choice.query) { onCard(it.card) } }
+        if (lines.any(Line::isHeard)) {
+            item(span = { GridItemSpan(maxLineSpan) }, contentType = "heard") { HeardNote(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) }
+        }
         item(span = { GridItemSpan(maxLineSpan) }, contentType = "notice") { Notice(Modifier.padding(top = 24.dp), web = webNotice) }
     }
 }
@@ -110,7 +113,7 @@ private fun LineRow(
     onCard: () -> Unit,
 ) {
     val tap = rememberSoundTap(line.card.keyOf(line.sound), line.sound, index, early = false)
-    val quote = stringResource(Res.string.quoted, line.words)
+    val quote = stringResource(if (line.isHeard) Res.string.quoted_heard else Res.string.quoted, line.words)
     val opens = stringResource(Res.string.open_named, line.card.name)
     Surface(shape = RoundedCornerShape(12.dp), color = extraColors.card) {
         Row(

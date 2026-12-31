@@ -88,7 +88,14 @@ runs:
             exit 1
           fi
         done
+        # What a computer heard in sounds without words. It is only missing before the "Transcripts" job ran for the first time.
+        heard=()
+        if curl -fsS --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/transcripts/transcripts.json.gz" | gunzip > transcripts.json; then
+          heard=(--transcripts transcripts.json)
+        else
+          echo "::warning::There are no transcripts."
+        fi
         python3 tools/build_index.py --game-sounds game-sounds.json --game-art game-art.json \
           --game-frames game-frames.json --game-models game-models.json --game-entrances game-entrances \
-          --npcs npc-cards.json --game-npcs game-npcs.json --out app/src/main/assets/index.json
+          --npcs npc-cards.json --game-npcs game-npcs.json "${heard[@]}" --out app/src/main/assets/index.json
         ls -l app/src/main/assets

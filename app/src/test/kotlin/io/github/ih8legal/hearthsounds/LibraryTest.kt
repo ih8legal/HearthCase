@@ -284,5 +284,11 @@ class LibraryTest {
         val (greeting, _, wow) = index.card("Arthas")!!.sounds
         assertEquals("Well-met, friend!", index.words(greeting))
         assertNull(index.words(wow))
+
+        // The game's own texts are better than what a computer wrote down.
+        val more = index.copy(heardRows = "Silent\tWow!\nHi_1\tWell, Matt")
+        assertEquals("Wow!", more.words(wow))
+        assertEquals("Well-met, friend!", more.words(greeting))
+        assertEquals(listOf(true), more.saying(ALL_CARDS, "wow", Filters()).map { it.isHeard })
     }
 }

@@ -22,15 +22,21 @@ data class CardIndex(
     val landings: List<String> = emptyList(),
     /** A line for each file in which something is said that the game has a text for: its name, a tab, and the text. */
     @SerialName("words") private val wordRows: String = "",
+    /** The same for files whose words a computer has written down, because the game has no text for them. */
+    @SerialName("heard") private val heardRows: String = "",
     /** Where players met the cards of the list with what nobody can collect. In the other list they have classes instead. */
     val places: List<Place> = emptyList(),
 ) {
-    private val words: Map<String, String> by lazy {
-        wordRows.lines().filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
-    }
+    private val heard: Map<String, String> by lazy { heardRows.asWords() }
+    private val words: Map<String, String> by lazy { heard + wordRows.asWords() }
+
+    private fun String.asWords() = lines().filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
 
     /** What is said in a sound, or null if nobody has written that down. */
     fun words(sound: CardSound): String? = sound.files.mapNotNull(words::get).distinct().joinToString(" ").ifEmpty { null }
+
+    /** Whether a computer has written down what is said in a sound. Then it can be wrong. */
+    fun isHeard(sound: CardSound): Boolean = sound.files.any(heard::containsKey)
 
     /**
      * Everything that is said by a card, the heroes first. Something that a hero says about a card is there for both of them.
@@ -39,7 +45,7 @@ data class CardIndex(
     val lines: List<Line> by lazy {
         if (words.isEmpty()) return@lazy emptyList()
         cards.sortedBy { it.type != "HERO" }.flatMap { card ->
-            card.readSounds().mapNotNull { sound -> words(sound)?.let { Line(card, sound, it) } }.distinctBy(Line::words)
+            card.readSounds().mapNotNull { sound -> words(sound)?.let { Line(card, sound, it, isHeard(sound)) } }.distinctBy(Line::words)
         }
     }
 
@@ -198,6 +204,8 @@ class Line(
     val card: Card,
     val sound: CardSound,
     val words: String,
+    /** See [CardIndex.isHeard]. */
+    val isHeard: Boolean = false,
 ) {
     /** With a space before each word. */
     val searchWords: String = " ${searchKey(words.replace('-', ' '))}"

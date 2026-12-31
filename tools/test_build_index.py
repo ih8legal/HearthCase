@@ -383,6 +383,14 @@ class Build(unittest.TestCase):
         index, _, _ = b.build([self.card("A")], TABLE, "2026-12-24", found, PLAIN)
         self.assertEqual(index["words"], "VO_A_Play\tI am here!")
 
+    def test_what_a_computer_wrote_down_is_only_for_sounds_without_words(self):
+        found = game({"A": [one("play", "VO_A_Play"), one("attack", "VO_A_Attack"), one("death", "VO_A_Death")]})
+        numbers = {sound[0]: number for number, sound in found["sounds"].items()}
+        found["words"] = {numbers["VO_A_Play"]: "I am here!"}
+        index, _, _ = b.build([self.card("A")], TABLE, "2026-12-24", found, PLAIN)
+        b.add_heard(index, {"VO_A_Play": "I'm here", "VO_A_Attack": "Take\tthat!", "VO_A_Death": "", "VO_B_Play": "Hi"})
+        self.assertEqual(index["heard"], "VO_A_Attack\tTake that!")
+
     def test_heroes_with_the_same_name_are_all_shown(self):
         heroes = [self.card(id, "HERO_SKINS", name="Deathwing", type="HERO") for id in "AB"]
         self.assertEqual(self.copies(*heroes), [])

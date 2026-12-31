@@ -65,6 +65,10 @@ class UnityFile:
         """A thing's fields."""
         return self._things[place].read_typetree()
 
+    def read(self, place):
+        """A thing the way UnityPy gives it, for example a sound that can be decoded."""
+        return self._things[place].read()
+
     def raw(self, place):
         """A thing's bytes, and where they start in the file."""
         thing = self._things[place]

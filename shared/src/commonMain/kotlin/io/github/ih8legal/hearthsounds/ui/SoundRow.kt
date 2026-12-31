@@ -62,6 +62,7 @@ fun SoundRow(
 ) {
     val tap = rememberSoundTap(key, sound, index)
     val words = remember(index, sound) { index.words(sound) }
+    val quote = words?.let { stringResource(if (index.isHeard(sound)) Res.string.quoted_heard else Res.string.quoted, it) }
 
     Surface(
         Modifier.padding(horizontal = 16.dp, vertical = 1.5.dp),
@@ -91,13 +92,13 @@ fun SoundRow(
                         )
                     }
                 small -> {
-                    SoundName(sound.label, words, Modifier.weight(1f).padding(vertical = 8.dp))
+                    SoundName(sound.label, quote, Modifier.weight(1f).padding(vertical = 8.dp))
                     wave(Modifier.width(64.dp).height(26.dp))
                 }
                 else ->
                     Column(Modifier.weight(1f).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SoundName(sound.label, words, Modifier.weight(1f))
+                            SoundName(sound.label, quote, Modifier.weight(1f))
                             Text(
                                 tap.clip?.let { seconds(it.durationMs) }.orEmpty(),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -125,18 +126,18 @@ fun SoundRow(
     }
 }
 
-/** @param words what is said in it, if anybody has written that down */
+/** @param quote what is said in it, if anybody has written that down */
 @Composable
 private fun SoundName(
     name: String,
-    words: String?,
+    quote: String?,
     modifier: Modifier,
 ) {
     Column(modifier) {
         Text(name, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        if (words != null) {
+        if (quote != null) {
             Text(
-                stringResource(Res.string.quoted, words),
+                quote,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

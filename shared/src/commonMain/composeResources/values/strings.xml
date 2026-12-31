@@ -18,6 +18,8 @@
         <item quantity="other">%1$s lines</item>
     </plurals>
     <string name="quoted">“%1$s”</string>
+    <string name="quoted_heard">“%1$s”*</string>
+    <string name="heard_note">* A computer wrote this down, so it can be wrong.</string>
     <string name="said_by">%1$s, %2$s</string>
     <string name="open_named">Open %1$s</string>
     <string name="change_set">%1$s, change set</string>

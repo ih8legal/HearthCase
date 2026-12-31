@@ -1,0 +1,97 @@
+name: Transcripts
+
+# Writes down what is said in the sounds that the game has no text for. See tools/transcripts.py. The first run takes
+# hours. Later ones only listen to new sounds, and the next card list has them.
+on:
+  schedule:
+    - cron: "41 3 * * 4" # New cards mostly come out on Tuesdays.
+  workflow_dispatch:
+  push:
+    branches: ["feat/heard"]
+    paths:
+      - ".github/workflows/transcripts.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: transcripts
+
+jobs:
+  lists:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      parts: ${{ steps.count.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/card-list
+
+      - name: See how much there is to do
+        id: count
+        run: |
+          mkdir -p lists
+          cp app/src/main/assets/index.json app/src/main/assets/npcs.json game-sounds.json game-npcs.json lists/
+          [ -f transcripts.json ] || echo '{}' > transcripts.json
+          cp transcripts.json lists/
+          # One computer for each 1,000 sounds, so that a few new cards don't start all of them.
+          echo "parts=$(cd tools && python3 transcripts.py count --lists ../lists --known ../lists/transcripts.json --most 14)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lists
+          path: lists/
+          retention-days: 2
+
+  listen:
+    needs: lists
+    if: needs.lists.outputs.parts != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.lists.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: lists
+          path: lists/
+
+      - run: pip install -q UnityPy==1.25.4 faster-whisper==1.2.1 wordfreq==3.1.1 rapidfuzz jellyfish
+
+      - run: |
+          python -u tools/transcripts.py hear --lists lists --known lists/transcripts.json \
+            --part ${{ matrix.part }} --of ${{ strategy.job-total }} --out part-${{ matrix.part }}.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: part-${{ matrix.part }}
+          path: part-${{ matrix.part }}.json
+          retention-days: 2
+
+  publish:
+    needs: [lists, listen]
+    # If one computer had a problem, the others' work still counts.
+    if: ${{ !cancelled() && needs.lists.result == 'success' && needs.lists.outputs.parts != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: found/
+
+      - run: |
+          python3 tools/transcripts.py join --known found/lists/transcripts.json --out transcripts.json found/part-*/part-*.json
+          bash tools/ci/publish_transcripts.sh transcripts.json
