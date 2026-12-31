@@ -5,6 +5,16 @@ import transcripts as t
 NAMES = {"ragnaros": "Ragnaros", "guldan": "Gul'dan"}
 
 
+class Clips(unittest.TestCase):
+    def test_clips_that_share_a_name_are_found_by_the_name_that_the_lists_give_them(self):
+        cards = {
+            "sounds": {"n1": ["VO_A_Play", 1], "n2": ["VO_A_Play", 1], "n3": ["VO_B_Play", 1], "n4": ["VO_C_Play"]}
+        }
+        npcs = {"sounds": {"n1": ["VO_A_Play", 1]}}
+        todo = {"VO_A_Play": "A", "VO_A_Play n1": "A", "VO_A_Play n2": "A", "VO_C_Play": "C"}
+        self.assertEqual(t.clips([cards, npcs], todo), {"n1": {"VO_A_Play n1", "VO_A_Play"}, "n2": {"VO_A_Play n2"}})
+
+
 class Agree(unittest.TestCase):
     def agree(self, one, other, name="Bandersmosh", sure=-0.5):
         return t.agree((one, sure), (other, -0.5), name, NAMES)

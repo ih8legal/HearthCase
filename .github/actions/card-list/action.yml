@@ -91,13 +91,20 @@ runs:
             exit 1
           fi
         done
-        # What a computer heard in sounds without words. It is only missing before the "Transcripts" job ran for the first time.
+        # What a computer heard in sounds without words. Before the "Transcripts" job ran for the first time there is none.
+        # Any other problem has to stop this, or the next list would lose all of it.
         heard=()
-        if curl -fsS --retry 3 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/transcripts/transcripts.json.gz" | gunzip > new-transcripts.json; then
-          mv new-transcripts.json transcripts.json
+        from="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/transcripts/transcripts.json.gz"
+        status=$(curl -sS --retry 5 --retry-all-errors -o transcripts.json.gz -w '%{http_code}' "$from") || status="none"
+        if [ "$status" = 200 ]; then
+          gunzip -f transcripts.json.gz
           heard=(--transcripts transcripts.json)
+        elif [ "$status" = 404 ]; then
+          rm -f transcripts.json.gz
+          echo "::warning::There are no transcripts yet."
         else
-          echo "::warning::There are no transcripts."
+          echo "::error::The transcripts couldn't be downloaded ($status)."
+          exit 1
         fi
         python3 tools/build_index.py --game-sounds game-sounds.json --game-art game-art.json \
           --game-frames game-frames.json --game-models game-models.json --game-entrances game-entrances \

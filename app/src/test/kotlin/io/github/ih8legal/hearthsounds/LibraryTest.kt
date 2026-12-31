@@ -18,6 +18,7 @@ import io.github.ih8legal.hearthsounds.data.SoundStart
 import io.github.ih8legal.hearthsounds.data.Stat
 import io.github.ih8legal.hearthsounds.data.classes
 import io.github.ih8legal.hearthsounds.data.count
+import io.github.ih8legal.hearthsounds.data.foundIn
 import io.github.ih8legal.hearthsounds.data.home
 import io.github.ih8legal.hearthsounds.data.matching
 import io.github.ih8legal.hearthsounds.data.pages
@@ -296,5 +297,21 @@ class LibraryTest {
         assertEquals("Wow!", more.words(wow))
         assertEquals("Well-met, friend!", more.words(greeting))
         assertEquals(listOf(true), more.saying(ALL_CARDS, "wow", Filters()).map { it.isHeard })
+    }
+
+    @Test
+    fun `the words of a search are found with their apostrophes and accents`() {
+        fun found(
+            text: String,
+            query: String,
+        ) = foundIn(text, query).map(text::substring)
+
+        assertEquals(listOf("Gul'dan"), found("I serve Gul'dan!", "guldan"))
+        assertEquals(listOf("Déjà"), found("Déjà vu!", "déjà"))
+        assertEquals(listOf("Déjà", "vu"), found("Déjà vu!", "deja vu"))
+        assertEquals(listOf("Well", "met"), found("Well-met, farewell!", "well-met"))
+        assertEquals(listOf("lo", "lo"), found("Hello…lo, look!", "lo"))
+        assertEquals(emptyList<String>(), found("Hello", "lo"))
+        assertEquals(emptyList<String>(), found("Hello", " - "))
     }
 }

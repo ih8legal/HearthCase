@@ -33,6 +33,7 @@ jobs:
         run: |
           mkdir -p lists
           cp app/src/main/assets/index.json app/src/main/assets/npcs.json game-sounds.json game-npcs.json lists/
+          # The step above stops if there are some that it can't get, so none here means that this is the first run.
           [ -f transcripts.json ] || echo '{}' > transcripts.json
           cp transcripts.json lists/
           # One computer for each 1,000 sounds, so that a few new cards don't start all of them.
@@ -73,10 +74,13 @@ jobs:
           python -u tools/transcripts.py hear --lists lists --known lists/transcripts.json \
             --part ${{ matrix.part }} --of ${{ strategy.job-total }} --out part-${{ matrix.part }}.json
 
+      # It saves what it has as it goes, so that isn't lost if something fails later.
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
         with:
           name: part-${{ matrix.part }}
           path: part-${{ matrix.part }}.json
+          if-no-files-found: ignore
           retention-days: 2
 
   publish:

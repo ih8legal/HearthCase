@@ -167,6 +167,11 @@ def file_names(sounds):
     return {n: name if same[name] == 1 else f"{name} {n}" for n, name in sounds.items()}
 
 
+def clip_names(game):
+    """{number: the name that a clip of game_files.py has in the lists}, without those that are silent or can't be read."""
+    return file_names({n: s[0] for n, s in game["sounds"].items() if len(s) > 1 and s[0] != SILENCE})
+
+
 def card_in(name, ids):
     """The card whose id a clip's name starts with, the longest one if there are more. `ids` has them in lower case."""
     words = re.sub(r"^VO_", "", name, flags=re.I).lower().split("_")
@@ -180,7 +185,7 @@ class Sounds:
     def __init__(self, game, cards):
         self._game = game
         self._cards = {card["id"]: card for card in cards}
-        self.names = file_names({n: s[0] for n, s in game["sounds"].items() if len(s) > 1 and s[0] != SILENCE})
+        self.names = clip_names(game)
         self._owners = {i.lower(): i for i in self._cards}
         self.unknown = collections.Counter()  # emotes that nobody has given a name here yet
 

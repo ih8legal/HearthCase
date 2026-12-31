@@ -2,8 +2,10 @@
 """Write down what is said in the sounds that the game has no text for: mostly what minions say.
 
     pip install UnityPy==1.25.4 faster-whisper==1.2.1 wordfreq rapidfuzz jellyfish
-    python3 tools/transcripts.py hear --part 0 --of 14 --known transcripts.json --out part-0.json
+    python3 tools/transcripts.py hear --lists lists --known transcripts.json --part 0 --of 14 --out part-0.json
     python3 tools/transcripts.py join --known transcripts.json --out transcripts.json part-*.json
+
+The folder "lists" has index.json and npcs.json from build_index.py, and game-sounds.json and game-npcs.json.
 
 Two models listen to each sound, and each is told who speaks. Names that they don't know are looked up among the names
 on cards and in World of Warcraft's own tables. Only what both of them hear counts: of 201 such lines whose real text
@@ -23,6 +25,8 @@ import pathlib
 import re
 import time
 import urllib.request
+
+from build_index import clip_names
 
 UA = "HearthCase/0.1 (+https://github.com/ih8legal/HearthCase)"
 CARDS_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.json"
@@ -102,6 +106,16 @@ def wanted(lists, known):
                     if "vo_" in file.lower() and file not in written and file not in known:
                         found.setdefault(file, card["id"])
     return found
+
+
+def clips(games, todo):
+    """{number of a clip: its names in the lists}, for the names in `todo`. The two lists can name the same one differently."""
+    found = collections.defaultdict(set)
+    for game in games:
+        for number, name in clip_names(game).items():
+            if name in todo:
+                found[number].add(name)
+    return dict(found)
 
 
 def share(sizes, part, of):
@@ -258,17 +272,14 @@ def hear(args):
     started = time.monotonic()
     known = json.loads(args.known.read_text()) if args.known.exists() else {}
     todo = wanted(read_lists(args.lists), known)
-    numbers = {}
-    for name in ("game-sounds.json", "game-npcs.json"):
-        for number, sound in json.loads((args.lists / name).read_text())["sounds"].items():
-            if sound[0] in todo:
-                numbers[number] = sound[0]
+    games = [json.loads((args.lists / name).read_text()) for name in ("game-sounds.json", "game-npcs.json")]
+    numbers = clips(games, todo)
     game = Game()
     reader = Reader(game)
     where = Parts(game, reader).where
     sizes = collections.Counter(where[number] for number in numbers if number in where)
     mine = {*share(sizes, args.part, args.of)}
-    numbers = {number: name for number, name in numbers.items() if where.get(number) in mine}
+    numbers = {number: names for number, names in numbers.items() if where.get(number) in mine}
     print(f"{len(todo)} sounds have no words, and {len(numbers)} of them are for this computer", flush=True)
 
     cards = json.loads(fetch(CARDS_URL))
@@ -278,11 +289,11 @@ def hear(args):
         for number, sound in found.items():
             if time.monotonic() - started > args.minutes * 60:
                 break
-            name = numbers[number]
+            names = sorted(numbers[number])
             try:
-                out[name] = listener.words(samples(sound), todo[name])
+                out |= dict.fromkeys(names, listener.words(samples(sound), todo[names[0]]))
             except (ValueError, EOFError, KeyError) as problem:
-                print(f"{name} can't be read: {problem!r}")
+                print(f"{names[0]} can't be read: {problem!r}")
         else:
             args.out.write_text(json.dumps(out, ensure_ascii=False))
             continue
