@@ -3,7 +3,9 @@ package io.github.ih8legal.hearthsounds
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.ih8legal.hearthsounds.audio.Playback
@@ -72,6 +74,11 @@ class EntranceTest : ScreenTest(details = true, slams = true, entrances = true) 
         shot("46-opening-a-card")
         switch.performClick()
         switch.assertIsOff()
+        text("A solid bar").performScrollTo().performClick()
+        text("A solid bar").assertIsSelected()
+        text("Jump over the lower edge").performScrollTo()
+        shot("46-trying-out")
+        text("The board").performScrollTo().performClick()
         button("Back").performClick()
         openCard("Loatheb")
         text("Entrance")
