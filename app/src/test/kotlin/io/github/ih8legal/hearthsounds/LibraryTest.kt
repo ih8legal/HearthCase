@@ -18,6 +18,7 @@ import io.github.ih8legal.hearthsounds.data.Stat
 import io.github.ih8legal.hearthsounds.data.classes
 import io.github.ih8legal.hearthsounds.data.count
 import io.github.ih8legal.hearthsounds.data.matching
+import io.github.ih8legal.hearthsounds.data.saying
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -233,5 +234,36 @@ class LibraryTest {
         assertEquals(mapOf("bang" to listOf(SoundStart(1.4f, 0.7f)), "whoosh" to listOf(SoundStart(lasts = 1.5f))), fireball.starts)
         assertEquals("Music", entrance("""0\tMusic\tHorns\n2\tPlay\tEmote""")?.label)
         assertNull(entrance("""0\tPlay against Uther\tVO\n0\tDeath\tAah"""))
+    }
+
+    @Test
+    fun `what cards say can be searched`() {
+        fun speaker(
+            id: String,
+            type: String,
+            vararg rows: String,
+            copy: Boolean = false,
+        ) = Card(id, id, "BE", listOf("MAGE"), type, "RARE", copy = copy, rows = rows.joinToString("\n"))
+        val words = "Frost_1\tFrostmourne hungers...\nHi_1\tWell-met, friend!\nHi_2\tWell met, stranger."
+        val index =
+            index(
+                speaker("Frostmourne", "WEAPON", "1\tArthas\tFrost_1"),
+                speaker("Arthas", "HERO", "2\tGreetings\tHi_1\tNoise", "3\tFrostmourne\tFrost_1", "2\tWow\tSilent"),
+                speaker("Uther", "HERO", "2\tGreetings\tHi_2"),
+                speaker("Uther again", "HERO", "2\tGreetings\tHi_2", copy = true),
+            ).copy(wordRows = words)
+
+        fun said(
+            query: String,
+            filters: Filters = Filters(),
+        ) = index.saying(ALL_CARDS, query, filters).map { "${it.card.name}: ${it.words}" }
+        assertEquals(listOf("Arthas: Frostmourne hungers..."), said("FROST"))
+        assertEquals(listOf("Arthas: Well-met, friend!", "Uther: Well met, stranger."), said("met well"))
+        assertEquals(listOf("Frostmourne: Frostmourne hungers..."), said("hungers", Filters(types = setOf("WEAPON"))))
+        assertEquals("only how a word begins", emptyList<String>(), said("mourne"))
+        assertEquals("too short", emptyList<String>(), said("we"))
+        val (greeting, _, wow) = index.card("Arthas")!!.sounds
+        assertEquals("Well-met, friend!", index.words(greeting))
+        assertNull(index.words(wow))
     }
 }

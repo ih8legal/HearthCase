@@ -11,8 +11,6 @@ import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Filters
 import io.github.ih8legal.hearthsounds.data.Sort
-import io.github.ih8legal.hearthsounds.data.classes
-import io.github.ih8legal.hearthsounds.data.matching
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +19,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -55,16 +54,7 @@ class LibraryViewModel(
 
     override val results: StateFlow<Results?> =
         combine(indexState, choiceState.filterNotNull()) { index, choice -> index to choice }
-            .mapLatest { (state, choice) ->
-                val index = (state as? IndexState.Ready)?.index ?: return@mapLatest null
-                val classes = index.classes(choice.setId)
-                Results(
-                    choice,
-                    // A set with one class has nothing to separate.
-                    listOf(ALL_CLASSES) + if (classes.size > 1) classes else emptyList(),
-                    choice.sort.sort(index.matching(choice.setId, choice.query, choice.filters)),
-                )
-            }.flowOn(Dispatchers.Default)
+            .flatMapLatest { (state, choice) -> (state as? IndexState.Ready)?.index?.look(choice) ?: flowOf(null) }.flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {

@@ -46,12 +46,17 @@ private sealed interface TapState {
     ) : TapState
 }
 
-/** Loads the sound right away, so that a tap plays it at once. The waveform is drawn from the real audio, too. */
+/**
+ * Loads the sound right away, so that a tap plays it at once. The waveform is drawn from the real audio, too.
+ *
+ * @param early if it should. Otherwise the sound waits for the first tap.
+ */
 @Composable
 internal fun rememberSoundTap(
     key: String,
     sound: CardSound,
     index: CardIndex,
+    early: Boolean = true,
 ): SoundTap {
     val platform = LocalHearthsounds.current
     val player = platform.soundPlayback
@@ -60,6 +65,7 @@ internal fun rememberSoundTap(
     val waiting by player.waiting.collectAsStateWithLifecycle()
     DisposableEffect(key) { onDispose { player.forget(key) } }
     LaunchedEffect(key, attempt) {
+        if (!early && attempt == 0) return@LaunchedEffect
         state = TapState.Loading
         platform.soundRepository.load(sound, index).fold(
             onSuccess = {
@@ -84,7 +90,7 @@ internal fun rememberSoundTap(
     fun press() {
         when (val now = state) {
             is TapState.Ready -> if (!player.toggle(key, now.sound)) loadAndPlay()
-            TapState.Loading -> player.want(key)
+            TapState.Loading -> if (early || attempt > 0) player.want(key) else loadAndPlay()
             TapState.Failed -> loadAndPlay()
         }
     }

@@ -30,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -60,6 +61,7 @@ fun SoundRow(
     onShare: (SoundClip) -> Unit,
 ) {
     val tap = rememberSoundTap(key, sound, index)
+    val words = remember(index, sound) { index.words(sound) }
 
     Surface(
         Modifier.padding(horizontal = 16.dp, vertical = 1.5.dp),
@@ -81,7 +83,7 @@ fun SoundRow(
             when {
                 tap.failed ->
                     Column(Modifier.weight(1f)) {
-                        SoundName(sound.label, Modifier)
+                        SoundName(sound.label, null, Modifier)
                         Text(
                             stringResource(Res.string.couldnt_load),
                             style = MaterialTheme.typography.bodyMedium,
@@ -89,13 +91,13 @@ fun SoundRow(
                         )
                     }
                 small -> {
-                    SoundName(sound.label, Modifier.weight(1f))
+                    SoundName(sound.label, words, Modifier.weight(1f).padding(vertical = 8.dp))
                     wave(Modifier.width(64.dp).height(26.dp))
                 }
                 else ->
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SoundName(sound.label, Modifier.weight(1f))
+                            SoundName(sound.label, words, Modifier.weight(1f))
                             Text(
                                 tap.clip?.let { seconds(it.durationMs) }.orEmpty(),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -123,17 +125,28 @@ fun SoundRow(
     }
 }
 
+/** @param words what is said in it, if anybody has written that down */
 @Composable
 private fun SoundName(
     name: String,
+    words: String?,
     modifier: Modifier,
 ) {
-    Text(name, modifier, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+    Column(modifier) {
+        Text(name, fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        if (words != null) {
+            Text(
+                stringResource(Res.string.quoted, words),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 /** The gold play mark. The whole row is the button, so this is only a picture. */
 @Composable
-private fun PlayMark(
+internal fun PlayMark(
     tap: SoundTap,
     small: Boolean,
 ) {

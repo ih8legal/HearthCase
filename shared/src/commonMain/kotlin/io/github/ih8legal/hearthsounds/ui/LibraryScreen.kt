@@ -162,6 +162,8 @@ fun LibraryScreen(
 
     val focus = LocalFocusManager.current
     var typing by remember { mutableStateOf(false) }
+    var asLines by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(chosen.query.isBlank()) { if (chosen.query.isBlank()) asLines = false } // The next search starts with cards.
     val searchFocus = remember { FocusRequester() }
     val room = roomOfLibrary()
     val computer = room == Room.COMPUTER
@@ -235,6 +237,8 @@ fun LibraryScreen(
                         webNotice = webNotice,
                         below = below,
                         wholeCard = wholeCard,
+                        asLines = asLines,
+                        onLines = { asLines = it },
                         onAllClasses = { turnTo(0) },
                         onAllCards = {
                             model.choosePage(ALL_CLASSES)
@@ -486,12 +490,20 @@ private fun Cards(
     webNotice: Boolean,
     below: Dp,
     wholeCard: WholeCardMaker?,
+    asLines: Boolean,
+    onLines: (Boolean) -> Unit,
     onAllClasses: () -> Unit,
     onAllCards: () -> Unit,
 ) {
     val cards = results.cards(page)
-    if (cards.isEmpty()) {
+    val lines = remember(results, page) { results.lines(page) }
+    if (cards.isEmpty() && lines == null) return // It may still turn out that a card says it.
+    if (cards.isEmpty() && lines.isNullOrEmpty()) {
         NoCards(results, page, webNotice, below, onAllClasses, onAllCards)
+        return
+    }
+    if (!lines.isNullOrEmpty() && (asLines || cards.isEmpty())) {
+        Lines(index, lines, results.choice, cards.size, room, webNotice, below, onCards = { onLines(false) }) { onCard(it, null) }
         return
     }
     // Other results start at the top, but the place is kept when coming back from a card or another page.
@@ -510,6 +522,9 @@ private fun Cards(
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(if (grid) gap else 3.dp),
     ) {
+        if (!lines.isNullOrEmpty()) {
+            item(key = "found", span = wide, contentType = "found") { Found(cards.size, lines.size, asLines = false) { onLines(it) } }
+        }
         items(
             cards,
             key = { card -> card.id },

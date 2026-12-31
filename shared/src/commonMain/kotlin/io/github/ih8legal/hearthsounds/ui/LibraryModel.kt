@@ -4,15 +4,23 @@ import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Filters
+import io.github.ih8legal.hearthsounds.data.Line
 import io.github.ih8legal.hearthsounds.data.Sort
+import io.github.ih8legal.hearthsounds.data.classes
+import io.github.ih8legal.hearthsounds.data.matching
+import io.github.ih8legal.hearthsounds.data.saying
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flow
 
 sealed interface IndexState {
     data object Loading : IndexState
     data object Failed : IndexState
     data class Ready(val index: CardIndex) : IndexState
 }
+
 data class Choice(val setId: String, val query: String = "", val filters: Filters = Filters(), val sort: Sort = Sort.MANA_UP)
+
 /** The cards for a [choice], which stays with them so the screen knows when they changed. */
 data class Results(
     val choice: Choice,
@@ -20,12 +28,31 @@ data class Results(
     val pages: List<String>,
     /** All that match, in the chosen order. */
     private val cards: List<Card>,
+    /** What cards say that has the words of the search in it, or null as long as nobody has looked. */
+    private val lines: List<Line>? = emptyList(),
 ) {
     /** A card with several classes is on the page of each of them. */
     fun cards(page: String): List<Card> = if (page == ALL_CLASSES) cards else cards.filter { page in it.classes }
 
     fun count(page: String): Int = cards(page).size
+
+    fun lines(page: String): List<Line>? = if (page == ALL_CLASSES) lines else lines?.filter { page in it.card.classes }
 }
+
+/** Looks for a [choice]. The cards are there right away, and what they say comes a moment later. */
+fun CardIndex.look(choice: Choice): Flow<Results> =
+    flow {
+        val classes = classes(choice.setId)
+        // A set with one class has nothing to separate.
+        val pages = listOf(ALL_CLASSES) + if (classes.size > 1) classes else emptyList()
+        val found = Results(choice, pages, choice.sort.sort(matching(choice.setId, choice.query, choice.filters)))
+        if (choice.query.isBlank()) {
+            emit(found)
+        } else {
+            emit(found.copy(lines = null))
+            emit(found.copy(lines = saying(choice.setId, choice.query, choice.filters)))
+        }
+    }
 
 /**
  * What happens when a whole card is opened in the library.
@@ -34,6 +61,7 @@ data class Results(
  * @property sounds if its entrance can be heard then
  */
 data class Opening(val slams: Boolean, val sounds: Boolean)
+
 interface LibraryModel {
     val index: StateFlow<IndexState>
     val choice: StateFlow<Choice?>

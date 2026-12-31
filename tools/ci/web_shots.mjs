@@ -434,6 +434,7 @@ async function detailsShots(page, name) {
   await pageThenStrip(page, name, "Fireball", "50-spell", GLIDE);
   await pageThenStrip(page, name, "Forge of Origination", "57-location", HEAVY);
   await pageThenStrip(page, name, "Fiery War Axe", "58-weapon", HEAVY);
+  await linesShot(page, name);
   await entranceStrip(page, name, "King Plush", "54-own-entrance");
   await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");
   await entranceStrip(page, name, "Ragnaros", "56-hidden-pictures");
@@ -453,6 +454,24 @@ async function pressClip(page) {
   await page.mouse.click(box.x + box.width / 2, box.y + Math.min(70, box.height / 2));
   await page.waitForTimeout(500);
   return true;
+}
+
+/** What heroes say can be searched as well. */
+async function linesShot(page, name) {
+  if (await isAtCard(page, true)) await page.goBack().catch(() => null);
+  await page.waitForTimeout(400);
+  await clearSearch(page);
+  await press(page, page.getByRole("textbox"));
+  await write(page, "dragon");
+  const lines = page.getByText(/^[\d,]+ lines$/);
+  await lines.first().waitFor({ timeout: 30_000 }).catch(() => null);
+  if (!(await press(page, lines)) || !(await waitForTag(page, "line-row", 10_000))) {
+    fail(`No lines with a dragon were found on ${name}`);
+    return;
+  }
+  await page.waitForTimeout(1500);
+  print(`${name}-62-lines`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await clearSearch(page);
 }
 
 /** The share sheet, then one picture from the clip it made. */
