@@ -36,7 +36,9 @@ data class Results(
 
     fun count(page: String): Int = cards(page).size
 
-    fun lines(page: String): List<Line>? = if (page == ALL_CLASSES) lines else lines?.filter { page in it.card.pages }
+    /** Each sound once, even if several cards of the page have it. */
+    fun lines(page: String): List<Line>? =
+        lines?.filter { page == ALL_CLASSES || page in it.card.pages }?.distinctBy { it.sound.files }
 }
 
 /** What there is among the cards that nobody can collect, in the order of their pages. */
