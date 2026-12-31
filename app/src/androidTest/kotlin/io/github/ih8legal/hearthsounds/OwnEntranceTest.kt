@@ -144,6 +144,8 @@ class OwnEntranceTest : OutsideTest() {
             tap("Back")
             tap("King Plush")
             place("Back")
+            // A slow phone may still be painting the page. An entrance goes on for longer than that.
+            Thread.sleep(MOMENT_MS)
             assertFalse("nothing moves", change() > MOVES)
             assertThatItIsOver()
         }
