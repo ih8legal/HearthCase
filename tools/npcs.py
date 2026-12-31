@@ -5,12 +5,18 @@
 
 The cards come from HearthstoneJSON. Each gets the "place" where players met it, such as an adventure. places.json has
 all of those. Battlegrounds and Mercenaries are games of their own with thousands of cards, so they stay out of this.
+HearthstoneJSON doesn't have the art of everything in the game. What has none there is left out as well.
 """
 
 import argparse
+import concurrent.futures
 import json
 import pathlib
 import re
+import urllib.error
+import urllib.request
+
+from game_files import UA
 
 CARDS_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.json"
 PLACES_FILE = pathlib.Path(__file__).with_name("places.json")
@@ -47,15 +53,33 @@ def pick(cards, places):
     return found
 
 
+def has_art(url):
+    """Whether there is a picture. If the server doesn't say, there is one."""
+    request = urllib.request.Request(url, headers={"User-Agent": UA}, method="HEAD")
+    for _ in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=30):
+                return True
+        except urllib.error.HTTPError as error:
+            if error.code in (403, 404):
+                return False
+        except OSError:
+            pass
+    return True
+
+
 def main():
-    from build_index import fetch
+    from build_index import ART, fetch
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=pathlib.Path, required=True)
     args = parser.parse_args()
-    found = pick(fetch(CARDS_URL), json.loads(PLACES_FILE.read_text()))
+    picked = pick(fetch(CARDS_URL), json.loads(PLACES_FILE.read_text()))
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        arts = pool.map(has_art, [ART.replace("{id}", card["id"]) for card in picked])
+        found = [card for card, art in zip(picked, arts) if art]
     args.out.write_text(json.dumps(found, ensure_ascii=False, separators=(",", ":")))
-    print(f"{len(found)} cards that nobody can collect")
+    print(f"{len(found)} cards that nobody can collect, and {len(picked) - len(found)} more without art")
 
 
 if __name__ == "__main__":

@@ -49,9 +49,15 @@ class NpcTest : ScreenTest(details = true) {
         button("Back").performClick()
 
         tab("Favorites")
-        tab("Cards 1")
+        // Another test may have left some there.
+        val cards = hasText("Cards ", substring = true) and isTab
+        compose.waitUntilAtLeastOneExists(cards, WAIT_MS)
+        compose.onNode(cards).performClick()
         button(BOSS)
         shot("68-favorite-boss")
+        button(BOSS).performClick()
+        button("Remove $BOSS from your favorites").performClick()
+        button("Back").performClick()
 
         // The cards are still the way they were.
         tab("Cards")

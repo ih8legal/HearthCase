@@ -166,13 +166,13 @@ private fun whatIsThere(
         .joinToString()
 }
 
-/** The frame of a boss has no name on it. */
+/** The frame of a boss has no name on it. The picture has some room below the frame, so the name goes in there. */
 @Composable
 internal fun Named(
     name: String,
     content: @Composable () -> Unit,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(verticalArrangement = Arrangement.spacedBy((-18).dp), horizontalAlignment = Alignment.CenterHorizontally) {
         content()
         Text(
             name,

@@ -15,12 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -150,20 +148,18 @@ fun HomeScreen(
                             wholeCard,
                         )
                     } else if (page == HomeTab.NPCS) {
-                        NpcTheme {
-                            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                                if (npcs != null) {
-                                    LibraryScreen(
-                                        npcs,
-                                        details,
-                                        onCard,
-                                        onSettings,
-                                        isFlying,
-                                        webNotice = webNotice,
-                                        below = below,
-                                        wholeCard = wholeCard,
-                                    )
-                                }
+                        NpcScreen {
+                            if (npcs != null) {
+                                LibraryScreen(
+                                    npcs,
+                                    details,
+                                    onCard,
+                                    onSettings,
+                                    isFlying,
+                                    webNotice = webNotice,
+                                    below = below,
+                                    wholeCard = wholeCard,
+                                )
                             }
                         }
                     } else {

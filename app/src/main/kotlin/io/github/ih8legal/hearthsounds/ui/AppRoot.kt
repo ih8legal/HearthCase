@@ -87,7 +87,7 @@ private fun AppRootContent() {
         if (index == null) return
         val card = id?.let { index.card(it) ?: npcIndex?.card(it) }
         if (card != null) {
-            NpcTheme(card.place != null) { content(card.home(index, npcIndex), card) }
+            if (card.place != null) NpcScreen { content(card.home(index, npcIndex), card) } else content(index, card)
         } else {
             LaunchedEffect(id, npcState) {
                 when (npcState) {

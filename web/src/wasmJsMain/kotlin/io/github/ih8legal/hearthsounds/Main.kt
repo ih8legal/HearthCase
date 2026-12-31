@@ -72,7 +72,7 @@ import io.github.ih8legal.hearthsounds.ui.HomeScreen
 import io.github.ih8legal.hearthsounds.ui.HomeTab
 import io.github.ih8legal.hearthsounds.ui.Message
 import io.github.ih8legal.hearthsounds.ui.Notice
-import io.github.ih8legal.hearthsounds.ui.NpcTheme
+import io.github.ih8legal.hearthsounds.ui.NpcScreen
 import io.github.ih8legal.hearthsounds.ui.browserCanStore
 import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
@@ -321,7 +321,7 @@ private fun BrowserApp() {
             }
         }
     }
-    val page: @Composable (Card, CardIndex) -> Unit = { card, index -> NpcTheme(card.place != null) { onlyPage(card, index) } }
+    val page: @Composable (Card, CardIndex) -> Unit = { card, index -> if (card.place != null) NpcScreen { onlyPage(card, index) } else onlyPage(card, index) }
     val cards: @Composable () -> Unit = {
         // What somebody looked at last is still there when they come back from a card.
         home.SaveableStateProvider("home") {

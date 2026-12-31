@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.ih8legal.hearthsounds.cards.isBoss
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.FavoriteSound
@@ -536,7 +537,9 @@ private fun CardsPage(
     ) {
         items(cards, key = { it.id }) { card ->
             Box(Modifier.animateItem().ifOpen(card)) {
-                if (details && wholeCard != null) {
+                if (details && wholeCard != null && card.isBoss) {
+                    Named(card.name) { wholeCard(card, indexOf(card), { onCard(card, it) }) { isFlying(card) } }
+                } else if (details && wholeCard != null) {
                     wholeCard(card, indexOf(card), { onCard(card, it) }) { isFlying(card) }
                 } else {
                     CardTile(card, LocalHearthsounds.current.artUrl(indexOf(card), card.id), stat, onClick = { onCard(card, null) })

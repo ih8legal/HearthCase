@@ -1,6 +1,9 @@
 package io.github.ih8legal.hearthsounds.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -240,4 +243,10 @@ fun NpcTheme(
     val extra = if (!isNpc) usual else if (dark) darkNpcExtra else lightNpcExtra
     val scheme = if (!isNpc) MaterialTheme.colorScheme else if (dark) darkNpcScheme else lightNpcScheme
     CompositionLocalProvider(LocalExtraColors provides extra) { MaterialTheme(colorScheme = scheme, content = content) }
+}
+
+/** A whole screen in these colors. */
+@Composable
+fun NpcScreen(content: @Composable () -> Unit) {
+    NpcTheme { Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, content = content) }
 }
