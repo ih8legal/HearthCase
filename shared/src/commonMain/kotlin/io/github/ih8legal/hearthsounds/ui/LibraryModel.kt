@@ -6,8 +6,8 @@ import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Filters
 import io.github.ih8legal.hearthsounds.data.Line
 import io.github.ih8legal.hearthsounds.data.Sort
-import io.github.ih8legal.hearthsounds.data.classes
 import io.github.ih8legal.hearthsounds.data.matching
+import io.github.ih8legal.hearthsounds.data.pages
 import io.github.ih8legal.hearthsounds.data.saying
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +24,7 @@ data class Choice(val setId: String, val query: String = "", val filters: Filter
 /** The cards for a [choice], which stays with them so the screen knows when they changed. */
 data class Results(
     val choice: Choice,
-    /** All classes together, then each class that the set has cards for. The search and the filters don't change them. */
+    /** All cards together, then those of each class or place that the set has any for. The search and the filters don't change them. */
     val pages: List<String>,
     /** All that match, in the chosen order. */
     private val cards: List<Card>,
@@ -32,20 +32,21 @@ data class Results(
     private val lines: List<Line>? = emptyList(),
 ) {
     /** A card with several classes is on the page of each of them. */
-    fun cards(page: String): List<Card> = if (page == ALL_CLASSES) cards else cards.filter { page in it.classes }
+    fun cards(page: String): List<Card> = if (page == ALL_CLASSES) cards else cards.filter { page in it.pages }
 
     fun count(page: String): Int = cards(page).size
 
-    fun lines(page: String): List<Line>? = if (page == ALL_CLASSES) lines else lines?.filter { page in it.card.classes }
+    fun lines(page: String): List<Line>? = if (page == ALL_CLASSES) lines else lines?.filter { page in it.card.pages }
 }
+
+/** What there is among the cards that nobody can collect, in the order of their pages. */
+val NPC_TYPES = listOf("HERO", "MINION", "WEAPON", "SPELL", "LOCATION")
 
 /** Looks for a [choice]. The cards are there right away, and what they say comes a moment later. */
 fun CardIndex.look(choice: Choice): Flow<Results> =
     flow {
-        val classes = classes(choice.setId)
-        // A set with one class has nothing to separate.
-        val pages = listOf(ALL_CLASSES) + if (classes.size > 1) classes else emptyList()
-        val found = Results(choice, pages, choice.sort.sort(matching(choice.setId, choice.query, choice.filters)))
+        val cards = choice.sort.sort(matching(choice.setId, choice.query, choice.filters))
+        val found = Results(choice, listOf(ALL_CLASSES) + pages(choice.setId), if (places.isEmpty()) cards else cards.sortedBy { NPC_TYPES.indexOf(it.type) })
         if (choice.query.isBlank()) {
             emit(found)
         } else {

@@ -431,6 +431,11 @@ def best_of_same(cards, sounds):
     return [max(several, key=lambda card: (len(sounds.of(card)), -len(card["id"]))) for several in same.values()]
 
 
+def face_of(cards):
+    """The card that stands for a place: the hero with the most to say."""
+    return max(cards, key=lambda card: (card["type"] == "HERO", card.get("sounds", "").count("\n"), card["id"]))["id"]
+
+
 def build_npcs(cards, table, places, now, game):
     """The index of everything that nobody can collect. It is like the other one, but its cards are in places instead of
     classes. `cards` is from npcs.py, and `game` from game_npcs.py."""
@@ -446,7 +451,13 @@ def build_npcs(cards, table, places, now, game):
     # Sets without any collectible card have no name. Nobody misses it, because the place says more.
     index["sets"] = [one for one in index["sets"] if one["id"] in table]
     index["places"] = [
-        {key: value for key, value in one.items() if key in ("id", "name", "year")}
+        {
+            "id": one["id"],
+            "name": one["name"],
+            "short": one.get("short", one["name"]),
+            **({"year": one["year"]} if "year" in one else {}),
+            "face": face_of([card for card in index["cards"] if card["place"] == one["id"]]),
+        }
         for one in places
         if counts[one["id"]]
     ]

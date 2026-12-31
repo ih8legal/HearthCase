@@ -71,7 +71,10 @@ class Index(unittest.TestCase):
         self.assertEqual([label for _, label, _ in rows], expected)
         self.assertEqual([index["groups"][int(group)] for group, *_ in rows], ["Sounds"] + ["During the fight"] * 4)
         self.assertEqual(index["cards"][0]["place"], "NAXX")
-        self.assertEqual(index["places"], [{"id": "NAXX", "name": "Curse of Naxxramas", "year": 2014}])
+        self.assertEqual(
+            index["places"],
+            [{"id": "NAXX", "name": "Curse of Naxxramas", "short": "Naxxramas", "year": 2014, "face": "NAX1_01"}],
+        )
         self.assertEqual(index["sets"], [])
 
     def test_the_version_with_the_most_to_hear_stays(self):

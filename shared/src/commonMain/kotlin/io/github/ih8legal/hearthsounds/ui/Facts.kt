@@ -18,6 +18,7 @@ import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.card_artist
 import io.github.ih8legal.hearthsounds.resources.card_class
 import io.github.ih8legal.hearthsounds.resources.card_minion_type
+import io.github.ih8legal.hearthsounds.resources.card_place
 import io.github.ih8legal.hearthsounds.resources.card_rarity
 import io.github.ih8legal.hearthsounds.resources.card_runes
 import io.github.ih8legal.hearthsounds.resources.card_school
@@ -37,6 +38,7 @@ fun Facts(
     val kinds = card.kinds.joinToString { Names.of(Names.kinds, it) }
     val facts =
         listOf(
+            Res.string.card_place to card.place?.let(index::place)?.name,
             Res.string.card_class to card.classes.joinToString { Names.of(Names.classes, it) },
             // With all the details, the mana is already below the card's name.
             Res.string.card_type to

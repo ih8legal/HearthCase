@@ -82,6 +82,7 @@ import io.github.ih8legal.hearthsounds.data.Sort
 import io.github.ih8legal.hearthsounds.data.SoundBoard
 import io.github.ih8legal.hearthsounds.data.Stat
 import io.github.ih8legal.hearthsounds.data.find
+import io.github.ih8legal.hearthsounds.data.home
 import io.github.ih8legal.hearthsounds.data.matches
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.Res
@@ -127,12 +128,14 @@ private val padShape = RoundedCornerShape(16.dp)
 /**
  * What somebody has marked with a heart: the sounds as pads on boards, and the cards.
  *
+ * @param npcs the list with what nobody can collect, if it is there
  * @param below how much the bar covers at the bottom
  * @param onBarBack brings that bar back, because a page can be too short to scroll
  */
 @Composable
 internal fun FavoritesScreen(
     index: CardIndex,
+    npcs: CardIndex?,
     details: Boolean,
     below: Dp,
     onBarBack: () -> Unit,
@@ -142,8 +145,8 @@ internal fun FavoritesScreen(
 ) {
     val platform = LocalHearthsounds.current
     val marked by platform.favorites.marked.collectAsStateWithLifecycle()
-    val sounds = remember(index, marked.sounds) { index.find(marked.sounds) }
-    val cards = remember(index, marked.cards) { marked.cards.asReversed().mapNotNull(index::card) }
+    val sounds = remember(index, npcs, marked.sounds) { index.find(marked.sounds, npcs) }
+    val cards = remember(index, npcs, marked.cards) { marked.cards.asReversed().mapNotNull { index.card(it) ?: npcs?.card(it) } }
     var sort by remember { mutableStateOf(Sort.entries.find { it.name == platform.librarySettings.string(KEY_SORT) }) }
     var sorting by remember { mutableStateOf(false) }
     // Null while nobody searches.
@@ -221,10 +224,10 @@ internal fun FavoritesScreen(
         val words = query.orEmpty().trim()
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             if (page == SOUNDS) {
-                SoundsPage(index, sounds, marked.boards, words, below, onBarBack) { onCard(it, null) }
+                SoundsPage({ it.home(index, npcs) }, sounds, marked.boards, words, below, onBarBack) { onCard(it, null) }
             } else {
-                val shown = remember(cards, words, sort) { (sort?.sort(index.cards.filter(cards.toSet()::contains)) ?: cards).filter { it.matches(words) } }
-                CardsPage(index, shown, words, details, below, sort?.stat ?: Stat.MANA, onCard, isFlying, wholeCard)
+                val shown = remember(cards, words, sort) { (sort?.sort((index.cards + npcs?.cards.orEmpty()).filter(cards.toSet()::contains)) ?: cards).filter { it.matches(words) } }
+                CardsPage({ it.home(index, npcs) }, shown, words, details, below, sort?.stat ?: Stat.MANA, onCard, isFlying, wholeCard)
             }
         }
     }
@@ -272,7 +275,7 @@ private fun Tabs(
 
 @Composable
 private fun SoundsPage(
-    index: CardIndex,
+    indexOf: (Card) -> CardIndex,
     sounds: List<FavoriteSound>,
     boards: List<SoundBoard>,
     words: String,
@@ -321,7 +324,7 @@ private fun SoundsPage(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(shown, key = { it.key }) { one ->
-                    Pad(index, one, Modifier.animateItem(), onHold = { held = one.saved })
+                    Pad(indexOf(one.card), one, Modifier.animateItem(), onHold = { held = one.saved })
                 }
                 item(key = "hint", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
@@ -339,7 +342,7 @@ private fun SoundsPage(
     val one = sounds.find { it.saved == held }
     if (one != null) {
         SoundSheet(
-            index,
+            indexOf(one.card),
             one,
             boards,
             place = shown.indexOf(one),
@@ -500,7 +503,7 @@ private fun Pad(
 
 @Composable
 private fun CardsPage(
-    index: CardIndex,
+    indexOf: (Card) -> CardIndex,
     cards: List<Card>,
     words: String,
     details: Boolean,
@@ -534,9 +537,9 @@ private fun CardsPage(
         items(cards, key = { it.id }) { card ->
             Box(Modifier.animateItem().ifOpen(card)) {
                 if (details && wholeCard != null) {
-                    wholeCard(card, index, { onCard(card, it) }) { isFlying(card) }
+                    wholeCard(card, indexOf(card), { onCard(card, it) }) { isFlying(card) }
                 } else {
-                    CardTile(card, LocalHearthsounds.current.artUrl(index, card.id), stat, onClick = { onCard(card, null) })
+                    CardTile(card, LocalHearthsounds.current.artUrl(indexOf(card), card.id), stat, onClick = { onCard(card, null) })
                 }
             }
         }

@@ -81,11 +81,26 @@ private fun <T> Iterable<T>.inClassOrder(id: (T) -> String) = sortedBy { classOr
 fun CardIndex.classes(setId: String): List<String> =
     cards.filter { it.isIn(setId) }.flatMap(Card::classes).distinct().inClassOrder { it }
 
-/** How many cards a set has for a class, or for all of them. */
+/** The list that a card is in: this one, or [npcs] with what nobody can collect. */
+fun Card.home(
+    index: CardIndex,
+    npcs: CardIndex?,
+): CardIndex = npcs?.takeIf { place != null } ?: index
+
+/** The pages after the one with all cards: the classes of a set, or the places where players met what nobody can collect. */
+fun CardIndex.pages(setId: String): List<String> =
+    if (places.isEmpty()) {
+        // A set with one class has nothing to separate.
+        classes(setId).takeIf { it.size > 1 }.orEmpty()
+    } else {
+        places.map(Place::id)
+    }
+
+/** How many cards a set has for a page. */
 fun CardIndex.count(
     setId: String,
-    classId: String,
-): Int = cards.count { it.isIn(setId) && (classId == ALL_CLASSES || classId in it.classes) }
+    page: String,
+): Int = cards.count { it.isIn(setId) && (page == ALL_CLASSES || page in it.pages) }
 
 /** If each word of the search is in the card's name or in [also]. */
 fun Card.matches(

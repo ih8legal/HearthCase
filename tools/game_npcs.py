@@ -23,7 +23,7 @@ import vorbis_headers
 from card_links import match_case, read_definition, read_tables
 from game_files import Game, check, unpack
 from game_parts import Parts
-from game_sounds import add_headers, clips_in, music_of, prefabs_in, words_in
+from game_sounds import LANDINGS, add_headers, clips_in, music_of, prefabs_in, words_in
 from unity_file import Reader, UnityFile
 
 FIGHTS = re.compile(r"soundmission_(adventure|base)_")
@@ -71,10 +71,10 @@ def read_npcs(game, wanted):
     fights = {number for number, file in where.items() if FIGHTS.match(file)}
     linked = {clip for line in lines for clip in line[0]}
     files, sounds = [], {}
-    for file, (first, found, _) in reader.many("Sounds", linked | fights, where, clips_in):
+    for file, (first, found, _) in reader.many("Sounds", linked | fights | {*LANDINGS}, where, clips_in):
         key, start, _ = game.where(file)
         for number, (name, *place) in found.items():
-            if number in linked or number in fights:
+            if number in linked or number in fights or number in LANDINGS:
                 sounds[number] = [name, place[0], len(files), *place[1:]] if place else [name]
         files.append([key, start + (first or 0)])
 
@@ -83,6 +83,7 @@ def read_npcs(game, wanted):
         "cards": links,
         "pictures": sorted(card for card, number in cards.items() if definitions.get(number, ([], False))[1]),
         "fights": sorted(fights & sounds.keys()),
+        "landings": LANDINGS,
         "heroes": {card: who for card, who in tables.heroes.items() if card in cards or card in asked},
         "characters": tables.characters,
         "names": {card: tables.names[card] for card in sorted(asked) if card in tables.names},

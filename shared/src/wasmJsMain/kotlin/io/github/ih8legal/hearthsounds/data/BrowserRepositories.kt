@@ -11,12 +11,14 @@ private val browserJson = Json { ignoreUnknownKeys = true }
 
 /** The card list bundled beside the web page, with a newer published version checked on every visit. */
 class BrowserCardRepository(
+    /** Which of the published lists it is. */
+    private val name: String = "index",
     private val cache: BrowserCache = BrowserCache("hearthsounds-data"),
 ) : CardIndexRepository {
     override suspend fun load(): Result<CardIndex> =
         try {
-            val saved = runCatching { cache.getText("index.json") }.getOrNull()?.let { runCatching { read(it) }.getOrNull() }
-            val bundledResponse = runCatching { browserFetchText("/lists/index.json") }.getOrNull()
+            val saved = runCatching { cache.getText("$name.json") }.getOrNull()?.let { runCatching { read(it) }.getOrNull() }
+            val bundledResponse = runCatching { browserFetchText("/lists/$name.json") }.getOrNull()
             val bundled =
                 bundledResponse?.text?.takeIf { bundledResponse.status == 200 && it.isNotEmpty() }?.let { text ->
                     runCatching { read(text) }.getOrNull()
@@ -27,7 +29,7 @@ class BrowserCardRepository(
                     saved != null && bundled != null && saved.schema == bundled.schema && saved.built > bundled.built -> saved
                     else -> bundled ?: checkNotNull(saved)
                 }
-            if (bundled != null && index === bundled) runCatching { cache.putText("index.json", checkNotNull(bundledResponse).text) }
+            if (bundled != null && index === bundled) runCatching { cache.putText("$name.json", checkNotNull(bundledResponse).text) }
             Result.success(index)
         } catch (e: CancellationException) {
             throw e
@@ -38,11 +40,11 @@ class BrowserCardRepository(
     /** A newer published list, if the owner has updated the game since this page was built. */
     override suspend fun refresh(current: CardIndex): CardIndex? {
         return try {
-            val response = browserFetchGunzipText("$PUBLISHED_LISTS/index-${current.schema}.json.gz")
+            val response = browserFetchGunzipText("$PUBLISHED_LISTS/$name-${current.schema}.json.gz")
             if (response.status != 200 || response.text.isEmpty()) null else {
                 val index = read(response.text)
                 val better = index.schema == current.schema && index.built > current.built && index.cards.isNotEmpty()
-                if (better) runCatching { cache.putText("index.json", response.text) }
+                if (better) runCatching { cache.putText("$name.json", response.text) }
                 index.takeIf { better }
             }
         } catch (e: CancellationException) {

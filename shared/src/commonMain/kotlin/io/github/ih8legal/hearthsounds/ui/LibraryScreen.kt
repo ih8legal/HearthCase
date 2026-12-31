@@ -97,6 +97,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
+import io.github.ih8legal.hearthsounds.cards.isBoss
 import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
@@ -166,7 +167,9 @@ fun LibraryScreen(
     LaunchedEffect(chosen.query.isBlank()) { if (chosen.query.isBlank()) asLines = false } // The next search starts with cards.
     val searchFocus = remember { FocusRequester() }
     val room = roomOfLibrary()
-    val computer = room == Room.COMPUTER
+    // What nobody can collect has no sets to choose, so it needs nothing at the side.
+    val isNpcs = index.places.isNotEmpty()
+    val computer = room == Room.COMPUTER && !isNpcs
 
     /** Opens a sheet and puts the keyboard away, so it doesn't come back when the sheet closes. */
     fun open(which: Sheet) {
@@ -204,7 +207,7 @@ fun LibraryScreen(
                 showSettings = showSettings,
                 searchFocus = searchFocus,
                 onTyping = { typing = it },
-                setOpens = !computer,
+                setOpens = !computer && !isNpcs,
             )
             // Another set has other pages, so it starts with a new pager.
             val classPages = found.pages
@@ -220,8 +223,16 @@ fun LibraryScreen(
                     snapshotFlow { classPages[pager.settledPage] }.collect { if (it != known) model.choosePage(it) }
                 }
                 if (classPages.size > 1) ClassTabs(index, classPages, pager.targetPage, short, turnTo)
-                if (!computer) Chips(chosen, onSort = { open(Sheet.SORT) }, onFilter = { open(Sheet.FILTERS) })
+                if (isNpcs) {
+                    NpcChips(index, found, model, onSort = { open(Sheet.SORT) })
+                } else if (!computer) {
+                    Chips(chosen, onSort = { open(Sheet.SORT) }, onFilter = { open(Sheet.FILTERS) })
+                }
                 HorizontalPager(pager, Modifier.weight(1f)) {
+                    if (isNpcs && classPages[it] == ALL_CLASSES && chosen.query.isBlank() && chosen.filters.isEmpty) {
+                        Places(index, room, webNotice, below) { place -> turnTo(classPages.indexOf(place.id)) }
+                        return@HorizontalPager
+                    }
                     Cards(
                         index,
                         found,
@@ -298,7 +309,9 @@ private fun Header(
     // Counted once, not again for every letter typed.
     val total = remember(index, setId, page) { index.count(setId, page) }
     val hint =
-        if (page == ALL_CLASSES) {
+        if (index.places.isNotEmpty()) {
+            if (page == ALL_CLASSES) stringResource(Res.string.search_npcs, formatNumber(total)) else stringResource(Res.string.search_place, index.pageName(page))
+        } else if (page == ALL_CLASSES) {
             stringResource(Res.string.search_cards, formatNumber(total))
         } else {
             pluralStringResource(Res.plurals.search_class, total, formatNumber(total), className(page))
@@ -314,7 +327,7 @@ private fun Header(
                 Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 4.dp, end = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SetName(index.set(setId)?.name ?: stringResource(Res.string.all_cards), onSets, Modifier.weight(1f), opens = setOpens)
+                SetName(index.set(setId)?.name ?: stringResource(if (index.places.isEmpty()) Res.string.all_cards else Res.string.npcs), onSets, Modifier.weight(1f), opens = setOpens)
                 if (short) SearchField(results.choice.query, hint, Modifier.weight(1f), model::search, searchFocus, onTyping)
                 IconButton(onClick = { model.showGrid(!grid) }) {
                     Icon(
@@ -499,7 +512,7 @@ private fun Cards(
     val lines = remember(results, page) { results.lines(page) }
     if (cards.isEmpty() && lines == null) return // It may still turn out that a card says it.
     if (cards.isEmpty() && lines.isNullOrEmpty()) {
-        NoCards(results, page, webNotice, below, onAllClasses, onAllCards)
+        NoCards(index, results, page, webNotice, below, onAllClasses, onAllCards)
         return
     }
     if (!lines.isNullOrEmpty() && (asLines || cards.isEmpty())) {
@@ -536,6 +549,7 @@ private fun Cards(
             Box(Modifier.ifOpen(card), propagateMinConstraints = true) {
                 when {
                     !grid -> CardRow(card, art, stat, details, open)
+                    details && wholeCard != null && card.isBoss -> Named(card.name) { wholeCard(card, index, open) { isFlying(card) } }
                     details && wholeCard != null -> wholeCard(card, index, open) { isFlying(card) }
                     else -> CardTile(card, art, stat, onClick = { open(null) })
                 }
@@ -547,6 +561,7 @@ private fun Cards(
 
 @Composable
 private fun NoCards(
+    index: CardIndex,
     results: Results,
     page: String,
     webNotice: Boolean,
@@ -564,12 +579,12 @@ private fun NoCards(
             if (page == ALL_CLASSES) {
                 stringResource(Res.string.no_matches)
             } else {
-                stringResource(Res.string.no_class_matches, className(page))
+                stringResource(Res.string.no_class_matches, index.pageName(page))
             },
             stringResource(Res.string.no_matches_help),
         )
         if (results.count(ALL_CLASSES) > 0) {
-            Button(onClick = onAllClasses) { Text(stringResource(Res.string.look_in_all_classes)) }
+            Button(onClick = onAllClasses) { Text(stringResource(if (index.places.isEmpty()) Res.string.look_in_all_classes else Res.string.look_everywhere)) }
         } else if (results.choice.setId != ALL_CARDS) {
             Button(onClick = onAllCards) { Text(stringResource(Res.string.search_all)) }
         }

@@ -72,11 +72,14 @@ import io.github.ih8legal.hearthsounds.ui.HomeScreen
 import io.github.ih8legal.hearthsounds.ui.HomeTab
 import io.github.ih8legal.hearthsounds.ui.Message
 import io.github.ih8legal.hearthsounds.ui.Notice
+import io.github.ih8legal.hearthsounds.ui.NpcTheme
 import io.github.ih8legal.hearthsounds.ui.browserCanStore
 import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.Filters
+import io.github.ih8legal.hearthsounds.data.hasOthersThan
+import io.github.ih8legal.hearthsounds.data.home
 import io.github.ih8legal.hearthsounds.data.Sort
 import io.github.ih8legal.hearthsounds.ui.Choice
 import io.github.ih8legal.hearthsounds.ui.Opening
@@ -156,7 +159,6 @@ private fun BrowserApp() {
     val thuds = remember(platform) { BrowserThuds(platform.soundRepository) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
     var arrival by remember { mutableStateOf<Arrival?>(null) }
-    var linked by remember { mutableStateOf(false) }
     var tab by remember { mutableStateOf(tabOf(hash) ?: HomeTab.CARDS) }
     val home = rememberSaveableStateHolder()
     // A card that somebody picks starts anew, even if it is the one that is open already.
@@ -164,17 +166,38 @@ private fun BrowserApp() {
     // Whether the full screen was opened on the card's page, and not with a link.
     var fromPage by remember { mutableStateOf(false) }
     LaunchedEffect(hash) { tabOf(hash)?.let { tab = it } }
-    val choice by library.choice.collectAsState()
-    val libraryPage by library.page.collectAsState()
+    val state by library.index.collectAsState()
+    val asked by library.details.collectAsState()
+    val opening by library.opening.collectAsState()
+    val index = (state as? IndexState.Ready)?.index
+    val artRoute = hash.startsWith("#art/")
+    val cardRoute = hash.startsWith("#card/") || artRoute
+    val cardId =
+        when {
+            artRoute -> hash.removePrefix("#art/").substringBefore("/")
+            hash.startsWith("#card/") -> hash.removePrefix("#card/").substringBefore("/")
+            else -> null
+        }
 
-    fun libraryHere(): String {
-        val current = choice ?: return "#library"
-        return libraryAddress(current, libraryPage)
+    // Most people come for the cards, so the list of NPCs waits until somebody wants one of them.
+    var needsNpcs by remember { mutableStateOf(false) }
+    val marked by platform.favorites.marked.collectAsState()
+    LaunchedEffect(tab, index, cardId, marked) {
+        val isMissing = index != null && (cardId?.let { index.card(it) == null } == true || (tab == HomeTab.FAVORITES && marked.hasOthersThan(index)))
+        if (tab == HomeTab.NPCS || isMissing) needsNpcs = true
     }
+    val npcs = if (needsNpcs) remember(platform) { BrowserLibraryModel(platform.npcList, platform.librarySettings, scope, "npcs-") } else null
+    val npcState = npcs?.index?.collectAsState()?.value
+    val npcIndex = (npcState as? IndexState.Ready)?.index
 
-    /** Back to the cards or the favorites, wherever somebody came from. */
+    /** Back to the cards, the NPCs or the favorites, wherever somebody came from. */
     fun backToLibrary() {
-        val next = if (tab == HomeTab.FAVORITES) FAVORITES else libraryHere()
+        val next =
+            when (tab) {
+                HomeTab.FAVORITES -> FAVORITES
+                HomeTab.NPCS -> npcs?.address(NPCS) ?: NPCS
+                HomeTab.CARDS -> library.address(LIBRARY)
+            }
         navigateHash(next)
         hash = next
     }
@@ -190,44 +213,13 @@ private fun BrowserApp() {
         }
     }
 
-    val state by library.index.collectAsState()
-    val asked by library.details.collectAsState()
-    val opening by library.opening.collectAsState()
-    val index = (state as? IndexState.Ready)?.index
-    LaunchedEffect(index) {
-        if (index == null || linked) return@LaunchedEffect
-        // A link to a search wins over what this browser looked at last. A plain visit keeps that.
-        if (currentHash().startsWith("#library?")) {
-            parseLibrary(currentHash())?.let { library.adopt(it.choice, it.page) }
-        }
-        linked = true
-    }
-    LaunchedEffect(choice, libraryPage, hash, linked) {
-        if (!linked || !hash.startsWith("#library")) return@LaunchedEffect
-        val current = choice ?: return@LaunchedEffect
-        val next = libraryAddress(current, libraryPage)
-        if (currentHash() != next) {
-            replaceHash(next)
-            hash = next
-        }
-    }
-    LaunchedEffect(hash, linked) {
-        if (!linked || !hash.startsWith("#library")) return@LaunchedEffect
-        val parsed = parseLibrary(hash) ?: return@LaunchedEffect
-        val current = library.choice.value ?: return@LaunchedEffect
-        if (parsed.choice != current || parsed.page != library.page.value) library.adopt(parsed.choice, parsed.page)
-    }
+    AddressOf(library, LIBRARY, hash) { hash = it }
+    if (npcs != null) AddressOf(npcs, NPCS, hash) { hash = it }
     val details = asked == true
     val slams = details && opening.slams && !browserAsksForLessMotion()
-    val artRoute = hash.startsWith("#art/")
-    val cardRoute = hash.startsWith("#card/") || artRoute
-    val cardId =
-        when {
-            artRoute -> hash.removePrefix("#art/").substringBefore("/")
-            hash.startsWith("#card/") -> hash.removePrefix("#card/").substringBefore("/")
-            else -> null
-        }
-    val card = index?.cards?.firstOrNull { it.id == cardId }
+    val card = cardId?.let { index?.card(it) ?: npcIndex?.card(it) }
+    /** The list that the card is in. */
+    val itsIndex = index?.let { card?.home(it, npcIndex) }
     LaunchedEffect(artRoute) { if (!artRoute) fromPage = false }
     val artView = hash.removePrefix("#art/").substringAfter("/", "")
 
@@ -247,7 +239,7 @@ private fun BrowserApp() {
     // With the first question still open there is no library yet that a card could be next to.
     val besides = asked != null && roomOfWindow() == Room.COMPUTER
 
-    val page: @Composable (Card, CardIndex) -> Unit = { card, index ->
+    val onlyPage: @Composable (Card, CardIndex) -> Unit = { card, index ->
         // Its views and its place are still the same after a look at the full screen.
         home.SaveableStateProvider("card ${card.id} $visit") {
             key(card.id, visit) {
@@ -329,11 +321,13 @@ private fun BrowserApp() {
             }
         }
     }
+    val page: @Composable (Card, CardIndex) -> Unit = { card, index -> NpcTheme(card.place != null) { onlyPage(card, index) } }
     val cards: @Composable () -> Unit = {
         // What somebody looked at last is still there when they come back from a card.
         home.SaveableStateProvider("home") {
             HomeScreen(
                 model = library,
+                npcs = npcs,
                 details = details,
                 tab = tabOf(hash) ?: tab,
                 onTab = {
@@ -391,7 +385,7 @@ private fun BrowserApp() {
                     web = true,
                     keepsNothing = keepsNothing,
                 )
-            card != null && index != null && artRoute -> {
+            card != null && itsIndex != null && artRoute -> {
                 val offered = card.webViews(details)
                 val view = offered.find { it.name == artView } ?: CardView.ART
                 val close = {
@@ -403,11 +397,11 @@ private fun BrowserApp() {
                         hash = back
                     }
                 }
-                if (view.isWhole) BrowserWholeFull(card, view, index, whole, looks, diamonds, close)
-                else BrowserFullArt(card, view, index, platform.artUrl(index, card.id), looks, close)
+                if (view.isWhole) BrowserWholeFull(card, view, itsIndex, whole, looks, diamonds, close)
+                else BrowserFullArt(card, view, itsIndex, platform.artUrl(itsIndex, card.id), looks, close)
             }
-            card != null && index != null && !besides -> page(card, index)
-            index != null && cardRoute && card == null ->
+            card != null && itsIndex != null && !besides -> page(card, itsIndex)
+            index != null && cardRoute && card == null && (npcIndex != null || npcState is IndexState.Failed) ->
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -428,11 +422,11 @@ private fun BrowserApp() {
                     moves = !browserAsksForLessMotion(),
                     onClose = { backToLibrary() },
                     library = cards,
-                    page = { open -> if (index != null) page(open, index) },
+                    page = { open -> if (index != null) page(open, open.home(index, npcIndex)) },
                 )
         }
         val flying = arrival?.takeIf(Arrival::isFlying)
-        val loaded = index
+        val loaded = index?.let { flying?.card?.home(it, npcIndex) }
         if (flying != null && loaded != null) {
             FlyingCard(
                 flying,
@@ -443,23 +437,66 @@ private fun BrowserApp() {
     }
 }
 
+private const val LIBRARY = "#library"
+private const val NPCS = "#npcs"
 private const val FAVORITES = "#favorites"
 
 /** The address of a card doesn't say. */
 private fun tabOf(hash: String): HomeTab? =
     when {
         hash.startsWith(FAVORITES) -> HomeTab.FAVORITES
-        hash.startsWith("#library") -> HomeTab.CARDS
+        hash.startsWith(NPCS) -> HomeTab.NPCS
+        hash.startsWith(LIBRARY) -> HomeTab.CARDS
         else -> null
     }
 
 /** Every view the app can draw, this page can too. */
 private fun Card.webViews(details: Boolean) = views(details)
 
+/** The address of what somebody looks at in one of the two lists. */
+private fun BrowserLibraryModel.address(start: String): String = choice.value?.let { libraryAddress(start, it, page.value) } ?: start
+
+/** Keeps the address and what is looked for in a list the same, whichever of them changes. */
+@Composable
+private fun AddressOf(
+    model: BrowserLibraryModel,
+    start: String,
+    hash: String,
+    onHash: (String) -> Unit,
+) {
+    val choice by model.choice.collectAsState()
+    val page by model.page.collectAsState()
+    val state by model.index.collectAsState()
+    var linked by remember(model) { mutableStateOf(false) }
+    LaunchedEffect(state) {
+        if (state !is IndexState.Ready || linked) return@LaunchedEffect
+        // A link to a search wins over what this browser looked at last. A plain visit keeps that.
+        if (currentHash().startsWith("$start?")) {
+            parseLibrary(start, currentHash())?.let { model.adopt(it.choice, it.page) }
+        }
+        linked = true
+    }
+    LaunchedEffect(choice, page, hash, linked) {
+        if (!linked || !hash.startsWith(start)) return@LaunchedEffect
+        val current = choice ?: return@LaunchedEffect
+        val next = libraryAddress(start, current, page)
+        if (currentHash() != next) {
+            replaceHash(next)
+            onHash(next)
+        }
+    }
+    LaunchedEffect(hash, linked) {
+        if (!linked || !hash.startsWith(start)) return@LaunchedEffect
+        val parsed = parseLibrary(start, hash) ?: return@LaunchedEffect
+        val current = model.choice.value ?: return@LaunchedEffect
+        if (parsed.choice != current || parsed.page != model.page.value) model.adopt(parsed.choice, parsed.page)
+    }
+}
+
 private data class LibraryLink(val choice: Choice, val page: String)
 
 /** The search, the set, the filters and the page, so a link to them can be sent. */
-private fun libraryAddress(choice: Choice, page: String): String {
+private fun libraryAddress(start: String, choice: Choice, page: String): String {
     val parts = mutableListOf<String>()
     fun add(key: String, value: String) {
         if (value.isNotEmpty()) parts += "$key=${encodePart(value)}"
@@ -471,11 +508,11 @@ private fun libraryAddress(choice: Choice, page: String): String {
     if (choice.filters.costs.isNotEmpty()) add("cost", choice.filters.costs.sorted().joinToString("."))
     if (choice.filters.types.isNotEmpty()) add("type", choice.filters.types.sorted().joinToString("."))
     if (choice.filters.rarities.isNotEmpty()) add("rarity", choice.filters.rarities.sorted().joinToString("."))
-    return if (parts.isEmpty()) "#library" else "#library?" + parts.joinToString("&")
+    return if (parts.isEmpty()) start else "$start?" + parts.joinToString("&")
 }
 
-private fun parseLibrary(hash: String): LibraryLink? {
-    if (!hash.startsWith("#library")) return null
+private fun parseLibrary(start: String, hash: String): LibraryLink? {
+    if (!hash.startsWith(start)) return null
     val raw = hash.substringAfter("?", "")
     val map =
         raw.split("&").mapNotNull { part ->

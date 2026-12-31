@@ -37,7 +37,10 @@ class CardFace(
 }
 
 /** Whether this is a hero that can't be played as a card. These only have a frame around their picture, which is never golden. */
-val Card.isSkin: Boolean get() = set == "HERO_SKINS"
+val Card.isSkin: Boolean get() = set == "HERO_SKINS" || isBoss
+
+/** Heroes that nobody can collect are mostly the bosses of adventures. */
+val Card.isBoss: Boolean get() = place != null && type == "HERO"
 
 /** Whether someone who plays this card becomes another hero. */
 val Card.becomesHero: Boolean get() = type == "HERO" && !isSkin

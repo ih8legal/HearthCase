@@ -24,11 +24,13 @@ const val PUBLISHED = "https://raw.githubusercontent.com/ih8legal/HearthCase/car
  *
  * @param bundled opens the list inside the app
  * @param folder where a newer list is kept
+ * @param name which of the published lists it is
  */
 class CardRepository(
     private val bundled: () -> InputStream,
     private val folder: File,
     private val client: OkHttpClient,
+    private val name: String = "index",
 ) {
     private val saved = File(folder, "index.json")
 
@@ -46,7 +48,7 @@ class CardRepository(
         withContext(Dispatchers.IO) {
             runCatching {
                 // There is a list for each layout, so apps that can only read an older one don't get the newest.
-                val request = Request.Builder().url("$PUBLISHED/index-${current.schema}.json.gz")
+                val request = Request.Builder().url("$PUBLISHED/$name-${current.schema}.json.gz")
                 if (seen.exists()) request.header("If-None-Match", seen.readText())
                 client.newCall(request.build()).execute().use { if (it.code == HTTP_OK) keep(it, current) else null }
             }.getOrNull()

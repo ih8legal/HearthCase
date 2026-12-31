@@ -932,6 +932,38 @@ async function favoritesShots(name, options) {
   await shot("favorite-cards");
   await context.close();
 }
+/** What nobody can collect: the places, one of them, and a boss. A link to him works without the list of cards. */
+async function npcShots(name, options) {
+  const context = await browser.newContext(options);
+  const page = await openPage(context, name);
+  const shot = async (what) => print(`${name}-${what}`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await press(page, page.getByRole("button", { name: "All the details" }));
+  const need = async (what, why) => {
+    if (!(await press(page, what))) fail(`${why} was not found on ${name}:\n${await outline(page)}`);
+  };
+  await need(page.getByRole("tab", { name: "NPCs", exact: true }), "The way to the NPCs");
+  const place = page.getByText("Curse of Naxxramas");
+  await place.first().waitFor({ state: "attached", timeout: 60_000 }).catch(() => null);
+  await page.waitForTimeout(3000);
+  await shot("places");
+  await need(place, "Naxxramas");
+  await page.waitForTimeout(6000);
+  if (!page.url().includes("#npcs?page=NAXX")) fail(`The address of a place is ${page.url()} on ${name}`);
+  await shot("place");
+  await press(page, page.getByRole("textbox"));
+  await write(page, "Maexxna");
+  await page.waitForTimeout(2000);
+  await need(page.getByRole("button", { name: "Maexxna" }), "Maexxna");
+  if (!(await isAtCard(page, true))) fail(`Maexxna was not opened on ${name}`);
+  await page.waitForTimeout(6000);
+  await shot("boss");
+  await page.reload();
+  const again = await page.getByText("During the fight").or(page.getByText("Found in")).first().waitFor({ state: "attached", timeout: 60_000 }).then(() => true, () => false);
+  if (!again) fail(`A link to Maexxna did not open on ${name}:\n${await outline(page)}`);
+  await context.close();
+}
+await npcShots("web-npcs-phone", matrix["web-phone-dark"]);
+await npcShots("web-npcs-computer", matrix["web-computer-light"]);
 await favoritesShots("web-favorites-phone", matrix["web-phone-dark"]);
 await favoritesShots("web-favorites-computer", matrix["web-computer-light"]);
 

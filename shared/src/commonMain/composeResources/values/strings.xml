@@ -98,11 +98,13 @@
     <string name="golden_card">Golden card</string>
     <string name="diamond_card">Diamond card</string>
     <string name="hero">Hero</string>
+    <string name="boss">Boss</string>
     <string name="golden_hero">Golden hero</string>
     <string name="art">Art</string>
     <string name="golden_art">Golden art</string>
     <string name="signature_art">Signature art</string>
     <string name="about_this_card">About this card</string>
+    <string name="card_place">Found in</string>
     <string name="card_class">Class</string>
     <string name="card_type">Type</string>
     <string name="card_minion_type">Minion type</string>
@@ -132,6 +134,28 @@
 
     <string name="cards">Cards</string>
     <string name="favorites">Favorites</string>
+    <string name="npcs">NPCs</string>
+    <string name="all_npcs">All</string>
+    <string name="search_npcs">Search %1$s NPCs</string>
+    <string name="search_place">Search %1$s</string>
+    <string name="look_everywhere">Look everywhere</string>
+    <string name="bosses">Bosses</string>
+    <string name="minions">Minions</string>
+    <string name="weapons">Weapons</string>
+    <string name="spells">Spells</string>
+    <string name="locations">Locations</string>
+    <plurals name="count_bosses">
+        <item quantity="one">%1$s boss</item>
+        <item quantity="other">%1$s bosses</item>
+    </plurals>
+    <plurals name="count_minions">
+        <item quantity="one">%1$s minion</item>
+        <item quantity="other">%1$s minions</item>
+    </plurals>
+    <plurals name="count_spells">
+        <item quantity="one">%1$s spell</item>
+        <item quantity="other">%1$s spells</item>
+    </plurals>
     <string name="add_favorite">Add %1$s to your favorites</string>
     <string name="remove_favorite">Remove %1$s from your favorites</string>
     <string name="search_favorites">Search your favorites</string>

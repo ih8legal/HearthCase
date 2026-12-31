@@ -32,6 +32,8 @@ data class ExtraColors(
     val wavePlayed: Color,
     val waveIdle: Color,
     val waveTrack: Color,
+    /** Around the page that is chosen at the top. */
+    val ring: Color,
 )
 
 private val lightExtra =
@@ -52,6 +54,7 @@ private val lightExtra =
         wavePlayed = Color(0xFF7E2A2A),
         waveIdle = Color(0xFFA07B3A),
         waveTrack = Color(0xFFDBC491),
+        ring = Color(0xFFFBC953),
     )
 
 private val darkExtra =
@@ -72,6 +75,34 @@ private val darkExtra =
         wavePlayed = Color(0xFFFFB3AF),
         waveIdle = Color(0xFFA8946A),
         waveTrack = Color(0xFF5C5136),
+        ring = Color(0xFFF0C04E),
+    )
+
+/** What nobody can collect is blue instead of red, so that everybody knows at once where they are. */
+private val lightNpcExtra =
+    lightExtra.copy(
+        bar = Color(0xFF12394B),
+        onBar = Color(0xFFE3F5FC),
+        field = Color(0xFFEDF6FA),
+        card = Color(0xFFF7FCFE),
+        heading = Color(0xFF14506A),
+        wavePlayed = Color(0xFF14506A),
+        waveIdle = Color(0xFF5F8596),
+        waveTrack = Color(0xFFABC4CE),
+        ring = Color(0xFF7CC9E0),
+    )
+
+private val darkNpcExtra =
+    darkExtra.copy(
+        bar = Color(0xFF0D2633),
+        onBar = Color(0xFFCDEAF5),
+        field = Color(0xFF1C2B31),
+        card = Color(0xFF16262D),
+        heading = Color(0xFF9AD7EA),
+        wavePlayed = Color(0xFF9AD7EA),
+        waveIdle = Color(0xFF7D98A3),
+        waveTrack = Color(0xFF31464F),
+        ring = Color(0xFF7CC9E0),
     )
 
 private val lightScheme =
@@ -130,6 +161,56 @@ private val darkScheme =
         outlineVariant = Color(0xFF5C5136),
     )
 
+private val lightNpcScheme =
+    lightScheme.copy(
+        primary = Color(0xFF14506A),
+        primaryContainer = Color(0xFF12394B),
+        onPrimaryContainer = Color(0xFFE3F5FC),
+        secondary = Color(0xFF3F6473),
+        secondaryContainer = Color(0xFFA9DDF0),
+        onSecondaryContainer = Color(0xFF06303F),
+        background = Color(0xFFDCEAF0),
+        onBackground = Color(0xFF0C1B21),
+        surface = Color(0xFFDCEAF0),
+        onSurface = Color(0xFF0C1B21),
+        surfaceVariant = Color(0xFFC6DAE3),
+        onSurfaceVariant = Color(0xFF3A4E57),
+        surfaceTint = Color(0xFF14506A),
+        surfaceContainerLowest = Color(0xFFF7FCFE),
+        surfaceContainerLow = Color(0xFFEDF6FA),
+        surfaceContainer = Color(0xFFEDF6FA),
+        surfaceContainerHigh = Color(0xFFEDF6FA),
+        surfaceContainerHighest = Color(0xFFC6DAE3),
+        outline = Color(0xFF61777F),
+        outlineVariant = Color(0xFFABC4CE),
+    )
+
+private val darkNpcScheme =
+    darkScheme.copy(
+        primary = Color(0xFF9AD7EA),
+        onPrimary = Color(0xFF00313F),
+        primaryContainer = Color(0xFF1F5568),
+        onPrimaryContainer = Color(0xFFCDEAF5),
+        secondary = Color(0xFFA9C7D1),
+        onSecondary = Color(0xFF12313C),
+        secondaryContainer = Color(0xFF1F5568),
+        onSecondaryContainer = Color(0xFFD8F1FA),
+        background = Color(0xFF0B1418),
+        onBackground = Color(0xFFDDE9EE),
+        surface = Color(0xFF0B1418),
+        onSurface = Color(0xFFDDE9EE),
+        surfaceVariant = Color(0xFF22343C),
+        onSurfaceVariant = Color(0xFFBFD0D7),
+        surfaceTint = Color(0xFF9AD7EA),
+        surfaceContainerLowest = Color(0xFF080F12),
+        surfaceContainerLow = Color(0xFF111D22),
+        surfaceContainer = Color(0xFF111D22),
+        surfaceContainerHigh = Color(0xFF16262D),
+        surfaceContainerHighest = Color(0xFF22343C),
+        outline = Color(0xFF7C949E),
+        outlineVariant = Color(0xFF3B5560),
+    )
+
 private val LocalExtraColors = staticCompositionLocalOf { lightExtra }
 
 val extraColors: ExtraColors
@@ -145,4 +226,18 @@ fun AppTheme(
             CompositionLocalProvider(LocalIndication provides ShownIndication, content = content)
         }
     }
+}
+
+/** Gives something the colors for what nobody can collect, if it [isNpc]. It has to be in an [AppTheme]. */
+@Composable
+fun NpcTheme(
+    isNpc: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    // The same places in the tree both ways, so that nothing starts anew when only the colors change.
+    val usual = extraColors
+    val dark = usual.onMana == darkExtra.onMana
+    val extra = if (!isNpc) usual else if (dark) darkNpcExtra else lightNpcExtra
+    val scheme = if (!isNpc) MaterialTheme.colorScheme else if (dark) darkNpcScheme else lightNpcScheme
+    CompositionLocalProvider(LocalExtraColors provides extra) { MaterialTheme(colorScheme = scheme, content = content) }
 }

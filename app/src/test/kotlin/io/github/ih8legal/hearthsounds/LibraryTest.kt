@@ -11,13 +11,16 @@ import io.github.ih8legal.hearthsounds.data.CardSound
 import io.github.ih8legal.hearthsounds.data.Filters
 import io.github.ih8legal.hearthsounds.data.GameFiles
 import io.github.ih8legal.hearthsounds.data.Names
+import io.github.ih8legal.hearthsounds.data.Place
 import io.github.ih8legal.hearthsounds.data.SetGroup
 import io.github.ih8legal.hearthsounds.data.Sort
 import io.github.ih8legal.hearthsounds.data.SoundStart
 import io.github.ih8legal.hearthsounds.data.Stat
 import io.github.ih8legal.hearthsounds.data.classes
 import io.github.ih8legal.hearthsounds.data.count
+import io.github.ih8legal.hearthsounds.data.home
 import io.github.ih8legal.hearthsounds.data.matching
+import io.github.ih8legal.hearthsounds.data.pages
 import io.github.ih8legal.hearthsounds.data.saying
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -62,6 +65,21 @@ class LibraryTest {
     fun `the cheapest cards come first, whatever their class`() {
         val index = index(card("Big", 7, "MAGE"), card("Bear", 3, "DRUID"), card("Small", 1, "MAGE"), card("Also", 1, "MAGE"))
         assertEquals(listOf("Also", "Small", "Bear", "Big"), names(index))
+    }
+
+    @Test
+    fun `what nobody can collect is on the pages of places`() {
+        val boss = card("Kel'Thuzad", null, "NEUTRAL", type = "HERO").copy(place = "NAXX")
+        val skeleton = card("Skeleton", 1, "MAGE").copy(place = "NAXX")
+        val npcs = index(boss, skeleton).copy(places = listOf(Place("NAXX", "Curse of Naxxramas", "Naxxramas", 2014, boss.id)))
+        assertEquals(listOf("NAXX"), npcs.pages(ALL_CARDS))
+        assertEquals(2, npcs.count(ALL_CARDS, "NAXX"))
+        assertEquals("A class is no page there", 0, npcs.count(ALL_CARDS, "MAGE"))
+
+        val cards = index(card("Yeti", 4, "MAGE"), card("Bear", 3, "DRUID"))
+        assertEquals(listOf("DRUID", "MAGE"), cards.pages("BE"))
+        assertEquals(npcs, boss.home(cards, npcs))
+        assertEquals(cards, cards.cards.first().home(cards, npcs))
     }
 
     @Test

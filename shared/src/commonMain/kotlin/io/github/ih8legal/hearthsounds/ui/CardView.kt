@@ -12,11 +12,13 @@ import androidx.compose.ui.util.lerp
 import io.github.ih8legal.hearthsounds.art.ArtVersion
 import io.github.ih8legal.hearthsounds.art.canDrawLooks
 import io.github.ih8legal.hearthsounds.cards.becomesHero
+import io.github.ih8legal.hearthsounds.cards.isBoss
 import io.github.ih8legal.hearthsounds.cards.isSkin
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.resources.Res
 import io.github.ih8legal.hearthsounds.resources.art
 import io.github.ih8legal.hearthsounds.resources.diamond_card
+import io.github.ih8legal.hearthsounds.resources.boss
 import io.github.ih8legal.hearthsounds.resources.golden_art
 import io.github.ih8legal.hearthsounds.resources.golden_card
 import io.github.ih8legal.hearthsounds.resources.golden_hero
@@ -55,6 +57,7 @@ enum class CardView(
 /** What a view of a card is called. Most heroes aren't on a card, but they come in the same two ways. */
 fun Card.nameOf(view: CardView): StringResource =
     when (view) {
+        CardView.CARD if isBoss -> Res.string.boss
         CardView.CARD if isSkin -> Res.string.hero
         CardView.GOLDEN_CARD if isSkin -> Res.string.golden_hero
         else -> view.label
