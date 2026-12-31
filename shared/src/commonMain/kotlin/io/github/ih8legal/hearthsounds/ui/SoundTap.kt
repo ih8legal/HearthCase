@@ -88,6 +88,7 @@ internal fun rememberSoundTap(
     }
 
     fun press() {
+        player.unlock() // Browsers only allow it during the tap, and loading can take longer.
         when (val now = state) {
             is TapState.Ready -> if (!player.toggle(key, now.sound)) loadAndPlay()
             TapState.Loading -> if (early || attempt > 0) player.want(key) else loadAndPlay()

@@ -509,7 +509,9 @@ private fun Cards(
     // Other results start at the top, but the place is kept when coming back from a card or another page.
     val scroll = key(results.choice.toString()) { rememberLazyGridState() }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    KeepOpenCardInSight(cards, scroll)
+    // It is there before the lines are. The grid stays with the card at the top, so what comes in above it can't be seen.
+    val hasFound = lines == null || lines.isNotEmpty()
+    KeepOpenCardInSight(cards, scroll, before = if (hasFound) 1 else 0)
     val wide: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
     // The pictures of whole cards have some room around the card already.
     val gap = if (grid && details) 4.dp else 12.dp
@@ -522,8 +524,7 @@ private fun Cards(
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(if (grid) gap else 3.dp),
     ) {
-        // It is there before the lines are. The grid stays with the card at the top, so what comes in above it can't be seen.
-        if (lines == null || lines.isNotEmpty()) {
+        if (hasFound) {
             item(key = "found", span = wide, contentType = "found") { Found(cards.size, lines?.size, asLines = false) { onLines(it) } }
         }
         items(

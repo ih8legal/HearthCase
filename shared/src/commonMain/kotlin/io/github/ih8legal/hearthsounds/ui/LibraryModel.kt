@@ -36,7 +36,9 @@ data class Results(
 
     fun count(page: String): Int = cards(page).size
 
-    fun lines(page: String): List<Line>? = if (page == ALL_CLASSES) lines else lines?.filter { page in it.card.classes }
+    /** Each sound once, even if several cards of the page have it. */
+    fun lines(page: String): List<Line>? =
+        lines?.filter { page == ALL_CLASSES || page in it.card.classes }?.distinctBy { it.sound.files }
 }
 
 /** Looks for a [choice]. The cards are there right away, and what they say comes a moment later. */

@@ -257,8 +257,9 @@ class LibraryTest {
             query: String,
             filters: Filters = Filters(),
         ) = index.saying(ALL_CARDS, query, filters).map { "${it.card.name}: ${it.words}" }
-        assertEquals(listOf("Arthas: Frostmourne hungers..."), said("FROST"))
+        assertEquals(listOf("Arthas: Frostmourne hungers...", "Frostmourne: Frostmourne hungers..."), said("FROST"))
         assertEquals(listOf("Arthas: Well-met, friend!", "Uther: Well met, stranger."), said("met well"))
+        assertEquals(said("well met"), said("Well-met"))
         assertEquals(listOf("Frostmourne: Frostmourne hungers..."), said("hungers", Filters(types = setOf("WEAPON"))))
         assertEquals("only how a word begins", emptyList<String>(), said("mourne"))
         assertEquals("too short", emptyList<String>(), said("we"))
