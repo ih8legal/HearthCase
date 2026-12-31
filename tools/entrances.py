@@ -381,7 +381,7 @@ class Entrances(Models):
         for name, (texture, *part) in material["textures"].items():
             inside = self.parts.file(texture[0]).inside
             number = next((n for n, place in inside.items() if place == texture[1]), None)
-            if number in self.pictures.values() and number != self._picture:
+            if number and number in self.pictures.values() and number != self._picture:
                 texture = self.parts.numbered(self._picture, "Texture2D") or texture
             slots[name] = (texture, *part)
         return material | {"textures": slots}
