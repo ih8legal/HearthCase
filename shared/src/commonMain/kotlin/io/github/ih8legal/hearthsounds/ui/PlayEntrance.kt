@@ -61,13 +61,19 @@ suspend fun playCardEntrance(
     snapshotFlow { arrival.hasLanded }.first { it }
     arrival.landing?.let { thuds.play(it, index) }
     if (key == null) return@coroutineScope
-    player.want(key)
     val own = arrival.own as? OwnEntrance
-    val loaded = if (own == null && arrival.needsSoundInTime) withTimeoutOrNull(LATE_MS) { loading.await() } else loading.await()
+    if (own != null) {
+        // Its row must not start it, because only the entrance knows how much of it is over by then.
+        val loaded = loading.await() ?: return@coroutineScope
+        val isSilent = player.waiting.value == null && player.playback.value == null
+        if (isSilent && own.change == 0f && own.moment * 1000 < loaded.durationMs) player.toggle(key, loaded, from = own.moment)
+        return@coroutineScope
+    }
+    player.want(key)
+    val loaded = if (arrival.needsSoundInTime) withTimeoutOrNull(LATE_MS) { loading.await() } else loading.await()
     when {
         player.waiting.value != key -> Unit // Its row was faster, or the person has picked another one.
-        // The person has seen enough of the entrance, or it was over first.
-        loaded == null || own != null && own.change > 0 -> player.forget(key)
-        else -> player.toggle(key, loaded, from = own?.moment ?: 0.0)
+        loaded == null -> player.forget(key)
+        else -> player.toggle(key, loaded)
     }
 }

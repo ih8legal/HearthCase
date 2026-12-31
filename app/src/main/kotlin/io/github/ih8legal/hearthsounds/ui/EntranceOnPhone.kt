@@ -87,9 +87,7 @@ fun EntranceOnBoard(
     val scene = own.played as? EntranceScene ?: return
     val leaves = remember(scene, hasRoom) { hasRoom && scene.leavesBoard() }
     var place by remember { mutableStateOf(Rect.Zero) }
-    val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
-    // What is below the board can still be touched meanwhile.
-    Box(modifier.pointerInput(own) { detectTapGestures { arrival.skip() } })
+    val round = if (hasRoom) with(LocalDensity.current) { BOARD_ROUND.toPx() } else 0f
     AndroidEmbeddedExternalSurface(
         (if (leaves) Modifier.asHighAsAnEntrance() else modifier)
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
@@ -110,6 +108,8 @@ fun EntranceOnBoard(
             }
         }
     }
+    // What is below the board can still be touched meanwhile.
+    Box(modifier.pointerInput(own) { detectTapGestures { arrival.skip() } })
 }
 
 private fun Rect.sharpEnough(): IntSize {
@@ -121,7 +121,7 @@ private fun Rect.sharpEnough(): IntSize {
  * Gets everything ready, waits until the card has burnt away, and then plays its entrance.
  *
  * @param leaves if there is something below the board that a minion can fly over
- * @param round how round the board's lower corners are then, in pixels
+ * @param round how round the board's lower corners are, in pixels
  * @param size how many pixels it has now
  * @param places which part of the screen that is, and where the card is
  */

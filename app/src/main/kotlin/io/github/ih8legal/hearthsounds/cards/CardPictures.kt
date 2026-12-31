@@ -134,14 +134,16 @@ class CardPictures(
      * Loads what [seat] needs from the internet, if it isn't on the phone.
      *
      * @param parts where to load it from
+     * @param fetch loads the list that says where that is, but only as long as that is allowed for this
      */
     suspend fun fetchSeatAhead(
         set: String,
         seat: Seat,
         index: CardIndex,
         parts: PartStore,
+        fetch: (String) -> ByteArray,
     ) {
-        val list = lists.of(index).content
+        val list = lists.of(index, fetch).content
         val layers = list.seat(set, seat.box)
         val textures = layers.flatMap { it.textures }.distinct().map { list.texture(it).place }
         val meshes = layers.map { it.mesh }.distinct().filter { it != CardLayer.SQUARE }.map(list::mesh)

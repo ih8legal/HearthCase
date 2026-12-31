@@ -47,8 +47,9 @@ class LandingPictures(
         set: String,
         index: CardIndex,
         parts: PartStore,
+        fetch: (String) -> ByteArray,
     ) {
-        val list = lists.of(index).content
+        val list = lists.of(index, fetch).content
         list.board(set)?.let { parts.fetchAhead(list.texture(it).place, list.servers) }
     }
 

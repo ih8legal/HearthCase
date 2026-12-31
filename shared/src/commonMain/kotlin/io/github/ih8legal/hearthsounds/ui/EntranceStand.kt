@@ -98,13 +98,18 @@ class EntranceStand(
         return Shot(middle.x / window.width to 1 - middle.y / window.height, wide, camera.near, BoardView(wide / rest, -seen / window.width))
     }
 
-    /** The board on a canvas that is [pixels] wide. Its corners are only round if there is something below it. */
+    /**
+     * The board on a canvas.
+     *
+     * @param pixels how wide that is
+     * @param round how round the board's lower corners are, in pixels of the screen
+     */
     fun frame(
         pixels: Int,
         round: Float,
     ): BoardFrame {
         val sharp = pixels / window.width
-        return BoardFrame((high * sharp).roundToInt(), if (high < window.height) round * sharp else 0f)
+        return BoardFrame((high * sharp).roundToInt(), round * sharp)
     }
 
     /**

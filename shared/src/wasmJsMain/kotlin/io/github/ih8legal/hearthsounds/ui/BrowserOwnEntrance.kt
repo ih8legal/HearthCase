@@ -63,7 +63,7 @@ fun BrowserEntranceOnBoard(
     var leaves by remember(own) { mutableStateOf(false) }
     var size by remember(own) { mutableStateOf(IntSize(2, 2)) }
     val canvas = rememberWebGLRenderTarget(size)
-    val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
+    val round = if (hasRoom) with(LocalDensity.current) { BOARD_ROUND.toPx() } else 0f
     LaunchedEffect(own) {
         val scene =
             try {
@@ -81,8 +81,6 @@ fun BrowserEntranceOnBoard(
         own.played = scene
         play(arrival, own, scene, canvas, leaves, round, { place }, onSize = { size = it }) { isPlaying = it }
     }
-    // What is below the board can still be used meanwhile.
-    Box(modifier.pointerInput(own) { detectTapGestures { arrival.skip() } })
     Box(
         (if (leaves) Modifier.asHighAsAnEntrance() else modifier)
             .onGloballyPositioned { if (!arrival.hasLanded) place = it.place() ?: Rect.Zero }
@@ -90,6 +88,8 @@ fun BrowserEntranceOnBoard(
     ) {
         if (isPlaying && canvas != null) Image(canvas.painter, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
     }
+    // What is below the board can still be used meanwhile.
+    Box(modifier.pointerInput(own) { detectTapGestures { arrival.skip() } })
 }
 
 @OptIn(ExperimentalComposeUiApi::class)

@@ -55,17 +55,31 @@ class Ahead(
             withContext(Dispatchers.IO) {
                 if (network.isActiveNetworkMetered) return@withContext
                 try {
-                    // All cards of a set share these, so mostly they are there already.
-                    if (card.boardLook != null || card.isSkin) {
-                        val seat = card.seat
-                        if (seat == null) landings.fetchBoardAhead(card.set, index, parts) else cards.fetchSeatAhead(card.set, seat, index, parts)
-                    }
+                    fetchBoard(card, index)
+                } catch (_: IOException) {
+                    // The rest can still be there in time.
+                }
+                try {
                     card.opener?.let { sounds.fetchAhead(it, index, servers) }
                     card.scene?.let { entrances.fetchAhead(it, index, parts, onlyIfFree::unpacked) }
                 } catch (_: IOException) {
                     // Then the card has to wait for it.
                 }
             }
+        }
+    }
+
+    /** All cards of a set share theirs, so mostly it is there already. */
+    private suspend fun fetchBoard(
+        card: Card,
+        index: CardIndex,
+    ) {
+        if (card.boardLook == null && !card.isSkin) return
+        val seat = card.seat
+        if (seat == null) {
+            landings.fetchBoardAhead(card.set, index, parts, onlyIfFree::unpacked)
+        } else {
+            cards.fetchSeatAhead(card.set, seat, index, parts, onlyIfFree::unpacked)
         }
     }
 }

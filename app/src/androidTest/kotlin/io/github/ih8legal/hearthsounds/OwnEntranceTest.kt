@@ -81,6 +81,20 @@ class OwnEntranceTest : OutsideTest() {
     }
 
     @Test
+    fun whatIsBelowTheBoardCanBeUsedMeanwhile() {
+        OwnEntrance.patience = 90f
+        open(slams = true) {
+            // This one flies over what is below the board. Everything for it is on the phone the second time.
+            film("Deathwing", "54-own-entrance-below")
+            tap("Back")
+            tap("Deathwing")
+            place("Back")
+            Thread.sleep(PICTURES_MS)
+            choose("Art")
+        }
+    }
+
+    @Test
     fun aMinionBurstsThroughTheBoard() {
         OwnEntrance.patience = 90f
         open(slams = true) {
