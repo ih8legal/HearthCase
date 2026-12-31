@@ -73,6 +73,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
@@ -100,12 +101,12 @@ import io.github.ih8legal.hearthsounds.resources.ic_close
 
 private const val FEW_SOUNDS = 6
 private val widest = 640.dp
-private val pictureShape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
 
 /**
  * The one card page, in the app and on the website.
  *
  * @param picture draws one view. The second value is false while that view is off to the side.
+ * @param overlay is in front of the board. It gets whether the page goes on below that, which it can also cover a bit of.
  * @param nudge and [quake] are the landing, which only the app has so far
  */
 @Composable
@@ -120,7 +121,7 @@ fun CardPage(
     nudge: Offset = Offset.Zero,
     quake: Float = 0f,
     backdrop: (@Composable () -> Unit)? = null,
-    overlay: (@Composable () -> Unit)? = null,
+    overlay: (@Composable (goesOn: Boolean) -> Unit)? = null,
     picture: @Composable (CardView, Boolean) -> Unit = { _, _ ->
         val platform = LocalHearthsounds.current
         CardArtImage(
@@ -249,7 +250,7 @@ fun CardPage(
                         }
                         picture(view, onScreen)
                     }
-                    overlay?.invoke()
+                    overlay?.invoke(false)
                 }
                 Box(
                     Modifier
@@ -296,16 +297,19 @@ fun CardPage(
             contentPadding = PaddingValues(bottom = bottom + 24.dp),
         ) {
             item(contentType = "picture") {
-                Box(Modifier.testTag("picture").fillMaxWidth().fitting(views, pager).clip(pictureShape)) {
-                    backdrop?.invoke()
-                    HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = pagingEnabled) { page ->
-                        val view = views[page]
-                        val onScreen by remember(pager, page) {
-                            derivedStateOf { pager.layoutInfo.visiblePagesInfo.any { it.index == page } }
+                // What flies over the board is in front of everything that comes below it.
+                Box(Modifier.zIndex(1f).letsTouchesThrough().testTag("picture").fillMaxWidth().fitting(views, pager)) {
+                    Box(Modifier.fillMaxSize().clip(boardShape)) {
+                        backdrop?.invoke()
+                        HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = pagingEnabled) { page ->
+                            val view = views[page]
+                            val onScreen by remember(pager, page) {
+                                derivedStateOf { pager.layoutInfo.visiblePagesInfo.any { it.index == page } }
+                            }
+                            picture(view, onScreen)
                         }
-                        picture(view, onScreen)
                     }
-                    overlay?.invoke()
+                    overlay?.invoke(true)
                 }
             }
             if (views.size > 1) {

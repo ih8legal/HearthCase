@@ -81,6 +81,22 @@ class OwnEntranceTest : OutsideTest() {
     }
 
     @Test
+    fun whatIsBelowTheBoardCanBeUsedMeanwhile() {
+        OwnEntrance.patience = 90f
+        open(slams = true) {
+            // This one jumps over what is below the board. Everything for it is on the phone the second time.
+            assertTrue(film("Deathwing", "54-own-entrance-below") >= WHOLE_ENTRANCE)
+            tap("Back")
+            tap("Deathwing")
+            place("Back")
+            Thread.sleep(PICTURES_MS)
+            assertTrue("The entrance plays", change(MOMENT_MS) > MOVES)
+            choose("Art")
+            assertTrue("It still does", change(MOMENT_MS) > MOVES)
+        }
+    }
+
+    @Test
     fun aMinionBurstsThroughTheBoard() {
         OwnEntrance.patience = 90f
         open(slams = true) {
@@ -125,6 +141,7 @@ class OwnEntranceTest : OutsideTest() {
 
     private companion object {
         const val PICTURES_MS = 4_000L
+        const val MOMENT_MS = 700L
 
         /** A film is over when nothing has changed for longer than it takes to load an entrance, or after a minute. */
         const val STILL_MS = 20_000L
@@ -135,7 +152,7 @@ class OwnEntranceTest : OutsideTest() {
         const val COLUMNS = 6
         const val ROWS = 4
         const val WIDTH = 300
-        const val HEIGHT = 345
+        const val HEIGHT = 510
 
         /** Up to here there is the clock. */
         const val CLOCK = 20

@@ -18,7 +18,9 @@ interface SoundPlayback {
     suspend fun prepare(key: String, sound: SoundClip)
     fun want(key: String)
     fun forget(key: String)
-    fun toggle(key: String, sound: SoundClip): Boolean
+
+    /** @param from how many seconds of it are left out if it only starts now */
+    fun toggle(key: String, sound: SoundClip, from: Double = 0.0): Boolean
     fun stop()
 
     /** Browsers only play after a click. The website calls this from that click. The phone does nothing. */

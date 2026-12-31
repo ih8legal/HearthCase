@@ -119,7 +119,7 @@ private fun AppRootContent() {
                     onCard = { card, place ->
                         // Someone can tap twice, because the library is still there while it fades out.
                         if (nav.currentDestination?.route == LIBRARY) {
-                            arrival = Arrival(card, place.takeIf { slams }, waits = opening.sounds && card.hasOpener)
+                            arrival = Arrival(card, place.takeIf { slams }, waits = opening.sounds && card.hasOpener, hasBoard = true)
                             nav.navigate("card/${card.id}") { launchSingleTop = true }
                         }
                     },

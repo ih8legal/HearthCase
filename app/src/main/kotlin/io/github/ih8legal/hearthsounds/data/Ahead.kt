@@ -3,7 +3,12 @@ package io.github.ih8legal.hearthsounds.data
 import android.content.Context
 import android.net.ConnectivityManager
 import io.github.ih8legal.hearthsounds.audio.SoundStore
+import io.github.ih8legal.hearthsounds.cards.CardPictures
+import io.github.ih8legal.hearthsounds.cards.boardLook
+import io.github.ih8legal.hearthsounds.cards.isSkin
+import io.github.ih8legal.hearthsounds.cards.seat
 import io.github.ih8legal.hearthsounds.entrances.Entrances
+import io.github.ih8legal.hearthsounds.landing.LandingPictures
 import io.github.ih8legal.hearthsounds.ui.opener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
@@ -21,6 +26,8 @@ class Ahead(
     client: OkHttpClient,
     private val entrances: Entrances,
     private val sounds: SoundStore,
+    private val cards: CardPictures,
+    private val landings: LandingPictures,
 ) {
     private val network = context.getSystemService(ConnectivityManager::class.java)
 
@@ -48,12 +55,31 @@ class Ahead(
             withContext(Dispatchers.IO) {
                 if (network.isActiveNetworkMetered) return@withContext
                 try {
+                    fetchBoard(card, index)
+                } catch (_: IOException) {
+                    // The rest can still be there in time.
+                }
+                try {
                     card.opener?.let { sounds.fetchAhead(it, index, servers) }
                     card.scene?.let { entrances.fetchAhead(it, index, parts, onlyIfFree::unpacked) }
                 } catch (_: IOException) {
                     // Then the card has to wait for it.
                 }
             }
+        }
+    }
+
+    /** All cards of a set share theirs, so mostly it is there already. */
+    private suspend fun fetchBoard(
+        card: Card,
+        index: CardIndex,
+    ) {
+        if (card.boardLook == null && !card.isSkin) return
+        val seat = card.seat
+        if (seat == null) {
+            landings.fetchBoardAhead(card.set, index, parts, onlyIfFree::unpacked)
+        } else {
+            cards.fetchSeatAhead(card.set, seat, index, parts, onlyIfFree::unpacked)
         }
     }
 }

@@ -42,8 +42,8 @@ class AndroidSoundPlayback(private val player: SoundPlayer, scope: CoroutineScop
     }
     override fun want(key: String) = player.want(key)
     override fun forget(key: String) = player.forget(key)
-    override fun toggle(key: String, sound: SoundClip): Boolean =
-        (sound as? AndroidSoundClip)?.let { player.toggle(key, it.loaded) } ?: false
+    override fun toggle(key: String, sound: SoundClip, from: Double): Boolean =
+        (sound as? AndroidSoundClip)?.let { player.toggle(key, it.loaded, from) } ?: false
     override fun stop() = player.stop()
 }
 class AndroidShareService(private val sharing: Sharing, private val context: Context) : ShareService {

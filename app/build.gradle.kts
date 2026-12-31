@@ -43,8 +43,9 @@ android {
         debug {
             if (keystorePath != null) signingConfig = signingConfigs.getByName("shared")
         }
+        // Phones run this one much faster than the other, so it is the one for people. Both do the same.
         release {
-            if (keystorePath != null) signingConfig = signingConfigs.getByName("shared")
+            signingConfig = signingConfigs.getByName(if (keystorePath != null) "shared" else "debug")
         }
     }
 

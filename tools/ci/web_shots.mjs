@@ -29,6 +29,17 @@ async function press(page, what) {
   return true;
 }
 
+/** The button moves while a card opens next to the library, so the first click can miss it. */
+async function clearSearch(page) {
+  const button = page.getByRole("button", { name: "Clear search" });
+  // The library may still be on its way back.
+  await button.first().waitFor({ timeout: 10_000 }).catch(() => null);
+  for (let i = 0; i < 4 && (await button.count()) > 0; i++) {
+    await press(page, button);
+    await page.waitForTimeout(500);
+  }
+}
+
 async function write(page, text) {
   // Compose mixes letters up that come while it is busy. This is as fast as people type.
   await page.keyboard.type(text, { delay: 80 });
@@ -174,7 +185,7 @@ async function openNamedCard(page, label) {
   const tile = tagged(page, "card-tile").filter({ hasText: label });
   const opened = async () => {
     if (!(await press(page, search))) return false;
-    await press(page, page.getByRole("button", { name: "Clear search" }));
+    await clearSearch(page);
     await press(page, search);
     await write(page, label);
     return (await press(page, tile)) && (await isAtCard(page, true));
@@ -213,7 +224,7 @@ async function waitSettled(page) {
 async function clickCard(page, label) {
   const search = page.getByRole("textbox");
   if (!(await press(page, search))) return false;
-  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await clearSearch(page);
   await press(page, search);
   await write(page, label);
   const tile = tagged(page, "card-tile").filter({ hasText: label });
@@ -304,7 +315,7 @@ async function detailsShots(page, name) {
   }
   await pressNamed(page, "Back");
   await page.waitForTimeout(400);
-  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await clearSearch(page);
   if (!(await waitForTag(page, "whole card"))) fail(`No whole card was painted on ${name}`);
   await page.waitForTimeout(800);
   print(`${name}-26-whole-cards`, await page.screenshot({ type: "jpeg", quality: 60 }));
@@ -313,7 +324,7 @@ async function detailsShots(page, name) {
   await page.waitForTimeout(300);
   const search = page.getByRole("textbox");
   if (await press(page, search)) {
-    await press(page, page.getByRole("button", { name: "Clear search" }));
+    await clearSearch(page);
     await press(page, search);
     await write(page, "Dark Deacon");
     print(`${name}-27-details-list`, await page.screenshot({ type: "jpeg", quality: 60 }));
@@ -548,7 +559,7 @@ async function shareShot(page, name) {
 async function besideCheck(page, name) {
   if (!(await openNamedCard(page, "Leper Gnome"))) return fail(`Leper Gnome was not found to be next to the library on ${name}`);
   const opened = await page.evaluate(() => location.hash);
-  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await clearSearch(page);
   await press(page, page.getByRole("textbox"));
   await write(page, "dragon");
   await page.waitForTimeout(800);
@@ -585,9 +596,12 @@ async function darkWholeShots(page, name) {
     fail(`Settings was not found on ${name}`);
     return;
   }
+  // A busy page sometimes misses the first click.
+  const isOpen = await page.getByText("All the details").first().waitFor({ timeout: 3_000 }).then(() => true, () => false);
+  if (!isOpen) await pressNamed(page, "Settings");
   if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
   await pressNamed(page, "Back");
-  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await clearSearch(page);
   if (!(await waitForTag(page, "whole card"))) fail(`No whole card was painted in the dark on ${name}`);
   print(`${name}-39-dark-whole-cards`, await page.screenshot({ type: "jpeg", quality: 60 }));
   await pressNamed(page, "Switch to list view");
@@ -740,7 +754,7 @@ for (const [name, options] of Object.entries(matrix)) {
   const nothing = await page.screenshot({ type: "jpeg", quality: 60 });
   print(`${name}-no-results`, nothing);
 
-  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await clearSearch(page);
   await press(page, search);
   await write(page, CARD);
   if (nothing.equals(await page.screenshot({ type: "jpeg", quality: 60 }))) fail(`Typing in the search field changed nothing on ${name}.`);

@@ -9,8 +9,8 @@ import android.view.Surface
  * OpenGL for the thread that makes it.
  *
  * @param window where to show what is drawn, or null if it isn't for the screen
- * @param isDeep if things are drawn right there that can be behind each other. Their edges are smooth where the phone can
- * do that.
+ * @param isDeep if things are drawn right there that can be behind each other, or only in a part of it. Their edges are
+ * smooth where the phone can do that.
  */
 internal class GlContext(
     private val window: Surface? = null,
@@ -66,6 +66,8 @@ internal class GlContext(
                 8,
                 EGL14.EGL_DEPTH_SIZE,
                 if (isDeep) DEEP else 0,
+                EGL14.EGL_STENCIL_SIZE,
+                if (isDeep) MARKS else 0,
                 EGL14.EGL_SAMPLES,
                 samples,
                 EGL14.EGL_NONE,
@@ -92,6 +94,7 @@ internal class GlContext(
     private companion object {
         const val SMOOTH = 4
         const val DEEP = 24
+        const val MARKS = 8
     }
 }
 

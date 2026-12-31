@@ -18,6 +18,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** A sound that starts later than this after a landing seems to have nothing to do with it. */
 private const val LATE_MS = 500L
 
+/** An entrance of its own starts without its sound after so long. That joins in as soon as it is there. */
+private const val OWN_MS = 700L
+
 fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
 
 /** What is heard when someone opens its page: what it does when it is played, or how a hero without a card says hello. */
@@ -27,8 +30,9 @@ val Card.opener: CardSound? get() = if (isSkin) sounds.find { it.label == "Greet
 val Card.hasOpener: Boolean get() = opener != null || type == "WEAPON"
 
 /**
- * Plays what the game plays when a card comes into play, as soon as it does that. The card waits a bit for the sound. A hero
- * without a card just says hello. The thud goes with it, on its own.
+ * Plays what the game plays when a card comes into play, as soon as it does that. The card waits a bit for the sound. If it
+ * comes into play in its own way, a sound that is too late goes on from where it would be by then. A hero without a card just
+ * says hello. The thud goes with it, on its own.
  */
 suspend fun playCardEntrance(
     arrival: Arrival,
@@ -49,7 +53,7 @@ suspend fun playCardEntrance(
             }
         }
     launch {
-        loading.join()
+        if (arrival.own == null) loading.join() else withTimeoutOrNull(OWN_MS) { loading.join() }
         // This is the only one that most weapons have. Without the thud, a landing would only be a bit too quiet.
         if (arrival.landing == Landing.SOFT) thud?.join()
         arrival.hasSound = true
@@ -57,6 +61,15 @@ suspend fun playCardEntrance(
     snapshotFlow { arrival.hasLanded }.first { it }
     arrival.landing?.let { thuds.play(it, index) }
     if (key == null) return@coroutineScope
+    val own = arrival.own as? OwnEntrance
+    if (own != null) {
+        // Its row must not start it, because only the entrance knows how much of it is over by then.
+        val loaded = loading.await() ?: return@coroutineScope
+        val isSilent = player.waiting.value == null && player.playback.value == null
+        val isPlaying = arrival.own === own && own.change == 0f
+        if (isSilent && isPlaying && own.moment * 1000 < loaded.durationMs) player.toggle(key, loaded, from = own.moment)
+        return@coroutineScope
+    }
     player.want(key)
     val loaded = if (arrival.needsSoundInTime) withTimeoutOrNull(LATE_MS) { loading.await() } else loading.await()
     when {

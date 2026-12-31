@@ -150,6 +150,15 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
             compose.mainClock.advanceTimeBy(FALLS)
             assertTrue(waiting.hasLanded)
 
+            // or the board, because it would lie on nothing before that,
+            val above = start("Chillwind Yeti", false)
+            change { above.hasGround = false }
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertFalse(above.hasLanded)
+            change { above.hasGround = true }
+            compose.mainClock.advanceTimeBy(FALLS)
+            assertTrue(above.hasLanded)
+
             // and also when that takes too long.
             val late = start("Chillwind Yeti", true)
             compose.mainClock.advanceTimeBy(LANDS + 2_700)
@@ -202,11 +211,11 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
             assertEquals(1f, arrival.change)
             assertTrue("${arrival.burnt}", arrival.burnt > 0f)
             compose.mainClock.advanceTimeBy(5 * LANDS)
-            assertTrue("${arrival.burnt}", arrival.burnt < 0.3f)
+            assertTrue("${arrival.burnt}", arrival.burnt < 0.5f)
             assertFalse(arrival.hasLanded)
             change { checkNotNull(arrival.own).isReady = true }
             compose.mainClock.advanceTimeBy(BURNS)
-            assertTrue("${arrival.burnt}", arrival.burnt in 0.3f..0.95f)
+            assertTrue("${arrival.burnt}", arrival.burnt in 0.5f..0.98f)
             assertFalse(arrival.hasLanded)
             compose.mainClock.advanceTimeBy(LANDS)
             assertTrue(arrival.hasLanded)

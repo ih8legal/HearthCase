@@ -96,7 +96,7 @@ class App :
     val entrances by lazy {
         Entrances(assets::open, File(cacheDir, "entrances"), client::unpacked, { json.decodeFromString<Entrance>(it) }, gameParts, cards, scope)
     }
-    val ahead by lazy { Ahead(this, client, entrances, sounds) }
+    val ahead by lazy { Ahead(this, client, entrances, sounds, cards, landings) }
     val player by lazy { SoundPlayer(this, scope) }
     override val soundPlayback: SoundPlayback by lazy { AndroidSoundPlayback(player, scope) }
     val thuds by lazy { Thuds(sounds) }

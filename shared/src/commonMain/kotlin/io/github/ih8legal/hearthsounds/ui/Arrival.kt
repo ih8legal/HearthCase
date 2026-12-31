@@ -60,6 +60,7 @@ import io.github.ih8legal.hearthsounds.landing.Landing
 import io.github.ih8legal.hearthsounds.landing.Puff
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -92,12 +93,14 @@ private const val LIGHT_OF_CRACKS = 0.6f
  *
  * @property from its place in the library, on the whole screen, or null if it should just be there
  * @param waits if its sound has to be loaded before it can land
+ * @param hasBoard if there will be a board on its page. Nothing can land on that before it is there.
  */
 @Stable
 class Arrival(
     val card: Card,
     val from: Rect?,
     waits: Boolean = false,
+    hasBoard: Boolean = false,
 ) {
     /** What it turns into on the board, if it is put there. */
     val look = card.boardLook.takeIf { from != null }
@@ -140,14 +143,17 @@ class Arrival(
     /** How far that has turned back into the card since it has landed, from 0 to 1. */
     var back by mutableFloatStateOf(if (landing != null && look != null) 0f else 1f)
 
-    /** Whether its sound can be played now, if there is any. */
+    /** Whether its sound can be played now, if there is any. An entrance of its own also starts without it after a moment. */
     var hasSound by mutableStateOf(!waits)
+
+    /** Whether the board is there, or can't be loaded. */
+    var hasGround by mutableStateOf(!hasBoard)
 
     /** Whether somebody doesn't want to wait. Then the card is just there, even if it could come into play in its own way. */
     var isHurried by mutableStateOf(false)
 
     /** Whether it may come down, or burn. Before that it hangs above its place, or glows there, but not for long. */
-    val mayLand: Boolean get() = isHurried || (hasSound && own?.run { isReady || isLoaded } != false && (landing == null || hasToken && hasFrame))
+    val mayLand: Boolean get() = isHurried || (hasSound && hasGround && own?.run { isReady || isLoaded } != false && (landing == null || hasToken && hasFrame))
 
     /** Where the card is on its page. It isn't known before that is there. */
     var to by mutableStateOf<Rect?>(null)
@@ -384,6 +390,9 @@ private const val BACK_FOR = 0.9f
 
 private const val LATE_MS = 150L
 
+/** For so long something waits at most for the board that it lands on. */
+private const val GROUND_MS = 1_500L
+
 /** How many seconds it takes until the cracks in the board are dark again. */
 private const val GLOWS = 2.5f
 
@@ -400,6 +409,10 @@ suspend fun Arrival.land(
     crackPicture: suspend () -> ImageBitmap?,
     doorPicture: suspend () -> ImageBitmap?,
 ) = coroutineScope {
+    launch {
+        delay(GROUND_MS)
+        hasGround = true
+    }
     if (isBurning) burnAway()
     if (landing == null) return@coroutineScope
     // Doors that come too late would only show up for the moment in which they open.
@@ -441,20 +454,19 @@ suspend fun Arrival.land(
 }
 
 /**
- * Like in the game, the card glows and burns away before its entrance starts. As long as something for that is missing it
- * only smolders, so that nobody has to look at a card that does nothing.
+ * Like in the game, the card glows and burns away before its entrance starts. It starts to smolder right away, and goes on
+ * with that as long as something for the entrance is missing, so that nobody has to look at a card that does nothing.
  */
 private suspend fun Arrival.burnAway() =
     coroutineScope {
         val glowing =
             launch {
-                pass(HEATS) { heat = it / HEATS }
                 val start = withFrameNanos { it }
                 while (true) {
                     withFrameNanos {
                         val waited = (it - start) / 1e9f
                         burnt = SMOLDERS * (1 - exp(-waited / SPREADS))
-                        heat = 1 - PULSE * (1 - cos(waited * 2 * PI.toFloat() / PULSES)) / 2
+                        heat = (waited / HEATS).coerceAtMost(1f) * (1 - PULSE * (1 - cos(waited * 2 * PI.toFloat() / PULSES)) / 2)
                     }
                 }
             }
@@ -484,13 +496,13 @@ private suspend fun Arrival.burnAway() =
     }
 
 /** So many seconds pass until such a card glows, until it doesn't any more, and until nothing is left of it. */
-private const val HEATS = 0.35f
+private const val HEATS = 0.2f
 private const val COOLS = 0.2f
 private const val BURNS = 0.5f
 
 /** How much of it is gone at most while it waits, and after how many seconds that is almost so. */
-private const val SMOLDERS = 0.25f
-private const val SPREADS = 1.6f
+private const val SMOLDERS = 0.45f
+private const val SPREADS = 0.7f
 
 /** How much its light goes up and down meanwhile, and how many seconds that takes. */
 private const val PULSE = 0.35f

@@ -39,6 +39,9 @@ internal class EntranceStage(
      * @param width of the window, in pixels
      * @param middle where the minion lands in the window, both from 0 to 1 and from its lower left corner
      * @param wide how many units of the game's board fit next to each other
+     * @param near one divided by how many units the eye is above the board
+     * @param frame the part of the window with the board, if there is more
+     * @param pose how to paint a minion now
      */
     fun draw(
         width: Int,
@@ -46,8 +49,11 @@ internal class EntranceStage(
         middle: Pair<Float, Float>,
         wide: Float,
         moment: Double,
+        near: Float,
+        frame: BoardFrame?,
+        pose: Pose?,
     ) {
-        checkNotNull(drawn).draw(width, height, middle, wide, moment)
+        checkNotNull(drawn).draw(width, height, middle, wide, moment, near, frame, pose)
         checkGl()
         gl.show()
     }

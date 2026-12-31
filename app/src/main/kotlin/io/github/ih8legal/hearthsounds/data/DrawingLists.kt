@@ -44,27 +44,30 @@ class DrawingLists<T>(
      * A list from the phone, or else the newest one that was published.
      *
      * @param mark the start of the list's SHA-1. The card list has it, so an old one isn't taken for the right one.
+     * @param fetch loads something from the internet, if there is anything special about that
      */
     suspend fun get(
         name: String,
         mark: String,
         schema: Int,
+        fetch: (String) -> ByteArray = client::unpacked,
     ): DrawingList<T> =
         lock.withLock {
-            last?.takeIf { it.first == mark }?.second ?: withContext(Dispatchers.IO) { find(name, mark, schema) }
+            last?.takeIf { it.first == mark }?.second ?: withContext(Dispatchers.IO) { find(name, mark, schema, fetch) }
         }
 
     private fun find(
         name: String,
         mark: String,
         schema: Int,
+        fetch: (String) -> ByteArray,
     ): DrawingList<T> {
         val saved = File(folder, "$name-$schema.json") // One from before an update may lack what the app needs now.
         val onPhone = listOf(saved::inputStream) + { bundled("art/$name.json") }
         val found = onPhone.mapNotNull { open -> runCatching { open().use { it.readBytes() } }.getOrNull() }
         val right = found.find { mark.isNotEmpty() && sha1(it).startsWith(mark) }
         return try {
-            val bytes = right ?: client.unpacked("$PUBLISHED/art-$schema/$name.json.gz")
+            val bytes = right ?: fetch("$PUBLISHED/art-$schema/$name.json.gz")
             DrawingList(read(bytes), isRight = true).also { list ->
                 last = mark to list
                 if (right == null) saved.keep(bytes)

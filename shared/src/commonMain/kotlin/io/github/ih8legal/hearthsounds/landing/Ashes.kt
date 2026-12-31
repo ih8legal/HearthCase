@@ -40,8 +40,10 @@ object Ashes {
                 }
             }
         }
-        val (least, most) = out.min() to out.max()
-        return FloatArray(out.size) { LEAST + (1 - LEAST) * (out[it] - least) / (most - least) }
+        // Most places would be somewhere in the middle. Like this, as much of it burns in each moment as in any other.
+        val turns = FloatArray(out.size)
+        out.indices.sortedBy(out::get).forEachIndexed { turn, place -> turns[place] = LEAST + (1 - LEAST) * turn / (out.size - 1) }
+        return turns
     }
 
     /** An alpha times [HARD] and this is how much of a place is still there. All of it is before the fire, and nothing after it. */

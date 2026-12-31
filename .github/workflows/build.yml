@@ -59,8 +59,8 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug -Pversion.name=0.1.0-${{ github.run_number }}-${GITHUB_SHA::7}
-          du -h app/build/outputs/apk/debug/*.apk
+          ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleRelease -Pversion.name=0.1.0-${{ github.run_number }}-${GITHUB_SHA::7}
+          du -h app/build/outputs/apk/release/*.apk
           du -sh app/src/main/assets/*
 
       - name: Upload test reports
@@ -74,7 +74,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: hearthcase-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/release/*.apk
 
   on-device:
     needs: build

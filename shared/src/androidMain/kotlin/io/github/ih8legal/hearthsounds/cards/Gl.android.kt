@@ -56,6 +56,13 @@ actual object Gl {
     actual val GL_DEPTH_TEST: Int = GLES30.GL_DEPTH_TEST
     actual val GL_BLEND: Int = GLES30.GL_BLEND
     actual val GL_CULL_FACE: Int = GLES30.GL_CULL_FACE
+    actual val GL_SCISSOR_TEST: Int = GLES30.GL_SCISSOR_TEST
+    actual val GL_STENCIL_TEST: Int = GLES30.GL_STENCIL_TEST
+    actual val GL_STENCIL_BUFFER_BIT: Int = GLES30.GL_STENCIL_BUFFER_BIT
+    actual val GL_ALWAYS: Int = GLES30.GL_ALWAYS
+    actual val GL_EQUAL: Int = GLES30.GL_EQUAL
+    actual val GL_KEEP: Int = GLES30.GL_KEEP
+    actual val GL_REPLACE: Int = GLES30.GL_REPLACE
     actual val GL_FRONT: Int = GLES30.GL_FRONT
     actual val GL_BACK: Int = GLES30.GL_BACK
     actual val GL_CW: Int = GLES30.GL_CW
@@ -199,6 +206,10 @@ actual object Gl {
         GLES30.glDeleteRenderbuffers(n, renderbuffers, offset)
 
     actual fun glViewport(x: Int, y: Int, width: Int, height: Int) = GLES30.glViewport(x, y, width, height)
+    actual fun glScissor(x: Int, y: Int, width: Int, height: Int) = GLES30.glScissor(x, y, width, height)
+    actual fun glStencilFunc(func: Int, ref: Int, mask: Int) = GLES30.glStencilFunc(func, ref, mask)
+    actual fun glStencilOp(fail: Int, depthFail: Int, pass: Int) = GLES30.glStencilOp(fail, depthFail, pass)
+    actual fun glStencilMask(mask: Int) = GLES30.glStencilMask(mask)
     actual fun glClearColor(red: Float, green: Float, blue: Float, alpha: Float) = GLES30.glClearColor(red, green, blue, alpha)
     actual fun glClear(mask: Int) = GLES30.glClear(mask)
     actual fun glColorMask(red: Boolean, green: Boolean, blue: Boolean, alpha: Boolean) = GLES30.glColorMask(red, green, blue, alpha)
