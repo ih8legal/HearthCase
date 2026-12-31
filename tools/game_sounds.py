@@ -128,6 +128,13 @@ def read_words(texts):
     return words
 
 
+def words_in(game, sounds):
+    """{clip: what is said in it} for `sounds`, which are like in the list."""
+    files = [file for file in game.files if file[0].endswith("_AUDIO.txt")]
+    words = read_words([game.read(file).decode("utf-8-sig", "replace") for file in files])
+    return {number: words[key_of(name)] for number, (name, *_) in sounds.items() if key_of(name) in words}
+
+
 def music_of(moment):
     """Most music is for when the card is played, and then it is just "music"."""
     return "music" if moment == "play" else f"music {moment}"
@@ -178,8 +185,6 @@ def read_game(game, entrances):
             sounds[number] = [name, place[0], len(files), *place[1:]] if place else [name]
         files.append([key, start + (first or 0)])
 
-    texts = [game.read(file).decode("utf-8-sig", "replace") for file in game.files if file[0].endswith("_AUDIO.txt")]
-    said = read_words(texts)
     heard = {effect: spell_effects.cast(things, key, parts.beside, lengths) for effect, key in roots.items()}
     asked = {line[1][2] for line in lines if len(line) > 1 and line[1][1] == "card"}
     return {
@@ -195,7 +200,7 @@ def read_game(game, entrances):
         "characters": tables.characters,
         "names": {card: tables.names[card] for card in sorted(asked) if card in tables.names},
         "runes": {card: runes for card, runes in tables.runes.items() if card in cards},
-        "words": {n: said[key_of(name)] for n, (name, *_) in sounds.items() if key_of(name) in said},
+        "words": words_in(game, sounds),
         "files": files,
         "sounds": sounds,
     }

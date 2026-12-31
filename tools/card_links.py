@@ -103,8 +103,8 @@ TRAITS = {
 HIDE_MARK, MARK_OF_SET = 1107, 1517
 
 
-def read_looks(file):
-    """{collectible card: {"mark": reference to its set's icon, "traits": [...]}}."""
+def read_looks(file, also=()):
+    """{collectible card, or one in `also`: {"mark": reference to its set's icon, "traits": [...]}}."""
     names = {"CARD", "CARD_TAG", "CARD_SET", "CARD_SET_TIMING"}
     tables = {t["m_Name"]: next(rows for rows in t.values() if isinstance(rows, list)) for t in file.scripts(names)}
     tags = collections.defaultdict(dict)
@@ -116,7 +116,7 @@ def read_looks(file):
     looks = {}
     for card in tables["CARD"]:
         own = tags[card["m_ID"]]
-        if COLLECTIBLE in own:
+        if COLLECTIBLE in own or card["m_noteMiniGuid"] in also:
             icon = card["m_watermarkTextureOverride"] or icons.get(own.get(MARK_OF_SET, sets.get(card["m_ID"])))
             look = looks[card["m_noteMiniGuid"]] = {"traits": [name for tag, name in TRAITS.items() if tag in own]}
             if icon and HIDE_MARK not in own:

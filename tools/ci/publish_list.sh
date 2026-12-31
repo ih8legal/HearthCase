@@ -13,6 +13,7 @@ branch=card-list
 # The app asks for the layout it can read. A new layout gets a new name.
 schema=$(jq .schema "$list")
 name=index-$schema.json.gz
+npcs=npcs-$schema.json.gz # what nobody can collect
 content() { jq -cS 'del(.built)'; }
 stored() { gzip -9 -n -c "$1" | git hash-object -w --stdin; }
 
@@ -31,6 +32,8 @@ if [ -n "$published" ]; then
   if git cat-file -e "FETCH_HEAD:$name" 2> /dev/null &&
     [ "$(git rev-parse -q --verify "FETCH_HEAD:art-$schema")" = "$art_tree" ] &&
     [ "$(git rev-parse -q --verify "FETCH_HEAD:entrances-$schema")" = "$entrances_tree" ] &&
+    git cat-file -e "FETCH_HEAD:$npcs" 2> /dev/null &&
+    cmp -s <(content < "$assets/npcs.json") <(git show "FETCH_HEAD:$npcs" | gunzip | content) &&
     cmp -s <(content < "$list") <(git show "FETCH_HEAD:$name" | gunzip | content); then
     echo "Nothing new since the list of $(git log -1 --format=%ci FETCH_HEAD)"
     exit 0
@@ -38,14 +41,14 @@ if [ -n "$published" ]; then
 fi
 
 readme=$(git hash-object -w --stdin << END
-The HearthCase app downloads \`$name\` and the files in \`art-$schema\` and \`entrances-$schema\` from here.
+The HearthCase app downloads \`$name\`, \`$npcs\` and the files in \`art-$schema\` and \`entrances-$schema\` from here.
 The "Card list" job on the main branch makes them and replaces this branch each time, so don't change
 anything here by hand.
 END
 )
 zipped=$(stored "$list")
-tree=$(printf '100644 blob %s\tREADME.md\n100644 blob %s\t%s\n040000 tree %s\tart-%s\n040000 tree %s\tentrances-%s\n' \
-  "$readme" "$zipped" "$name" "$art_tree" "$schema" "$entrances_tree" "$schema" | git mktree)
+tree=$(printf '100644 blob %s\tREADME.md\n100644 blob %s\t%s\n100644 blob %s\t%s\n040000 tree %s\tart-%s\n040000 tree %s\tentrances-%s\n' \
+  "$readme" "$zipped" "$name" "$(stored "$assets/npcs.json")" "$npcs" "$art_tree" "$schema" "$entrances_tree" "$schema" | git mktree)
 bot='github-actions[bot]'
 email='41898282+github-actions[bot]@users.noreply.github.com'
 commit=$(git -c user.name="$bot" -c user.email="$email" commit-tree "$tree" \

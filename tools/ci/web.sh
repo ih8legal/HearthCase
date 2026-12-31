@@ -8,7 +8,7 @@ site=web/build/dist/wasmJs/productionExecutable
 # The website has a card list inside it, like the app. Newer ones come from the card-list branch.
 if [ -f app/src/main/assets/index.json ]; then
   mkdir -p "$site/lists"
-  cp -r app/src/main/assets/index.json app/src/main/assets/art "$site/lists/"
+  cp -r app/src/main/assets/index.json app/src/main/assets/npcs.json app/src/main/assets/art "$site/lists/"
   if [ -d app/src/main/assets/entrances ]; then
     cp -r app/src/main/assets/entrances "$site/lists/"
   fi
