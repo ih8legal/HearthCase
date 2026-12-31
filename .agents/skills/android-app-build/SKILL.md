@@ -29,13 +29,13 @@ There is no local Android SDK or Gradle download in the agent sandbox (Maven, Go
 
 Workflow shape (templates in `references/workflows/`):
 - `signed-build.template.yml`: the one to start from. Triggers on `main`, `debug/**` and `feat/**` pushes and on PRs. Also `workflow_dispatch`.
-- `lsposed-build.flexboard.yml`: the working example for a module that lives in a subfolder (`defaults.run.working-directory`, `build-root-directory`, `paths:` filter).
+- `lsposed-build.flexboard.yml`: the working example for a module that lives in a subfolder (`defaults.run.working-directory`, `paths:` filter).
 - `debug-apk.adblock.yml`: debug branches produce an installable APK on every push.
 - `ci.adblock.yml`: the fuller gate (wrapper validation, ktlint, unit tests, lint, assemble, project-specific APK checks).
 
 Conventions that held up:
 - `permissions: contents: read`. `concurrency` with `cancel-in-progress` so stale runs stop.
-- `actions/setup-java` Temurin 21; `gradle/actions/setup-gradle` for caching; `gradle/actions/wrapper-validation` in the full gate.
+- `actions/setup-java` Temurin 21; `gradle/actions/setup-gradle` with `cache-provider: basic` for caching; `gradle/actions/wrapper-validation` in the full gate.
 - Run `./gradlew --no-daemon :app:assembleDebug :app:assembleRelease`; upload `**/build/outputs/apk/**/*.apk` with `actions/upload-artifact`.
 - Add `paths:` filters when the Android project is one folder of a bigger repo, and include the workflow file itself in the filter.
 - Upstream contributions: one feature per branch and PR, PR branches `feat/*`, test builds from `debug/**`, never mix them. Follow each repo's own AGENTS.md or CONTRIBUTING.
@@ -49,6 +49,33 @@ gh api repos/OWNER/REPO/actions/jobs/JOB_ID/logs | grep -E ' e: |error:|FAILED|W
 Kotlin compile errors appear as `e: file:///...` lines. Poll in short loops (under about 2 minutes per command). Don't try other hosts when one is refused, and you cannot download the built APK here: the user installs it from the Actions artifact.
 
 Commits: `git commit -F file` (inline `-m` with backticks has eaten text), one fix per commit, and end with the attribution lines the session gives. Say plainly what is verified (compiles in CI) and what is not (seen working on a device).
+
+### Keeping the workflow steps current
+
+The version numbers in any workflow, these templates and the sibling projects included, go out of date. GitHub then warns on every run ("Node.js 20 is deprecated", "setup-java v4 is deprecated"), and an old step can stop working later. So after writing, copying or changing a workflow, and whenever such a warning shows up:
+
+1. Run `python3 references/check-actions.py REPO_DIR`. It needs no build: it reads each action's own `action.yml` and lists steps on an old Node (also inside composite actions), versions that don't exist, and settings an action doesn't have. It also names the newest version of each.
+2. Raise the version of each step it lists to the newest one, and read "What's new" in that action's README for the versions in between.
+3. Run it again until it says 0 problems. The next real build is still the proof, so say it is untested until then.
+
+What changed in versions already looked at:
+
+| Action | Watch for |
+|---|---|
+| `gradle/actions/setup-gradle@v6` | Its default cache is proprietary, with Gradle's own terms. Set `cache-provider: basic` (open source) unless the user accepts those. It has no `build-root-directory` setting. |
+| `actions/checkout@v7` | Refuses a fork's pull request code under `pull_request_target` and `workflow_run`. |
+| `actions/download-artifact@v8` | A download that doesn't match its checksum now fails the job. |
+| `actions/upload-pages-artifact@v5` | Leaves out files whose names start with a dot, unless `include-hidden-files: true`. |
+| `actions/setup-java@v6` | `adopt` is gone (use `temurin`); compiler annotations are off unless `problem-matcher: true`. |
+| `astral-sh/setup-uv` | No short tags after `v7`: use `@v7` or a full version such as `@v10.4.2`. |
+
+**Pushing without starting a build** ("don't run it again"): note the newest run's id, put `[skip ci]` in the commit title, push, and check that the newest id is still the same. It stops `push` and `pull_request` runs only, so scheduled ones still happen.
+
+**In all the user's repos at once:**
+- Change the default branch, and any other branch that has a workflow of its own (Flexboard's `lsposed-module`, the adblock `debug/**` branches).
+- Leave the branches of open pull requests alone, because they get the change when main is merged into them. Check first with `git merge-tree --write-tree` that the edit won't conflict.
+- Where main only takes pull requests with a passing check, open one. With `[skip ci]` its check stays pending, so tell the user it needs one build before it can be merged. That build has to come from a push: one started with `workflow_dispatch` passed and the merge stayed blocked. `gh api -X PUT repos/OWNER/REPO/pulls/N/update-branch` pushes a merge of main and starts it; for a branch that isn't behind, push a commit without `[skip ci]`. Merge when `mergeable_state` is `clean`, not by using an admin's right to bypass the rules, and give the squash commit a message without `[skip ci]`.
+- In a repo with `.agents/skills/android-app-build`, update that copy too.
 
 ## 4. Signing secrets (every APK project)
 
