@@ -62,7 +62,7 @@ fun BrowserEntranceOnBoard(
     var isPlaying by remember(own) { mutableStateOf(false) }
     var size by remember(own) { mutableStateOf(IntSize(2, 2)) }
     val canvas = rememberWebGLRenderTarget(size)
-    val round = with(LocalDensity.current) { ROUND.toPx() }
+    val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
     LaunchedEffect(own) {
         val scene =
             try {

@@ -101,7 +101,7 @@ import io.github.ih8legal.hearthsounds.resources.ic_close
 
 private const val FEW_SOUNDS = 6
 private val widest = 640.dp
-private val pictureShape = RoundedCornerShape(bottomStart = ROUND, bottomEnd = ROUND)
+private val pictureShape = RoundedCornerShape(bottomStart = BOARD_ROUND, bottomEnd = BOARD_ROUND)
 
 /**
  * The one card page, in the app and on the website.

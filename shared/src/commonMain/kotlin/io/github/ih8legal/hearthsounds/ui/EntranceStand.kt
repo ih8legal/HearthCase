@@ -39,7 +39,7 @@ private const val BELOW = 0.6f
 fun Modifier.asHighAsAnEntrance(): Modifier = wrapContentHeight(Alignment.Top, unbounded = true).fillMaxWidth().aspectRatio(1 / (1 / WHOLE_ART + BELOW))
 
 /** How round the lower corners of the board are. */
-internal val ROUND = 28.dp
+val BOARD_ROUND = 28.dp
 
 /** How high the board is in the window of an entrance. */
 fun boardIn(

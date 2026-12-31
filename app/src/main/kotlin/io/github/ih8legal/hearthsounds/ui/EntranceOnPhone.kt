@@ -86,7 +86,7 @@ fun EntranceOnBoard(
     val own = arrival.own as? OwnEntrance ?: return
     val scene = own.played as? EntranceScene ?: return
     var place by remember { mutableStateOf(Rect.Zero) }
-    val round = with(LocalDensity.current) { ROUND.toPx() }
+    val round = with(LocalDensity.current) { BOARD_ROUND.toPx() }
     // What is below the board can still be touched meanwhile.
     Box(modifier.pointerInput(own) { detectTapGestures { arrival.skip() } })
     AndroidEmbeddedExternalSurface(
