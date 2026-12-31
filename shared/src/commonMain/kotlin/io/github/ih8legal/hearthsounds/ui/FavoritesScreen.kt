@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -313,7 +314,7 @@ private fun SoundsPage(
             }
         } else {
             LazyVerticalGrid(
-                GridCells.Adaptive(if (roomOfWindow() == Room.PHONE) 100.dp else 140.dp),
+                GridCells.Adaptive(if (roomOfLibrary() == Room.PHONE) 100.dp else 140.dp),
                 Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = bottomOf(below)),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -520,15 +521,18 @@ private fun CardsPage(
     // The pictures of whole cards have some room around the card already.
     val gap = if (details) 4.dp else 12.dp
     val side = if (details) 8.dp else 16.dp
+    val scroll = rememberLazyGridState()
+    KeepOpenCardInSight(cards, scroll)
     LazyVerticalGrid(
-        libraryColumns(grid = true, roomOfWindow()),
+        libraryColumns(grid = true, roomOfLibrary()),
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
+        scroll,
         contentPadding = PaddingValues(start = side, end = side, top = 12.dp, bottom = bottomOf(below)),
         horizontalArrangement = Arrangement.spacedBy(gap),
         verticalArrangement = Arrangement.spacedBy(gap),
     ) {
         items(cards, key = { it.id }) { card ->
-            Box(Modifier.animateItem()) {
+            Box(Modifier.animateItem().ifOpen(card)) {
                 if (details && wholeCard != null) {
                     wholeCard(card, index, { onCard(card, it) }) { isFlying(card) }
                 } else {

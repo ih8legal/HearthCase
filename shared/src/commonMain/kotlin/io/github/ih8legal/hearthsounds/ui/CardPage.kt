@@ -2,6 +2,7 @@ package io.github.ih8legal.hearthsounds.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -92,6 +95,8 @@ import io.github.ih8legal.hearthsounds.share.ShareRequest
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import io.github.ih8legal.hearthsounds.resources.close
+import io.github.ih8legal.hearthsounds.resources.ic_close
 
 private const val FEW_SOUNDS = 6
 private val widest = 640.dp
@@ -128,6 +133,8 @@ fun CardPage(
         )
     },
     webNotice: Boolean = false,
+    /** Whether it is open next to the library. Then it looks like on a phone, and can be closed. */
+    isBeside: Boolean = false,
     /** A name the website's screenshots look for. The phone does not use one. */
     pageTag: String? = null,
 ) {
@@ -140,7 +147,7 @@ fun CardPage(
     DisposableEffect(card.id) { onDispose { platform.soundPlayback.stop() } }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val scroll = rememberLazyListState()
-    val computer = roomOfWindow() == Room.COMPUTER
+    val computer = !isBeside && roomOfWindow() == Room.COMPUTER
     // Signature art is as tall as a short computer window, so the chips that were just pressed start below it.
     var chipsBottom by remember { mutableFloatStateOf(0f) }
     val windowHeightPx = LocalWindowInfo.current.containerSize.height.toFloat()
@@ -160,6 +167,9 @@ fun CardPage(
             view = pager.currentPage,
             last = views.lastIndex,
         )
+    // Keys only go to what has the focus. Next to the library, that would still be nothing after a click on a card.
+    val focus = remember { FocusRequester() }
+    if (isBeside) LaunchedEffect(Unit) { focus.requestFocus() }
     fun androidx.compose.foundation.lazy.LazyListScope.facts(withChips: Boolean) {
         if (withChips && views.size > 1) {
             item(contentType = "views") {
@@ -266,7 +276,12 @@ fun CardPage(
             ) { facts(withChips = true) }
         }
     } else Box(
-        Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).then(keys).testTag(pageTag ?: "card-page"),
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .then(keys)
+            .then(if (isBeside) Modifier.focusRequester(focus).focusable() else Modifier)
+            .testTag(pageTag ?: "card-page"),
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyColumn(
@@ -307,8 +322,8 @@ fun CardPage(
         }
         ClockShade(scroll)
         RoundButton(
-            Res.drawable.ic_back,
-            stringResource(Res.string.back),
+            if (isBeside) Res.drawable.ic_close else Res.drawable.ic_back,
+            stringResource(if (isBeside) Res.string.close else Res.string.back),
             onBack,
             Modifier.align(Alignment.TopStart).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
         )

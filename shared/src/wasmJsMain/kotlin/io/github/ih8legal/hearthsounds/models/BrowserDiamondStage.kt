@@ -1,24 +1,20 @@
 package io.github.ih8legal.hearthsounds.models
 
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asComposeImageBitmap
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.webgl.WebGLRenderTarget
 import io.github.ih8legal.hearthsounds.cards.Gl
 import io.github.ih8legal.hearthsounds.cards.PageGl
 import io.github.ih8legal.hearthsounds.cards.checkGl
 import io.github.ih8legal.hearthsounds.cards.glName
 import io.github.ih8legal.hearthsounds.cards.glProgram
-import org.jetbrains.skia.Bitmap
-import org.jetbrains.skia.ColorAlphaType
-import org.jetbrains.skia.ColorType
-import org.jetbrains.skia.Image
-import org.jetbrains.skia.ImageInfo
 import kotlin.math.roundToInt
 
 /**
  * Draws a diamond card into a picture the page can show. The scene is painted with [ModelPainter], then laid between
  * the two pictures of the frame, the same way [io.github.ih8legal.hearthsounds.models] does it on the phone.
- * The phone presents that on a `Surface`. Here it is read back, because the page has only Compose's context.
+ * The phone presents that on a `Surface`, and here it goes onto what the page shows, with the page's one context.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 class WebDiamondStage(
     private val scene: BrowserDiamondScene,
 ) {
@@ -38,20 +34,18 @@ class WebDiamondStage(
     private var cardHigh = 0
     private val spareBuffers = mutableListOf<Int>()
 
-    /** One moment, as a picture whose first row is the top. */
-    fun image(
+    /** Paints a moment on what the page shows. */
+    fun draw(
+        on: WebGLRenderTarget,
         moment: Double,
         seconds: Double,
-        width: Int,
-        height: Int,
-    ): ImageBitmap {
-        val pixels = pixels(moment, seconds, width, height)
-        val info = ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL)
-        val bitmap = Bitmap.makeFromImage(Image.makeRaster(info, pixels, width * 4))
-        return bitmap.setImmutable().asComposeImageBitmap()
+    ) = PageGl.drawOn(on) { screen ->
+        paint(moment, seconds, on.size.width, on.size.height) { Gl.glBindFramebuffer(Gl.GL_FRAMEBUFFER, screen) }
+        tidy()
+        checkGl()
     }
 
-    /** The same pixels, for a test that the picture changes. */
+    /** The same as pixels whose first row is the top, for a test that the picture changes. */
     fun pixels(
         moment: Double,
         seconds: Double,
@@ -59,29 +53,40 @@ class WebDiamondStage(
         height: Int,
     ): ByteArray =
         PageGl.draw {
-            if (!ready) prepare()
-            val side = (width * openingScale).roundToInt().coerceIn(SMALLEST, LARGEST)
-            val drawn = sheet?.takeIf { it.side == side } ?: newSheet(side)
-            drawn.begin()
-            checkNotNull(painter).paint(moment, seconds)
-            drawn.finish()
-            bindCard(width, height)
-            Gl.glViewport(0, 0, width, height)
-            Gl.glClearColor(0f, 0f, 0f, 0f)
-            Gl.glClear(Gl.GL_COLOR_BUFFER_BIT)
-            Gl.glEnable(Gl.GL_BLEND)
-            Gl.glDisable(Gl.GL_DEPTH_TEST)
-            Gl.glUseProgram(program)
-            Gl.glActiveTexture(Gl.GL_TEXTURE0)
-            lay(behind, cardMesh, CARD_CORNERS, Gl.GL_ONE)
-            lay(drawn.picture, openingMesh, openingCount, Gl.GL_SRC_ALPHA)
-            lay(front, cardMesh, CARD_CORNERS, Gl.GL_ONE)
+            paint(moment, seconds, width, height) { bindCard(width, height) }
             val raw = ByteArray(width * height * 4)
             Gl.glReadPixels(0, 0, width, height, Gl.GL_RGBA, Gl.GL_UNSIGNED_BYTE, raw)
             tidy()
             checkGl()
             flip(raw, width, height)
         }
+
+    /** @param onto makes the framebuffer current that the whole card goes to */
+    private fun paint(
+        moment: Double,
+        seconds: Double,
+        width: Int,
+        height: Int,
+        onto: () -> Unit,
+    ) {
+        if (!ready) prepare()
+        val side = (width * openingScale).roundToInt().coerceIn(SMALLEST, LARGEST)
+        val drawn = sheet?.takeIf { it.side == side } ?: newSheet(side)
+        drawn.begin()
+        checkNotNull(painter).paint(moment, seconds)
+        drawn.finish()
+        onto()
+        Gl.glViewport(0, 0, width, height)
+        Gl.glClearColor(0f, 0f, 0f, 0f)
+        Gl.glClear(Gl.GL_COLOR_BUFFER_BIT)
+        Gl.glEnable(Gl.GL_BLEND)
+        Gl.glDisable(Gl.GL_DEPTH_TEST)
+        Gl.glUseProgram(program)
+        Gl.glActiveTexture(Gl.GL_TEXTURE0)
+        lay(behind, cardMesh, CARD_CORNERS, Gl.GL_ONE)
+        lay(drawn.picture, openingMesh, openingCount, Gl.GL_SRC_ALPHA)
+        lay(front, cardMesh, CARD_CORNERS, Gl.GL_ONE)
+    }
 
     fun close() {
         if (!ready && painter == null) return

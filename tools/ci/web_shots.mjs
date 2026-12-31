@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 
-const { chromium } = createRequire(process.env.PLAYWRIGHT + "/")("playwright");
+const { chromium, firefox, webkit } = createRequire(process.env.PLAYWRIGHT + "/")("playwright");
 const address = process.argv[2];
 
 function print(name, picture) {
@@ -30,7 +30,8 @@ async function press(page, what) {
 }
 
 async function write(page, text) {
-  await page.keyboard.type(text, { delay: 20 });
+  // Compose mixes letters up that come while it is busy. This is as fast as people type.
+  await page.keyboard.type(text, { delay: 80 });
   await page.waitForTimeout(1500);
 }
 
@@ -66,13 +67,15 @@ function fail(why) {
   console.log(`PROBLEM: ${why}`);
 }
 
+const hasWebGl = (page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+
 async function openPage(context, name) {
   const page = await context.newPage();
   page.on("pageerror", (e) => { problems++; console.log(`ERROR on ${name}: ${e}`); });
   page.on("console", (m) => {
   const text = m.text();
-  if (text.startsWith("DIAMOND-FAIL") || text.startsWith("ENTRANCE-FAIL") || text.startsWith("CLIP-FAIL")) problems++;
-  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-") || text.startsWith("ENTRANCE-") || text.startsWith("CLIP-")) {
+  if (text.startsWith("DIAMOND-FAIL") || text.startsWith("ENTRANCE-FAIL") || text.startsWith("CLIP-FAIL") || text.startsWith("SOUND-FAIL")) problems++;
+  if (["error", "warning"].includes(m.type()) || text.startsWith("Whole card") || text.startsWith("Golden frame") || text.startsWith("Diamond") || text.startsWith("DIAMOND-") || text.startsWith("ENTRANCE-") || text.startsWith("CLIP-") || text.startsWith("SOUND-")) {
     console.log(`${name} says: ${text}`);
   }
 });
@@ -99,7 +102,8 @@ async function openPage(context, name) {
     null,
     { timeout: 60_000 },
   ).catch(() => null);
-  if (!drawn) {
+  // Without WebGL 2 the page only says that it needs that.
+  if (!drawn && (await hasWebGl(page))) {
     problems++;
     console.log(`Nothing was drawn on ${name}: ${await page.content()}`);
   }
@@ -108,6 +112,8 @@ async function openPage(context, name) {
 }
 
 async function pressNamed(page, label) {
+  // On a computer, a card is next to the library and gets closed.
+  if (label === "Back" && (await tagged(page, "open card").count()) > 0) label = "Close";
   if (await press(page, page.getByRole("button", { name: label }))) return true;
   if (await press(page, page.getByRole("radio", { name: label }))) return true;
   return press(page, page.getByText(label));
@@ -140,7 +146,7 @@ async function pressChip(page, label) {
 async function scrollCard(page) {
   const view = page.viewportSize();
   // Same place and gesture as the scroll that reaches the sounds. A drag would also be a click on the picture.
-  await page.mouse.move(view.width / 2, view.height / 2);
+  await page.mouse.move(overCard(page), view.height / 2);
   await page.mouse.wheel(0, 700);
   await page.waitForTimeout(300);
 }
@@ -165,13 +171,19 @@ async function backToWholeCard(page) {
 /** Clears the search and opens one card. The phone's page throws if the field is selected and then typed over. */
 async function openNamedCard(page, label) {
   const search = page.getByRole("textbox");
-  if (!(await press(page, search))) return false;
-  await press(page, page.getByRole("button", { name: "Clear search" }));
-  await press(page, search);
-  await write(page, label);
-  if (!(await press(page, tagged(page, "card-tile").filter({ hasText: label })))) return false;
-  await page.waitForTimeout(400);
-  if (!(await isAtCard(page, true))) return false;
+  const tile = tagged(page, "card-tile").filter({ hasText: label });
+  const opened = async () => {
+    if (!(await press(page, search))) return false;
+    await press(page, page.getByRole("button", { name: "Clear search" }));
+    await press(page, search);
+    await write(page, label);
+    return (await press(page, tile)) && (await isAtCard(page, true));
+  };
+  if (!(await opened())) {
+    // Where the browser thinks that something is follows a moment later, so a click can miss a card that is just moving.
+    console.log(`${label} did not open the first time, with ${await tile.count()} of it there`);
+    if (!(await opened())) return false;
+  }
   // A card may still be in the air. The pictures after this one want it on its page.
   if (!(await waitSettled(page))) fail(`The card stayed in the air on the way to ${label}`);
   return true;
@@ -232,15 +244,7 @@ const HEAVY = [160, 304, 528, 704, 1104, 1696, 2200];
 const GLIDE = [120, 300, 600, 900, 1300];
 
 async function pageThenStrip(page, name, label, shot, moments) {
-  let isOpen = await openNamedCard(page, label);
-  if (!isOpen) {
-    // A click can get lost while the page is busy. The picture shows what was there instead.
-    console.log(`${name}: ${label} didn't open the first time`);
-    print(`${name}-${shot}-missed`, await page.screenshot({ type: "jpeg", quality: 60 }));
-    if (await isAtCard(page, true)) await pressNamed(page, "Back");
-    isOpen = await openNamedCard(page, label);
-  }
-  if (!isOpen) {
+  if (!(await openNamedCard(page, label))) {
     fail(`${label} was not found for ${shot} on ${name}`);
     return;
   }
@@ -264,6 +268,9 @@ async function pageThenStrip(page, name, label, shot, moments) {
   await page.waitForTimeout(300);
 }
 
+/** A card is on the right of a computer's window, and everywhere on a phone. */
+const overCard = (page) => page.viewportSize().width * (page.viewportSize().width > 1000 ? 0.85 : 0.5);
+
 async function scrollToText(page, label) {
   for (let i = 0; i < 48; i++) {
     const found = page.getByText(label);
@@ -271,7 +278,7 @@ async function scrollToText(page, label) {
       await found.first().scrollIntoViewIfNeeded().catch(() => null);
       return true;
     }
-    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height * 0.72);
+    await page.mouse.move(overCard(page), page.viewportSize().height * 0.72);
     await page.mouse.wheel(0, 260);
     await page.waitForTimeout(180);
   }
@@ -333,6 +340,7 @@ async function detailsShots(page, name) {
     await page.waitForTimeout(800);
     print(`${name}-31-normal-art`, await page.screenshot({ type: "jpeg", quality: 60 }));
     if (await pressNamed(page, "Signature art")) {
+      await page.waitForTimeout(1500); // Golden art comes by on the way there, and that moves as well.
       await tagged(page, "moving art").first().waitFor({ state: "attached", timeout: 90_000 }).catch(() => null);
       await page.waitForTimeout(600);
       if ((await tagged(page, "moving art").count()) === 0) fail(`Signature art did not start moving on ${name}`);
@@ -420,16 +428,17 @@ async function detailsShots(page, name) {
   await entranceStrip(page, name, "Ragnaros", "56-hidden-pictures");
   await diamondShots(page, name);
   if (name === "web-computer-light") {
+    await besideCheck(page, name);
     await diamondCheck(page, name);
     await entranceCheck(page, name);
   }
 }
 
-/** The words sit under the picture, and a click on the words themselves can miss the card. */
+/** The words belong to the whole choice, with its picture. */
 async function pressClip(page) {
   const box = await page.getByText("Clip with art").first().boundingBox({ timeout: 5_000 }).catch(() => null);
   if (!box) return false;
-  await page.mouse.click(box.x + box.width / 2, Math.max(4, box.y - 70));
+  await page.mouse.click(box.x + box.width / 2, box.y + Math.min(70, box.height / 2));
   await page.waitForTimeout(500);
   return true;
 }
@@ -455,25 +464,18 @@ async function shareShot(page, name) {
   await share.first().scrollIntoViewIfNeeded().catch(() => null);
   const clip = page.getByText("Clip with art");
   const soundFile = page.getByText("Sound file");
-  let offered = false;
-  for (let i = 0; i < 8 && !offered; i++) {
-    const clipShown = await clip.first().isVisible().catch(() => false);
-    const fileShown = await soundFile.first().isVisible().catch(() => false);
-    if (clipShown || fileShown) {
-      offered = clipShown;
-      break;
-    }
-    if (await share.first().isEnabled().catch(() => false)) {
-      const box = await share.first().boundingBox().catch(() => null);
-      if (!box) break;
-      // The name can sit on a wide row. The icon is the small control at its end.
-      const x = box.width > 72 ? box.x + box.width - 22 : box.x + box.width / 2;
-      await page.mouse.click(x, box.y + box.height / 2);
-      await page.waitForTimeout(700);
-    } else {
-      await page.waitForTimeout(400);
-    }
+  for (let i = 0; i < 20 && !(await share.first().isEnabled().catch(() => false)); i++) await page.waitForTimeout(400);
+  // The page may still be on its way to the button, and then a click misses it.
+  for (let i = 0; i < 2 && !(await soundFile.first().isVisible().catch(() => false)); i++) {
+    await page.waitForTimeout(800);
+    const box = await share.first().boundingBox().catch(() => null);
+    if (!box) break;
+    // The name can sit on a wide row. The icon is the small control at its end.
+    const x = box.width > 72 ? box.x + box.width - 22 : box.x + box.width / 2;
+    await page.mouse.click(x, box.y + box.height / 2);
+    await soundFile.first().waitFor({ state: "visible", timeout: 10_000 }).catch(() => null);
   }
+  const offered = await clip.first().waitFor({ state: "visible", timeout: 3_000 }).then(() => true).catch(() => false);
   const said = await page.getByText(/seconds/).first().textContent().catch(() => "");
   await page.waitForTimeout(300);
   print(`${name}-7-share`, await page.screenshot({ type: "jpeg", quality: 60 }));
@@ -507,8 +509,7 @@ async function shareShot(page, name) {
     file = join(dir, "clip.mp4");
     await got.saveAs(file);
   } catch (error) {
-    // Three tries never produced a file. The sheet is what this shot shows. Do not fail the job for it.
-    console.log(`CLIP-OPEN ${name} ${error}`);
+    fail(`The clip never arrived on ${name}: ${error}`);
     await page.keyboard.press("Escape").catch(() => null);
     await page.waitForTimeout(400);
     if (await isAtCard(page, true)) await pressNamed(page, "Back");
@@ -541,6 +542,39 @@ async function shareShot(page, name) {
   await page.keyboard.press("Escape").catch(() => null);
   await page.waitForTimeout(300);
   await pressNamed(page, "Back");
+}
+
+/** On a computer, the library stays next to a card, can be scrolled, and the next card takes the place of the first. */
+async function besideCheck(page, name) {
+  if (!(await openNamedCard(page, "Leper Gnome"))) return fail(`Leper Gnome was not found to be next to the library on ${name}`);
+  const opened = await page.evaluate(() => location.hash);
+  await press(page, page.getByRole("button", { name: "Clear search" }));
+  await press(page, page.getByRole("textbox"));
+  await write(page, "dragon");
+  await page.waitForTimeout(800);
+  if ((await page.evaluate(() => location.hash)) !== opened) fail(`A search changed the card next to it on ${name}`);
+  print(`${name}-80-card-beside`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  const first = await page.evaluate(() => [location.hash, history.length]);
+  const other = tagged(page, "card-tile").nth(1);
+  if (!(await press(page, other))) return fail(`No other card could be picked next to an open one on ${name}`);
+  await page.waitForTimeout(400);
+  const second = await page.evaluate(() => [location.hash, history.length]);
+  if (second[0] === first[0] || !second[0].startsWith("#card/")) fail(`Another card did not open on ${name}: ${second[0]}`);
+  if (second[1] !== first[1]) fail(`Another card left the first one in the history on ${name}`);
+  if (!(await waitSettled(page))) fail(`The second card did not settle on ${name}`);
+  const before = await page.screenshot({ clip: { x: 100, y: 300, width: 500, height: 400 } });
+  await page.mouse.move(400, 600);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(500);
+  if (before.equals(await page.screenshot({ clip: { x: 100, y: 300, width: 500, height: 400 } }))) {
+    fail(`The library could not be scrolled next to a card on ${name}`);
+  }
+  if (!(await isAtCard(page, true))) fail(`Scrolling the library closed the card on ${name}`);
+  print(`${name}-81-next-card-beside`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  await page.keyboard.press("Escape");
+  if (!(await isAtCard(page, false))) fail(`Escape did not close the card on ${name}`);
+  await page.waitForTimeout(500);
+  print(`${name}-82-closed-again`, await page.screenshot({ type: "jpeg", quality: 60 }));
 }
 
 /** Whole cards on a dark page. The app's night screenshots use the same name. */
@@ -578,7 +612,7 @@ async function diamondShots(page, name) {
     return;
   }
   if (!(await pressChip(page, "Diamond card"))) {
-    await page.mouse.move(page.viewportSize().width / 2, page.viewportSize().height * 0.7);
+    await page.mouse.move(overCard(page), page.viewportSize().height * 0.7);
     await page.mouse.wheel(0, 320);
     await page.waitForTimeout(300);
     if (!(await pressChip(page, "Diamond card"))) {
@@ -628,10 +662,18 @@ async function entranceStrip(page, name, label, shot) {
     fail(`${label} could not be opened for ${shot} on ${name}`);
     return;
   }
-  const started = await page
-    .waitForFunction(() => document.documentElement.dataset.entrance === "playing", null, { timeout: 25_000 })
-    .then(() => true)
-    .catch(() => false);
+  const starts = () =>
+    page
+      .waitForFunction(() => document.documentElement.dataset.entrance === "playing", null, { timeout: 40_000 })
+      .then(() => true)
+      .catch(() => false);
+  let started = await starts();
+  if (!started) {
+    // The first time, everything has to be loaded. If that takes too long, the card just stays. The next time it is there.
+    console.log(`${label} was not loaded in time on ${name}`);
+    await pressNamed(page, "Back");
+    started = (await clickCard(page, label)) && (await starts());
+  }
   if (!started) {
     fail(`${label} did not start its entrance on ${name}`);
     await pressNamed(page, "Back");
@@ -713,8 +755,8 @@ for (const [name, options] of Object.entries(matrix)) {
   const quiet = await page.screenshot({ type: "jpeg", quality: 60 });
   print(`${name}-card-page`, quiet);
 
-  // The sounds are below the art, which fills a computer's screen.
-  await page.mouse.move(options.viewport.width / 2, options.viewport.height / 2);
+  // The sounds are below the art. On a computer, the card is on the right.
+  await page.mouse.move(options.viewport.width * (options.isMobile ? 0.5 : 0.85), options.viewport.height / 2);
   await page.mouse.wheel(0, 500);
   await page.waitForTimeout(1000);
   const row = tagged(page, "sound-row");
@@ -806,7 +848,7 @@ async function favoritesShots(name, options) {
   await press(page, page.getByRole("button", { name: "Art only" }));
   if (!(await openNamedCard(page, CARD))) fail(`${CARD} was not opened on ${name} for the favorites`);
   await need(named("button", `Add ${CARD} to your favorites`), "The card's heart");
-  await page.mouse.move((options.viewport.width * 3) / 4, options.viewport.height / 2);
+  await page.mouse.move(options.viewport.width * 0.85, options.viewport.height / 2);
   await page.mouse.wheel(0, 500);
   await page.waitForTimeout(1000);
   await need(named("button", "Add Play to your favorites"), "The heart of a sound");
@@ -860,4 +902,48 @@ await favoritesShots("web-favorites-phone", matrix["web-phone-dark"]);
 await favoritesShots("web-favorites-computer", matrix["web-computer-light"]);
 
 await browser.close();
+
+/** The same few steps in the other browsers. The engine of Safari has no graphics chip here, so it may be missing WebGL. */
+async function otherBrowser(kind, name) {
+  let other;
+  try {
+    other = await kind.launch(kind === firefox ? { firefoxUserPrefs: { "webgl.force-enabled": true, "webgl.disabled": false } } : {});
+    const page = await openPage(await other.newContext({ viewport: { width: 1280, height: 800 } }), name);
+    const shot = async (what) => print(`${name}-${what}`, await page.screenshot({ type: "jpeg", quality: 60 }));
+    const webgl = await hasWebGl(page);
+    console.log(`${name} has WebGL 2: ${webgl}`);
+    if (!webgl) await shot("without-webgl");
+    if (!webgl) return; // Then the page says so, and there is nothing else to see.
+    if (!(await pressNamed(page, "All the details"))) fail(`The first question was not shown on ${name}`);
+    if (!(await waitForTag(page, "whole card", 60_000))) fail(`No whole card was painted on ${name}`);
+    await shot("library");
+    await pressNamed(page, "Switch to list view");
+    if (!(await openNamedCard(page, CARD))) {
+      await shot("not-opened");
+      return fail(`${CARD} was not opened on ${name}:\n${await outline(page)}`);
+    }
+    await shot("card");
+    await page.mouse.move(overCard(page), 500);
+    await page.mouse.wheel(0, 500);
+    await page.waitForTimeout(1000);
+    const row = tagged(page, "sound-row").filter({ hasText: /[0-9]/ });
+    await row.first().waitFor({ state: "attached", timeout: 30_000 }).catch(() => null);
+    if (await press(page, row)) {
+      await page.waitForTimeout(700);
+      await shot("sound-playing");
+    } else {
+      await shot("no-sound");
+      fail(`No sound was loaded on ${name}`);
+    }
+    await pressNamed(page, "Back");
+    await entranceStrip(page, name, "Lord Jaraxxus", "55-hero");
+  } catch (error) {
+    fail(`${name} stopped: ${error}`);
+  } finally {
+    await other?.close().catch(() => null);
+  }
+}
+await otherBrowser(firefox, "web-firefox");
+await otherBrowser(webkit, "web-webkit");
+
 process.exit(problems ? 1 : 0);

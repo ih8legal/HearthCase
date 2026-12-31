@@ -1,4 +1,4 @@
-@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+@file:OptIn(ExperimentalComposeUiApi::class, kotlin.js.ExperimentalWasmJsInterop::class)
 
 package io.github.ih8legal.hearthsounds.ui
 
@@ -35,17 +35,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.webgl.WebGLRenderTarget
+import androidx.compose.ui.platform.webgl.rememberWebGLRenderTarget
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.IntSize
@@ -67,6 +70,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 private const val MOST_STARTS = 3
 
@@ -151,18 +156,20 @@ fun BrowserDiamondFull(
     val show = rememberDiamond(card, index, diamonds) { true }
     val window = LocalWindowInfo.current.containerSize
     SideEffect {
-        show.size(IntSize(window.width.coerceIn(2, 1400), window.height.coerceIn(2, 1400)))
+        // As large as the window lets it be, but always in the shape of a card.
+        val high = min(window.height.toFloat(), window.width / CardBox.RATIO).coerceIn(2f, 1400f)
+        show.size(IntSize((high * CardBox.RATIO).roundToInt(), high.roundToInt()))
     }
     FullScreenArt(
         onBack,
         overlay = {
-            if (show.image == null) DiamondStatus(show.failed, show.retry)
+            if (show.picture == null) DiamondStatus(show.failed, show.retry)
         },
     ) { zoomable, reportSize ->
-        val picture = show.image
+        val picture = show.picture
         if (picture != null) {
             SideEffect {
-                reportSize(androidx.compose.ui.geometry.Size(picture.width.toFloat(), picture.height.toFloat()))
+                reportSize(picture.intrinsicSize)
             }
             Image(
                 picture,
@@ -208,7 +215,8 @@ fun DiamondCheckScreen(
 }
 
 private class DiamondShow(
-    val image: ImageBitmap?,
+    /** Null as long as there is nothing to see. */
+    val picture: Painter?,
     val failed: Boolean,
     val retry: () -> Unit,
     val size: (IntSize) -> Unit,
@@ -221,10 +229,11 @@ private fun rememberDiamond(
     diamonds: BrowserDiamonds,
     visible: () -> Boolean,
 ): DiamondShow {
-    var image by remember(card.id) { mutableStateOf<ImageBitmap?>(null) }
+    var isThere by remember(card.id) { mutableStateOf(false) }
     var failed by remember(card.id) { mutableStateOf(false) }
     var tries by remember(card.id) { mutableIntStateOf(0) }
     val size = remember(card.id) { mutableStateOf(IntSize(720, 1008)) }
+    val canvas = rememberWebGLRenderTarget(size.value)
     val allow = remember(card.id) { mutableStateOf(true) }
     SideEffect {
         watchContextLoss()
@@ -232,7 +241,7 @@ private fun rememberDiamond(
     }
     LaunchedEffect(card.id, index.built, tries) {
         failed = false
-        image = null
+        isThere = false
         val scene =
             try {
                 diamonds.load(card, index)
@@ -243,20 +252,20 @@ private fun rememberDiamond(
                 failed = true
                 return@LaunchedEffect
             }
-        play(scene, size, allow) { image = it }
+        if (canvas != null) play(scene, canvas, allow) { isThere = true }
         if (isActive) {
-            image = null
+            isThere = false
             failed = true
         }
     }
-    return DiamondShow(image, failed, { tries++ }) { size.value = it }
+    return DiamondShow(canvas?.painter?.takeIf { isThere }, failed, { tries++ }) { if (it.width > 1 && it.height > 1) size.value = it }
 }
 
 private suspend fun play(
     scene: BrowserDiamondScene,
-    size: MutableState<IntSize>,
+    canvas: WebGLRenderTarget,
     allow: MutableState<Boolean>,
-    show: (ImageBitmap) -> Unit,
+    onPicture: () -> Unit,
 ) {
     val stage = WebDiamondStage(scene)
     try {
@@ -277,13 +286,9 @@ private suspend fun play(
                     val clock = currentCoroutineContext()[MotionDurationScale]
                     val still = clock?.scaleFactor == 0f || prefersReducedMotion()
                     if (!still) withFrameNanos(scene.clock::goTo)
-                    val space = size.value
-                    if (space.width > 1 && space.height > 1) {
-                        show(stage.image(scene.clock.moment, scene.clock.seconds, space.width, space.height))
-                        clearContextLost()
-                    } else {
-                        delay(50)
-                    }
+                    stage.draw(canvas, scene.clock.moment, scene.clock.seconds)
+                    onPicture()
+                    clearContextLost()
                     if (still) delay(200)
                 }
             } catch (e: CancellationException) {
@@ -304,7 +309,7 @@ private fun DiamondBody(
     card: Card,
     show: DiamondShow,
 ) {
-    val picture = show.image
+    val picture = show.picture
     if (picture != null) {
         Image(
             picture,

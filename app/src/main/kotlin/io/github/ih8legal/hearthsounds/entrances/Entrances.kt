@@ -91,14 +91,16 @@ class Entrances(
     /**
      * Loads what the entrance needs from the internet, if it isn't on the phone. After that it starts almost right away.
      *
+     * @param fetch loads something from the internet, but only as long as that is allowed for this
      * @throws IOException if something can't be loaded
      */
     suspend fun fetchAhead(
         name: String,
         index: CardIndex,
         parts: PartStore,
+        fetch: (String) -> ByteArray,
     ) {
-        val entrance = withContext(Dispatchers.IO) { find(name, index.schema) }
+        val entrance = withContext(Dispatchers.IO) { find(name, index.schema, fetch) }
         val textures = entrance.usedTextures.map { entrance.texture(it).place }
         val pieces = entrance.usedMeshes.map(entrance::mesh).flatMap { listOf(it.pointsPiece, it.cornersPiece) }.distinct().map(entrance::piece)
         try {
@@ -112,6 +114,7 @@ class Entrances(
     private fun find(
         name: String,
         schema: Int,
+        fetch: (String) -> ByteArray = this.fetch,
     ): Entrance {
         val saved = File(folder, "$name.json")
         val onPhone = listOf(saved::inputStream) + { bundled("entrances/$name.json") }

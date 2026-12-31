@@ -300,19 +300,44 @@ function fromB64(value) {
   return out;
 }
 
-const clipParts = { rgba: [], pcm: [] };
+let clipParts = { rgba: [], pcm: [], words: [] };
+let clipNumber = 0;
+
+/** Starts a new clip and gives its number. What still comes for an older one, because somebody closed the sheet, is left out. */
+export function clipStart() {
+  clipParts = { rgba: [], pcm: [], words: [] };
+  return ++clipNumber;
+}
 
 /** One piece of the picture or the sound. A single huge string does not cross into the page in time. */
-export function clipPush(which, part) {
+export function clipPush(clip, which, part) {
+  if (clip !== clipNumber) return;
   clipParts[which].push(part);
+}
+
+/** A line on the picture. It is cut off where the picture ends, like `ClipPicture.ellipsize` does it. */
+export function clipWords(clip, text, size, weight, baseline, edge, color) {
+  if (clip !== clipNumber) return;
+  clipParts.words.push({ text, size, weight, baseline, edge, color });
+}
+
+function writeWords(context, words, width) {
+  for (const { text, size, weight, baseline, edge, color } of words) {
+    context.font = `${weight} ${size}px Roboto, system-ui, sans-serif`;
+    context.fillStyle = color;
+    const fits = (one) => context.measureText(one).width <= width - 2 * edge;
+    let shown = text;
+    for (let end = text.length; end > 0 && !fits(shown); end--) shown = `${text.slice(0, end)}\u2026`;
+    context.fillText(shown, edge, baseline);
+  }
 }
 
 /** @returns a Uint8Array of the MP4 */
 export async function encodeClip(sampleRate, channels, durationMs) {
   const rgbaB64 = clipParts.rgba.join("");
   const pcmB64 = clipParts.pcm.join("");
-  clipParts.rgba = [];
-  clipParts.pcm = [];
+  const words = clipParts.words;
+  clipStart();
   console.log(`CLIP-ENCODE ${Math.round(durationMs)} ${rgbaB64.length} ${pcmB64.length}`);
   const width = 720;
   const height = 720;
@@ -320,6 +345,7 @@ export async function encodeClip(sampleRate, channels, durationMs) {
   const canvas = new OffscreenCanvas(width, height);
   const context = canvas.getContext("2d");
   context.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer), width, height), 0, 0);
+  writeWords(context, words, width);
   const videoMs = Math.max(500, Math.round(durationMs));
   const frameCount = Math.max(1, Math.round((videoMs * 30) / 1000));
   const video = await encodeVideo(canvas, frameCount);

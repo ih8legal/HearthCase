@@ -9,18 +9,13 @@ import io.github.ih8legal.hearthsounds.audio.Pcm
 import io.github.ih8legal.hearthsounds.data.browserFetch
 import kotlin.io.encoding.Base64
 import kotlin.js.JsAny
+import kotlin.js.JsNumber
 import kotlin.js.Promise
 import kotlin.math.max
 import kotlinx.coroutines.await
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Color4f
 import org.jetbrains.skia.FilterTileMode
-import org.jetbrains.skia.Font
-import org.jetbrains.skia.FontMgr
-import org.jetbrains.skia.FontSlant
-import org.jetbrains.skia.FontStyle
-import org.jetbrains.skia.FontWeight
-import org.jetbrains.skia.FontWidth
 import org.jetbrains.skia.Gradient
 import org.jetbrains.skia.IRect
 import org.jetbrains.skia.Image
@@ -31,12 +26,20 @@ import org.jetbrains.skia.Shader
 import org.jetbrains.skia.Surface
 import org.jetbrains.skia.Image as SkiaImage
 
-@JsFun("(which, part) => import(new URL('clip-mux.js', document.baseURI).href).then((mod) => mod.clipPush(which, part))")
-private external fun clipPush(which: String, part: String): Promise<JsAny>
+// Webpack looks for everything that is imported in the page itself, and finds nothing there. So it has to leave these alone.
+@JsFun("() => import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href).then((mod) => mod.clipStart())")
+private external fun clipStart(): Promise<JsNumber>
+
+@JsFun(
+    """(clip, which, part) =>
+        import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href)
+            .then((mod) => mod.clipPush(clip, which, part))""",
+)
+private external fun clipPush(clip: JsNumber, which: String, part: String): Promise<JsAny>
 
 @JsFun(
     """(rate, channels, duration) =>
-        import(new URL('clip-mux.js', document.baseURI).href)
+        import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href)
             .then((mod) => mod.encodeClip(rate, channels, duration))""",
 )
 private external fun encodeClipJs(
@@ -45,11 +48,9 @@ private external fun encodeClipJs(
     duration: Double,
 ): Promise<JsAny>
 
-/** The square the phone draws, as raw pixels, the top row first. */
+/** The square the phone draws, as raw pixels, the top row first. The browser writes the names on it, because Skia has no letters here. */
 internal fun drawClipPicture(
     art: ImageBitmap?,
-    cardName: String,
-    soundName: String,
     peaks: FloatArray,
 ): ByteArray {
     val size = ClipPicture.SIZE
@@ -84,18 +85,11 @@ internal fun drawClipPicture(
     )
     canvas.drawRect(Rect.makeLTRB(0f, ClipPicture.SHADE_TOP, size.toFloat(), size.toFloat()), paint)
     paint.shader = null
-    paint.color = ClipPicture.INK
-    val medium = FontStyle(FontWeight.MEDIUM, FontWidth.NORMAL, FontSlant.UPRIGHT)
-    val regular = FontStyle.NORMAL
-    write(canvas, paint, cardName, ClipPicture.CARD_TEXT, medium, ClipPicture.CARD_BASELINE)
-    write(canvas, paint, soundName, ClipPicture.SOUND_TEXT, regular, ClipPicture.SOUND_BASELINE)
     paint.color = ClipPicture.GOLD
     for (bar in ClipPicture.bars(peaks)) {
         canvas.drawRRect(RRect.makeLTRB(bar.left, bar.top, bar.right, bar.bottom, bar.radius), paint)
     }
-    val bitmap = Bitmap()
-    surface.readPixels(bitmap, 0, 0)
-    return straight(bitmap)
+    return straight(Bitmap.makeFromImage(surface.makeImageSnapshot()))
 }
 
 private fun Int.asColor(): Color4f {
@@ -104,20 +98,6 @@ private fun Int.asColor(): Color4f {
     val blue = (this and 255) / 255f
     val alpha = (this ushr 24) / 255f
     return Color4f(red, green, blue, alpha)
-}
-
-private fun write(
-    canvas: org.jetbrains.skia.Canvas,
-    paint: Paint,
-    text: String,
-    size: Float,
-    style: FontStyle,
-    baseline: Float,
-) {
-    val face = FontMgr.default.matchFamilyStyle("sans-serif", style) ?: FontMgr.default.matchFamilyStyle(null, FontStyle.NORMAL) ?: return
-    val font = Font(face, size)
-    val fitted = ClipPicture.ellipsize(text, ClipPicture.SIZE - 2 * ClipPicture.EDGE) { font.measureTextWidth(it) }
-    canvas.drawString(fitted, ClipPicture.EDGE, baseline, font, paint)
 }
 
 /** The art with the flat bars cut off, the same cut the phone makes. Null when it can't be loaded. */
@@ -134,23 +114,44 @@ internal suspend fun clipArt(url: String): ImageBitmap? {
     }.getOrNull()
 }
 
+@JsFun(
+    """(clip, text, size, weight, baseline, edge, color) =>
+        import(/* webpackIgnore: true */ new URL('clip-mux.js', document.baseURI).href)
+            .then((mod) => mod.clipWords(clip, text, size, weight, baseline, edge, color))""",
+)
+private external fun clipWords(
+    clip: JsNumber,
+    text: String,
+    size: Float,
+    weight: Int,
+    baseline: Float,
+    edge: Float,
+    color: String,
+): Promise<JsAny>
+
 /** H.264 and AAC in an MP4. [durationMs] is the sound's own length. */
 internal suspend fun encodeClip(
     rgba: ByteArray,
+    cardName: String,
+    soundName: String,
     pcm: Pcm,
     durationMs: Long,
 ): JsAny {
+    val ink = "#" + (ClipPicture.INK and 0xFFFFFF).toString(16).padStart(6, '0')
+    val clip = clipStart().await()
+    clipWords(clip, cardName, ClipPicture.CARD_TEXT, 500, ClipPicture.CARD_BASELINE, ClipPicture.EDGE, ink).await()
+    clipWords(clip, soundName, ClipPicture.SOUND_TEXT, 400, ClipPicture.SOUND_BASELINE, ClipPicture.EDGE, ink).await()
     // The page's one thread stalls on one enormous string. Hand the bytes over in pieces.
-    push("rgba", Base64.encode(rgba))
-    push("pcm", Base64.encode(pcm.littleEndian()))
+    push(clip, "rgba", Base64.encode(rgba))
+    push(clip, "pcm", Base64.encode(pcm.littleEndian()))
     return encodeClipJs(pcm.sampleRate, pcm.channels, durationMs.toDouble()).await()
 }
 
-private suspend fun push(which: String, encoded: String) {
+private suspend fun push(clip: JsNumber, which: String, encoded: String) {
     var at = 0
     while (at < encoded.length) {
         val end = minOf(at + 48_000, encoded.length)
-        clipPush(which, encoded.substring(at, end)).await()
+        clipPush(clip, which, encoded.substring(at, end)).await()
         at = end
     }
 }
@@ -186,5 +187,5 @@ private fun imageOf(bitmap: ImageBitmap): Image {
 /** Skia keeps the alpha in the color. The browser's canvas wants them apart. */
 private fun straight(bitmap: Bitmap): ByteArray {
     val info = org.jetbrains.skia.ImageInfo(bitmap.width, bitmap.height, org.jetbrains.skia.ColorType.RGBA_8888, org.jetbrains.skia.ColorAlphaType.UNPREMUL)
-    return bitmap.readPixels(info, bitmap.width * 4) ?: ByteArray(bitmap.width * bitmap.height * 4)
+    return checkNotNull(bitmap.readPixels(info, bitmap.width * 4)) { "The clip's picture can't be read" }
 }

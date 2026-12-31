@@ -12,13 +12,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.webgl.WebGLRenderTarget
+import androidx.compose.ui.platform.webgl.rememberWebGLRenderTarget
 import androidx.compose.ui.unit.IntSize
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.entrances.BrowserEntrances
@@ -33,8 +35,8 @@ import kotlinx.coroutines.flow.first
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** As sharp as this is enough, in pixels. The phone uses 1080. Reading that back each picture is too much here. */
-private const val WIDEST = 840
+/** As sharp as this is enough, in pixels, like on the phone. */
+private const val WIDEST = 1080
 
 private const val SHAKES = 45f
 private const val MOST_SHAKE = 14f
@@ -44,6 +46,7 @@ private const val MOST_SHAKE = 14f
  *
  * @param modifier has to make it as large as the board
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun BrowserEntranceOnBoard(
     arrival: Arrival,
@@ -53,7 +56,9 @@ fun BrowserEntranceOnBoard(
 ) {
     val own = arrival.own as? OwnEntrance ?: return
     var place by remember(own) { mutableStateOf(Rect.Zero) }
-    var image by remember(own) { mutableStateOf<ImageBitmap?>(null) }
+    var isPlaying by remember(own) { mutableStateOf(false) }
+    var size by remember(own) { mutableStateOf(IntSize(2, 2)) }
+    val canvas = rememberWebGLRenderTarget(size)
     LaunchedEffect(own) {
         val scene =
             try {
@@ -63,12 +68,12 @@ fun BrowserEntranceOnBoard(
             } catch (_: Exception) {
                 null
             }
-        if (scene == null || arrival.own !== own) {
+        if (scene == null || canvas == null || arrival.own !== own) {
             if (arrival.own === own) arrival.own = null
             return@LaunchedEffect
         }
         own.played = scene
-        play(arrival, own, scene, { place }) { image = it }
+        play(arrival, own, scene, canvas, { place }, onSize = { size = it }) { isPlaying = it }
     }
     Box(
         modifier
@@ -76,28 +81,35 @@ fun BrowserEntranceOnBoard(
             .pointerInput(own) { detectTapGestures { arrival.skip() } }
             .graphicsLayer { alpha = tokenShows(own.change) },
     ) {
-        val shown = image
-        if (shown != null) Image(shown, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+        if (isPlaying && canvas != null) Image(canvas.painter, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 private suspend fun play(
     arrival: Arrival,
     own: OwnEntrance,
     scene: WebEntranceScene,
+    canvas: WebGLRenderTarget,
     place: () -> Rect,
-    show: (ImageBitmap?) -> Unit,
+    onSize: (IntSize) -> Unit,
+    onPlaying: (Boolean) -> Unit,
 ) {
     var stage: WebEntranceStage? = null
     try {
         markEntrance("loading")
         stage = openStage(scene)
+        // The canvas gets its size with the next pictures of the page. That shouldn't cost any of the entrance's.
+        onSize(snapshotFlow(place).first { !it.isEmpty }.sharpEnough())
+        repeat(2) { withFrameNanos {} }
         own.isReady = true
         snapshotFlow { arrival.hasLanded }.first { it }
         if (arrival.own !== own) return
         own.start(scene.entrance.isOver.toDouble())
         markEntrance("playing")
         var last = withFrameNanos { it }
+        val start = last
+        var pictures = 0
         var stand: EntranceStand? = null
         while (own.change < 1) {
             val window = place()
@@ -107,13 +119,14 @@ private suspend fun play(
                 val moment = own.moment
                 val shot = checkNotNull(stand).at(moment, own.change)
                 own.view = shot.view
-                val size = window.sharpEnough()
-                show(checkNotNull(stage).image(size.width, size.height, shot.middle, shot.wide, moment))
+                onSize(window.sharpEnough())
+                stage.draw(canvas, shot.middle, shot.wide, moment)
+                onPlaying(true)
+                pictures++
             }
             withFrameNanos {
-                // Reading the picture back makes a frame longer than on the phone. The shared clock
-                // only moves 0.1s per call, so a large page would play in slow motion and still be
-                // going when the screenshot has waited long enough. Catch up to the time that passed.
+                // The shared clock only moves 0.1s per call, so a slow computer would play in slow motion.
+                // Catch up to the time that passed.
                 var left = (it - last) / 1e9
                 last = it
                 while (left > 0.0 && own.change < 1f) {
@@ -124,6 +137,7 @@ private suspend fun play(
             }
             arrival.pushAbout(min(own.quake * SHAKES, MOST_SHAKE))
         }
+        println("ENTRANCE-SPEED ${pictures * 1_000_000_000L / (last - start).coerceAtLeast(1)} pictures a second of ${canvas.size}")
         markEntrance("done")
     } catch (e: CancellationException) {
         throw e
@@ -132,7 +146,7 @@ private suspend fun play(
     } finally {
         arrival.pushAbout(0f)
         stage?.close()
-        show(null)
+        onPlaying(false)
         if (arrival.own === own) arrival.own = null
         markEntrance("")
     }

@@ -49,7 +49,7 @@ class Ahead(
                 if (network.isActiveNetworkMetered) return@withContext
                 try {
                     card.opener?.let { sounds.fetchAhead(it, index, servers) }
-                    card.scene?.let { entrances.fetchAhead(it, index, parts) }
+                    card.scene?.let { entrances.fetchAhead(it, index, parts, onlyIfFree::unpacked) }
                 } catch (_: IOException) {
                     // Then the card has to wait for it.
                 }
