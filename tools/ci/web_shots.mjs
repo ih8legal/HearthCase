@@ -130,6 +130,15 @@ async function pressNamed(page, label) {
   return press(page, page.getByText(label));
 }
 
+/** The button moves while a card next to the library closes, so the first click can miss it. */
+async function openSettings(page) {
+  for (let i = 0; i < 3; i++) {
+    await pressNamed(page, "Settings");
+    if (await page.getByText("All the details").first().waitFor({ timeout: 3_000 }).then(() => true, () => false)) return true;
+  }
+  return false;
+}
+
 /** A chip can be partly off the page. Its words still count when enough of them can be pressed. */
 async function chipBox(page, label) {
   const box = await page.getByText(label, { exact: true }).first().boundingBox({ timeout: 1_000 }).catch(() => null);
@@ -300,11 +309,10 @@ async function scrollToText(page, label) {
 async function detailsShots(page, name) {
   if (await isAtCard(page, true)) await page.goBack().catch(() => null);
   await page.waitForTimeout(600);
-  if (!(await pressNamed(page, "Settings"))) {
-    fail(`Settings was not found on ${name}`);
+  if (!(await openSettings(page))) {
+    fail(`The settings did not open on ${name}`);
     return;
   }
-  await page.waitForTimeout(400);
   if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
   await page.waitForTimeout(500);
   print(`${name}-25-settings`, await page.screenshot({ type: "jpeg", quality: 60 }));
@@ -612,13 +620,10 @@ async function besideCheck(page, name) {
 async function darkWholeShots(page, name) {
   if (await isAtCard(page, true)) await page.goBack().catch(() => null);
   await page.waitForTimeout(400);
-  if (!(await pressNamed(page, "Settings"))) {
-    fail(`Settings was not found on ${name}`);
+  if (!(await openSettings(page))) {
+    fail(`The settings did not open on ${name}`);
     return;
   }
-  // A busy page sometimes misses the first click.
-  const isOpen = await page.getByText("All the details").first().waitFor({ timeout: 3_000 }).then(() => true, () => false);
-  if (!isOpen) await pressNamed(page, "Settings");
   if (!(await pressNamed(page, "All the details"))) fail(`Could not choose all the details on ${name}`);
   await pressNamed(page, "Back");
   await clearSearch(page);
