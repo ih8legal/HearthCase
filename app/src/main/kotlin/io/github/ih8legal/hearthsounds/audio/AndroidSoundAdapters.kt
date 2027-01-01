@@ -45,6 +45,7 @@ class AndroidSoundPlayback(private val player: SoundPlayer, scope: CoroutineScop
     override fun toggle(key: String, sound: SoundClip, from: Double): Boolean =
         (sound as? AndroidSoundClip)?.let { player.toggle(key, it.loaded, from) } ?: false
     override fun stop() = player.stop()
+    override fun speed(times: Float) = player.speed(times)
 }
 class AndroidShareService(private val sharing: Sharing, private val context: Context) : ShareService {
     override val supportsClip: Boolean = true

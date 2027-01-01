@@ -937,6 +937,46 @@ async function favoritesShots(name, options) {
   await shot("favorite-cards");
   await context.close();
 }
+/** Checks and corrects what a computer wrote down. */
+async function wordsShots(name, options) {
+  const context = await browser.newContext(options);
+  const page = await openPage(context, name);
+  const shot = async (what) => print(`${name}-${what}`, await page.screenshot({ type: "jpeg", quality: 60 }));
+  const need = async (what, why) => {
+    if (!(await press(page, what))) fail(`${why} was not found on ${name}:\n${await outline(page)}`);
+  };
+  await press(page, page.getByRole("button", { name: "Art only" }));
+  if (!(await openNamedCard(page, "Pandaren Importer"))) fail(`Pandaren Importer was not opened on ${name}`);
+  await page.mouse.move(options.viewport.width * 0.85, options.viewport.height / 2);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(1500);
+  await shot("transcript-wrong");
+  const row = tagged(page, "sound-row").filter({ hasText: "Attack" });
+  const box = await row.first().boundingBox({ timeout: 10_000 }).catch(() => null);
+  if (!box) {
+    fail(`The attack was not found on ${name}:\n${await outline(page)}`);
+  } else {
+    await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    await page.mouse.up();
+  }
+  if (!(await waitForTag(page, "words-sheet", 10_000))) fail(`Holding a sound did nothing on ${name}:\n${await outline(page)}`);
+  await page.waitForTimeout(1500);
+  await shot("check-the-words");
+  await need(page.getByRole("button", { name: "Fix the words", exact: true }), "Fix the words");
+  await shot("fix-the-words");
+  await need(page.getByRole("button", { name: "Save", exact: true }), "Save");
+  const isKept = await page.evaluate(() => JSON.stringify(localStorage)).then((all) => all.includes("priceless"));
+  if (!isKept) fail(`The words were not kept on ${name}`);
+  await page.goto(`${page.url().split("#")[0]}#words`);
+  await page.reload();
+  if (!(await waitForTag(page, "line-to-check", 60_000))) fail(`There is no line to check on ${name}:\n${await outline(page)}`);
+  await page.waitForTimeout(2000);
+  await shot("help-with-the-words");
+  await context.close();
+}
+
 /** What nobody can collect: the places, one of them, and a boss. A link to him works without the list of cards. */
 async function npcShots(name, options) {
   const context = await browser.newContext(options);
@@ -996,6 +1036,8 @@ await npcShots("web-npcs-phone", matrix["web-phone-dark"]);
 await npcShots("web-npcs-computer", matrix["web-computer-light"]);
 await favoritesShots("web-favorites-phone", matrix["web-phone-dark"]);
 await favoritesShots("web-favorites-computer", matrix["web-computer-light"]);
+await wordsShots("web-words-phone", matrix["web-phone-dark"]);
+await wordsShots("web-words-computer", matrix["web-computer-light"]);
 
 await browser.close();
 

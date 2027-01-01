@@ -85,6 +85,7 @@ import io.github.ih8legal.hearthsounds.ui.Choice
 import io.github.ih8legal.hearthsounds.ui.Opening
 import io.github.ih8legal.hearthsounds.ui.SettingsScreen
 import io.github.ih8legal.hearthsounds.ui.WelcomeScreen
+import io.github.ih8legal.hearthsounds.ui.WordsScreen
 import io.github.ih8legal.hearthsounds.ui.views
 import io.github.ih8legal.hearthsounds.ui.CardView
 import io.github.ih8legal.hearthsounds.resources.Res
@@ -373,6 +374,14 @@ private fun BrowserApp() {
         when {
             hash.startsWith("#diamond-check") && index != null -> DiamondCheckScreen(index, diamonds)
             hash.startsWith("#entrance-check") && index != null -> EntranceCheckScreen(index, entrances)
+            hash.startsWith("#words") ->
+                WordsScreen(
+                    index,
+                    onBack = {
+                        navigateHash("#settings")
+                        hash = "#settings"
+                    },
+                )
             hash.startsWith("#settings") ->
                 SettingsScreen(
                     VERSION,
@@ -382,6 +391,10 @@ private fun BrowserApp() {
                     opening,
                     library::openLike,
                     onBack = { backToLibrary() },
+                    onWords = {
+                        navigateHash("#words")
+                        hash = "#words"
+                    },
                     web = true,
                     keepsNothing = keepsNothing,
                 )

@@ -8,7 +8,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,21 +48,27 @@ import io.github.ih8legal.hearthsounds.audio.SoundClip
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.CardSound
 
-/** One sound of a card. */
+/**
+ * One sound of a card.
+ *
+ * @param words what is said in it, if that is known
+ * @param onHold what comes up when somebody holds it, or null if there is nothing to check
+ */
 @Composable
 fun SoundRow(
     key: String,
     sound: CardSound,
     index: CardIndex,
+    words: String?,
     small: Boolean,
     shape: Shape,
     loved: Boolean,
     onLove: () -> Unit,
     onShare: (SoundClip) -> Unit,
+    onHold: (() -> Unit)?,
 ) {
     val tap = rememberSoundTap(key, sound, index)
-    val words = remember(index, sound) { index.words(sound) }
-    val quote = words?.let { stringResource(if (index.isHeard(sound)) Res.string.quoted_heard else Res.string.quoted, it) }
+    val quote = words?.let { stringResource(Res.string.quoted, it) }
 
     Surface(
         Modifier.padding(horizontal = 16.dp, vertical = 1.5.dp),
@@ -71,7 +77,7 @@ fun SoundRow(
     ) {
         Row(
             Modifier
-                .clickable(onClickLabel = tap.label, role = Role.Button, onClick = tap.press)
+                .holdable(tap, onHold)
                 .testTag("sound-row")
                 .fillMaxWidth()
                 .heightIn(min = if (small) 60.dp else 90.dp)
@@ -126,6 +132,20 @@ fun SoundRow(
     }
 }
 
+/** A tap plays it, and holding it checks its words. */
+@Composable
+internal fun Modifier.holdable(
+    tap: SoundTap,
+    onHold: (() -> Unit)?,
+): Modifier =
+    combinedClickable(
+        onClickLabel = tap.label,
+        role = Role.Button,
+        onLongClickLabel = onHold?.let { stringResource(Res.string.check_words) },
+        onLongClick = onHold,
+        onClick = tap.press,
+    )
+
 /** @param quote what is said in it, if anybody has written that down */
 @Composable
 private fun SoundName(
@@ -177,7 +197,7 @@ internal fun PlayMark(
 
 /** @param progress how much has played, or null if this isn't the current sound */
 @Composable
-private fun Wave(
+internal fun Wave(
     peaks: FloatArray?,
     progress: Float?,
     modifier: Modifier,

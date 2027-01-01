@@ -87,9 +87,8 @@ private const val LIGHT_OF_CRACKS = 0.6f
 /**
  * A card that was just picked in the library. Like in the game, what is put on the board rises, turns into what it is there,
  * and comes down hard on its page. After a moment it turns back into the card. Other cards only go there, but they wait in
- * the air for their sound as well. The best minions
- * and weapons, and heroes that replace another one, do none of that: their page opens on the board, where they come into play in their
- * own way.
+ * the air for their sound as well. The best minions and weapons, and heroes that replace another one, come into play in
+ * their own way: they only fly to the board, and burn away there when that starts.
  *
  * @property from its place in the library, on the whole screen, or null if it should just be there
  * @param waits if its sound has to be loaded before it can land
@@ -108,8 +107,11 @@ class Arrival(
     /** Its own way to come into play, if it has one. This is gone when it is over, or if it couldn't be loaded in time. */
     var own by mutableStateOf(if (look != null) makeOwnEntrance.make(card) else null)
 
-    /** Whether the card is on its page from the start, and burns away there when its own entrance starts. */
-    private val burns = own != null
+    /** Whether the card only goes to its page, and burns away there when its own entrance starts. */
+    internal val burns = own != null
+
+    /** Whether it is there. Only then it starts to burn. */
+    var isInPlace by mutableStateOf(!burns)
 
     /**
      * For how many seconds it may wait for that entrance. Kept from the start, because the entrance can be given up
@@ -166,12 +168,12 @@ class Arrival(
         get() =
             when {
                 hasLanded -> own?.change ?: back
-                burns -> 1f
+                burns && isInPlace -> 1f
                 else -> 0f
             }
 
     /** Whether it is on its page and about to come into play in its own way. */
-    val isBurning: Boolean get() = burns && !hasLanded
+    val isBurning: Boolean get() = burns && isInPlace && !hasLanded
 
     /** Whether nothing covers the card any longer, and nothing moves it. */
     val isOver: Boolean get() = hasLanded && own == null && back == 1f
@@ -183,7 +185,7 @@ class Arrival(
     }
 
     /** Whether it can be seen between the library and its page. */
-    val isFlying: Boolean get() = !burns && !hasLanded && to != null
+    val isFlying: Boolean get() = !(burns && isInPlace) && !hasLanded && to != null
 
     /** Whether its place in the library is empty. When it has landed, the library can show it again. */
     val hasLeft: Boolean get() = hasTakenOff && !hasLanded
@@ -242,6 +244,11 @@ fun FlyingCard(
     LaunchedEffect(arrival) {
         withFrameNanos {} // Now it is on the screen, right above the one in the library.
         arrival.hasTakenOff = true
+        if (arrival.burns) {
+            pass(Flight.GLIDES) { now = Flight.glide(it) }
+            arrival.isInPlace = true
+            return@LaunchedEffect
+        }
         if (arrival.landing == null && arrival.mayLand) {
             pass(Flight.GLIDES) { now = Flight.glide(it) }
         } else if (arrival.landing == null) {
@@ -274,7 +281,7 @@ fun FlyingCard(
     }
     val density = LocalDensity.current
     val unit = to.width / CardBox.CARD.width
-    val look = arrival.look
+    val look = arrival.look.takeIf { !arrival.burns }
 
     /** Moves something from the card's place on the page to where it is now. */
     fun GraphicsLayerScope.fly(aside: Offset) {
@@ -393,6 +400,9 @@ private const val LATE_MS = 150L
 /** For so long something waits at most for the board that it lands on. */
 private const val GROUND_MS = 1_500L
 
+/** A card that burns on the board is there after this at the latest. */
+private const val FLIES_MS = 1_500L
+
 /** How many seconds it takes until the cracks in the board are dark again. */
 private const val GLOWS = 2.5f
 
@@ -413,7 +423,12 @@ suspend fun Arrival.land(
         delay(GROUND_MS)
         hasGround = true
     }
-    if (isBurning) burnAway()
+    if (burns) {
+        // If nothing can show it on its way, it is just there.
+        withTimeoutOrNull(FLIES_MS) { snapshotFlow { isInPlace }.first { it } }
+        isInPlace = true
+        burnAway()
+    }
     if (landing == null) return@coroutineScope
     // Doors that come too late would only show up for the moment in which they open.
     launch { if (landing == Landing.SOFT) doorPicture().let { if (!hasLanded) doors = it } else clouds = dust() }

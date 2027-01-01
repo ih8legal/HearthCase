@@ -23,6 +23,9 @@ interface SoundPlayback {
     fun toggle(key: String, sound: SoundClip, from: Double = 0.0): Boolean
     fun stop()
 
+    /** How fast the sound that is playing goes on, and what starts after it. 1 is as it is. [stop] forgets this. */
+    fun speed(times: Float)
+
     /** Browsers only play after a click. The website calls this from that click. The phone does nothing. */
     fun unlock() {}
 }

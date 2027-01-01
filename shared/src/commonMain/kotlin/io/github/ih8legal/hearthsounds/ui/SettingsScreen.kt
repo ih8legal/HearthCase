@@ -55,6 +55,7 @@ fun SettingsScreen(
     opening: Opening,
     onOpening: (Opening) -> Unit,
     onBack: () -> Unit,
+    onWords: () -> Unit,
     showOpening: Boolean = true,
     web: Boolean = false,
     keepsNothing: Boolean = false,
@@ -122,6 +123,18 @@ fun SettingsScreen(
                             onOpening(opening.copy(sounds = it))
                         }
                     }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            SheetHeading(stringResource(Res.string.transcripts))
+            Surface(onWords, shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(Res.string.help_words), style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        stringResource(Res.string.help_words_help),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             Spacer(Modifier.height(4.dp))

@@ -55,6 +55,7 @@ class SoundPlayer(
 
     private var player: MediaPlayer? = null
     private var ticker: Job? = null
+    private var times = 1f
 
     /** A sound that can start at once, with its key. */
     private var ready: Pair<String, MediaPlayer>? = null
@@ -114,9 +115,25 @@ class SoundPlayer(
         return true
     }
 
+    /** How fast the sound that is playing goes on, and what starts after it, until [stop]. */
+    fun speed(times: Float) {
+        this.times = times
+        // Setting this would also start a sound that is paused.
+        player?.takeIf { it.isPlaying }?.let(::setSpeed)
+    }
+
+    private fun setSpeed(player: MediaPlayer) {
+        try {
+            player.playbackParams = player.playbackParams.setSpeed(times)
+        } catch (_: Exception) {
+            // It just plays as usual.
+        }
+    }
+
     /** Stops, and drops any request for a sound that is still loading. */
     fun stop() {
         waitingState.value = null
+        times = 1f
         letGo()
         end()
     }
@@ -169,6 +186,7 @@ class SoundPlayer(
         val player = player ?: return
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
         player.start()
+        if (times != 1f) setSpeed(player)
         state.value = state.value?.copy(playing = true)
         ticker?.cancel()
         ticker =

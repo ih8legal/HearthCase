@@ -28,8 +28,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,12 +48,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Line
+import io.github.ih8legal.hearthsounds.data.Voice
 import io.github.ih8legal.hearthsounds.data.foundIn
+import io.github.ih8legal.hearthsounds.data.words
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.*
+import io.github.ih8legal.hearthsounds.share.ShareRequest
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -87,6 +94,9 @@ internal fun Lines(
     onCards: () -> Unit,
     onCard: (Card) -> Unit,
 ) {
+    val mine by LocalHearthsounds.current.corrections.mine.collectAsStateWithLifecycle()
+    var held by remember { mutableStateOf<Voice?>(null) }
+    var sharing by remember { mutableStateOf<ShareRequest?>(null) }
     val scroll = key(choice.toString()) { rememberLazyGridState() }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyVerticalGrid(
@@ -98,28 +108,41 @@ internal fun Lines(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }, contentType = "found") { Found(cards, lines.size, asLines = true) { if (!it) onCards() } }
-        items(lines, key = { it.card.keyOf(it.sound) }, contentType = { "line" }) { LineRow(it, index, choice.query) { onCard(it.card) } }
-        if (lines.any(Line::isHeard)) {
-            item(span = { GridItemSpan(maxLineSpan) }, contentType = "heard") { HeardNote(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) }
+        items(lines, key = { it.card.keyOf(it.sound) }, contentType = { "line" }) { line ->
+            LineRow(
+                line,
+                index.words(line.sound, mine) ?: line.words,
+                index,
+                choice.query,
+                onHold = index.toCheck(line.sound)?.let { { held = Voice(line.card, line.sound, it) } },
+                onCard = { onCard(line.card) },
+            )
+        }
+        if (lines.any { index.toCheck(it.sound) != null }) {
+            item(span = { GridItemSpan(maxLineSpan) }, contentType = "help") { HelpFix(Modifier.padding(8.dp)) }
         }
         item(span = { GridItemSpan(maxLineSpan) }, contentType = "notice") { Notice(Modifier.padding(top = 24.dp), web = webNotice) }
     }
+    held?.let { voice -> WordsSheet(index, voice, onShare = { sharing = it }, onDismiss = { held = null }) }
+    sharing?.let { ShareSheet(it) { sharing = null } }
 }
 
 @Composable
 private fun LineRow(
     line: Line,
+    words: String,
     index: CardIndex,
     query: String,
+    onHold: (() -> Unit)?,
     onCard: () -> Unit,
 ) {
     val tap = rememberSoundTap(line.card.keyOf(line.sound), line.sound, index, early = false)
-    val quote = stringResource(if (line.isHeard) Res.string.quoted_heard else Res.string.quoted, line.words)
+    val quote = stringResource(Res.string.quoted, words)
     val opens = stringResource(Res.string.open_named, line.card.name)
     Surface(shape = RoundedCornerShape(12.dp), color = extraColors.card) {
         Row(
             Modifier
-                .clickable(onClickLabel = tap.label, role = Role.Button, onClick = tap.press)
+                .holdable(tap, onHold)
                 .testTag("line-row")
                 .fillMaxWidth()
                 .heightIn(min = 68.dp)

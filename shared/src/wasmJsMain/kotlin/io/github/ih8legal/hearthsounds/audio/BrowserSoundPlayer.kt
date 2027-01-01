@@ -34,6 +34,9 @@ private external fun newAudioSource(context: JsAny, buffer: JsAny): JsAny
 @JsFun("(source, offset) => source.start(0, offset)")
 private external fun startAudioSource(source: JsAny, offset: Double)
 
+@JsFun("(source, times) => { source.playbackRate.value = times; }")
+private external fun setAudioSpeed(source: JsAny, times: Double)
+
 @JsFun("(source) => { try { source.stop(); } catch (_) {} }")
 private external fun stopAudioSource(source: JsAny)
 
@@ -74,6 +77,7 @@ class BrowserSoundPlayer(
     private var offset = 0.0
     private var startedAt = 0.0
     private var ticker: Job? = null
+    private var times = 1f
 
     override suspend fun prepare(key: String, sound: SoundClip) {
         val loaded = sound as? BrowserLoadedSound ?: return
@@ -103,8 +107,24 @@ class BrowserSoundPlayer(
     override fun stop() {
         waitingState.value = null
         ready = null
+        times = 1f
         end()
     }
+
+    override fun speed(times: Float) {
+        val playing = source
+        val audio = WebAudio.existing()
+        if (playing != null && audio != null) {
+            // What was heard until now was as fast as before.
+            offset += heardSince(audio)
+            startedAt = audioTime(audio)
+            setAudioSpeed(playing, times.toDouble())
+        }
+        this.times = times
+    }
+
+    /** How many seconds of the sound were heard since it has started, or since its speed has changed. */
+    private fun heardSince(audio: JsAny): Double = (audioTime(audio) - startedAt).coerceAtLeast(0.0) * times
 
     override fun unlock() = WebAudio.unlock()
 
@@ -124,6 +144,7 @@ class BrowserSoundPlayer(
             val duration = sound.durationMs.coerceAtLeast(1)
             if (offset * 1000 >= duration) offset = 0.0
             val playing = newAudioSource(audio, sound.audioBuffer)
+            setAudioSpeed(playing, times.toDouble())
             startAudioSource(playing, offset)
             source = playing
             startedAt = audioTime(audio)
@@ -133,7 +154,7 @@ class BrowserSoundPlayer(
                 scope.launch {
                     while (isActive) {
                         delay(TICK_MS)
-                        val elapsed = offset + (audioTime(audio) - startedAt)
+                        val elapsed = offset + heardSince(audio)
                         val progress = (elapsed * 1000 / duration).toFloat().coerceIn(0f, 1f)
                         if (progress >= 1f) {
                             end()
@@ -152,7 +173,7 @@ class BrowserSoundPlayer(
     private fun pause(): Boolean {
         val audio = WebAudio.existing() ?: return false
         val current = state.value ?: return false
-        offset += (audioTime(audio) - startedAt).coerceAtLeast(0.0)
+        offset += heardSince(audio)
         ticker?.cancel()
         source?.let(::stopAudioSource)
         source = null

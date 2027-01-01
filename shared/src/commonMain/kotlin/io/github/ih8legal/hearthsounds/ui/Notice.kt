@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import io.github.ih8legal.hearthsounds.resources.Res
-import io.github.ih8legal.hearthsounds.resources.heard_note
+import io.github.ih8legal.hearthsounds.resources.help_fix
 import io.github.ih8legal.hearthsounds.resources.notice
 import io.github.ih8legal.hearthsounds.resources.notice_web
 import org.jetbrains.compose.resources.stringResource
@@ -23,13 +23,13 @@ fun Notice(modifier: Modifier, web: Boolean = false) {
     )
 }
 
-/** What the star behind some words means. */
+/** Says how to fix what computers wrote down. */
 @Composable
-internal fun HeardNote(modifier: Modifier) {
+internal fun HelpFix(modifier: Modifier) {
     Text(
-        stringResource(Res.string.heard_note),
+        stringResource(Res.string.help_fix),
         modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
