@@ -387,7 +387,7 @@ internal fun FixWords(
         if (unknown.isNotEmpty()) {
             SheetHeading(stringResource(Res.string.names_alike))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (name in unknown) for (other in name.alike) FilterChip(other in text, { text = text.with(name, other).take(Corrections.LONGEST) }, { Text(other) })
+                for (name in unknown) for (other in name.alike) FilterChip(other in text, { text.with(name, other).let { if (it.length <= Corrections.LONGEST) text = it } }, { Text(other) })
             }
         }
         Text(stringResource(Res.string.fix_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
