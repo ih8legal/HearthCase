@@ -291,7 +291,7 @@ private fun computers(heard: Heard?): String =
     )
 
 @Composable
-private fun computersHelp(heard: Heard?): String {
+internal fun computersHelp(heard: Heard?): String {
     val guesses = heard?.guesses.orEmpty()
     return when {
         heard == null -> stringResource(Res.string.computers_nothing_help)
@@ -300,6 +300,10 @@ private fun computersHelp(heard: Heard?): String {
         else -> stringResource(Res.string.computers_guesses, guesses[0], guesses[1])
     }
 }
+
+/** What the computers heard when they didn't agree. */
+@Composable
+internal fun GuessFact(heard: Heard) = Fact(Res.drawable.ic_wave, computers(heard), computersHelp(heard))
 
 @Composable
 internal fun NameFact(name: HeardName) {

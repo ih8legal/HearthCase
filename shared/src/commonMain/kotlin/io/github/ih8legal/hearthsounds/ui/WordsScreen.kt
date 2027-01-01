@@ -256,6 +256,7 @@ private fun OneLine(
                 FixWords(index, voice, null) { fixing = false }
             } else {
                 index.heard(voice.file)?.names.orEmpty().filter { !it.isKnown }.forEach { name: HeardName -> NameFact(name) }
+                index.heard(voice.file)?.takeIf { it.words.isEmpty() && it.guesses.isNotEmpty() }?.let { GuessFact(it) }
                 WordButtons(index, voice, onFix = { fixing = true }, onSay)
                 TextButton(onSkip, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(Res.string.skip)) }
             }
@@ -269,11 +270,13 @@ private fun NextLine(
     voice: Voice,
     onClick: () -> Unit,
 ) {
-    val words = index.heard(voice.file)?.words.orEmpty()
+    val heard = index.heard(voice.file)
+    val words = heard?.words.orEmpty()
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp), color = extraColors.card) {
         Column(Modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
             if (words.isEmpty()) {
-                Text(stringResource(Res.string.no_words_yet), style = MaterialTheme.typography.bodyLarge)
+                val guess = heard?.guesses.orEmpty().isNotEmpty()
+                Text(if (guess) computersHelp(heard) else stringResource(Res.string.no_words_yet), style = MaterialTheme.typography.bodyLarge)
             } else {
                 Text(stringResource(Res.string.quoted, words), style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic)
             }

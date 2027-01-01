@@ -53,7 +53,6 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         compose.waitForIdle()
         Thread.sleep(PICTURES_MS / 2)
 
-        val phone = InstrumentationRegistry.getInstrumentation().uiAutomation
         val rows = (THERE.size + BACK.size) / COLUMNS
         val sheet = Bitmap.createBitmap(COLUMNS * WIDTH, rows * HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(sheet)
@@ -63,7 +62,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         fun add(passed: Long) {
             compose.mainClock.advanceTimeBy(passed)
             Thread.sleep(150) // Until that is on the screen.
-            val picture = checkNotNull(phone.takeScreenshot()).copy(Bitmap.Config.ARGB_8888, false)
+            val picture = Phone.picture()
             val (left, top) = place % COLUMNS * WIDTH to place / COLUMNS * HEIGHT
             canvas.drawBitmap(picture, null, PixelRect(left, top, left + WIDTH, top + HEIGHT), null)
             place++
