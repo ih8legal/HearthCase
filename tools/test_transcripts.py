@@ -32,6 +32,7 @@ class Agree(unittest.TestCase):
     def test_what_the_models_were_told_is_not_something_that_was_said(self):
         self.assertEqual(self.agree("Patches the Pilot.", "Patches the pilot", "Patches the Pilot"), "")
         self.assertEqual(self.agree("World of Warcraft", "World of Warcraft"), "")
+        self.assertEqual(self.agree("Houndmaster, Battlecry", "Houndmaster, Battlecry"), "")
 
     def test_shouting_gets_usual_letters(self):
         self.assertEqual(self.agree("BOW BEFORE ME!", "Bow before me."), "Bow before me.")

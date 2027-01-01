@@ -136,16 +136,25 @@ fun WordsScreen(
 private fun CardIndex.toHelpWith(favorites: Set<String>): ToCheck {
     val open = voices.filter { heard(it.file)?.isChecked != true }
     fun Voice.unknown() = heard(file)?.names.orEmpty().filter { !it.isKnown }
+
+    fun Voice.hasWords() = heard(file)?.words.orEmpty().isNotEmpty()
     return ToCheck(
         voices.filter { heard(it.file) != null },
         voices.count { heard(it.file)?.isChecked == true },
         mapOf(
             // The ones with a good suggestion are done the fastest.
             Pick.NAMES to open.filter { it.unknown().isNotEmpty() }.sortedByDescending { voice -> voice.unknown().any { it.alike.isNotEmpty() } },
-            Pick.UNSURE to open.filter { heard(it.file)?.guesses?.isNotEmpty() == true },
-            Pick.MINE to open.filter { it.card.id in favorites },
-            // Somebody who only says the name of a card is the least interesting.
-            Pick.ALL to open.filter { heard(it.file) != null }.sortedBy { it.sound.label.startsWith("Announcer") },
+            // With only one guess it is mostly a growl.
+            Pick.UNSURE to
+                open
+                    .filter { heard(it.file)?.guesses?.isNotEmpty() == true }
+                    .sortedByDescending { heard(it.file)?.guesses?.size ?: 0 },
+            Pick.MINE to open.filter { it.card.id in favorites }.sortedByDescending { it.hasWords() },
+            // Somebody who only says the name of a card isn't interesting, and growls are even less.
+            Pick.ALL to
+                open
+                    .filter { heard(it.file) != null }
+                    .sortedWith(compareBy({ !it.hasWords() }, { it.sound.label.startsWith("Announcer") })),
         ),
     )
 }

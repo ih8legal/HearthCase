@@ -102,7 +102,7 @@ jobs:
           python-version: "3.12"
 
       - run: |
-          pip install -q rapidfuzz jellyfish
+          pip install -q rapidfuzz jellyfish spylls==0.1.7
           cp found/lists/transcripts.json transcripts.json
           python tools/transcripts.py join --known found/lists/heard.json --out heard.json --plain transcripts.json \
             found/part-*/part-*.json

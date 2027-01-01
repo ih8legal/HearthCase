@@ -49,8 +49,13 @@ class WordsOnPhoneTest : ScreenTest(details = true) {
     fun oneLineAfterTheOther() {
         button("Settings").performClick()
         text("Help with the words").performScrollTo().performClick()
-        text("All lines").performScrollTo().performClick()
         val line = hasTestTag("line-to-check")
+        compose.waitUntilAtLeastOneExists(line, WAIT_MS)
+        shot("86-fantasy-names")
+        text("Least certain").performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(line, WAIT_MS)
+        shot("87-least-certain")
+        text("All lines").performScrollTo().performClick()
         compose.waitUntilAtLeastOneExists(line, WAIT_MS)
         shot("84-help-with-the-words")
         val before = corrections.size

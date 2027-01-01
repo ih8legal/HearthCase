@@ -30,6 +30,8 @@ import urllib.request
 
 from build_index import clip_names
 
+# The models know these from the hint. In 13,163 sounds nobody ever said one of the keywords.
+ONLY_TOLD = {"warcraft", "hearthstone", "battlecry", "deathrattle", "lifesteal"}
 UA = "HearthCase/0.1 (+https://github.com/ih8legal/HearthCase)"
 CARDS_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.json"
 WARCRAFT_URL = "https://wago.tools/db2/{table}/csv"
@@ -99,7 +101,7 @@ def agree(one, other, name, names):
 def is_told(text, name):
     """The models were told the name and the world, and some write that down when there is nothing else."""
     said = words_in(text)
-    return " ".join(said) in FROM_SILENCE or said == words_in(name) or bool({"warcraft", "hearthstone"} & {*said})
+    return " ".join(said) in FROM_SILENCE or said == words_in(name) or bool(ONLY_TOLD & {*said})
 
 
 def wanted(lists, known):
@@ -185,7 +187,9 @@ class NameCheck:
 
     def __init__(self, names):
         import jellyfish
+        from spylls.hunspell import Dictionary
 
+        self._english = Dictionary.from_files("en_US")
         self._sound = jellyfish.metaphone
         self._names = {name.lower().replace("'", ""): name for name in sorted(names) if len(name) > 2}
         self._alike = collections.defaultdict(list)
@@ -193,8 +197,10 @@ class NameCheck:
             self._alike[self._sound(key)].append(key)
 
     def of(self, words):
-        """{name: None if it is one, or up to three others that sound like it}"""
-        return {name: self._like(name) for name in names_in(words)}
+        """{name: None if it is one, or up to three others that sound like it}. Usual words with a capital, such as in
+        "Snitches Get Stitches", are left out. The dictionary has names like Paris only with their capital."""
+        found = {name: self._like(name) for name in names_in(words)}
+        return {name: like for name, like in found.items() if like is None or not self._english.lookup(name.lower())}
 
     def _like(self, name):
         from rapidfuzz import fuzz, process
@@ -371,6 +377,9 @@ def join(args):
         found |= json.loads(part.read_text())
     check = NameCheck(all_names(json.loads(fetch(CARDS_URL))))
     for one in found.values():
+        # What was kept before may be something that is_told didn't know yet.
+        one["said"] = [text for text in one["said"] if not is_told(text, "")]
+        one["words"] = "" if is_told(one["words"], "") else one["words"]
         one["names"] = check.of(one["words"])
     found = dict(sorted(found.items()))
     args.out.write_text(json.dumps(found, ensure_ascii=False, indent=0))
