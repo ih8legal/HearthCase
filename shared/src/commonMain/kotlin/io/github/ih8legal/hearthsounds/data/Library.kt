@@ -71,6 +71,31 @@ fun searchKey(text: String): String =
         .filter { it.isLetterOrDigit() || it == ' ' }
         .trim()
 
+/**
+ * Where the words of a search are in a text. The search doesn't care about apostrophes and accents, so "guldan" is in
+ * "Gul'dan" and "deja" in "Déjà".
+ */
+fun foundIn(
+    text: String,
+    query: String,
+): List<IntRange> {
+    // The text without them, and where in the real one each letter comes from.
+    val plain = StringBuilder(" ")
+    val from = mutableListOf(-1)
+    text.forEachIndexed { i, letter ->
+        val isInAWord = letter in "'’" || letter.category == CharCategory.NON_SPACING_MARK
+        for (one in searchKey(letter.toString()).ifEmpty { if (isInAWord) "" else " " }) {
+            plain.append(one)
+            from += i
+        }
+    }
+    return searchKey(query.replace('-', ' ')).split(' ').filter(String::isNotEmpty).flatMap { word ->
+        generateSequence(plain.indexOf(" $word")) { plain.indexOf(" $word", it + 1) }
+            .takeWhile { it >= 0 }
+            .map { from[it + 1]..from[it + word.length] }
+    }
+}
+
 private fun Card.isIn(setId: String) = if (setId == ALL_CARDS) !copy else set == setId
 
 private val classOrder = Names.classes.keys.withIndex().associate { (i, id) -> id to i }

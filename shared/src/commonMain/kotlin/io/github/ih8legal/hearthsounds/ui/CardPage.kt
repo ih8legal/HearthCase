@@ -214,6 +214,9 @@ fun CardPage(
                 )
             }
         }
+        if (card.sounds.any(index::isHeard)) {
+            item(contentType = "heard") { HeardNote(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) }
+        }
         item(contentType = "heading") { Heading(stringResource(Res.string.about_this_card)) }
         item(contentType = "facts") { Facts(index, card, details) }
         item(contentType = "notice") { Notice(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), web = webNotice) }

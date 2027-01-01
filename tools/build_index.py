@@ -40,7 +40,7 @@ PLACES_FILE = pathlib.Path(__file__).with_name("places.json")
 
 # The number of the index's layout. It goes up when apps made for the old layout can't read the new one, or
 # when apps need something that older lists don't have.
-SCHEMA = 11
+SCHEMA = 12
 
 # The names of the files for whole cards and for the models on diamond cards. The others are named after sets.
 FRAMES, MODELS = "frames", "diamonds"
@@ -167,6 +167,11 @@ def file_names(sounds):
     return {n: name if same[name] == 1 else f"{name} {n}" for n, name in sounds.items()}
 
 
+def clip_names(game):
+    """{number: the name that a clip of game_files.py has in the lists}, without those that are silent or can't be read."""
+    return file_names({n: s[0] for n, s in game["sounds"].items() if len(s) > 1 and s[0] != SILENCE})
+
+
 def card_in(name, ids):
     """The card whose id a clip's name starts with, the longest one if there are more. `ids` has them in lower case."""
     words = re.sub(r"^VO_", "", name, flags=re.I).lower().split("_")
@@ -180,7 +185,7 @@ class Sounds:
     def __init__(self, game, cards):
         self._game = game
         self._cards = {card["id"]: card for card in cards}
-        self.names = file_names({n: s[0] for n, s in game["sounds"].items() if len(s) > 1 and s[0] != SILENCE})
+        self.names = clip_names(game)
         self._owners = {i.lower(): i for i in self._cards}
         self.unknown = collections.Counter()  # emotes that nobody has given a name here yet
 
@@ -431,6 +436,15 @@ def best_of_same(cards, sounds):
     for card in cards:
         same[card["name"], card["type"], card["place"]].append(card)
     return [max(several, key=lambda card: (len(sounds.of(card)), -len(card["id"]))) for several in same.values()]
+
+
+def add_heard(index, heard):
+    """Puts in what transcripts.py found out about sounds without words. `heard` is {sound file: words, or ""}."""
+    written = {row.split("\t")[0] for row in index["words"].splitlines()}
+    files = (row.split("\t")[0] for row in index["game"]["sounds"].splitlines())
+    index["heard"] = as_lines(
+        (file, _one_line(heard[file])) for file in files if heard.get(file) and file not in written
+    )
 
 
 def face_of(cards):
@@ -858,6 +872,7 @@ def main():
     parser.add_argument("--game-entrances", required=True, type=pathlib.Path, help="a folder made by entrances.py")
     parser.add_argument("--npcs", required=True, type=pathlib.Path, help="made by npcs.py")
     parser.add_argument("--game-npcs", required=True, type=pathlib.Path, help="made by game_npcs.py")
+    parser.add_argument("--transcripts", type=pathlib.Path, help="made by transcripts.py")
     args = parser.parse_args()
 
     cards = fetch(CARDS_URL)
@@ -871,6 +886,10 @@ def main():
     frames = json.loads(args.game_frames.read_text())
     places = json.loads(PLACES_FILE.read_text())
     npcs = build_npcs(json.loads(args.npcs.read_text()), table, places, now, json.loads(args.game_npcs.read_text()))
+    heard = json.loads(args.transcripts.read_text()) if args.transcripts else {}
+    for one in (index, npcs):
+        add_heard(one, heard)
+        print(f"{len(one['heard'].splitlines())} sounds have words that a computer wrote down")
     files[FRAMES] = add_frames(index, frames, npcs)
     files[MODELS] = add_models(index, json.loads(args.game_models.read_text()))
 
