@@ -144,7 +144,8 @@ private fun CardIndex.toHelpWith(favorites: Set<String>): ToCheck {
             Pick.NAMES to open.filter { it.unknown().isNotEmpty() }.sortedByDescending { voice -> voice.unknown().any { it.alike.isNotEmpty() } },
             Pick.UNSURE to open.filter { heard(it.file)?.guesses?.isNotEmpty() == true },
             Pick.MINE to open.filter { it.card.id in favorites },
-            Pick.ALL to open.filter { heard(it.file) != null },
+            // Somebody who only says the name of a card is the least interesting.
+            Pick.ALL to open.filter { heard(it.file) != null }.sortedBy { it.sound.label.startsWith("Announcer") },
         ),
     )
 }
@@ -160,7 +161,8 @@ private fun Help(
     var skipped by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var wanted by rememberSaveable { mutableStateOf<String?>(null) }
     val open = lines.picks.getValue(pick).filter { it.file !in mine }
-    val (later, now) = open.partition { it.file in skipped }
+    val (again, now) = open.partition { it.file in skipped }
+    val later = again.sortedBy { skipped.indexOf(it.file) }
     val one = open.find { it.file == wanted } ?: now.firstOrNull() ?: later.firstOrNull()
     val done = lines.checked + mine.keys.count { index.heard(it)?.isChecked == false }
     Column(
@@ -177,7 +179,12 @@ private fun Help(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LinearProgressIndicator({ done.toFloat() / lines.all.size.coerceAtLeast(1) }, Modifier.fillMaxWidth())
+            LinearProgressIndicator(
+                { done.toFloat() / lines.all.size.coerceAtLeast(1) },
+                Modifier.fillMaxWidth(),
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                drawStopIndicator = {},
+            )
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (one in Pick.entries) {
@@ -224,6 +231,8 @@ private fun OneLine(
     onSay: (String) -> Unit,
     onSkip: () -> Unit,
 ) {
+    val playback = LocalHearthsounds.current.soundPlayback
+    DisposableEffect(Unit) { onDispose { playback.stop() } }
     var fixing by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.testTag("line-to-check"), shape = RoundedCornerShape(24.dp), color = extraColors.card) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {

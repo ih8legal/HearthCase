@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What is said in the sounds, how sure that is, and who has checked it.
+r"""What is said in the sounds, how sure that is, and who has checked it.
 
 The words of one sound can come from several places. The first one that has any wins:
 
@@ -12,7 +12,8 @@ The words of one sound can come from several places. The first one that has any 
 build_index.py puts all of this into the lists of cards. The "Card list" job also writes it into tables that people can
 read and search on GitHub, one for each set:
 
-    python3 tools/words.py --lists app/src/main/assets --heard heard.json --corrections corrections.txt --out table
+    python3 tools/words.py --lists app/src/main/assets --transcripts transcripts.json --heard heard.json \
+        --corrections corrections.txt --people people.json --out table
 """
 
 import argparse
@@ -25,7 +26,7 @@ import re
 # So many people have to say the same before everybody gets it.
 ENOUGH = 2
 GAME, OWNER, PEOPLE, AGREE, DIFFER, NOBODY = "game", "owner", "people", "agree", "differ", "nobody"
-HEADER = ("Card", "Sound", "Words", "State", "Computers", "World of Warcraft names", "People", "Heard as well", "File")
+HEADER = ("Card", "Sound", "Words", "State", "Computers", "World of Warcraft® names", "People", "Heard as well", "File")
 
 
 @dataclasses.dataclass
@@ -159,13 +160,14 @@ def read_json(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lists", type=pathlib.Path, required=True, help="the folder with index.json and npcs.json")
+    parser.add_argument("--transcripts", type=pathlib.Path, help="only the words, for what isn't in the next one yet")
     parser.add_argument("--heard", type=pathlib.Path)
     parser.add_argument("--corrections", type=pathlib.Path)
     parser.add_argument("--people", type=pathlib.Path)
     parser.add_argument("--out", type=pathlib.Path, required=True)
     args = parser.parse_args()
     corrections = args.corrections and args.corrections.exists() and read_corrections(args.corrections.read_text())
-    known = (read_json(args.heard), corrections or {}, read_json(args.people))
+    known = (read_json(args.transcripts) | read_json(args.heard), corrections or {}, read_json(args.people))
     states = collections.Counter()
     for file, where, names in (("index.json", "set", "sets"), ("npcs.json", "place", "places")):
         index = read_json(args.lists / file)

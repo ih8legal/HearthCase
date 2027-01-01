@@ -36,7 +36,7 @@ class FirstStartTest : ScreenTest(details = null) {
         openCard("Dark Deacon")
         compose.onNode(hasText("Golden card")).assertDoesNotExist()
         compose.onNode(hasText("Battlecry", substring = true)).assertDoesNotExist()
-        text("Minion, 3 mana")
+        scrollTo("Minion, 3 mana")
     }
 
     @Test

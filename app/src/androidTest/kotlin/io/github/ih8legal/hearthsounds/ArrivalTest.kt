@@ -89,6 +89,10 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
     @Test
     fun anExpensiveCardLandsHard() = film("War Golem", "47-heavy-landing")
 
+    /** What happens on the board after that is in OwnEntranceTest. */
+    @Test
+    fun aLegendaryMinionFliesToTheBoardToo() = film("N'Zoth, Dream's End", "53-legendary-flight")
+
     @Test
     fun aCheapCardLandsLightly() = film("Leper Gnome", "48-light-landing")
 

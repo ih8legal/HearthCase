@@ -97,6 +97,16 @@ class CorrectionsTest {
     }
 
     @Test
+    fun `what another window took back stays away`() {
+        val one = Corrections(kept)
+        one.say("VO_Play", "One")
+        val other = Corrections(kept)
+        other.takeBack("VO_Play")
+        one.say("VO_Attack", "Two")
+        assertEquals(setOf("VO_Attack"), Corrections(kept).mine.value.keys)
+    }
+
+    @Test
     fun `nonsense in the store is no problem`() {
         kept.all[Corrections.KEY] = "{"
         assertEquals(emptyMap<String, Correction>(), Corrections(kept).mine.value)

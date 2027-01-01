@@ -111,7 +111,7 @@ internal fun Lines(
         items(lines, key = { it.card.keyOf(it.sound) }, contentType = { "line" }) { line ->
             LineRow(
                 line,
-                index.words(line.sound, mine) ?: line.words,
+                index.words(line.sound, mine),
                 index,
                 choice.query,
                 onHold = index.toCheck(line.sound)?.let { { held = Voice(line.card, line.sound, it) } },
@@ -130,14 +130,14 @@ internal fun Lines(
 @Composable
 private fun LineRow(
     line: Line,
-    words: String,
+    words: String?,
     index: CardIndex,
     query: String,
     onHold: (() -> Unit)?,
     onCard: () -> Unit,
 ) {
     val tap = rememberSoundTap(line.card.keyOf(line.sound), line.sound, index, early = false)
-    val quote = stringResource(Res.string.quoted, words)
+    val quote = words?.let { stringResource(Res.string.quoted, it) } ?: stringResource(Res.string.no_words)
     val opens = stringResource(Res.string.open_named, line.card.name)
     Surface(shape = RoundedCornerShape(12.dp), color = extraColors.card) {
         Row(

@@ -21,7 +21,7 @@ data class Correction(
 class Corrections(
     private val store: LibrarySettings,
 ) {
-    private val state = MutableStateFlow(read())
+    private val state = MutableStateFlow(read() ?: emptyMap())
     val mine: StateFlow<Map<String, Correction>> = state.asStateFlow()
 
     /** Says what is heard in a file. That can also be what was there before, if it is right, or nothing. */
@@ -32,21 +32,26 @@ class Corrections(
 
     fun takeBack(file: String) = change { it - file }
 
+    /** Whether the last change could be kept. A private window keeps nothing. */
+    private var isKept = true
+
+    /** Starts from what is kept, because the website can be open twice. */
     private fun change(what: (Map<String, Correction>) -> Map<String, Correction>) {
-        // The website can be open twice.
-        val new = what(state.value + read())
+        val new = what((if (isKept) read() else null) ?: state.value)
         state.value = new
-        store.putString(KEY, json.encodeToString(Kept.serializer(), Kept(new)))
+        val text = json.encodeToString(Kept.serializer(), Kept(new))
+        store.putString(KEY, text)
+        isKept = store.string(KEY) == text
     }
 
-    private fun read(): Map<String, Correction> {
-        val text = store.string(KEY) ?: return emptyMap()
+    private fun read(): Map<String, Correction>? {
+        val text = store.string(KEY) ?: return null
         return try {
             json.decodeFromString(Kept.serializer(), text).all
         } catch (_: SerializationException) {
-            emptyMap()
+            null
         } catch (_: IllegalArgumentException) {
-            emptyMap()
+            null
         }
     }
 

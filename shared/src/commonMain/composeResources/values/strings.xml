@@ -39,7 +39,7 @@
     <string name="checked_nobody">Nobody has checked it yet</string>
     <string name="checked_nobody_help">You would be the first.</string>
     <string name="checked_by_you">You have checked it</string>
-    <string name="checked_by_you_help">Saved on this device. They can't be sent yet, so only you see it for now.</string>
+    <string name="checked_by_you_help">Saved on this device. Fixes can't be sent yet, so only you see it for now.</string>
     <plurals name="checked_people">
         <item quantity="one">%1$d person has checked it</item>
         <item quantity="other">%1$d people agree on it</item>
@@ -241,7 +241,7 @@
     <string name="notice">Unofficial fan app, not affiliated with or endorsed by Blizzard Entertainment®. Hearthstone® and World of Warcraft® and their art, sounds and names are © Blizzard Entertainment, Inc. All rights reserved. The app itself hosts none of the art or sounds.</string>
     <string name="about_unofficial">A free, unofficial fan app. It isn't affiliated with, sponsored by or endorsed by Blizzard Entertainment®.</string>
     <string name="about_content">All card art, sounds, names and texts from Hearthstone® and World of Warcraft® are © Blizzard Entertainment, Inc. All rights reserved.</string>
-    <string name="about_trademarks">World of Warcraft, Warcraft, Hearthstone and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or other countries.</string>
+    <string name="about_trademarks">World of Warcraft®, Warcraft, Hearthstone and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or other countries.</string>
     <string name="about_sources">The app itself hosts none of the art or sounds.</string>
     <string name="about_version">Version %1$s, cards from %2$s</string>
     <string name="notice_web">Unofficial fan app, not affiliated with or endorsed by Blizzard Entertainment®. Hearthstone® and World of Warcraft® and their art, sounds and names are © Blizzard Entertainment, Inc. All rights reserved. This site itself hosts none of the art or sounds.</string>

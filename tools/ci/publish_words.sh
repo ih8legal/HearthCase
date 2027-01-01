@@ -18,7 +18,8 @@ for attempt in 1 2 3; do
   else
     git worktree prune
     git worktree add -q --detach "$here"
-    git -C "$here" checkout -q --orphan words
+    # After a push that failed, a branch of this name would still be there.
+    git -C "$here" checkout -q --orphan "words-$$-$attempt"
     git -C "$here" rm -rqf .
     cp tools/ci/words/* "$here"/
   fi

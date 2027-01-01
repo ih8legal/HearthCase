@@ -124,7 +124,8 @@ class SoundPlayer(
 
     private fun setSpeed(player: MediaPlayer) {
         try {
-            player.playbackParams = player.playbackParams.setSpeed(times)
+            val now = player.playbackParams
+            if (now.speed != times) player.playbackParams = now.setSpeed(times)
         } catch (_: Exception) {
             // It just plays as usual.
         }
@@ -186,7 +187,7 @@ class SoundPlayer(
         val player = player ?: return
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
         player.start()
-        if (times != 1f) setSpeed(player)
+        setSpeed(player)
         state.value = state.value?.copy(playing = true)
         ticker?.cancel()
         ticker =
