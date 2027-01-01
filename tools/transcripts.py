@@ -2,17 +2,19 @@
 """Write down what is said in the sounds that the game has no text for: mostly what minions say.
 
     pip install UnityPy==1.25.4 faster-whisper==1.2.1 wordfreq rapidfuzz jellyfish
-    python3 tools/transcripts.py hear --lists lists --known transcripts.json --part 0 --of 14 --out part-0.json
-    python3 tools/transcripts.py join --known transcripts.json --out transcripts.json part-*.json
+    python3 tools/transcripts.py hear --lists lists --known heard.json --part 0 --of 14 --out part-0.json
+    python3 tools/transcripts.py join --known heard.json --out heard.json part-*.json
 
 The folder "lists" has index.json and npcs.json from build_index.py, and game-sounds.json and game-npcs.json.
 
 Two models listen to each sound, and each is told who speaks. Names that they don't know are looked up among the names
 on cards and in World of Warcraft's own tables. Only what both of them hear counts: of 201 such lines whose real text
-the game has, 172 were right word for word, and of 62 others 13. The rest is kept as "", so nobody listens to it again.
+the game has, 172 were right word for word, and of 62 others 13. What each of them heard is kept as well, because that
+helps whoever corrects it: {sound: {"words": what both heard, or "", "said": [what each of them heard], "raw": [the same
+before the names were corrected], "sure": [how sure each of them is], "names": {name: names like it, or null if it is one}}}.
 
 This takes about 15 seconds for each sound, so the "Transcripts" job shares the work between several computers. What
-they find is on the "transcripts" branch, and build_index.py puts it into the lists of cards.
+they find is on the "transcripts" branch. words.py puts it together with what people have corrected.
 """
 
 import argparse
@@ -32,12 +34,14 @@ UA = "HearthCase/0.1 (+https://github.com/ih8legal/HearthCase)"
 CARDS_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.json"
 WARCRAFT_URL = "https://wago.tools/db2/{table}/csv"
 WARCRAFT_NAMES = {
+    "Achievement": "Title_lang",
     "AreaTable": "AreaName_lang",
     "ChrRaces": "Name_lang",
     "Faction": "Name_lang",
     "ItemSet": "Name_lang",
     "JournalEncounter": "Name_lang",
     "JournalEncounterCreature": "Name_lang",
+    "JournalEncounterSection": "Title_lang",
     "Map": "MapName_lang",
     "QuestLine": "Name_lang",
 }
@@ -89,10 +93,13 @@ def agree(one, other, name, names):
     said = words_in(first)
     if not said or said != words_in(second) or min(sure, also) < SURE or is_noise(first):
         return ""
-    # The models were told the name and the world, and some write that down when there is nothing else.
-    if " ".join(said) in FROM_SILENCE or said == words_in(name) or {"warcraft", "hearthstone"} & {*said}:
-        return ""
-    return tidy([first, second], names)
+    return "" if is_told(first, name) else tidy([first, second], names)
+
+
+def is_told(text, name):
+    """The models were told the name and the world, and some write that down when there is nothing else."""
+    said = words_in(text)
+    return " ".join(said) in FROM_SILENCE or said == words_in(name) or bool({"warcraft", "hearthstone"} & {*said})
 
 
 def wanted(lists, known):
@@ -135,10 +142,8 @@ def fetch(url):
     return gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
 
 
-def unusual_names(cards):
-    """{name in small letters and without its apostrophe: name} for those that no model can know."""
-    from wordfreq import zipf_frequency
-
+def all_names(cards):
+    """Every name on cards and in World of Warcraft's tables, with the usual words in them."""
     found = set()
     for card in cards:
         text = " ".join(card.get(key) or "" for key in ("name", "text", "flavor"))
@@ -149,13 +154,58 @@ def unusual_names(cards):
             for row in rows:
                 found.update(NAME.findall(row.get(column) or ""))
         except OSError as problem:
-            print(f"::warning::No names from Warcraft's {table}: {problem}")
+            print(f"::warning::No names from World of Warcraft's {table}: {problem}")
+    return found
+
+
+def unusual(found):
+    """{name in small letters and without its apostrophe: name} for those that no model can know."""
+    from wordfreq import zipf_frequency
+
     names = {}
     for name in sorted(found):
         name = re.sub(r"'s$", "", name)
         if len(name) > 3 and zipf_frequency(name.lower(), "en") < USUAL:
             names.setdefault(name.lower().replace("'", ""), name)
     return names
+
+
+def names_in(words):
+    """The names in a text: words with a capital that isn't there because a sentence starts."""
+    found = []
+    for start in re.finditer(r"[A-Za-z][A-Za-z'’]*", words):
+        word, before = start[0].replace("’", "'"), words[: start.start()].rstrip(" \"“'")
+        if word[0].isupper() and len(word) > 2 and before and before[-1] not in ".!?:…" and not word.startswith("I'"):
+            found.append(re.sub(r"'s$", "", word))
+    return list(dict.fromkeys(found))
+
+
+class NameCheck:
+    """Looks up the names in what was heard. `names` are all that there are."""
+
+    def __init__(self, names):
+        import jellyfish
+
+        self._sound = jellyfish.metaphone
+        self._names = {name.lower().replace("'", ""): name for name in sorted(names) if len(name) > 2}
+        self._alike = collections.defaultdict(list)
+        for key in self._names:
+            self._alike[self._sound(key)].append(key)
+
+    def of(self, words):
+        """{name: None if it is one, or up to three others that sound like it}"""
+        return {name: self._like(name) for name in names_in(words)}
+
+    def _like(self, name):
+        from rapidfuzz import fuzz, process
+
+        key = name.lower().replace("'", "")
+        if key in self._names or key.removesuffix("s") in self._names:
+            return None
+        same = process.extract(key, self._alike[self._sound(key)], scorer=fuzz.ratio, score_cutoff=50, limit=3)
+        close = process.extract(key, list(self._names), scorer=fuzz.ratio, score_cutoff=80, limit=3)
+        found = sorted({one[0]: one[1] for one in (*same, *close)}.items(), key=lambda one: (-one[1], one[0]))
+        return [self._names[one] for one, _ in found[:3]]
 
 
 class Speller:
@@ -236,9 +286,10 @@ class Listener:
         )
         parts = list(parts)
         text = " ".join(part.text.strip() for part in parts)
-        return self._speller.mend(text, near), min((part.avg_logprob for part in parts), default=-9)
+        return self._speller.mend(text, near), min((part.avg_logprob for part in parts), default=-9), text
 
-    def words(self, sound, card):
+    def hear(self, sound, card):
+        """What is kept about a sound, see above."""
         card = self._cards.get(card, {})
         name = card.get("name", "")
         about = re.sub(r"<[^>]*>", " ", f"{name} {card.get('text') or ''} {card.get('flavor') or ''}")
@@ -248,10 +299,18 @@ class Listener:
             if key in self._names
         ]
         hint = f"{WORLD} {name}. {', '.join(self._names[key] for key in near)}"
-        first = self._listen(self._models[0], sound, hint, near)
-        if first[1] < SURE or is_noise(first[0]):
-            return ""  # The other one can't change that.
-        return agree(first, self._listen(self._models[1], sound, hint, near), name, self._names)
+        both = [self._listen(self._models[0], sound, hint, near)]
+        # When the first one only hears a growl, the other one can't change that.
+        if both[0][1] >= SURE and not is_noise(both[0][0]):
+            both.append(self._listen(self._models[1], sound, hint, near))
+        words = agree(both[0][:2], both[1][:2], name, self._names) if len(both) == 2 else ""
+        return {
+            "words": words,
+            # What was only made up isn't worth anything to anybody.
+            "said": [text for text, sure, _ in both if sure >= SURE and not is_noise(text) and not is_told(text, name)],
+            "raw": [raw for _, _, raw in both],
+            "sure": [round(sure, 2) for _, sure, _ in both],
+        }
 
 
 def read_lists(folder):
@@ -283,7 +342,7 @@ def hear(args):
     print(f"{len(todo)} sounds have no words, and {len(numbers)} of them are for this computer", flush=True)
 
     cards = json.loads(fetch(CARDS_URL))
-    listener = Listener({card["id"]: card for card in cards}, unusual_names(cards))
+    listener = Listener({card["id"]: card for card in cards}, unusual(all_names(cards)))
     out = {}
     for _, found in reader.many("Sounds", numbers, where, sounds_in):
         for number, sound in found.items():
@@ -291,7 +350,7 @@ def hear(args):
                 break
             names = sorted(numbers[number])
             try:
-                out |= dict.fromkeys(names, listener.words(samples(sound), todo[names[0]]))
+                out |= dict.fromkeys(names, listener.hear(samples(sound), todo[names[0]]))
             except (ValueError, EOFError, KeyError) as problem:
                 print(f"{names[0]} can't be read: {problem!r}")
         else:
@@ -300,9 +359,9 @@ def hear(args):
         print("There is no time for the others. The next run goes on with them.")
         break
     args.out.write_text(json.dumps(out, ensure_ascii=False))
-    print(f"{sum(map(bool, out.values()))} of {len(out)} sounds have words now")
+    print(f"{sum(bool(one['words']) for one in out.values())} of {len(out)} sounds have words now")
     for name in sorted(out)[::40]:
-        print(f"  {name}: {out[name] or '-'}")
+        print(f"  {name}: {out[name]['words'] or ' / '.join(out[name]['said']) or '-'}")
 
 
 def join(args):
@@ -310,8 +369,25 @@ def join(args):
     before = len(found)
     for part in args.parts:
         found |= json.loads(part.read_text())
-    args.out.write_text(json.dumps(dict(sorted(found.items())), ensure_ascii=False, indent=0))
-    print(f"{len(found) - before} new sounds. {sum(map(bool, found.values()))} of {len(found)} have words.")
+    check = NameCheck(all_names(json.loads(fetch(CARDS_URL))))
+    for one in found.values():
+        one["names"] = check.of(one["words"])
+    found = dict(sorted(found.items()))
+    args.out.write_text(json.dumps(found, ensure_ascii=False, indent=0))
+    print(
+        f"{len(found) - before} new sounds. {sum(bool(one['words']) for one in found.values())} of {len(found)} have words."
+    )
+    names = collections.Counter(
+        (name, *(like or ())) for one in found.values() for name, like in one["names"].items() if like is not None
+    )
+    print(f"{names.total()} names that nobody knows, such as:")
+    for (name, *like), times in names.most_common(60):
+        print(f"  {times:4} {name}: {', '.join(like) or '-'}")
+    if args.plain:
+        # The lists of older versions only know the words.
+        plain = json.loads(args.plain.read_text()) if args.plain.exists() else {}
+        plain |= {name: one["words"] for name, one in found.items()}
+        args.plain.write_text(json.dumps(dict(sorted(plain.items())), ensure_ascii=False, indent=0))
 
 
 def main():
@@ -328,6 +404,7 @@ def main():
     one.set_defaults(run=hear)
     other = commands.add_parser("join")
     other.add_argument("parts", type=pathlib.Path, nargs="+")
+    other.add_argument("--plain", type=pathlib.Path, help="a file with only the words, to bring up to date")
     other.set_defaults(run=join)
     for command in (first, one):
         command.add_argument("--lists", type=pathlib.Path, required=True, help="a folder with index.json and so on")

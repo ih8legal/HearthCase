@@ -29,6 +29,7 @@ import shutil
 import sys
 import urllib.request
 
+import words
 from npcs import place_of
 
 UA = "HearthCase/0.1 (+https://github.com/ih8legal/HearthCase)"
@@ -40,7 +41,7 @@ PLACES_FILE = pathlib.Path(__file__).with_name("places.json")
 
 # The number of the index's layout. It goes up when apps made for the old layout can't read the new one, or
 # when apps need something that older lists don't have.
-SCHEMA = 12
+SCHEMA = 13
 
 # The names of the files for whole cards and for the models on diamond cards. The others are named after sets.
 FRAMES, MODELS = "frames", "diamonds"
@@ -438,13 +439,12 @@ def best_of_same(cards, sounds):
     return [max(several, key=lambda card: (len(sounds.of(card)), -len(card["id"]))) for several in same.values()]
 
 
-def add_heard(index, heard):
-    """Puts in what transcripts.py found out about sounds without words. `heard` is {sound file: words, or ""}."""
+def add_heard(index, known):
+    """Puts in what computers and people found out about sounds without words. `known` is what words.said_in wants."""
     written = {row.split("\t")[0] for row in index["words"].splitlines()}
     files = (row.split("\t")[0] for row in index["game"]["sounds"].splitlines())
-    index["heard"] = as_lines(
-        (file, _one_line(heard[file])) for file in files if heard.get(file) and file not in written
-    )
+    rows = (words.as_row(file, words.said_in(file, *known)) for file in files if file not in written)
+    index["heard"] = as_lines(row for row in rows if row)
 
 
 def face_of(cards):
@@ -872,7 +872,10 @@ def main():
     parser.add_argument("--game-entrances", required=True, type=pathlib.Path, help="a folder made by entrances.py")
     parser.add_argument("--npcs", required=True, type=pathlib.Path, help="made by npcs.py")
     parser.add_argument("--game-npcs", required=True, type=pathlib.Path, help="made by game_npcs.py")
-    parser.add_argument("--transcripts", type=pathlib.Path, help="made by transcripts.py")
+    parser.add_argument("--transcripts", type=pathlib.Path, help="only the words, for what isn't in the next one yet")
+    parser.add_argument("--heard", type=pathlib.Path, help="made by transcripts.py")
+    parser.add_argument("--corrections", type=pathlib.Path, help="the owner's, see words.py")
+    parser.add_argument("--people", type=pathlib.Path, help="what several people agree on, see words.py")
     args = parser.parse_args()
 
     cards = fetch(CARDS_URL)
@@ -886,10 +889,15 @@ def main():
     frames = json.loads(args.game_frames.read_text())
     places = json.loads(PLACES_FILE.read_text())
     npcs = build_npcs(json.loads(args.npcs.read_text()), table, places, now, json.loads(args.game_npcs.read_text()))
-    heard = json.loads(args.transcripts.read_text()) if args.transcripts else {}
+    heard = words.read_json(args.transcripts) | words.read_json(args.heard)
+    corrections = args.corrections.read_text() if args.corrections and args.corrections.exists() else ""
+    known = (heard, words.read_corrections(corrections), words.read_json(args.people))
     for one in (index, npcs):
-        add_heard(one, heard)
-        print(f"{len(one['heard'].splitlines())} sounds have words that a computer wrote down")
+        add_heard(one, known)
+        rows = [row.split("\t") for row in one["heard"].splitlines()]
+        print(
+            f"{sum(bool(row[1]) for row in rows)} sounds have words that weren't in the game, {len(one['heard'])} bytes"
+        )
     files[FRAMES] = add_frames(index, frames, npcs)
     files[MODELS] = add_models(index, json.loads(args.game_models.read_text()))
 

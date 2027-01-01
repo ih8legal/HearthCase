@@ -39,6 +39,14 @@ class Agree(unittest.TestCase):
         self.assertEqual(self.agree(shout, shout), "I serve Ragnaros! I'm guldan's.")
 
 
+class Names(unittest.TestCase):
+    def test_a_capital_at_the_start_of_a_sentence_is_no_name(self):
+        self.assertEqual(
+            t.names_in("This is for Jared! Kneel before Ragnaros's might. I said, I'm here."), ["Jared", "Ragnaros"]
+        )
+        self.assertEqual(t.names_in("“Hello. “You there… Nothing."), [])
+
+
 class Work(unittest.TestCase):
     def test_only_voices_without_words_are_wanted(self):
         rows = "0\tPlay\tVO_A_Play\tMusic_A\n0\tAttack\tVO_A_Attack\n0\tDeath\tVO_A_Death"

@@ -6,10 +6,6 @@ on:
   schedule:
     - cron: "41 3 * * 4" # New cards mostly come out on Tuesdays.
   workflow_dispatch:
-  push:
-    branches: ["feat/heard"]
-    paths:
-      - ".github/workflows/transcripts.yml"
 
 permissions:
   contents: read
@@ -34,10 +30,12 @@ jobs:
           mkdir -p lists
           cp app/src/main/assets/index.json app/src/main/assets/npcs.json game-sounds.json game-npcs.json lists/
           # The step above stops if there are some that it can't get, so none here means that this is the first run.
-          [ -f transcripts.json ] || echo '{}' > transcripts.json
-          cp transcripts.json lists/
+          for file in transcripts.json heard.json; do
+            [ -f "$file" ] || echo '{}' > "$file"
+            cp "$file" lists/
+          done
           # One computer for each 1,000 sounds, so that a few new cards don't start all of them.
-          parts=$(python3 tools/transcripts.py count --lists lists --known lists/transcripts.json --most 14)
+          parts=$(python3 tools/transcripts.py count --lists lists --known lists/heard.json --most 16)
           echo "$parts"
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
 
@@ -71,7 +69,7 @@ jobs:
       - run: pip install -q UnityPy==1.25.4 faster-whisper==1.2.1 wordfreq==3.1.1 rapidfuzz jellyfish
 
       - run: |
-          python -u tools/transcripts.py hear --lists lists --known lists/transcripts.json \
+          python -u tools/transcripts.py hear --lists lists --known lists/heard.json \
             --part ${{ matrix.part }} --of ${{ strategy.job-total }} --out part-${{ matrix.part }}.json
 
       # It saves what it has as it goes, so that isn't lost if something fails later.
@@ -98,6 +96,13 @@ jobs:
         with:
           path: found/
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
       - run: |
-          python3 tools/transcripts.py join --known found/lists/transcripts.json --out transcripts.json found/part-*/part-*.json
-          bash tools/ci/publish_transcripts.sh transcripts.json
+          pip install -q rapidfuzz jellyfish
+          cp found/lists/transcripts.json transcripts.json
+          python tools/transcripts.py join --known found/lists/heard.json --out heard.json --plain transcripts.json \
+            found/part-*/part-*.json
+          bash tools/ci/publish_transcripts.sh transcripts.json heard.json

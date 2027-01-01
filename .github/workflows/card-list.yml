@@ -32,6 +32,11 @@ jobs:
       - name: Publish it if anything changed
         run: bash tools/ci/publish_list.sh app/src/main/assets/index.json
 
+      - name: Write down what is said in each sound
+        run: |
+          python3 tools/words.py --lists app/src/main/assets --heard heard.json --corrections corrections.txt --people people.json --out table
+          bash tools/ci/publish_words.sh table
+
       # New cards still went out, with the sounds and art where they were before. GitHub emails the owner
       # about a run that fails, so a game that can't be read any more doesn't go unnoticed.
       - name: Check that the sounds, art, card frames, models and entrances are from the current game
