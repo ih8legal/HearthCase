@@ -107,6 +107,16 @@ class CorrectionsTest {
     }
 
     @Test
+    fun `another name takes the place of the unknown one`() {
+        val name = HeardName("Jared", false, listOf("Jarod", "Jaraxxus", "Jar"))
+        assertEquals("Jaraxxus and Jarod", name.replacedIn("Jaraxxus and Jared", "Jarod"))
+        assertEquals("This is for Jaraxxus!", name.replacedIn("This is for Jarod!", "Jaraxxus"))
+        assertEquals("This is for Jar!", name.replacedIn("This is for Jaraxxus!", "Jar"))
+        assertEquals("This is for Jarod", name.replacedIn("This is for", "Jarod"))
+        assertEquals("Drinks up!", HeardName("Drink", false, listOf("Drinks", "Drinker")).replacedIn("Drinker up!", "Drinks"))
+    }
+
+    @Test
     fun `nonsense in the store is no problem`() {
         kept.all[Corrections.KEY] = "{"
         assertEquals(emptyMap<String, Correction>(), Corrections(kept).mine.value)

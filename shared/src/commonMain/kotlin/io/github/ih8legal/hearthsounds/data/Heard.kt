@@ -46,7 +46,19 @@ data class HeardName(
     val name: String,
     val isKnown: Boolean,
     val alike: List<String> = emptyList(),
-)
+) {
+    /** Puts another name in the place of this one in a text, or of the one that was put there before. */
+    fun replacedIn(
+        text: String,
+        other: String,
+    ): String {
+        val there =
+            (listOf(name) + alike.sortedByDescending(String::length)).firstNotNullOfOrNull {
+                Regex("\\b${Regex.escape(it)}\\b").find(text)?.range
+            }
+        return if (there == null) "$text $other".trim() else text.replaceRange(there, other)
+    }
+}
 
 /** A voice whose words people can check, with the card and the sound that it is heard in. */
 class Voice(

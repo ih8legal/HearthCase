@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write down what is said in the sounds that the game has no text for: mostly what minions say.
 
-    pip install UnityPy==1.25.4 faster-whisper==1.2.1 wordfreq rapidfuzz jellyfish
+    pip install UnityPy==1.25.4 faster-whisper==1.2.1 wordfreq rapidfuzz jellyfish spylls==0.1.7
     python3 tools/transcripts.py hear --lists lists --known heard.json --part 0 --of 14 --out part-0.json
     python3 tools/transcripts.py join --known heard.json --out heard.json part-*.json
 
