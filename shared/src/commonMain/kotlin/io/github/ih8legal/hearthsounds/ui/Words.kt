@@ -368,7 +368,7 @@ internal fun FixWords(
 ) {
     val corrections = LocalHearthsounds.current.corrections
     val heard = index.heard(voice.file)
-    val start = mine?.words ?: heard?.words?.ifEmpty { null } ?: heard?.guesses?.firstOrNull().orEmpty().take(Corrections.LONGEST)
+    val start = (mine?.words ?: heard?.words?.ifEmpty { null } ?: heard?.guesses?.firstOrNull().orEmpty()).take(Corrections.LONGEST)
     var text by rememberSaveable(voice.file) { mutableStateOf(start) }
     val unknown = heard?.names.orEmpty().filter { !it.isKnown && it.alike.isNotEmpty() }
     val guesses = heard?.guesses.orEmpty().takeIf { it.size > 1 }.orEmpty()
