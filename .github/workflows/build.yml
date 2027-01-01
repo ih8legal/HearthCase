@@ -83,7 +83,7 @@ jobs:
   on-device:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60 # About 27 for the tests. Once, installing the tools took 13 alone.
     steps:
       - uses: actions/checkout@v7
 
