@@ -34,8 +34,9 @@ jobs:
             [ -f "$file" ] || echo '{}' > "$file"
             cp "$file" lists/
           done
-          # One computer for each 1,000 sounds, so that a few new cards don't start all of them.
-          parts=$(python3 tools/transcripts.py count --lists lists --known lists/heard.json --most 16)
+          # One computer for each 400 sounds, so that a few new cards don't start all of them. The slowest one
+          # got through 826 in its five hours.
+          parts=$(python3 tools/transcripts.py count --lists lists --known lists/heard.json --most 16 --each 400)
           echo "$parts"
           echo "parts=$parts" >> "$GITHUB_OUTPUT"
 
