@@ -1,0 +1,195 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Aluneth	Entrance		Computers disagree	Each heard something else			You grasp the infinite, mage. / You cross the infinite, mage.	VO_LOOT_108_Male_Weapon_Trigger_01
+Aluneth	Play 2		Computers disagree	Each heard something else			Aluneth. Aluneth. Aluneth. / Unleash your potential.	VO_LOOT_108_Male_Weapon_Trigger_02
+Aluneth	Play 3	Come on, child. Let us wreak havoc.	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_03
+Aluneth	Trigger 1	The power courses through me.	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_23
+Aluneth	Trigger 2	Revel in the power!	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_26
+Aluneth	Trigger 3	We will shake this world to our will.	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_27
+Aluneth	Trigger 4	More... I must have more...	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_39
+Aluneth	Trigger 5	You play with fire, child.	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_40
+Aluneth	Trigger 6	The power is here. You need only to seize it.	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_43
+Aluneth	Trigger 7	I am infinite.	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_29
+Aluneth	Trigger 8	This is not the end.	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_30
+Aluneth	Trigger 9	We will meet again.	2 computers agree	2 of 2				VO_LOOT_108_Male_Weapon_Trigger_31
+Arcane Artificer	Attack	Unravel!	2 computers agree	2 of 2				VO_LOOT_231_Male_Elemental_Attack_01
+Arcane Artificer	Death		No words					VO_LOOT_231_Male_Elemental_Death_01
+Arcane Artificer	Play	Reality Woven.	2 computers agree	2 of 2				VO_LOOT_231_Male_Elemental_Play_01
+Arcane Tyrant	Attack	Ambrosia.	2 computers agree	2 of 2				VO_LOOT_130_Male_Elemental_Attack_01
+Arcane Tyrant	Death		No words					VO_LOOT_130_Male_Elemental_Death_01
+Arcane Tyrant	Play	Ah, Sweet Essence.	2 computers agree	2 of 2				VO_LOOT_130_Male_Elemental_Play_01
+Benevolent Djinn	Attack	As you desire.	2 computers agree	2 of 2				VO_LOOT_398_Female_Djinn_Attack_01
+Benevolent Djinn	Death		No words					VO_LOOT_398_Female_Djinn_Death_01
+Benevolent Djinn	Play	The first wish is free.	2 computers agree	2 of 2				VO_LOOT_398_Female_Djinn_Play_01
+Boisterous Bard	Attack	Be inspired!	2 computers agree	2 of 2				VO_LOOT_152_Female_Orc_Attack_01
+Boisterous Bard	Death		No words					VO_LOOT_152_Female_Orc_Death_01
+Boisterous Bard	Play	Shiny, shiny, lovely loot.	2 computers agree	2 of 2				VO_LOOT_152_Female_Orc_Play_01
+Cavern Shinyfinder	Attack	No! Take Shiny!	2 computers agree	2 of 2				VO_LOOT_033_Female_Kobold_Attack_02
+Cavern Shinyfinder	Death		No words					VO_LOOT_033_Female_Kobold_Death_01
+Cavern Shinyfinder	Play		Computers disagree	Each heard something else			Yuck! New Shinies! / Look! New shinies!	VO_LOOT_033_Female_Kobold_Play_02
+Cursed Disciple	Attack		Computers disagree	Each heard something else			I SHOVE! / I SHERVE!	VO_LOOT_233_Male_Kobold_Attack_01
+Cursed Disciple	Death		No words					VO_LOOT_233_Male_Kobold_Death_01
+Cursed Disciple	Death when silenced		No words					VO_LOOT_233_Male_Kobold_Death_02
+Cursed Disciple	Play		Computers disagree	Each heard something else			Dark one snuffs all! / DARK ONE SNAPS ALL!	VO_LOOT_233_Male_Kobold_Play_01
+Dragoncaller Alanna	Attack	Fry!	2 computers agree	2 of 2				VO_LOOT_535_Female_HighElf_Attack_01
+Dragoncaller Alanna	Death		No words					VO_LOOT_535_Female_HighElf_Death_01
+Dragoncaller Alanna	Entrance	Daughters of Flame, Awaken!	2 computers agree	2 of 2				VO_LOOT_535_Female_HighElf_Play_01
+Dragonhatcher	Attack	Together!	2 computers agree	2 of 2				VO_LOOT_540_Male_Orc_Attack_01
+Dragonhatcher	Death		No words					VO_LOOT_540_Male_Orc_Death_01
+Dragonhatcher	Play	Fluffy! Sniggles! Fetch!	2 computers agree	2 of 2				VO_LOOT_540_Male_Orc_Play_01
+Dragonslayer	Attack		Computers disagree	Each heard something else			FOOL LIZARD! / FUEL LIZARD!	VO_LOOT_132_Female_Dwarf_Attack_01
+Dragonslayer	Death		No words					VO_LOOT_132_Female_Dwarf_Death_01
+Dragonslayer	Play	At last, a worthy foe.	2 computers agree	2 of 2				VO_LOOT_132_Female_Dwarf_Play_01
+Drygulch Jailor	Attack		Computers disagree	Each heard something else			Lock him up! / Lockmaw up!	VO_LOOT_363_Male_Kobold_Attack_02
+Drygulch Jailor	Death		No words					VO_LOOT_363_Male_Kobold_Death_01
+Drygulch Jailor	Play	No more take candles.	2 computers agree	2 of 2				VO_LOOT_363_Male_Kobold_Play_01
+Drywhisker Armorer	Attack		Computers disagree	Each heard something else			Take Armorer! / TAKE ARMOR!	VO_LOOT_367_Male_Kobold_Attack_02
+Drywhisker Armorer	Death		No words					VO_LOOT_367_Male_Kobold_Death_01
+Drywhisker Armorer	Play		Computers disagree	Each heard something else			Special Armorer! Strong and shiny! / Special armor. Strong and shiny.	VO_LOOT_367_Male_Kobold_Play_01
+Duskbreaker	Attack	Beware the Shadow.	2 computers agree	2 of 2				VO_LOOT_410_Male_Dragon_Attack_01
+Duskbreaker	Death		No words					VO_LOOT_410_Male_Dragon_Death_01
+Duskbreaker	Play		Computers disagree	Each heard something else			Meddlesome Insects. / Meddle some insects.	VO_LOOT_410_Male_Dragon_Play_01
+Ebon Dragonsmith	Attack	Hammer Strike!	2 computers agree	2 of 2				VO_LOOT_118_Male_Dragon_Attack_01
+Ebon Dragonsmith	Death		Computers disagree	Each heard something else			ROAR!	VO_LOOT_118_Male_Dragon_Death_01
+Ebon Dragonsmith	Play	Our hammers echo in the deep.	2 computers agree	2 of 2				VO_LOOT_118_Male_Dragon_Play_01
+Elven Minstrel	Attack	Ta-da!	2 computers agree	2 of 2				VO_LOOT_211_Male_NightElf_Attack_01
+Elven Minstrel	Death		No words					VO_LOOT_211_Male_NightElf_Death_01
+Elven Minstrel	Play	There once was a man from Gilneas.	2 computers agree	2 of 2	Gilneas found			VO_LOOT_211_Male_NightElf_Play_01
+Fal'dorei Strider	Attack	One More Step	2 computers agree	2 of 2				VO_LOOT_026_Male_Faldorei_Attack_01
+Fal'dorei Strider	Death		No words					VO_LOOT_026_Male_Faldorei_Death_01
+Fal'dorei Strider	Play	Welcome to my web.	2 computers agree	2 of 2				VO_LOOT_026_Male_Faldorei_Play_01
+Fungalmancer	Attack		Computers disagree	Each heard something else			Mushroom Pants! / MASSROOM PANTS!	VO_LOOT_167_Male_Kobold_Attack_01
+Fungalmancer	Death		No words					VO_LOOT_167_Male_Kobold_Death_01
+Fungalmancer	Play	Mushroom Power!	2 computers agree	2 of 2				VO_LOOT_167_Male_Kobold_Play_01
+Furbolg Mossbinder	Attack	Entangle!	2 computers agree	2 of 2				VO_LOOT_150_Female_Furbolg_Attack_01
+Furbolg Mossbinder	Death		No words					VO_LOOT_150_Female_Furbolg_Death_01
+Furbolg Mossbinder	Play	By root and vine, your soul entwine.	2 computers agree	2 of 2				VO_LOOT_150_Female_Furbolg_Play_01
+Geosculptor Yip	Attack	Ha! You no shiny!	2 computers agree	2 of 2				VO_LOOT_519_Female_Kobold_Attack_02
+Geosculptor Yip	Death		Computers disagree	Each heard something else			Geosculptor	VO_LOOT_519_Female_Kobold_Death_01
+Geosculptor Yip	Entrance	Shiny here, Shiny there, Make Big Shiny!	2 computers agree	2 of 2				VO_LOOT_519_Female_Kobold_Play_02
+Geosculptor Yip	Trigger		Computers disagree	Each heard something else			New Shiny! / Haha, new shiny!	VO_LOOT_519_Female_Kobold_Trigger_01
+Grand Archivist	Attack	Fireball!	2 computers agree	2 of 2				VO_LOOT_414_Male_Kobold_Attack_01
+Grand Archivist	Death		No words					VO_LOOT_414_Male_Kobold_Death_01
+Grand Archivist	Play	Oh, what's this one do?	2 computers agree	2 of 2				VO_LOOT_414_Male_Kobold_Play_01
+Grand Archivist	Trigger	I tried this.	2 computers agree	2 of 2				VO_LOOT_414_Male_Kobold_Trigger_03
+Gravelsnout Knight	Attack		Computers disagree	Each heard something else			Rockandle! / Wakando!	VO_LOOT_154_Male_Kobold_Attack_01
+Gravelsnout Knight	Death		No words					VO_LOOT_154_Male_Kobold_Death_01
+Gravelsnout Knight	Play		Computers disagree	Each heard something else			Onward, Snufflesnout! / Onward, Snuffle-snout!	VO_LOOT_154_Male_Kobold_Play_02
+Greedy Sprite	Attack	You can't have it!	2 computers agree	2 of 2				VO_LOOT_351_Female_Sprite_Attack_01
+Greedy Sprite	Death		No words					VO_LOOT_351_Female_Sprite_Death_01
+Greedy Sprite	Play	Mine! Mine! All mine!	2 computers agree	2 of 2				VO_LOOT_351_Female_Sprite_Play_01
+Grizzled Guardian	Attack		Computers disagree	Each heard something else			Roar!	VO_LOOT_314_Male_Tauren_Attack_01
+Grizzled Guardian	Death		Computers disagree	Each heard something else			Roargh! / Roar!	VO_LOOT_314_Male_Tauren_Death_01
+Grizzled Guardian	Play	This will be Grizzly.	2 computers agree	2 of 2				VO_LOOT_314_Male_Tauren_Play_01
+Grumble, Worldshaker	Attack		Computers disagree	Each heard something else			GRUMBLE!	VO_LOOT_358_Male_Elemental_Attack_01
+Grumble, Worldshaker	Death		Computers disagree	Each heard something else			Worldshaker	VO_LOOT_358_Male_Elemental_Death_01
+Grumble, Worldshaker	Entrance	Run, little Fleshling. I'll wake once more.	2 computers agree	2 of 2	Fleshling found			VO_LOOT_358_Male_Elemental_Play_01
+Guild Recruiter	Attack		Computers disagree	Each heard something else			Say now! / Sign now!	VO_LOOT_375_Female_Draenei_Attack_01
+Guild Recruiter	Death		No words					VO_LOOT_375_Female_Draenei_Death_01
+Guild Recruiter	Play	Join the guild! We have cookies!	2 computers agree	2 of 2				VO_LOOT_375_Female_Draenei_Play_01
+Hooked Reaver	Attack	Pathetic.	2 computers agree	2 of 2				VO_LOOT_018_Male_Demon_Attack_01
+Hooked Reaver	Death		No words					VO_LOOT_018_Male_Demon_Death_01
+Hooked Reaver	Play	Pitiful Mortal	2 computers agree	2 of 2				VO_LOOT_018_Male_Demon_Play_01
+Hungry Ettin	Attack	Smash! No Bash!	2 computers agree	2 of 2				VO_LOOT_383_Male_Ettin_Attack_01
+Hungry Ettin	Death	Your fault!	2 computers agree	2 of 2				VO_LOOT_383_Male_Ettin_Death_03
+Hungry Ettin	Play		Computers disagree	Each heard something else			I see lunch, now dinner! / I see lunch, no dinner!	VO_LOOT_383_Male_Ettin_Play_01
+Ixlid, Fungal Lord	Attack	Wither.	From the game					VO_LOOT_329_Male_Elemental_Attack_01
+Ixlid, Fungal Lord	Death		No words					VO_LOOT_329_Male_Elemental_Death_01
+Ixlid, Fungal Lord	Entrance	Life rots, rot lives.	From the game					VO_LOOT_329_Male_Elemental_Play_01
+Kathrena Winterwisp	Attack	Raptor Strike.	2 computers agree	2 of 2				VO_LOOT_511_Female_NightElf_Attack_02
+Kathrena Winterwisp	Death		No words					VO_LOOT_511_Female_NightElf_Death_01
+Kathrena Winterwisp	Entrance	Where's my pet?	2 computers agree	2 of 2				VO_LOOT_511_Female_NightElf_Play_01
+King Togwaggle	Attack		Computers disagree	Each heard something else			Candle Smash! / CANDLESMASH	VO_LOOT_541_Male_Kobold_Attack_01
+King Togwaggle	Death	No take.	2 computers agree	2 of 2				VO_LOOT_541_Male_Kobold_Death_01
+King Togwaggle	Entrance		Computers disagree	Each heard something else			We be taking this now, his KOBOLD way! / We be taking this now, is KOBOLD way!	VO_LOOT_541_Male_Kobold_Play_01
+Kobold Apprentice	Attack	You toast!	2 computers agree	2 of 2				VO_LOOT_347_Male_Kobold_Attack_01
+Kobold Apprentice	Death		No words					VO_LOOT_347_Male_Kobold_Death_01
+Kobold Apprentice	Play		Computers disagree	Each heard something else			I cast arcade missiles! / I can't start getting missiles!	VO_LOOT_347_Male_Kobold_Play_01
+Kobold Barbarian	Attack	KOBOLD smash!	2 computers agree	2 of 2				VO_LOOT_041_Male_Kobold_Attack_01
+Kobold Barbarian	Death		No words					VO_LOOT_041_Male_Kobold_Death_01
+Kobold Barbarian	Play	You take wrong candle!	2 computers agree	2 of 2				VO_LOOT_041_Male_Kobold_Play_01
+Kobold Barbarian	Trigger		Computers disagree	Each heard something else			SMASH! / KOBOLD SMASH!	VO_LOOT_041_Male_Kobold_Attack_02
+Kobold Hermit	Attack	No touch!	2 computers agree	2 of 2				VO_LOOT_062_Male_Kobold_Attack_01
+Kobold Hermit	Death		No words					VO_LOOT_062_Male_Kobold_Death_01
+Kobold Hermit	Play		Computers disagree	Each heard something else			Me not crazy, you crazy. / Me no crazy, you crazy.	VO_LOOT_062_Male_Kobold_Play_02
+Kobold Illusionist	Attack	Backstab!	2 computers agree	2 of 2				VO_LOOT_412_Male_Kobold_Attack_01
+Kobold Illusionist	Death		Computers disagree	Each heard something else			B-HA-O-O-O-O-O-O-O-O-O. / The hell?	VO_LOOT_412_Male_Kobold_Death_01
+Kobold Illusionist	Play	Ooh, monsters behind you!	2 computers agree	2 of 2				VO_LOOT_412_Male_Kobold_Play_01
+Kobold Librarian	Attack		No words					VO_LOOT_014_Male_Kobold_Attack_01
+Kobold Librarian	Death		No words					VO_LOOT_014_Male_Kobold_Death_01
+Kobold Librarian	Play		Computers disagree	Each heard something else			ME TAKE BACK! / Me take book.	VO_LOOT_014_Male_Kobold_Play_03
+Kobold Monk	Attack		No words					VO_LOOT_382_Male_Kobold_Attack_01
+Kobold Monk	Death		No words					VO_LOOT_382_Male_Kobold_Death_01
+Kobold Monk	Play	I am one with the candle.	2 computers agree	2 of 2				VO_LOOT_382_Male_Kobold_Play_03
+Leyline Manipulator	Attack	I consume.	2 computers agree	2 of 2				VO_LOOT_537_Male_Elemental_Attack_01
+Leyline Manipulator	Death		No words					VO_LOOT_537_Male_Elemental_Death_01
+Leyline Manipulator	Play	This power is... Ecstasy.	2 computers agree	2 of 2				VO_LOOT_537_Male_Elemental_Play_01
+Lone Champion	Attack	For me!	2 computers agree	2 of 2				VO_LOOT_124_Male_Human_Attack_01
+Lone Champion	Death		No words					VO_LOOT_124_Male_Human_Death_01
+Lone Champion	Play	I don't need any of you.	2 computers agree	2 of 2				VO_LOOT_124_Male_Human_Play_01
+Lynessa Sunsorrow	Attack	The light is mine.	2 computers agree	2 of 2				VO_LOOT_216_Female_BloodElf_Attack_01
+Lynessa Sunsorrow	Death		No words					VO_LOOT_216_Female_BloodElf_Death_01
+Lynessa Sunsorrow	Entrance	This dungeon reeks of magic. Delightful.	2 computers agree	2 of 2				VO_LOOT_216_Female_BloodElf_Play_02
+Marin the Fox	Attack	En garde!	2 computers agree	2 of 2				VO_LOOT_357_Male_Human_Attack_01
+Marin the Fox	Death		Computers disagree	Each heard something else			Goal!	VO_LOOT_357_Male_Human_Death_01
+Marin the Fox	Entrance	One for all and all for me.	2 computers agree	2 of 2				VO_LOOT_357_Male_Human_Play_01
+Master Oakheart	Attack		No words					VO_LOOT_521_Male_Dwarf_Attack_02
+Master Oakheart	Death		No words					VO_LOOT_521_Male_Dwarf_Death_01
+Master Oakheart	Entrance	Onward friends, to adventure!	2 computers agree	2 of 2				VO_LOOT_521_Male_Dwarf_Play_01
+Possessed Lackey	Attack	Suffer!	2 computers agree	2 of 2				VO_LOOT_306a_Male_Gnome_Attack_01
+Possessed Lackey	Death		No words					VO_LOOT_306a_Male_Gnome_Death_01
+Possessed Lackey	Play	Yes! Oh yes! They'll serve me now!	2 computers agree	2 of 2				VO_LOOT_306a_Male_Gnome_Play_04
+Rin, the First Disciple	Attack		Computers disagree	Each heard something else			Shazza! Kiel! / Shazzaa! Kill!	VO_LOOT_415_Female_Gnome_Attack_01
+Rin, the First Disciple	Death		No words					VO_LOOT_415_Female_Gnome_Death_01
+Rin, the First Disciple	Entrance		Computers disagree	Each heard something else			Arena Corps, Havik Galar! / Aledakkor! Havik! Glayn!	VO_LOOT_415_Female_Gnome_Play_01
+Rummaging Kobold	Attack	Me fix you!	2 computers agree	2 of 2				VO_LOOT_389_Male_Kobold_Attack_01
+Rummaging Kobold	Death		Computers disagree	Each heard something else			I don't know.	VO_LOOT_389_Male_Kobold_Death_01
+Rummaging Kobold	Play		No words					VO_LOOT_389_Male_Kobold_Play_01
+Sewer Crawler	Attack	Yep!	2 computers agree	2 of 2				VO_LOOT_069_Male_Kobold_Attack_01
+Sewer Crawler	Death		No words					VO_LOOT_069_Male_Kobold_Death_02
+Sewer Crawler	Play	Big, sharp, pointy teeth!	2 computers agree	2 of 2				VO_LOOT_069_Male_Kobold_Play_01
+Shroom Brewer	Attack		Computers disagree	Each heard something else			B-B-B-B-B-B-B-B-B-B-L-Y!	VO_LOOT_291_Male_Kobold_Attack_02
+Shroom Brewer	Death		No words					VO_LOOT_291_Male_Kobold_Death_01
+Shroom Brewer	Play		Computers disagree	Each heard something else			BUBBLIES AND Gummies! / Bopalees and Gummies!	VO_LOOT_291_Male_Kobold_Play_02
+Silver Vanguard	Attack	punch first.	2 computers agree	2 of 2				VO_LOOT_184_Female_Human_Attack_01
+Silver Vanguard	Death		No words					VO_LOOT_184_Female_Human_Death_01
+Silver Vanguard	Play	No walls can hold me!	2 computers agree	2 of 2				VO_LOOT_184_Female_Human_Play_01
+Skull of the Man'ari	Entrance	What do you ask of me?	2 computers agree	2 of 2				VO_LOOT_420_Male_Weapon_Trigger_46
+Skull of the Man'ari	Play 2	What mess have you summoned me to?	2 computers agree	2 of 2				VO_LOOT_420_Male_Weapon_Trigger_48
+Skull of the Man'ari	Play 3	All will serve!	2 computers agree	2 of 2				VO_LOOT_420_Male_Weapon_Trigger_49
+Skull of the Man'ari	Trigger 1	This one will prove very useful. Probably.	2 computers agree	2 of 2				VO_LOOT_420_Male_Weapon_Trigger_59
+Skull of the Man'ari	Trigger 2		Computers disagree	Each heard something else			Haha, there is a method to my madness. / Hehe, there is a method to my madness.	VO_LOOT_420_Male_Weapon_Trigger_60
+Skull of the Man'ari	Trigger 3	Good demons are hard to find.	2 computers agree	2 of 2				VO_LOOT_420_Male_Weapon_Trigger_79
+Skull of the Man'ari	Trigger 4		Computers disagree	Each heard something else			Man'ari Man'ari	VO_LOOT_420_Male_Weapon_Trigger_67
+Skull of the Man'ari	Trigger 5	Not like this!	2 computers agree	2 of 2				VO_LOOT_420_Male_Weapon_Trigger_68
+Sneaky Devil	Attack	Oh, not me!	2 computers agree	2 of 2				VO_LOOT_136_Male_Demon_Attack_01
+Sneaky Devil	Death		No words					VO_LOOT_136_Male_Demon_Death_01
+Sneaky Devil	Play		Computers disagree	Each heard something else			Oh, some other guy! / Aww, send the other guy.	VO_LOOT_136_Male_Demon_Play_01
+Sonya Shadowdancer	Attack	Guess again.	2 computers agree	2 of 2				VO_LOOT_165_Female_Human_Attack_01
+Sonya Shadowdancer	Death		No words					VO_LOOT_165_Female_Human_Death_01
+Sonya Shadowdancer	Entrance	Come, try your luck.	2 computers agree	2 of 2				VO_LOOT_165_Female_Human_Play_01
+Sonya Shadowdancer	Trigger		No words					VO_LOOT_165_Female_Human_Trigger_02
+Spiteful Summoner	Attack	Revenge!	2 computers agree	2 of 2				VO_LOOT_539_Female_Troll_Attack_01
+Spiteful Summoner	Death		No words					VO_LOOT_539_Female_Troll_Death_01
+Spiteful Summoner	Play		Computers disagree	Each heard something else			Pinch of Death Cop, Heel of Shoe. / Pinch of Deathcap, Heal of Shu.	VO_LOOT_539_Female_Troll_Play_01
+Temporus	Attack	Your days are done!	2 computers agree	2 of 2				VO_LOOT_538_Male_Dragon_Attack_01
+Temporus	Death		No words					VO_LOOT_538_Male_Dragon_Death_01
+Temporus	Entrance	Mortal life, Fleeting, Fragile, Futile	2 computers agree	2 of 2				VO_LOOT_538_Male_Dragon_Play_02
+The Darkness	Attack	Sunfed out.	2 computers agree	2 of 2				VO_LOOT_526_Male_Darkness_Attack_01
+The Darkness	Death		No words					VO_LOOT_526_Male_Darkness_Death_01
+The Darkness	Entrance	Your candles flicker, little Kobolds.	2 computers agree	2 of 2	Kobolds found			VO_LOOT_526_Male_Darkness_Play_01
+The Darkness	Special line	One by One	2 computers agree	2 of 2				VO_LOOT_526_Male_Darkness_Trigger_01
+Trogg Gloomeater	Attack		Computers disagree	Each heard something else			Troobie! / Eat Shroom!	VO_LOOT_315_Male_Kobold_Attack_01
+Trogg Gloomeater	Death		Computers disagree	Each heard something else			Trogg!	VO_LOOT_315_Male_Kobold_Death_01
+Trogg Gloomeater	Play		Computers disagree	Each heard something else			Lummy Shroomish / Yummy shroomies.	VO_LOOT_315_Male_Kobold_Play_01
+Twilight Acolyte	Attack		Computers disagree	Each heard something else			Woohoo! Run away! / Run away!	VO_LOOT_528_Male_Kobold_Attack_01
+Twilight Acolyte	Death		Computers disagree	Each heard something else			WHY?!	VO_LOOT_528_Male_Kobold_Death_01
+Twilight Acolyte	Play	Ick! Oh, a shadow.	2 computers agree	2 of 2				VO_LOOT_528_Male_Kobold_Play_01
+Void Ripper	Attack	You cannot run.	2 computers agree	2 of 2				VO_LOOT_529_Male_Elemental_Attack_01
+Void Ripper	Death		No words					VO_LOOT_529_Male_Elemental_Death_01
+Void Ripper	Play		Computers disagree	Each heard something else			Reality Greeks / Reality Breaks	VO_LOOT_529_Male_Elemental_Play_01
+Windshear Stormcaller	Attack		Computers disagree	Each heard something else			ME SWAT INSECTS! / ME SWEAT INSECTS!	VO_LOOT_518_Male_Kobold_Attack_02
+Windshear Stormcaller	Death		No words					VO_LOOT_518_Male_Kobold_Death_01
+Windshear Stormcaller	Play		Computers disagree	Each heard something else			Wind! No snuff candle! / Wind, now snuff candle.	VO_LOOT_518_Male_Kobold_Play_01
+Zola the Gorgon	Attack	Look at me!	2 computers agree	2 of 2				VO_LOOT_516_Female_Medusa_Attack_03
+Zola the Gorgon	Death		No words					VO_LOOT_516_Female_Medusa_Death_01
+Zola the Gorgon	Entrance	Such a perfect specimen.	2 computers agree	2 of 2				VO_LOOT_516_Female_Medusa_Play_02

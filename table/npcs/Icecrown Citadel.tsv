@@ -1,0 +1,47 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Blood-Queen Lana'thel	Announcer		No words					VO_Innkeeper_Male_Dwarf_LanathelIntro_01
+Deathbringer Saurfang	Announcer		No words					VO_Innkeeper_Male_Dwarf_SaurfangIntro_01
+Eager Rogue	Attack		Computers disagree	Each heard something else			Ha ha! I'm going in! / Haha! I'm going in!	VO_ICCA01_007_Male_Gnome_Attack_03
+Eager Rogue	Death		Computers disagree	Each heard something else			Oh, don't shut up. Ha, ha, ha, ha, ha. / Oh, don't do that!	VO_ICCA01_007_Male_Gnome_Death_01
+Eager Rogue	Play	I got this!	2 computers agree	2 of 2				VO_ICCA01_007_Male_Gnome_Play_01
+Festergut	Attack		Computers disagree	Each heard something else			FUNTIME! / FUN TIME!	VO_ICCA07_008_Male_Abomination_Attack_01
+Festergut	Death		Computers disagree	Each heard something else			DIRTY!	VO_ICCA07_008_Male_Abomination_Death_01
+Festergut	Play		No words					VO_ICCA07_008_Male_Abomination_Play_01
+Lady Deathwhisper	Announcer		No words					VO_Innkeeper_Male_Dwarf_DeathwhisperIntro_01
+Lord Marrowgar	Announcer		No words					VO_Innkeeper_Male_Dwarf_MarrowgarIntro_01
+Needy Hunter	Attack	Wait for it!	2 computers agree	2 of 2				VO_ICCA01_009_Male_NightElf_Attack_01
+Needy Hunter	Death	You didn't wait.	2 computers agree	2 of 2				VO_ICCA01_009_Male_NightElf_Death_02
+Needy Hunter	Play		Computers disagree	Each heard something else			Wait for it! / Waits for it!	VO_ICCA01_009_Male_NightElf_Play_01
+Skeletal Knight	Attack	Death to the living!	2 computers agree	2 of 2				VO_ICCA11_001_Male_Undead_Attack_01
+Skeletal Knight	Death		No words					VO_ICCA11_001_Male_Undead_Death_01
+Skeletal Knight	Play	For the Lich King.	2 computers agree	2 of 2	Lich found			VO_ICCA11_001_Male_Undead_Play_01
+Sleeping Acolyte	Attack	Must. Feed.	2 computers agree	2 of 2				VO_ICCA05_003_Female_BloodElf_Attack_01
+Sleeping Acolyte	Death		Computers disagree	Each heard something else			Acolyte	VO_ICCA05_003_Female_BloodElf_Death_01
+Sleeping Acolyte	Play	I hunger...	2 computers agree	2 of 2				VO_ICCA05_003_Female_BloodElf_WakeUp_01
+Terrible Tank	Attack	Hey, follow me!	2 computers agree	2 of 2				VO_ICCA01_008_Male_Orc_Attack_01
+Terrible Tank	Death		Computers disagree	Each heard something else			Hail me! / Heal me!	VO_ICCA01_008_Male_Orc_Death_01
+Terrible Tank	Play		Computers disagree	Each heard something else			Where are my heels? / Where are my heals?	VO_ICCA01_008_Male_Orc_Play_01
+Trapped Soul	Attack	RAWR!	2 computers agree	2 of 2				VO_ICCA08_033_Male_HumanGhost_Attack_01
+Trapped Soul	Death 1		No words					VO_ICCA08_033_Male_HumanGhost_Death_01
+Trapped Soul	Death 2		No words					VO_ICCA08_033_Male_HumanGhost_Death_02
+Trapped Soul	Death 3	I am free.	2 computers agree	2 of 2				VO_ICCA08_033_Male_HumanGhost_Death_03
+Trapped Soul	Death 4	Free at last!	2 computers agree	2 of 2				VO_ICCA08_033_Male_HumanGhost_Death_04
+Trapped Soul	Death 5		Computers disagree	Each heard something else			Woo-hoo! / Woohoo!	VO_ICCA08_033_Male_HumanGhost_Death_05
+Trapped Soul	Play		Computers disagree	Each heard something else			Wahoo! / Woohoo!	VO_ICCA08_033_Male_HumanGhost_Death_06
+Trapped Soul	Special line 1	…help us…	From the game					VO_ICCA08_033_Male_HumanGhost_Flavor_01
+Trapped Soul	Special line 2	…save us…	From the game					VO_ICCA08_033_Male_HumanGhost_Flavor_02
+Trapped Soul	Special line 3	…there is no escape…	From the game					VO_ICCA08_033_Male_HumanGhost_Flavor_03
+Trapped Soul	Special line 4	…there might be some escape…	From the game					VO_ICCA08_033_Male_HumanGhost_Flavor_04
+Trapped Soul	Special line 5	…shhh!	From the game					VO_ICCA08_033_Male_HumanGhost_Flavor_05
+Val'kyr Shadowguard	Attack		Computers disagree	Each heard something else			YEAH!	VO_ICCA08_017_Female_ValKyr_Attack_01
+Val'kyr Shadowguard	Death		Computers disagree	Each heard something else			Val'kyr, Shadowguard. Val'kyr, Shadowguard. Val'kyr.	VO_ICCA08_017_Female_ValKyr_Death_01
+Val'kyr Shadowguard	Play	Spirits, I will guide you.	2 computers agree	2 of 2				VO_ICCA08_017_Female_ValKyr_Play_02
+Val'kyr Shadowguard	Trigger	My master calls!	2 computers agree	2 of 2				VO_ICCA08_017_Female_ValKyr_Special_01
+Valithria Dreamwalker	Attack	Foul creature!	2 computers agree	2 of 2				VO_ICCA10_001_Female_GreenDragon_Attack_02
+Valithria Dreamwalker	Death	Only Nightmares, Remain.	2 computers agree	2 of 2				VO_ICCA10_001_Female_GreenDragon_Death_01
+Valithria Dreamwalker	Play	No rest for the wicked.	2 computers agree	2 of 2				VO_ICCA10_001_Female_GreenDragon_Play_01
+Valithria Dreamwalker	Special line 1	I am… renewed!	From the game					VO_ICCA10_001_Female_GreenDragon_Healed_01
+Valithria Dreamwalker	Special line 2	Help me, champion! I must not... give in.	From the game					VO_ICCA10_001_Female_GreenDragon_Start_01
+Warlock on Fire	Attack		No words					VO_ICCA01_011_Female_Troll_Attack_01
+Warlock on Fire	Death		No words					VO_ICCA01_011_Female_Troll_Death_01
+Warlock on Fire	Play	The power!	2 computers agree	2 of 2				VO_ICCA01_011_Female_Troll_Play_01

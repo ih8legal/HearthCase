@@ -1,0 +1,395 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Abominable Lieutenant	Attack	We play game now!	2 computers agree	2 of 2				VO_AV_139_Male_Abomination_Attack_01
+Abominable Lieutenant	Death		Computers disagree	Each heard something else			No!	VO_AV_139_Male_Abomination_Death_01
+Abominable Lieutenant	Play		Computers disagree	Each heard something else			You play with Merek now. / You play with Merc now.	VO_AV_139_Male_Abomination_Play_01
+Abominable Lieutenant	Trigger		Computers disagree	Each heard something else			Agh! Get in my belly! / Gah! Get in my belly!	VO_AV_139_Male_Abomination_Trigger_01
+Amplified Snowflurry	Attack		Computers disagree	Each heard something else			Snowproblem / SNOW PROBLEM	VO_AV_115_Male_Elemental_Attack_01
+Amplified Snowflurry	Death		No words					VO_AV_115_Male_Elemental_Death_01
+Amplified Snowflurry	Play	You can't stop this snowstorm!	2 computers agree	2 of 2				VO_AV_115_Male_Elemental_Play_01
+Axe Berserker	Attack	You da boss!	2 computers agree	2 of 2				VO_AV_565_Female_Troll_Attack_01
+Axe Berserker	Death		Computers disagree	Each heard something else			Berserker.	VO_AV_565_Female_Troll_Death_01
+Axe Berserker	Play	What you want me kill?	2 computers agree	2 of 2				VO_AV_565_Female_Troll_Play_01
+Balinda Stonehearth	Attack	Uncouth scum!	From the game					VO_AV_284_Female_Human_Attack_01
+Balinda Stonehearth	Death		No words					VO_AV_284_Female_Human_Death_01
+Balinda Stonehearth	Entrance	Do you take me for an ordinary mage?	2 computers agree	2 of 2				VO_AV_284_Female_Human_Play_01
+Battleworn Vanguard	Attack	What's one more?	2 computers agree	2 of 2				VO_AV_118_Male_VoidElf_Attack_01
+Battleworn Vanguard	Death	Die!	2 computers agree	2 of 2				VO_AV_118_Male_VoidElf_Death_01
+Battleworn Vanguard	Play	Each scar, a foe vanquished.	2 computers agree	2 of 2				VO_AV_118_Male_VoidElf_Play_01
+Battleworn Vanguard	Trigger	Strike now!	2 computers agree	2 of 2				VO_AV_118_Male_VoidElf_Trigger_01
+Bearon Gla'shear	Attack	Kneel to the Ice Queen!	2 computers agree	2 of 2				VO_AV_257_Female_Elemental_Attack_01
+Bearon Gla'shear	Death		No words					VO_AV_257_Female_Elemental_Death_01
+Bearon Gla'shear	Entrance	Only the cold are fit to rule.	2 computers agree	2 of 2				VO_AV_257_Female_Elemental_Play_01
+Beaststalker Tavish	Attack		Computers disagree	Each heard something else			Locked and Loaded! / LOCKED AND LOOTED!	VO_AV_113_Male_Dwarf_Attack_01
+Beaststalker Tavish	Death		No words					VO_AV_113_Male_Dwarf_Death_01
+Beaststalker Tavish	Entrance	You better watch your step in this valley.	2 computers agree	2 of 2				VO_AV_113_Male_Dwarf_Play_01
+Beaststalker Tavish	Greeting the same hero	What d'you want, mouthie?	From the game					VO_AV_113_Male_Dwarf_MIRROR_GREETINGS_01
+Beaststalker Tavish	Greetings	Oi there!	From the game					VO_AV_113_Male_Dwarf_Greetings_01
+Beaststalker Tavish	Oops	Huh, misfire.	From the game					VO_AV_113_Male_Dwarf_Oops_01
+Beaststalker Tavish	Play against Rokara	We'll take the valley back, Frostwolf dog!	2 computers agree	2 of 2	Frostwolf found			VO_AV_113_Male_Dwarf_VsRokara_01
+Beaststalker Tavish	Ramming Mount		Computers disagree	Each heard something else			Out of my way! / Outta my way!	VO_AV_113_Male_Dwarf_RammingMount_01
+Beaststalker Tavish	Sorry	That's gotta sting.	From the game					VO_AV_113_Male_Dwarf_Sorry_01
+Beaststalker Tavish	Spring the Trap	Right where I want ya.	2 computers agree	2 of 2				VO_AV_113_Male_Dwarf_SpringTheTrap_01
+Beaststalker Tavish	Tame Beast (Rank 1) 1	Easy now, easy!	2 computers agree	2 of 2				VO_AV_113_Male_Dwarf_TameBeast_01
+Beaststalker Tavish	Thanks	How kind of ye!	From the game					VO_AV_113_Male_Dwarf_Thanks_01
+Beaststalker Tavish	Threaten	Yer nothing but food for my crab!	From the game					VO_AV_113_Male_Dwarf_Threaten_01
+Beaststalker Tavish	Well played	You fight like a Stormpike.	From the game					VO_AV_113_Male_Dwarf_WellPlayed_01
+Beaststalker Tavish	Wow	What a beaut!	From the game					VO_AV_113_Male_Dwarf_Wow_01
+Blood Guard	Attack	Eye for an eye.	2 computers agree	2 of 2				VO_AV_129_Male_BloodElf_Attack_01
+Blood Guard	Death		No words					VO_AV_129_Male_BloodElf_Death_01
+Blood Guard	Play	With every strike, we will strike back harder.	2 computers agree	2 of 2				VO_AV_129_Male_BloodElf_Play_01
+Bru'kan of the Elements	Attack	by all the Elements!	2 computers agree	2 of 2				VO_AV_258_Male_Troll_Attack_01
+Bru'kan of the Elements	Chain Lightning (Rank 1) 1		Computers disagree	Each heard something else			Storms, heed McCall. / Storms! Heed macawl!	VO_AV_258_Male_Troll_ ChainLightning_01
+Bru'kan of the Elements	Death		Computers disagree	Each heard something else			Gah! Gah!	VO_AV_258_Male_Troll_Death_01
+Bru'kan of the Elements	Entrance	My time has come to give everything I've got.	2 computers agree	2 of 2				VO_AV_258_Male_Troll_Play_01
+Bru'kan of the Elements	Greeting the same hero	Aww, hugs are the best!	From the game					VO_AV_258_Male_Troll_MIRROR_GREETINGS_01
+Bru'kan of the Elements	Greetings	Come now, give old Bru'kan a hug.	From the game					VO_AV_258_Male_Troll_Greetings_01
+Bru'kan of the Elements	Oops	That was quite a stinker.	From the game					VO_AV_258_Male_Troll_Oops_01
+Bru'kan of the Elements	Perpetual Flame		Computers disagree	Each heard something else			FLAM ON! / Flame on!	VO_AV_258_Male_Troll_ PerpetualFlame_01
+Bru'kan of the Elements	Play against Rokara	It is time, Rokara! Show me everything you learn!	2 computers agree	2 of 2	Rokara found			VO_AV_258_Male_Troll_vsRokara_01
+Bru'kan of the Elements	Sorry	These bones don't move like they used to.	From the game					VO_AV_258_Male_Troll_Sorry_01
+Bru'kan of the Elements	Thanks	Thank you for your wisdom.	From the game					VO_AV_258_Male_Troll_Thanks_01
+Bru'kan of the Elements	Threaten	This be our final encounter.	From the game					VO_AV_258_Male_Troll_Threaten_01
+Bru'kan of the Elements	Well played	Your training has paid off!	From the game					VO_AV_258_Male_Troll_WellPlayed_01
+Bru'kan of the Elements	Wow	Now that be a story worth passing down!	From the game					VO_AV_258_Male_Troll_Wow_01
+Bunker Sergeant	Attack	Not this day!	2 computers agree	2 of 2				VO_AV_126_Male_Human_Attack_01
+Bunker Sergeant	Death		No words					VO_AV_126_Male_Human_Death_01
+Bunker Sergeant	Play	The courage of man shall not fail!	2 computers agree	2 of 2				VO_AV_126_Male_Human_Play_01
+Captain Galvangar	Attack	Break their ranks!	2 computers agree	2 of 2				VO_AV_145_Male_Orc_Attack_01
+Captain Galvangar	Death		No words					VO_AV_145_Male_Orc_Death_01
+Captain Galvangar	Entrance	The Horde is unbreakable!	2 computers agree	2 of 2				VO_AV_145_Male_Orc_Play_01
+Caria Felsoul	Attack	I'm incomplete!	2 computers agree	2 of 2				VO_AV_267_Female_NightElf_Attack_01
+Caria Felsoul	Death		No words					VO_AV_267_Female_NightElf_Death_01
+Caria Felsoul	Entrance	Through Fel and Fire, I am remade!	2 computers agree	2 of 2	Fel found			VO_AV_267_Female_NightElf_Play_01
+Cera'thine Fleetrunner	Attack	Looking for these?	2 computers agree	2 of 2				VO_AV_403_Female_NightElf_Attack_02
+Cera'thine Fleetrunner	Death		No words					VO_AV_403_Female_NightElf_Death_01
+Cera'thine Fleetrunner	Entrance	These? Oh, I'm just borrowing them.	2 computers agree	2 of 2				VO_AV_403_Female_NightElf_Play_02
+Cheaty Snobold	Attack		Computers disagree	Each heard something else			Your face, catch Snowball! / Your face cuts, Snobold!	VO_AV_251_Male_Kobold_Attack_01
+Cheaty Snobold	Death		No words					VO_AV_251_Male_Kobold_Death_01
+Cheaty Snobold	Play	Me put rock in this one.	2 computers agree	2 of 2				VO_AV_251_Male_Kobold_Play_01
+Corporal	Attack	Push them back!	2 computers agree	2 of 2				VO_AV_122_Male_Draenei_Attack_01
+Corporal	Death		No words					VO_AV_122_Male_Draenei_Death_01
+Corporal	Play	I lead from the front!	2 computers agree	2 of 2				VO_AV_122_Male_Draenei_Play_01
+Direwolf Commander	Attack		No words					VO_AV_124_Male_Orc_Attack_01
+Direwolf Commander	Death		No words					VO_AV_124_Male_Orc_Death_01
+Direwolf Commander	Play	Let's give him a wolf's welcome!	2 computers agree	2 of 2				VO_AV_124_Male_Orc_Play_01
+Double Agent	Attack		Computers disagree	Each heard something else			Double Crust. / DOUBLE CROSSED!	VO_AV_711_Male_Pandaren_Attack_01
+Double Agent	Death		No words					VO_AV_711_Male_Pandaren_Death_01
+Double Agent	Play	Just no one. Not even me.	2 computers agree	2 of 2				VO_AV_711_Male_Pandaren_Play_01
+Dreadlich Tamsin	Attack	Shrivel and die!	2 computers agree	2 of 2				VO_AV_316_Female_Lich_Attack_01
+Dreadlich Tamsin	Death		No words					VO_AV_316_Female_Lich_Death_01
+Dreadlich Tamsin	Entrance	You know nothing of death. Allow me to teach you.	2 computers agree	2 of 2				VO_AV_316_Female_Lich_Play_01
+Dreadlich Tamsin	Greeting the same hero	How rude!	From the game					VO_AV_316_Female_Lich_MIRROR_GREETINGS_01
+Dreadlich Tamsin	Greetings	I care not for pleasantries.	From the game					VO_AV_316_Female_Lich_Greetings_01
+Dreadlich Tamsin	Imp Swarm (Rank 1) 1	Swarm them, my pretties!	2 computers agree	2 of 2				VO_AV_316_Female_Lich_ImpSwarm_01
+Dreadlich Tamsin	Oops	That was… intentional?	From the game					VO_AV_316_Female_Lich_Oops_01
+Dreadlich Tamsin	Play against Cariel	What you did to me. Time to return the favor.	2 computers agree	2 of 2				VO_AV_316_Female_Lich_VsCariel_01
+Dreadlich Tamsin	Sorry	Dreadfully sorry.	From the game					VO_AV_316_Female_Lich_Sorry_01
+Dreadlich Tamsin	Soul Rend	You have served your purpose.	2 computers agree	2 of 2				VO_AV_316_Female_Lich_SoulRend_01
+Dreadlich Tamsin	Thanks	To think you're actually useful.	From the game					VO_AV_316_Female_Lich_Thanks_01
+Dreadlich Tamsin	Threaten	I will rid you of your body.	From the game					VO_AV_316_Female_Lich_Threaten_01
+Dreadlich Tamsin	Unstable Shadow Blast	I... I can't control it!	2 computers agree	2 of 2				VO_AV_316_Female_Lich_UnstableShadowBolt_01
+Dreadlich Tamsin	Well played	Well done, cretin.	From the game					VO_AV_316_Female_Lich_WellPlayed_01
+Dreadlich Tamsin	Wow	I've seen death twice, but not that!	From the game					VO_AV_316_Female_Lich_Wow_01
+Dreadprison Glaive	Kurtrus	His prison, and I, the jailer.	2 computers agree	2 of 2				VO_AV_204_Male_NightElf_DreadprisonGlaive _01
+Drek'Thar	Attack	Force them out!	2 computers agree	2 of 2				VO_AV_100_Male_Orc_Attack_01
+Drek'Thar	Death		No words					VO_AV_100_Male_Orc_Death_01
+Drek'Thar	Entrance	Our enemies will meet their ancestors!	2 computers agree	2 of 2				VO_AV_100_Male_Orc_Play_01
+Felwalker	Attack	Disorder ensues.	2 computers agree	2 of 2				VO_AV_286_Male_Demon_Attack_01
+Felwalker	Death		No words					VO_AV_286_Male_Demon_Death_01
+Felwalker	Play	Where Fel flows, I follow.	2 computers agree	2 of 2	Fel found			VO_AV_286_Male_Demon_Play_01
+Flag Runner	Attack	I'm getting away!	2 computers agree	2 of 2				VO_AV_261_Female_Dwarf_Attack_01
+Flag Runner	Death		No words					VO_AV_261_Female_Dwarf_Death_01
+Flag Runner	Play	Catch me if you can!	2 computers agree	2 of 2				VO_AV_261_Female_Dwarf_Play_01
+Forsaken Lieutenant	Attack	And neither do I!	2 computers agree	2 of 2				VO_AV_601_Male_Forsaken_Attack_01
+Forsaken Lieutenant	Death		No words					VO_AV_601_Male_Forsaken_Death_01
+Forsaken Lieutenant	Play	The dead never rest.	2 computers agree	2 of 2				VO_AV_601_Male_Forsaken_Play_01
+Frostwolf Warmaster	Attack		No words					VO_AV_134_Female_Orc_Attack_01
+Frostwolf Warmaster	Death		No words					VO_AV_134_Female_Orc_Death_01
+Frostwolf Warmaster	Play	Keep up the aggression!	2 computers agree	2 of 2				VO_AV_134_Female_Orc_Play_01
+Full-Blown Evil	Tamsin		Computers disagree	Each heard something else			Mwahahahahahahahaha.	VO_AV_316_Female_Lich_FullBlownEvil_01
+Gankster	Attack	Ha! It's an ambush!	2 computers agree	2 of 2				VO_AV_238_Female_Human_Attack_01
+Gankster	Death		Computers disagree	Each heard something else			Ugh!	VO_AV_238_Female_Human_Death_01
+Gankster	Play	Someone's bound to come this way.	2 computers agree	2 of 2				VO_AV_238_Female_Human_Play_01
+Gankster	Trigger	Gank!	2 computers agree	2 of 2				VO_AV_238_Female_Human_Trigger_01
+Gear Grubber	Attack		Computers disagree	Each heard something else			It's for my alt! / Ugh, it's for my alt!	VO_ONY_002_Female_Draenei_Attack_01
+Gear Grubber	Death		No words					VO_ONY_002_Female_Draenei_Death_01
+Gear Grubber	Play	Yeah, I don't need.	2 computers agree	2 of 2				VO_ONY_002_Female_Draenei_Play_01
+Glory Chaser	Attack	Now this is a party!	2 computers agree	2 of 2				VO_AV_321_Male_Tauren_Attack_01
+Glory Chaser	Death		No words					VO_AV_321_Male_Tauren_Death_01
+Glory Chaser	Play	For honor and glory and fun.	2 computers agree	2 of 2				VO_AV_321_Male_Tauren_Play_01
+Gnome Private	Attack		Computers disagree	Each heard something else			Ha! Beauty! / HA! Doody!	VO_AV_121_Female_Gnome_Attack_01
+Gnome Private	Death		No words					VO_AV_121_Female_Gnome_Death_01
+Gnome Private	Play	Private Shorty, reporting for duty!	2 computers agree	2 of 2				VO_AV_121_Female_Gnome_Play_01
+Grave Defiler	Attack	Six Feet Under!	2 computers agree	2 of 2				VO_AV_308_Female_Orc_Attack_01
+Grave Defiler	Death		No words					VO_AV_308_Female_Orc_Death_01
+Grave Defiler	Play	Got a tomb with your name on it.	2 computers agree	2 of 2				VO_AV_308_Female_Orc_Play_01
+Grimtotem Bounty Hunter	Attack	I'm here to collect!	2 computers agree	2 of 2				VO_AV_138_Male_Tauren_Attack_01
+Grimtotem Bounty Hunter	Death		Computers disagree	Each heard something else			Grimtotem	VO_AV_138_Male_Tauren_Death_01
+Grimtotem Bounty Hunter	Play	Your head will fetch a high price.	2 computers agree	2 of 2				VO_AV_138_Male_Tauren_Play_01
+Haleh, Matron Protectorate	Attack	Heed my warning!	2 computers agree	2 of 2				VO_ONY_007_Female_Dragon_Attack_01
+Haleh, Matron Protectorate	Death		Computers disagree	Each heard something else			Haleh, Matron Protectorate. Haleh!	VO_ONY_007_Female_Dragon_Death_01
+Haleh, Matron Protectorate	Entrance	Magic in the wrong hands leads to madness.	2 computers agree	2 of 2				VO_ONY_007_Female_Dragon_Play_01
+Heart of the Wild	Guff	Let your inner animal out.	2 computers agree	2 of 2				VO_AV_205_Male_Tauren_HeartOfTheWild_01
+Herald of Lokholar	Attack	By the Ice Lord!	2 computers agree	2 of 2				VO_AV_101_Male_Tauren_Attack_01
+Herald of Lokholar	Death		No words					VO_AV_101_Male_Tauren_Death_01
+Herald of Lokholar	Play	This valley will be your icy tomb!	2 computers agree	2 of 2				VO_AV_101_Male_Tauren_Play_01
+Hollow Abomination	Attack		Computers disagree	Each heard something else			YOU FEED MY HONGER! / YOU FEED MY HOLDEN!	VO_AV_313_Male_Abomination_Attack_01
+Hollow Abomination	Death		No words					VO_AV_313_Male_Abomination_Death_01
+Hollow Abomination	Play	Me feel nothing inside.	2 computers agree	2 of 2				VO_AV_313_Male_Abomination_Play_01
+Icehoof Protector	Attack	Got cold feet?	2 computers agree	2 of 2				VO_AV_133_Female_Tauren_Attack_01
+Icehoof Protector	Death		No words					VO_AV_133_Female_Tauren_Death_01
+Icehoof Protector	Play	The cold can't stop me. Neither can you.	2 computers agree	2 of 2				VO_AV_133_Female_Tauren_Play_01
+Irondeep Trogg	Attack		Computers disagree	Each heard something else			Troggmine, OUT! / Trogg Mine, OUT!	VO_AV_137_Male_Trogg_Attack_01
+Irondeep Trogg	Death		No words					VO_AV_137_Male_Trogg_Death_01
+Irondeep Trogg	Play	The Irondeep Mine is mine!	2 computers agree	2 of 2	Irondeep found			VO_AV_137_Male_Trogg_Play_01
+Ivus, the Forest Lord	Attack	Punish them!	2 computers agree	2 of 2				VO_AV_142t_Male_Ancient_Attack_01
+Ivus, the Forest Lord	Death		No words					VO_AV_142t_Male_Ancient_Death_01
+Ivus, the Forest Lord	Entrance	From your ashes shall rise life.	2 computers agree	2 of 2				VO_AV_142t_Male_Ancient_Play_01
+Kazakusan	Attack	It is beautiful!	2 computers agree	2 of 2				VO_ONY_005_Male_Dragon_Attack_01
+Kazakusan	Death		No words					VO_ONY_005_Male_Dragon_Death_01
+Kazakusan	Entrance		Computers disagree	Each heard something else			My greatest creation, the treasure horde. / My greatest creation, the treasure hoard.	VO_ONY_005_Male_Dragon_Play_02
+Knight-Captain	Attack	Off with their heads!	2 computers agree	2 of 2				VO_AV_131_Female_NightElf_Attack_01
+Knight-Captain	Death		Computers disagree	Each heard something else			Gah!	VO_AV_131_Female_NightElf_Death_01
+Knight-Captain	Play	Who is next on the chopping block?	2 computers agree	2 of 2				VO_AV_131_Female_NightElf_Play_01
+Kobold Taskmaster	Attack	Snivvle is here!	2 computers agree	2 of 2				VO_AV_136_Male_Kobold_Attack_01
+Kobold Taskmaster	Death		No words					VO_AV_136_Male_Kobold_Death_01
+Kobold Taskmaster	Play	Snivvle claims the cold tooth mine!	2 computers agree	2 of 2				VO_AV_136_Male_Kobold_Play_01
+Korrak the Bloodrager	Attack		Computers disagree	Each heard something else			Korrak's Mark! / Korrak, Smack	VO_AV_143_Male_Troll_Attack_01
+Korrak the Bloodrager	Death		No words					VO_AV_143_Male_Troll_Death_01
+Korrak the Bloodrager	Entrance	Test your might against the ever-living!	2 computers agree	2 of 2				VO_AV_143_Male_Troll_Play_01
+Korrak the Bloodrager	Trigger	Korrak is back	2 computers agree	2 of 2				VO_AV_143_Male_Troll_Trigger_01
+Kurtrus, Demon-Render	Attack	Fear my Glaive!	2 computers agree	2 of 2	Glaive found			VO_AV_204_Male_NightElf_Attack_01
+Kurtrus, Demon-Render	Death		Computers disagree	Each heard something else			Kurtrus, Demon-Render. Kurtrus, Demon-Render.	VO_AV_204_Male_NightElf_Death_01
+Kurtrus, Demon-Render	Entrance	I have given up everything! What have you sacrificed?!	2 computers agree	2 of 2				VO_AV_204_Male_NightElf_Play_01
+Kurtrus, Demon-Render	Fel Barrage		Computers disagree	Each heard something else			GIVE THEM FELL! / GIVE THEM FEL!	VO_AV_204_Male_NightElf_FelBarrage_01
+Kurtrus, Demon-Render	Fury (Rank 1)	There is no measure to my fury!	2 computers agree	2 of 2				VO_AV_204_Male_NightElf_Fury_01
+Kurtrus, Demon-Render	Greeting the same hero	I AM prepared!	From the game					VO_AV_204_Male_NightElf_MIRROR_GREETINGS_01
+Kurtrus, Demon-Render	Greetings	Welcome to the fight!	From the game					VO_AV_204_Male_NightElf_Greetings_01
+Kurtrus, Demon-Render	Oops	Heh, blinded by vengeance.	From the game					VO_AV_204_Male_NightElf_Oops_01
+Kurtrus, Demon-Render	Play against Tamsin	How much more are you willing to lose for vengeance?	2 computers agree	2 of 2				VO_AV_204_Male_NightElf_VsTamsin_01
+Kurtrus, Demon-Render	Sorry	Sorry, but you are in my way.	From the game					VO_AV_204_Male_NightElf_Sorry_01
+Kurtrus, Demon-Render	Thanks	I will remember that.	From the game					VO_AV_204_Male_NightElf_Thanks_01
+Kurtrus, Demon-Render	Threaten	Do not fret. This will be quick.	From the game					VO_AV_204_Male_NightElf_Threaten_01
+Kurtrus, Demon-Render	Well played	Finally, a worthy foe.	From the game					VO_AV_204_Male_NightElf_WellPlayed_01
+Kurtrus, Demon-Render	Wow	I cannot believe what I'm seeing!	From the game					VO_AV_204_Male_NightElf_Wow_01
+Legionnaire	Attack	Raise to the ground!	2 computers agree	2 of 2				VO_AV_130_Female_Orc_Attack_01
+Legionnaire	Death		No words					VO_AV_130_Female_Orc_Death_01
+Legionnaire	Play	Where's your Alliance pride now?	2 computers agree	2 of 2				VO_AV_130_Female_Orc_Play_01
+Lightforged Cariel	Attack	Remember the Fallen.	2 computers agree	2 of 2				VO_AV_206_Female_Human_Attack_01
+Lightforged Cariel	Conviction (Rank 1) 1	Have faith. I believe in us.	2 computers agree	2 of 2				VO_AV_206_Female_Human_Conviction_01
+Lightforged Cariel	Death		No words					VO_AV_206_Female_Human_Death_01
+Lightforged Cariel	Entrance	Our hardships only strengthen our resilience.	2 computers agree	2 of 2				VO_AV_206_Female_Human_Play_01
+Lightforged Cariel	Greeting the same hero	Aye, aye!	From the game					VO_AV_206_Female_Human_MIRROR_GREETINGS_01
+Lightforged Cariel	Greetings	At ease, soldier.	From the game					VO_AV_206_Female_Human_Greetings_01
+Lightforged Cariel	Oops	We've all been there, huh?	From the game					VO_AV_206_Female_Human_Oops_01
+Lightforged Cariel	Play against Tamsin	Tamsin, look at what you've become! I must stop you!	2 computers agree	2 of 2				VO_AV_206_Female_Human_VsTamsin_01
+Lightforged Cariel	Sorry	I'm sorry, but justice must be done.	From the game					VO_AV_206_Female_Human_Sorry_01
+Lightforged Cariel	Thanks	I appreciate that.	From the game					VO_AV_206_Female_Human_Thanks_01
+Lightforged Cariel	Threaten	You are my foe, and nothing more.	From the game					VO_AV_206_Female_Human_Threaten_01
+Lightforged Cariel	Well played	You can really hold your own!	From the game					VO_AV_206_Female_Human_WellPlayed_01
+Lightforged Cariel	Wow	It's a miracle!	From the game					VO_AV_206_Female_Human_Wow_01
+Lightmaw Netherdrake	Attack		Computers disagree	Each heard something else			ROAR!	VO_ONY_026_Male_Dragon_Attack_01
+Lightmaw Netherdrake	Death		No words					VO_ONY_026_Male_Dragon_Death_01
+Lightmaw Netherdrake	Play	Let's see what side of the bed I woke up on!	2 computers agree	2 of 2				VO_ONY_026_Male_Dragon_Play_01
+Lokholar the Ice Lord	Attack	Suffer Mortal!	2 computers agree	2 of 2				VO_AV_141t_Male_Elemental_Attack_01
+Lokholar the Ice Lord	Death		No words					VO_AV_141t_Male_Elemental_Death_01
+Lokholar the Ice Lord	Entrance	Let your essence Congealed with Lokholar.	2 computers agree	2 of 2	Lokholar found			VO_AV_141t_Male_Elemental_Play_01
+Luminous Geode	Attack	Shield your eyes!	2 computers agree	2 of 2				VO_AV_326_Female_Elemental_Attack_01
+Luminous Geode	Death		No words					VO_AV_326_Female_Elemental_Death_01
+Luminous Geode	Play	Everything the light touches.	2 computers agree	2 of 2				VO_AV_326_Female_Elemental_Play_01
+Magister Dawngrasp	Attack		Computers disagree	Each heard something else			Salamashalanore! / Slamma Shala'nir!	VO_AV_200_X_BloodElf_Attack_01
+Magister Dawngrasp	Death		No words					VO_AV_200_X_BloodElf_Death_01
+Magister Dawngrasp	Entrance	You wish to match wits with me!	2 computers agree	2 of 2				VO_AV_200_X_BloodElf_Play_01
+Magister Dawngrasp	Flurry (Rank 1) 1	Stay where you are!	2 computers agree	2 of 2				VO_AV_200_X_BloodElf_Flurry_01
+Magister Dawngrasp	Greeting the same hero	A fitting name.	From the game					VO_AV_200_X_BloodElf_MIRROR_GREETINGS_01
+Magister Dawngrasp	Greetings	Pleasure. Call me Dawngrasp.	From the game					VO_AV_200_X_BloodElf_Greetings_01
+Magister Dawngrasp	Oops	Might need to practice that one.	From the game					VO_AV_200_X_BloodElf_Oops_01
+Magister Dawngrasp	Shattering Blast 1	into tiny little pieces.	2 computers agree	2 of 2				VO_AV_200_X_BloodElf_ShatteringBlast_01
+Magister Dawngrasp	Sorry	Ah, forgive me.	From the game					VO_AV_200_X_BloodElf_Sorry_01
+Magister Dawngrasp	Thanks	Thanks, but I could have done that.	From the game					VO_AV_200_X_BloodElf_Thanks_01
+Magister Dawngrasp	Threaten	Polymorph or pyroblast?	From the game					VO_AV_200_X_BloodElf_Threaten_01
+Magister Dawngrasp	Well played	Wonderful. Just wonderful.	From the game					VO_AV_200_X_BloodElf_WellPlayed_01
+Magister Dawngrasp	Wow	It isn't often I'm impressed.	From the game					VO_AV_200_X_BloodElf_Wow_01
+Mi'da, Pure Light	Attack	Fear not!	2 computers agree	2 of 2				VO_ONY_028_Male_Naaru_Attack_01
+Mi'da, Pure Light	Death		No words					VO_ONY_028_Male_Naaru_Death_01
+Mi'da, Pure Light	Entrance	Rest easy, child. You are safe now.	2 computers agree	2 of 2				VO_ONY_028_Male_Naaru_Play_01
+Najak Hexxen	Attack	Who do you voodoo?	2 computers agree	2 of 2				VO_AV_331_Male_Troll_Attack_01
+Najak Hexxen	Death		No words					VO_AV_331_Male_Troll_Death_01
+Najak Hexxen	Entrance	I've got plenty of mojo to go around.	2 computers agree	2 of 2				VO_AV_331_Male_Troll_Play_01
+Onyxian Warder	Attack	Cross the invaders!	2 computers agree	2 of 2				VO_ONY_001_Male_Dragon_Attack_01
+Onyxian Warder	Death		Computers disagree	Each heard something else			Goal!	VO_ONY_001_Male_Dragon_Death_01
+Onyxian Warder	Play	Don't let them harm the eggs!	2 computers agree	2 of 2				VO_ONY_001_Male_Dragon_Play_01
+Pathmaker	Attack	This is my bridge!	2 computers agree	2 of 2				VO_AV_210_Female_Worgen_Attack_01
+Pathmaker	Death		No words					VO_AV_210_Female_Worgen_Death_01
+Pathmaker	Play	You're not getting in this way.	2 computers agree	2 of 2				VO_AV_210_Female_Worgen_Play_02
+Pet Collector	Attack	The cutest!	2 computers agree	2 of 2				VO_ONY_009_Female_NightElf_Attack_01
+Pet Collector	Death		No words					VO_ONY_009_Female_NightElf_Death_01
+Pet Collector	Play	You are so cute! Yes you are!	2 computers agree	2 of 2				VO_ONY_009_Female_NightElf_Play_01
+Piggyback Imp	Attack		Computers disagree	Each heard something else			Freeze a crowd! / Three is a CROWD!	VO_AV_309_Male_Imp_Attack_01
+Piggyback Imp	Death		No words					VO_AV_309_Male_Imp_Death_01
+Piggyback Imp	Play		Computers disagree	Each heard something else			To his company! / 2 is company!	VO_AV_309_Male_Imp_Play_01
+Popsicooler	Attack	I scream. You scream.	2 computers agree	2 of 2				VO_AV_102_Female_Mech_Attack_01
+Popsicooler	Death		Computers disagree	Each heard something else			Popsicooler. Popsicooler.	VO_AV_102_Female_Mech_Death_01
+Popsicooler	Play	Frozen Delights for Hard-Fought Fights	2 computers agree	2 of 2				VO_AV_102_Female_Mech_Play_01
+Pride Seeker	Attack	Show your pride!	2 computers agree	2 of 2				VO_AV_296_Female_Troll_Attack_01
+Pride Seeker	Death		No words					VO_AV_296_Female_Troll_Death_01
+Pride Seeker	Play	It takes pride to look this good.	2 computers agree	2 of 2				VO_AV_296_Female_Troll_Play_01
+Raid Boss Onyxia	Attack	You ain't seen nothing!	2 computers agree	2 of 2				VO_ONY_004_Female_Dragon_Attack_01
+Raid Boss Onyxia	Death		No words					VO_ONY_004_Female_Dragon_Death_01
+Raid Boss Onyxia	Entrance	I'm the Broodmother! Don't you ever forget!	2 computers agree	2 of 2	Broodmother found			VO_ONY_004_Female_Dragon_Play_01
+Raid Negotiator	Attack	Win! Win! Win!	2 computers agree	2 of 2				VO_ONY_019_Male_Human_Attack_01
+Raid Negotiator	Death		No words					VO_ONY_019_Male_Human_Death_01
+Raid Negotiator	Play	Can we agree to compromise?	2 computers agree	2 of 2				VO_ONY_019_Male_Human_Play_01
+Ram Commander	Attack	Use your head!	2 computers agree	2 of 2				VO_AV_219_Male_Dwarf_Attack_01
+Ram Commander	Death	Argh!	2 computers agree	2 of 2				VO_AV_219_Male_Dwarf_Death_01
+Ram Commander	Play	Can't go round. Gotta go through.	2 computers agree	2 of 2				VO_AV_219_Male_Dwarf_Play_01
+Ram Tamer	Attack		Computers disagree	Each heard something else			Badrubbie! / Bad Rummy	VO_AV_335_Female_Dwarf_Attack_01
+Ram Tamer	Death		No words					VO_AV_335_Female_Dwarf_Death_01
+Ram Tamer	Play		Computers disagree	Each heard something else			Here, Rami, Rami, Rami. / Here, Ramy Ramy Ramy!	VO_AV_335_Female_Dwarf_Play_01
+Razorglaive Sentinel	Attack	Death from above!	2 computers agree	2 of 2				VO_ONY_036_Female_Worgen_Attack_01
+Razorglaive Sentinel	Death		No words					VO_ONY_036_Female_Worgen_Death_01
+Razorglaive Sentinel	Play	Make your move, I see it all.	2 computers agree	2 of 2				VO_ONY_036_Female_Worgen_Play_01
+Reconnaissance	Scabbs	Just a little field work.	2 computers agree	2 of 2				VO_AV_203_Male_Gnome_Reconnaissance_01
+Reflecto Engineer	Attack	No, you!	2 computers agree	2 of 2				VO_AV_256_Female_Goblin_Attack_01
+Reflecto Engineer	Death		No words					VO_AV_256_Female_Goblin_Death_01
+Reflecto Engineer	Play		Computers disagree	Each heard something else			Right back at y'all! / Right back at ya!	VO_AV_256_Female_Goblin_Play_01
+Rokara, the Valorous	Attack	Unstoppable!	2 computers agree	2 of 2				VO_AV_202_Female_Orc_Attack_01
+Rokara, the Valorous	Conditioning (Rank 1) 1		Computers disagree	Each heard something else			Ninety-eight, ninety-nine, one-hundred! / 98, 99, 100!	VO_AV_202_Female_Orc_Conditioning_01
+Rokara, the Valorous	Death		No words					VO_AV_202_Female_Orc_Death_01
+Rokara, the Valorous	Entrance	No Force on Azeroth can stop me!	2 computers agree	2 of 2	Azeroth found			VO_AV_202_Female_Orc_Play_02
+Rokara, the Valorous	Greeting the same hero	Not much, how about you?	From the game					VO_AV_202_Female_Orc_MIRROR_GREETINGS_01
+Rokara, the Valorous	Greetings	What's going on?	From the game					VO_AV_202_Female_Orc_Greetings_01
+Rokara, the Valorous	Oops	Nobody saw anything…	From the game					VO_AV_202_Female_Orc_Oops_01
+Rokara, the Valorous	Play against Bru'kan	I'm ready for my final lesson, Master.	2 computers agree	2 of 2				VO_AV_202_Female_Orc_VsBrukan_01
+Rokara, the Valorous	Play against Tavish	We will drive you Stormpikes from our home!	2 computers agree	2 of 2	Stormpikes found			VO_AV_202_Female_Orc_VsTavish_01
+Rokara, the Valorous	Rancor 1		Computers disagree	Each heard something else			BLADE STORM! / Bladestorm!	VO_AV_202_Female_Orc_Rancor_01
+Rokara, the Valorous	Shiver Their Timbers!	Toss him overboard!	2 computers agree	2 of 2				VO_AV_202_Female_Orc_ShiverTheirTimbers_01
+Rokara, the Valorous	Sorry	Oh, yeah, sorry about that.	From the game					VO_AV_202_Female_Orc_Sorry_01
+Rokara, the Valorous	Thanks	Thanks, but I'm still gonna win.	From the game					VO_AV_202_Female_Orc_Thanks_01
+Rokara, the Valorous	Threaten	The Frostwolves will bury you!	From the game					VO_AV_202_Female_Orc_Threaten_01
+Rokara, the Valorous	Well played	I should have given you more credit.	From the game					VO_AV_202_Female_Orc_WellPlayed_02
+Rokara, the Valorous	Wow	Hey, that's pretty cool!	From the game					VO_AV_202_Female_Orc_Wow_01
+Rune of the Archmage	Dawngrasp 2	Let me remind you who you're dealing with!	2 computers agree	2 of 2				VO_AV_200_X_BloodElf_RuneOfArchmage_01
+SI:7 Smuggler	Attack	Scrambled.	From the game					VO_ONY_030_Female_Human_Attack_01
+SI:7 Smuggler	Death		No words					VO_ONY_030_Female_Human_Death_01
+SI:7 Smuggler	Play	Smells like *sniff*… breakfast.	From the game					VO_ONY_030_Female_Human_Play_01
+Sacrificial Summoner	Attack	Equivalent Exchange!	2 computers agree	2 of 2				VO_AV_312_Male_Goblin_Attack_01
+Sacrificial Summoner	Death		No words					VO_AV_312_Male_Goblin_Death_01
+Sacrificial Summoner	Play	Better you than me!	2 computers agree	2 of 2				VO_AV_312_Male_Goblin_Play_01
+Saidan the Scarlet	Attack	I will not falter!	2 computers agree	2 of 2				VO_AV_345_Male_Human_Attack_01
+Saidan the Scarlet	Death		No words					VO_AV_345_Male_Human_Death_01
+Saidan the Scarlet	Entrance	Face me, for I have been chosen!	2 computers agree	2 of 2				VO_AV_345_Male_Human_Play_01
+Scrapsmith	Attack	Melt it down!	2 computers agree	2 of 2				VO_AV_323_Male_Orc_Attack_01
+Scrapsmith	Death		No words					VO_AV_323_Male_Orc_Death_01
+Scrapsmith	Play	One orc's scrap is another orc's armor.	2 computers agree	2 of 2				VO_AV_323_Male_Orc_Play_01
+Seeds of Destruction	Tamsin	Tiny seeds lead to devastating destruction.	2 computers agree	2 of 2				VO_AV_316_Female_Lich_Seeds of Destruction_01
+Shadowcrafter Scabbs	Attack	Slice and Dice!	2 computers agree	2 of 2				VO_AV_203_Male_Gnome_Attack_01
+Shadowcrafter Scabbs	Death		No words					VO_AV_203_Male_Gnome_Death_01
+Shadowcrafter Scabbs	Entrance	Keep your enemies close, and your shadows closer.	2 computers agree	2 of 2				VO_AV_203_Male_Gnome_Play_01
+Shadowcrafter Scabbs	Greeting the same hero	Why are we whispering?	From the game					VO_AV_203_Male_Gnome_MIRROR_GREETINGS_01
+Shadowcrafter Scabbs	Greetings	Psst... Hey.	From the game					VO_AV_203_Male_Gnome_Greetings_01
+Shadowcrafter Scabbs	Oops	Mission failure!	From the game					VO_AV_203_Male_Gnome_Oops_01
+Shadowcrafter Scabbs	Play against Prestor	I know what you are, Deceiver.	2 computers agree	2 of 2				VO_AV_203_Male_Gnome_VsPrestor_01
+Shadowcrafter Scabbs	Sorry	Happens to the best of us, eh?	From the game					VO_AV_203_Male_Gnome_Sorry_01
+Shadowcrafter Scabbs	Thanks	Appreciate the info.	From the game					VO_AV_203_Male_Gnome_Thanks_01
+Shadowcrafter Scabbs	Threaten	I know a hundred ways to ruin your day.	From the game					VO_AV_203_Male_Gnome_Threaten_01
+Shadowcrafter Scabbs	Well played	Sneaky! I like it.	From the game					VO_AV_203_Male_Gnome_WellPlayed_01
+Shadowcrafter Scabbs	Wicked Stab (Rank 1) 1	Critical Strike!	2 computers agree	2 of 2				VO_AV_203_Male_Gnome_WickedStab_01
+Shadowcrafter Scabbs	Wow	I did not see THAT coming.	From the game					VO_AV_203_Male_Gnome_Wow_01
+Shivering Sorceress	Attack	Achoo!	2 computers agree	2 of 2				VO_AV_114_Female_Troll_Attack_01
+Shivering Sorceress	Death		No words					VO_AV_114_Female_Troll_Death_01
+Shivering Sorceress	Play	Me tusks won't stop shuddering.	2 computers agree	2 of 2				VO_AV_114_Female_Troll_Play_01
+Sleetbreaker	Attack	Bonechill!	2 computers agree	2 of 2				VO_AV_260_Female_Elemental_Attack_01
+Sleetbreaker	Death		Computers disagree	Each heard something else			Sigh...	VO_AV_260_Female_Elemental_Death_01
+Sleetbreaker	Play		Computers disagree	Each heard something else			Frostbikes sharper than Fang! / Frostbitten sharper than Feng!	VO_AV_260_Female_Elemental_Play_01
+Sneaky Scout	Attack	Here they come.	2 computers agree	2 of 2				VO_AV_123_Female_BloodElf_Attack_01
+Sneaky Scout	Death		No words					VO_AV_123_Female_BloodElf_Death_01
+Sneaky Scout	Play	Tracking their movements.	2 computers agree	2 of 2				VO_AV_123_Female_BloodElf_Play_01
+Snowblind Harpy	Attack		No words					VO_AV_112_Female_Harpy_Attack_01
+Snowblind Harpy	Death		No words					VO_AV_112_Female_Harpy_Death_01
+Snowblind Harpy	Play	Foolish creature! Now you freeze!	2 computers agree	2 of 2				VO_AV_112_Female_Harpy_Play_01
+Snowfall Guardian	Attack		Computers disagree	Each heard something else			I-S-O-M! / ISOM!	VO_AV_255_Male_Elemental_Attack_01
+Snowfall Guardian	Death		No words					VO_AV_255_Male_Elemental_Death_01
+Snowfall Guardian	Play	Avalanche!	2 computers agree	2 of 2				VO_AV_255_Male_Elemental_Play_01
+Spammy Arcanist	Attack		Computers disagree	Each heard something else			Ha-ha-ha, skill! / All skill!	VO_AV_222_Female_Gnome_Attack_01
+Spammy Arcanist	Death		No words					VO_AV_222_Female_Gnome_Death_01
+Spammy Arcanist	Play	I make this look easy!	2 computers agree	2 of 2				VO_AV_222_Female_Gnome_Play_01
+Spammy Arcanist	Trigger	Here we go again!	2 computers agree	2 of 2				VO_AV_222_Female_Gnome_Trigger_01
+Spirit Guide	Attack	The two are one.	2 computers agree	2 of 2				VO_AV_328_Male_Human_Attack_01
+Spirit Guide	Death		No words					VO_AV_328_Male_Human_Death_01
+Spirit Guide	Play	Light cannot exist without the dark.	2 computers agree	2 of 2				VO_AV_328_Male_Human_Play_01
+Stonehearth Vindicator	Attack	Believe in yourself!	2 computers agree	2 of 2				VO_AV_343_Female_Draenei_Attack_01
+Stonehearth Vindicator	Death		No words					VO_AV_343_Female_Draenei_Death_01
+Stonehearth Vindicator	Play	True strength comes from within.	2 computers agree	2 of 2				VO_AV_343_Female_Draenei_Play_01
+Stormpike Marshal	Attack	Get through me!	2 computers agree	2 of 2				VO_AV_135_Female_Dwarf_Attack_01
+Stormpike Marshal	Death		Computers disagree	Each heard something else			Stormpike Marshal. Stormpike Marshal.	VO_AV_135_Female_Dwarf_Death_01
+Stormpike Marshal	Play	Get your ugly mug out of my face!	2 computers agree	2 of 2				VO_AV_135_Female_Dwarf_Play_01
+Stormpike Quartermaster	Attack		Computers disagree	Each heard something else			You got that crunch? / Got that, clumps!	VO_AV_401_Male_Dwarf_Attack_01
+Stormpike Quartermaster	Death		Computers disagree	Each heard something else			Stormpike	VO_AV_401_Male_Dwarf_Death_01
+Stormpike Quartermaster	Play	They're stale! That's what makes them tasty!	2 computers agree	2 of 2				VO_AV_401_Male_Dwarf_Play_01
+Stormwind Avenger	Attack	Let's make it even!	2 computers agree	2 of 2				VO_ONY_020_Female_Human_Attack_01
+Stormwind Avenger	Death		Computers disagree	Each heard something else			STORMWIND / UGH!	VO_ONY_020_Female_Human_Death_01
+Stormwind Avenger	Play	This isn't revenge, it's justice.	2 computers agree	2 of 2				VO_ONY_020_Female_Human_Play_01
+Tamsin's Phylactery	Tamsin	Mmm, the scent of death.	2 computers agree	2 of 2				VO_AV_316_Female_Lich_Tamsin's Phylactery_01
+Templar Captain	Attack	Cover me!	2 computers agree	2 of 2				VO_AV_339_Male_Human_Attack_01
+Templar Captain	Death		Computers disagree	Each heard something else			ARGH! / Aargh!	VO_AV_339_Male_Human_Death_01
+Templar Captain	Play	Reinforcements, with me!	2 computers agree	2 of 2				VO_AV_339_Male_Human_Play_01
+The Lobotomizer	Scabbs	Who's ready for brain surgery?	2 computers agree	2 of 2				VO_AV_203_Male_Gnome_Lobotomizer_01
+To the Front!	Rokara		Computers disagree	Each heard something else			Cross Wolves to the Front line! / Frostwolves to the Front Line!	VO_AV_202_Female_Orc_ToTheFront_01
+Tower Sergeant	Attack	Beware the living!	2 computers agree	2 of 2				VO_AV_125_Male_Forsaken_Attack_01
+Tower Sergeant	Death		No words					VO_AV_125_Male_Forsaken_Death_01
+Tower Sergeant	Play	The will of the Forsaken is unbreakable.	2 computers agree	2 of 2				VO_AV_125_Male_Forsaken_Play_01
+Troll Centurion	Attack		Computers disagree	Each heard something else			RUAH! / RAWR!	VO_AV_132_Female_Troll_Attack_01
+Troll Centurion	Death		Computers disagree	Each heard something else			ARGH!	VO_AV_132_Female_Troll_Death_01
+Troll Centurion	Play	Give me your best shot!	2 computers agree	2 of 2				VO_AV_132_Female_Troll_Play_01
+Undying Disciple	Attack	Did I spook ya?	2 computers agree	2 of 2				VO_AV_325_Female_Forsaken_Attack_01
+Undying Disciple	Death		No words					VO_AV_325_Female_Forsaken_Death_01
+Undying Disciple	Play	I'm undead, not dead-dead.	2 computers agree	2 of 2				VO_AV_325_Female_Forsaken_Play_01
+Vanndar Stormpike	Attack	Take no prisoners!	2 computers agree	2 of 2				VO_AV_223_Male_Dwarf_Attack_01
+Vanndar Stormpike	Death		No words					VO_AV_223_Male_Dwarf_Death_01
+Vanndar Stormpike	Entrance	The Stormpike Clan bows to no one!	2 computers agree	2 of 2	Stormpike found			VO_AV_223_Male_Dwarf_Play_01
+Warden of Chains	Attack	Power Unchained!	2 computers agree	2 of 2				VO_AV_262_Female_NightElf_Attack_01
+Warden of Chains	Death		No words					VO_AV_262_Female_NightElf_Death_01
+Warden of Chains	Play	These horrors fall prisoner to my chains.	2 computers agree	2 of 2				VO_AV_262_Female_NightElf_Play_01
+Whelp Bonker	Attack	This one's mine!	2 computers agree	2 of 2				VO_ONY_003_Male_Goblin_Attack_01
+Whelp Bonker	Death		Computers disagree	Each heard something else			Bonk / Bonker!	VO_ONY_003_Male_Goblin_Death_01
+Whelp Bonker	Play	I brought my bonking club.	2 computers agree	2 of 2				VO_ONY_003_Male_Goblin_Play_01
+Whelp Bonker	Trigger	Bonk	2 computers agree	2 of 2				VO_ONY_003_Male_Goblin_Trigger_01
+Wildheart Guff	Attack	High five!	2 computers agree	2 of 2				VO_AV_205_Male_Tauren_Attack_01
+Wildheart Guff	Death		No words					VO_AV_205_Male_Tauren_Death_01
+Wildheart Guff	Entrance	Growth, and life, and happiness, and friends.	2 computers agree	2 of 2				VO_AV_205_Male_Tauren_Play_01
+Wildheart Guff	Greeting the same hero	Hehe, the sun tickles.	From the game					VO_AV_205_Male_Tauren_MIRROR_GREETINGS_01
+Wildheart Guff	Greetings	May the sun warm your face.	From the game					VO_AV_205_Male_Tauren_Greetings_01
+Wildheart Guff	Kodo Mount	Ride free, Gertrude!	2 computers agree	2 of 2	Gertrude not found			VO_AV_205_Male_Tauren_KodoMount_01
+Wildheart Guff	Living Seed (Rank 1) 1	Tiny seeds lead to vibrant growth.	2 computers agree	2 of 2				VO_AV_205_Male_Tauren_LivingSeed_01
+Wildheart Guff	Moonlit Guidance	This must be the way.	2 computers agree	2 of 2				VO_AV_205_Male_Tauren_MoonlitGuidance_01
+Wildheart Guff	Oops	Everyone makes mistakes.	From the game					VO_AV_205_Male_Tauren_Oops_01
+Wildheart Guff	Sorry	That was unkind of me.	From the game					VO_AV_205_Male_Tauren_Sorry_01
+Wildheart Guff	Thanks	I owe you one!	From the game					VO_AV_205_Male_Tauren_Thanks_01
+Wildheart Guff	Threaten	I don't think I like you!	From the game					VO_AV_205_Male_Tauren_Threaten_01
+Wildheart Guff	Well played	You honor the Earth Mother.	From the game					VO_AV_205_Male_Tauren_WellPlayed_01
+Wildheart Guff	Wow	Woooooaaah…	From the game					VO_AV_205_Male_Tauren_Wow_01
+Wildpaw Gnoll	Attack	Smell you!	2 computers agree	2 of 2				VO_AV_298_Male_Gnoll_Attack_01
+Wildpaw Gnoll	Death		Computers disagree	Each heard something else			Wildpaw! / Gnoll!	VO_AV_298_Male_Gnoll_Death_01
+Wildpaw Gnoll	Play		Computers disagree	Each heard something else			Wildpaw Gnoll More Meat / More meat!	VO_AV_298_Male_Gnoll_Play_01
+Wing Commander Ichman	Attack	My Skies, Scrub	2 computers agree	2 of 2				VO_AV_336_Male_Human_Attack_01
+Wing Commander Ichman	Death	Mayday! Mayday!	2 computers agree	2 of 2				VO_AV_336_Male_Human_Death_01
+Wing Commander Ichman	Entrance		Computers disagree	Each heard something else			Dregsar, I'm coming for you. / Dredzah! I'm coming for you.	VO_AV_336_Male_Human_Play_01
+Wing Commander Mulverick	Attack	Yee-haw!	2 computers agree	2 of 2				VO_AV_293_Male_Orc_Attack_01
+Wing Commander Mulverick	Death		No words					VO_AV_293_Male_Orc_Death_01
+Wing Commander Mulverick	Entrance	Mulverick's fleet is ready to rock.	2 computers agree	2 of 2				VO_AV_293_Male_Orc_Play_01
+Xyrella, the Devout	Against All Odds 1		Computers disagree	Each heard something else			Let's even the odds.	VO_AV_207_Female_Draenei_AgainstAllOdds_01
+Xyrella, the Devout	Attack		Computers disagree	Each heard something else			Naaru, guide my hand.	VO_AV_207_Female_Draenei_Attack_01
+Xyrella, the Devout	Condemn (Rank 1) 1	Reject your wicked ways!	2 computers agree	2 of 2				VO_AV_207_Female_Draenei_Condemn_01
+Xyrella, the Devout	Death		No words					VO_AV_207_Female_Draenei_Death_01
+Xyrella, the Devout	Elekk Mount		No words					VO_AV_207_Female_Draenei_ElekkMount_01
+Xyrella, the Devout	Entrance	Those we love are never truly lost.	2 computers agree	2 of 2				VO_AV_207_Female_Draenei_Play_01
+Xyrella, the Devout	Greeting the same hero	For the Light protects us.	From the game					VO_AV_207_Female_Draenei_MIRROR_GREETINGS_01
+Xyrella, the Devout	Greetings	Blessings to the devoted.	From the game					VO_AV_207_Female_Draenei_Greetings_01
+Xyrella, the Devout	Oops	We must learn from our mistakes.	From the game					VO_AV_207_Female_Draenei_Oops_01
+Xyrella, the Devout	Shard of the Naaru		Computers disagree	Each heard something else			By the Light of the Naaru!	VO_AV_207_Female_Draenei_FallenShard_01
+Xyrella, the Devout	Sorry	Oh dear. My apologies.	From the game					VO_AV_207_Female_Draenei_Sorry_01
+Xyrella, the Devout	Thanks	You are much too kind.	From the game					VO_AV_207_Female_Draenei_Thanks_01
+Xyrella, the Devout	Threaten	You disgrace the naaru's wisdom!	From the game					VO_AV_207_Female_Draenei_Threaten_01
+Xyrella, the Devout	Well played	This has been a fulfilling journey.	From the game					VO_AV_207_Female_Draenei_WellPlayed_01
+Xyrella, the Devout	Wow	Truly a marvel!	From the game					VO_AV_207_Female_Draenei_Wow_01

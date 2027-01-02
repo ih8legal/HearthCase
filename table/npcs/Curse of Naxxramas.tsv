@@ -1,0 +1,136 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Anub'Rekhan	Announcer		No words					VO_HERONAME_NAX01_01
+Anub'Rekhan	Answers an emote	It speaks!	From the game					VO_NAX1_01_EMOTE_04
+Anub'Rekhan	Hero power	Closer now, tasty morsels!	From the game					VO_NAX1_01_HP_03
+Anub'Rekhan	Reacts	Just a little taste!	From the game					VO_NAX1_01_CARD_02
+Anub'Rekhan	Start of the game	Welcome to my parlor.	From the game					VO_NAX1_01_START_01
+Baron Rivendare	Announcer	The Four Horsemen!	2 computers agree	2 of 2				VO_HERONAME_NAX09_09
+Baron Rivendare	Answers an emote	You seek death?	From the game					VO_NAX9_01_EMOTE_04
+Baron Rivendare	Reacts	Enough prattling. Let them come.	From the game					VO_NAX9_01_CUSTOM_02
+Baron Rivendare	Start of the game	We shall grind your bones to dust.	From the game					VO_NAX9_01_START_01
+Gluth	Announcer		No words					VO_HERONAME_NAX12_12
+Gluth	Answers an emote 1	*Grumble*	From the game					VO_NAX12_01_EMOTE_01
+Gluth	Answers an emote 2	*Grrr*	From the game					VO_NAX12_01_EMOTE_02
+Gluth	Answers an emote 3	*Grrroooooo*	From the game					VO_NAX12_01_EMOTE_03
+Gluth	Hero power	*Roooar CHOMP*	From the game					VO_NAX12_01_HP_01
+Gluth	Reacts	*Roar*	From the game					VO_NAX12_01_CARD_01
+Gluth	Start of the game	*Growls*	From the game					VO_NAX12_01_START_01
+Gothik the Harvester	Announcer		No words					VO_HERONAME_NAX08_08
+Gothik the Harvester	Answers an emote 1	Foolishly you have sought your own demise.	From the game					VO_NAX8_01_EMOTE1_06
+Gothik the Harvester	Answers an emote 2	Brazenly you have disregarded powers beyond your understanding.	From the game					VO_NAX8_01_EMOTE2_07
+Gothik the Harvester	Answers an emote 3	You have fought hard to invade the realm of the Harvester.	From the game					VO_NAX8_01_EMOTE3_08
+Gothik the Harvester	Answers an emote 4	Now there is only one way out...	From the game					VO_NAX8_01_EMOTE4_09
+Gothik the Harvester	Answers an emote 5	... going into the options menu and hitting CONCEDE.	From the game					VO_NAX8_01_EMOTE5_10
+Gothik the Harvester	Greetings	My minions never truly die.	From the game					VO_NAX8_01_START_01
+Gothik the Harvester	Reacts 1	Kill my minions if you like... Their souls will pay you a visit.	From the game					VO_NAX8_01_CARD_02
+Gothik the Harvester	Reacts 2	The dead return!	From the game					VO_NAX8_01_CUSTOM2_04
+Gothik the Harvester	Reacts 3	Hahaha! Fool! I am the Harvester of Souls!	From the game					VO_NAX8_01_CUSTOM_03
+Grand Widow Faerlina	Answers an emote	Hahahaha!	From the game					VO_NAX2_01_EMOTE_06
+Grand Widow Faerlina	Hero power	Kneel before me, worm!	From the game					VO_NAX2_01_HP_04
+Grand Widow Faerlina	Reacts 1	Slay them in the Master's name!	From the game					VO_NAX2_01_CARD_02
+Grand Widow Faerlina	Reacts 2	You have failed!	From the game					VO_NAX2_01_CUSTOM_03
+Grobbulus	Announcer		No words					VO_HERONAME_NAX11_11
+Grobbulus	Answers an emote	No talk.	From the game					VO_NAX11_01_EMOTE_04
+Grobbulus	Greetings	Meat.	From the game					VO_NAX11_01_START_01
+Grobbulus	Hero power	Stink.	From the game					VO_NAX11_01_HP_02
+Grobbulus	Reacts	Ooze.	From the game					VO_NAX11_01_CARD_03
+Heigan the Unclean	Announcer		Computers disagree	Each heard something else			the Unclean.	VO_HERONAME_NAX05_05
+Heigan the Unclean	Answers an emote	I don't have time for this nonsense.	From the game					VO_NAX5_01_EMOTE_05
+Heigan the Unclean	Hero power	Dance, fools!	From the game					VO_NAX5_01_HP_02
+Heigan the Unclean	Reacts	I will blow your MIND!	From the game					VO_NAX5_01_CARD_03
+Heigan the Unclean	Start of the game	You think you're safe here?	From the game					VO_NAX5_01_START_01
+Instructor Razuvious	Announcer		No words					VO_HERONAME_NAX07_07
+Instructor Razuvious	Answers an emote	Haha! I am just getting warmed up!	From the game					VO_NAX7_01_EMOTE_05
+Instructor Razuvious	Hero power	Yieea!	From the game					VO_NAX7_01_HP_02
+Instructor Razuvious	Start of the fight	No! No! My students! Give them back!	From the game					VO_NAX7_01_START_01
+Instructor Razuvious	Start of the game	You should have stayed home!	From the game					VO_NAX7_01_CARD_03
+Kel'Thuzad	Announcer		No words					VO_HERONAME_NAX15_15
+Kel'Thuzad	Answers an emote 1	Do you often greet people who are trying to kill you?	From the game					VO_NAX15_01_EMOTE_HELLO_26
+Kel'Thuzad	Answers an emote 2	Indeed.	From the game					VO_NAX15_01_EMOTE_OOPS_29
+Kel'Thuzad	Answers an emote 3	It's ok, interloper, we all make mistakes.	From the game					VO_NAX15_01_EMOTE_SORRY_28
+Kel'Thuzad	Answers an emote 4	Oh, I'm so scared!	From the game					VO_NAX15_01_EMOTE_THREATEN_30
+Kel'Thuzad	Hero power 1	Your soul is bound to me now.	From the game					VO_NAX15_01_HP2_05
+Kel'Thuzad	Hero power 2	There will be no escape.	From the game					VO_NAX15_01_HP3_06
+Kel'Thuzad	Reacts 1	Victory for Kel'Thuzad! Did you hear that Bigglesworth?!	From the game					VO_NAX15_01_GLOAT1_33
+Kel'Thuzad	Reacts 10	Really? Death it is, then.	From the game					VO_NAX15_01_RESPOND_GARROSH_15
+Kel'Thuzad	Reacts 11	Well, someone's soul shall be someone's.	From the game					VO_NAX15_01_RESPOND_GULDAN_22
+Kel'Thuzad	Reacts 12	I most certainly did NOT. You barged into MY floating necropolis!	From the game					VO_NAX15_01_RESPOND_JAINA_23
+Kel'Thuzad	Reacts 13	The wild? Then what are you doing in Naxxramas?	From the game					VO_NAX15_01_RESPOND_MALFURION_ALT_21
+Kel'Thuzad	Reacts 14	Be my guest.	From the game					VO_NAX15_01_RESPOND_REXXAR_19
+Kel'Thuzad	Reacts 15	You're fighting for a hammer? Ok then.	From the game					VO_NAX15_01_RESPOND_THRALL_17
+Kel'Thuzad	Reacts 16	...and I will fight with huge minions and devastating spells. Good luck!	From the game					VO_NAX15_01_RESPOND_UTHER_14
+Kel'Thuzad	Reacts 17	Ok. I. Will.	From the game					VO_NAX15_01_RESPOND_VALEERA_18
+Kel'Thuzad	Reacts 18	Be free, my minions!	From the game					VO_NAX15_01_SUMMON_ADDS_12
+Kel'Thuzad	Reacts 2	Give me a K! Give me a T! What's that spell?	From the game					VO_NAX15_01_GLOAT2_34
+Kel'Thuzad	Reacts 3	I just completed a quest to destroy an interloper! 40 gold, yes!	From the game					VO_NAX15_01_GLOAT3_35
+Kel'Thuzad	Reacts 4	Victory tastes so sweet... Like a milkshake. No, maybe more like a bar of chocolate.	From the game					VO_NAX15_01_GLOAT4_36
+Kel'Thuzad	Reacts 5	My power is overwhelming! And yet, I did not die horribly at the end of the turn.	From the game					VO_NAX15_01_GLOAT5_37
+Kel'Thuzad	Reacts 6	My patience is limited.	From the game					VO_NAX15_01_HURRY_31
+Kel'Thuzad	Reacts 7	Fool! You have spread your power too thin!	From the game					VO_NAX15_01_PHASE2_10
+Kel'Thuzad	Reacts 8	No! Your turn is over. *MY* turn now.	From the game					VO_NAX15_01_PHASE2_ALT_11
+Kel'Thuzad	Reacts 9	How naive! Don't you remember what happened to Uther?	From the game					VO_NAX15_01_RESPOND_ANDUIN_24
+Kel'Thuzad	Start of the game	We finally meet!	From the game					VO_NAX15_01_START_13
+Lady Blaumeux	Attack	What?!	2 computers agree	2 of 2				VO_NAX9_03_Attack_02
+Lady Blaumeux	Death		Computers disagree	Each heard something else			Touché. / Touche	VO_NAX9_03_Death_03
+Lady Blaumeux	Special line	Invader! Turn away while you still can!	From the game					VO_NAX9_02_CUSTOM_01
+Loatheb	Announcer		No words					VO_HERONAME_NAX06_06
+Loatheb	Answers an emote	You waste your breath.	From the game					VO_NAX6_01_EMOTE_05
+Loatheb	Hero power	You are mine now.	From the game					VO_NAX6_01_HP_02
+Loatheb	Reacts	The end is close.	From the game					VO_NAX6_01_CARD_03
+Loatheb	Start of the game	I see you.	From the game					VO_NAX6_01_START_01
+Maexxna	Announcer		No words					VO_HERONAME_NAX03_03
+Maexxna	Answers an emote 1	*hissing*	From the game					VO_NAX3_01_EMOTE_01
+Maexxna	Answers an emote 2	*hissing*	From the game					VO_NAX3_01_EMOTE_02
+Maexxna	Answers an emote 3	*hissing*	From the game					VO_NAX3_01_EMOTE_03
+Maexxna	Answers an emote 4	*hissing*	From the game					VO_NAX3_01_EMOTE_04
+Maexxna	Answers an emote 5	*hissing*	From the game					VO_NAX3_01_EMOTE_05
+Maexxna	Hero power	*hissing*	From the game					VO_NAX3_01_HP_01
+Maexxna	Reacts	*grghhghgh*	From the game					VO_NAX3_01_CARD_01
+Maexxna	Start of the game	*skittering*	From the game					VO_NAX3_01_START_01
+Noth the Plaguebringer	Announcer		No words					VO_HERONAME_NAX04_04
+Noth the Plaguebringer	Answers an emote	Die, trespasser!	From the game					VO_NAX4_01_EMOTE_06
+Noth the Plaguebringer	Greetings	Another soul for the collection.	From the game					VO_NAX4_01_START_01
+Noth the Plaguebringer	Hero power	Rise, my soldiers! Rise and fight once more!	From the game					VO_NAX4_01_HP_02
+Noth the Plaguebringer	Reacts	Breathe no more.	From the game					VO_NAX4_01_CARD_03
+Patchwerk	Announcer		Computers disagree	Each heard something else			Patchwork.	VO_HERONAME_NAX10_10
+Patchwerk	Answers an emote 1	Play time?	From the game					VO_NAX10_01_EMOTE1_04
+Patchwerk	Answers an emote 2	Yes! Play! Play!	From the game					VO_NAX10_01_EMOTE2_05
+Patchwerk	Hero power	No more play?	From the game					VO_NAX10_01_HP_02
+Patchwerk	Start of the game	Patchwerk want to play!	From the game					VO_NAX10_01_START_01
+Sapphiron	Announcer		No words					VO_HERONAME_NAX14_14
+Sapphiron	Answers an emote 1	*rrrr Rrahhh!*	From the game					VO_NAX14_01_EMOTE_01
+Sapphiron	Answers an emote 2	*grraaaaah*	From the game					VO_NAX14_01_EMOTE_02
+Sapphiron	Answers an emote 3	*rooooaaar*	From the game					VO_NAX14_01_EMOTE_03
+Sapphiron	Hero power	*roooarrr*	From the game					VO_NAX14_01_HP_01
+Sapphiron	Reacts	*rrrrrAAAHH*	From the game					VO_NAX14_01_CARD_01
+Sapphiron	Start of the game	*ROOOARRR*	From the game					VO_NAX14_01_START_01
+Sir Zeliek	Attack	Not possible.	2 computers agree	2 of 2				VO_NAX9_02_Attack_02
+Sir Zeliek	Death	It is as it should be.	2 computers agree	2 of 2				VO_NAX9_02_Death_03
+Sir Zeliek	Special line	Bring it on, ye snivelin' oaf!	From the game					VO_NAX9_04_CUSTOM_01
+Spectral Rider	Attack		No words					VO_NAX8_05t_Attack_02
+Spectral Rider	Death		No words					VO_NAX8_05t_Death_03
+Spectral Rider	Play	Ride forth!	2 computers agree	2 of 2				VO_NAX8_05t_EnterPlay_01
+Spectral Warrior	Attack	Cannot control!	2 computers agree	2 of 2				VO_NAX8_04t_Attack_02
+Spectral Warrior	Death		No words					VO_NAX8_04t_Death_03
+Spectral Warrior	Play	I'll be back.	2 computers agree	2 of 2				VO_NAX8_042t_EnterPlay_01
+Thaddius	Announcer		No words					VO_HERONAME_NAX13_13
+Thaddius	Answers an emote	Kill!	From the game					VO_NAX13_01_EMOTE_04
+Thaddius	Hero power	You die now!	From the game					VO_NAX13_01_HP_02
+Thaddius	Start of the game	I must obey!	From the game					VO_NAX13_01_START_01
+Thane Korth'azz	Attack	How?	2 computers agree	2 of 2				VO_NAX9_04_Attack_02
+Thane Korth'azz	Death	What a bloody waste!	2 computers agree	2 of 2				VO_NAX9_04_Death_03
+Thane Korth'azz	Special line	Come Zeliek, let us have our fun.	From the game					VO_NAX9_03_CUSTOM_01
+Understudy	Attack		Computers disagree	Each heard something else			Kent, fight! / Can't. Fight.	VO_NAX7_02_Attack_01
+Understudy	Death		Computers disagree	Each heard something else			Gah! / Gah! Oh!	VO_NAX7_02_Death_02
+Unrelenting Rider	Attack		No words					VO_NAX8_05_Attack_02
+Unrelenting Rider	Death		Computers disagree	Each heard something else			Mwahahaha	VO_NAX8_05_Death_03
+Unrelenting Rider	Play	Ride forth!	2 computers agree	2 of 2				VO_NAX8_05_EnterPlay_01
+Unrelenting Trainee	Attack	How? No!	2 computers agree	2 of 2				VO_NAX8_03_Attack_02
+Unrelenting Trainee	Death		Computers disagree	Each heard something else			Mwahahaha! / Mwahahahahaha!	VO_NAX8_03_Death_03
+Unrelenting Trainee	Play	This is it.	2 computers agree	2 of 2				VO_NAX8_03_EnterPlay_01
+Unrelenting Warrior	Attack	Cannot control!	2 computers agree	2 of 2				VO_NAX8_04_Attack_02
+Unrelenting Warrior	Death		No words					VO_NAX8_04_Death_03
+Unrelenting Warrior	Play	I'll be back.	2 computers agree	2 of 2				VO_NAX8_04_EnterPlay_01
+Worshipper	Attack	Grand Widow!	2 computers agree	2 of 2				VO_NAX2_05_Attack_02
+Worshipper	Death	I've failed!	2 computers agree	2 of 2				VO_NAX2_05_Death_03
+Worshipper	Play	The Widow embraces me!	2 computers agree	2 of 2				VO_NAX2_05_EnterPlay_01

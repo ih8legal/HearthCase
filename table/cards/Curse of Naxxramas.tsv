@@ -1,0 +1,44 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Baron Rivendare	Attack	Lambs to the slaughter...	From the game					VO_FP1_031_Attack_07
+Baron Rivendare	Death		No words					VO_NAX9_01_DEATH_05
+Baron Rivendare	Entrance	The Scourge will consume you!	From the game					VO_FP1_031_EnterPlay_06
+Dark Cultist	Attack	My fate is sealed.	2 computers agree	2 of 2				VO_FP1_023_Attack_02
+Dark Cultist	Death		No words					VO_FP1_023_Death_03
+Dark Cultist	Play	The damned stand ready.	2 computers agree	2 of 2				VO_FP1_023_EnterPlay_01
+Deathlord	Attack	Death!	2 computers agree	2 of 2				VO_FP1_009_Attack_02
+Deathlord	Death		No words					VO_FP1_009_Death_03
+Deathlord	Play	Death does not scare me!	2 computers agree	2 of 2				VO_FP1_009_EnterPlay_01
+Feugen	Attack	For master	2 computers agree	2 of 2				VO_FP1_015_Attack_02
+Feugen	Death		Computers disagree	Each heard something else			Namaste, Yeugen. / No more Feugen.	VO_FP1_015_Death_03
+Feugen	Entrance	Feed you to master	2 computers agree	2 of 2				VO_FP1_015_EnterPlay_01
+Kel'Thuzad	Attack	Pray for mercy.	From the game					VO_FP1_013_Attack_03
+Kel'Thuzad	Death	I... Shall... Return....	From the game					VO_FP1_013_Death_04
+Kel'Thuzad	Entrance	Minions, servants, soldiers of the cold dark...	From the game					VO_FP1_013_Play_02
+Kel'Thuzad	Play against The Lich King	Glory to the Lich King!	2 computers agree	2 of 2	Lich found			VO_FP1_013_Play_alt_01
+Loatheb	Attack	The end is close.	2 computers agree	2 of 2				VO_NAX6_01_CARD_Attack_03
+Loatheb	Death	*rruuuhhhh*	From the game					VO_NAX6_01_DEATH_06 0dbd7da07c744fe499dcac5f6df8c28b
+Loatheb	Entrance	I see you.	2 computers agree	2 of 2				VO_NAX6_01_START_Play_01
+Mad Scientist	Attack	Fools!	2 computers agree	2 of 2				VO_FP1_004_Attack_02
+Mad Scientist	Death	For science!	2 computers agree	2 of 2				VO_FP1_004_Death_03
+Mad Scientist	Play	I'll show them! I'll show them all!	2 computers agree	2 of 2				VO_FP1_004_EnterPlay_01
+Nerub'ar Weblord	Attack	I hunger.	2 computers agree	2 of 2				VO_FP1_017_Attack_02
+Nerub'ar Weblord	Death		Computers disagree	Each heard something else			Nerub'ar / Let's go!	VO_FP1_017_Death_03
+Nerub'ar Weblord	Play		Computers disagree	Each heard something else			Nerub'ar / For Nerub'ar.	VO_FP1_017_EnterPlay_01
+Shade of Naxxramas	Attack	Trespasser!	2 computers agree	2 of 2				VO_FP1_005_Attack_02
+Shade of Naxxramas	Death		Computers disagree	Each heard something else			Naxxramas / Woar!	VO_FP1_005_Death_03
+Shade of Naxxramas	Play	Naxxramas is ours.	2 computers agree	2 of 2				VO_FP1_005_EnterPlay_01
+Spectral Knight	Attack	For Kel'Thuzad!	2 computers agree	2 of 2	Kel'Thuzad found			VO_FP1_008_Attack_02
+Spectral Knight	Death	I will return!	2 computers agree	2 of 2				VO_FP1_008_Death_03
+Spectral Knight	Play	For the Lich king!	2 computers agree	2 of 2	Lich found			VO_FP1_008_EnterPlay_01
+Stalagg	Attack		Computers disagree	Each heard something else			STALAGG K.O. / STALAGG KILL!	VO_FP1_014_Attack_02
+Stalagg	Death	Master! Save me!	2 computers agree	2 of 2				VO_FP1_014_Death_03
+Stalagg	Entrance	STALAGG, crush you!	2 computers agree	2 of 2				VO_FP1_014_EnterPlay_01
+Undertaker	Attack		Computers disagree	Each heard something else			Oh, goody! / How goodie!	VO_FP1_028_Attack_02
+Undertaker	Death		No words					VO_FP1_028_Death_03
+Undertaker	Play	Bring out your dead.	2 computers agree	2 of 2				VO_FP1_028_EnterPlay_01
+Voidcaller	Attack	To the Void	2 computers agree	2 of 2				VO_FP1_022_Attack_02
+Voidcaller	Death		No words					VO_FP1_022_Death_03
+Voidcaller	Play	From the Void, I come.	2 computers agree	2 of 2				VO_FP1_022_EnterPlay_01
+Zombie Chow	Attack		No words					VO_FP1_001_Attack_02
+Zombie Chow	Death		No words					VO_FP1_001_Death_03
+Zombie Chow	Play		No words					VO_FP1_001_EnterPlay_01

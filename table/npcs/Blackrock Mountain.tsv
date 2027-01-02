@@ -1,0 +1,185 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Atramedes	Answers an emote	Yes, speak! I am closing in.	From the game					VO_BRMA16_1_RESPONSE_03
+Atramedes	Attack	You cannot hide.	From the game					VO_BRMA16_1_CARD_04
+Atramedes	Death		No words					VO_BRMA16_1_DEATH_06s
+Atramedes	Hero power	Your clumsy footsteps and foul stench give you away!	From the game					VO_BRMA16_1_HERO_POWER_05
+Atramedes	Reacts 1	Aaah! That sound!	From the game					VO_BRMA16_1_GONG1_10
+Atramedes	Reacts 2	No! So close!	From the game					VO_BRMA16_1_GONG2_11
+Atramedes	Reacts 3	My EARS!	From the game					VO_BRMA16_1_GONG3_12
+Atramedes	Reacts 4	Ah. I hear you!	From the game					VO_BRMA16_1_TRIGGER1_07
+Atramedes	Reacts 5	I hear footsteps.	From the game					VO_BRMA16_1_TRIGGER2_08
+Atramedes	Reacts 6	I hear your heart beating. You cannot escape!	From the game					VO_BRMA16_1_TRIGGER3_09
+Atramedes	Start of the fight	Death waits in the darkness.	From the game					VO_BRMA16_1_TURN1_02
+Baron Geddon	Hero power	Burn!	From the game					VO_BRMA05_1_HERO_POWER_06
+Baron Geddon	Loses	One final service...	From the game					VO_BRMA05_1_DEATH_04 ff9cd547c8495f548819ad43867daa97
+Baron Geddon	Reacts	Tick, tick, mortal.	From the game					VO_BRMA05_1_CARD_05
+Baron Geddon	Start of the fight 1	You will BURN!	From the game					VO_BRMA05_1_START_01 9fee220f9a12df345b290f213aa10d3e
+Baron Geddon	Start of the fight 2	Ragnaros will consume you!	From the game					VO_BRMA05_1_TURN1_02
+Chromaggus	Announcer		No words					VO_INNKEEPER_CHROMAGGUS_18
+Coren Direbrew	Announcer	The Grim Guzzler	2 computers agree	2 of 2				VO_INNKEEPER_DIREBREW_05
+Coren Direbrew	Answers an emote	Hahahaha! Oh, ye.. *hic* Oops. 'Scuse me.	From the game					VO_BRMA01_1_RESPONSE_03
+Coren Direbrew	Greetings	Welcome to the Grim Guzzler.	From the game					VO_BRMA01_1_START_01
+Coren Direbrew	Hero power	Hahahaha! Dog pile!	From the game					VO_BRMA01_1_HERO_POWER_04
+Coren Direbrew	Reacts 1	Whoa, now. Let's give'em a warm welcome.	From the game					VO_BRMA01_1_CARD_05
+Coren Direbrew	Reacts 2	It's time for a little LIVE entertainment! Please welcome Elite Tauren Chieftain!	From the game					VO_BRMA01_1_ETC_06
+Coren Direbrew	Reacts 3	"Mistress Nagmara. I think our ""friend"" would like a ""drink""."	From the game					VO_BRMA01_1_SUCCUBUS_08
+Coren Direbrew	Reacts 4	Ohoho! Now you're in trouble. Phalanx! Get'em!	From the game					VO_BRMA01_1_WARGOLEM_07
+Coren Direbrew	Start of the fight	"Everyone! Haha. Lookee now. We've got a ""guest""."	From the game					VO_BRMA01_1_TURN1_02
+Dark Iron Bouncer	Attack	Right! Let's brawl!	2 computers agree	2 of 2				VO_BRMA01_3_Attack_02
+Dark Iron Bouncer	Death		No words					VO_BRMA01_3_Death_03
+Dark Iron Bouncer	Play	You on the list?	2 computers agree	2 of 2				VO_BRMA01_3_Play_01
+Drakonid Slayer	Attack	For the Spire	2 computers agree	2 of 2				VO_BRM_024_Attack_02
+Drakonid Slayer	Death		Computers disagree	Each heard something else			Drakonid	VO_BRM_024_Death_03
+Drakonid Slayer	Play	For Blackwing!	2 computers agree	2 of 2	Blackwing found			VO_BRM_024_Play_01
+Electron	Attack	Engage the electric boogaloo.	2 computers agree	2 of 2				VO_BRMA14_7_Attack_02
+Electron	Death	Switching off.	2 computers agree	2 of 2				VO_BRMA14_7_Death_03
+Electron	Play	Electron Powered Up.	2 computers agree	2 of 2				VO_BRMA14_7_Play_01
+Emperor Thaurissan	Announcer		No words					VO_INNKEEPER_THAURISSAN_09
+Emperor Thaurissan	Answers an emote	Shut your mouth, or I'll shut it for you!	From the game					VO_BRMA03_1_RESPONSE_03
+Emperor Thaurissan	Death	Aaaaaaaaaah!	From the game					VO_BRMA03_1_DEATH_09
+Emperor Thaurissan	Hero power	Die!	From the game					VO_BRMA03_1_HERO_POWER_06
+Emperor Thaurissan	Loses	No! Moira! You will PAY!	From the game					VO_BRMA03_1_MOIRA_DEATH_05
+Emperor Thaurissan	Reacts 1	By the power of Ragnaros! I have the power!	From the game					VO_BRMA03_1_CARD_04
+Emperor Thaurissan	Reacts 2	No! Ragnaros! Not again!	From the game					VO_BRMA03_1_VS_RAG_07
+Emperor Thaurissan	Start of the fight	Hey! Leave my wife alone!	From the game					VO_BRMA03_1_TURN1_02
+Emperor Thaurissan	Start of the game	The Dark Iron Dwarves will never fall!	From the game					VO_BRMA03_1_START_01
+Flamewaker Acolyte	Attack	At your command!	2 computers agree	2 of 2				VO_BRMA06_4_Attack_02
+Flamewaker Acolyte	Death		Computers disagree	Each heard something else			Flamewaker. / Acolyte	VO_BRMA06_4_Death_03
+Flamewaker Acolyte	Play	For the major domo!	2 computers agree	2 of 2				VO_BRMA06_4_Play_01
+Garr	Hero power	Magma!	From the game					VO_BRMA04_1_HERO_POWER_05
+Garr	Loses	Rrrrrrrrrrrrh!	From the game					VO_BRMA04_1_DEATH_06 51d8881bcc0135d4d8e26c6c807adbe4
+Garr	Reacts	Firesworn! Let's roll.	From the game					VO_BRMA04_1_CARD_04
+Garr	Start of the fight 1	I will rock you.	From the game					VO_BRMA04_1_START_01 f762ab2a82562604e86a52a184d14ca4
+Garr	Start of the fight 2	Let's rock.	From the game					VO_BRMA04_1_TURN1_02
+General Drakkisath	Announcer		No words					VO_INNKEEPER_DRAKKISATH_14
+General Drakkisath	Answers an emote	Why?! Tell me why! Please, I liked you.	From the game					VO_BRMA08_1_RESPONSE_04
+General Drakkisath	Death	Rrh. Aah! Noooooo!	From the game					VO_BRMA08_1_DEATH_06
+General Drakkisath	Reacts	I will protect the Spire.	From the game					VO_BRMA08_1_CARD_05
+General Drakkisath	Start of the fight 1	Lord Nefarius! I thought this was the one who took care of Ragnaros for us.	From the game					VO_BRMA08_1_TURN1_03
+General Drakkisath	Start of the fight 2	Are you here to help me destroy the mortals of this world?	From the game					VO_BRMA08_1_TURN1_ALT_02
+General Drakkisath	Start of the game	What are you doing here?	From the game					VO_BRMA08_1_START_01
+Guzzler	Attack	Have a mug!	2 computers agree	2 of 2				VO_BRMA01_4t_Attack_05
+Guzzler	Death		No words					VO_BRMA01_4t_Death_06
+Guzzler	Play 1		Computers disagree	Each heard something else			Guzzler. Guzzler. Guzzler.	VO_BRMA01_4t_Play1_01
+Guzzler	Play 2		Computers disagree	Each heard something else			Guzzler. Guzzler. Guzzler. / Woohoo!	VO_BRMA01_4t_Play2_02
+Guzzler	Play 3		Computers disagree	Each heard something else			YA-HA!	VO_BRMA01_4t_Play3_03
+Guzzler	Play 4		No words					VO_BRMA01_4t_Play4_04
+High Justice Grimstone	Announcer	The Dark Iron Arena!	2 computers agree	2 of 2				VO_INNKEEPER_GRIMSTONE_ALT_08
+High Justice Grimstone	Answers an emote	Nobody can survive against all these legends.	From the game					VO_BRMA02_1_RESPONSE_04
+High Justice Grimstone	Death	Hjt! Huh? Whoa! *Death gasp*	From the game					VO_BRMA02_1_DEATH_38
+High Justice Grimstone	Hero power	The audience is getting restless. Ahahaha!	From the game					VO_BRMA02_1_HERO_POWER_05
+High Justice Grimstone	Loses	Oooh! Ladies and gentledwarves! The one, the only, DEATHWING!	From the game					VO_BRMA02_1_DEATHWING_35
+High Justice Grimstone	Reacts 1	It's the elemental lord who loves to swat insects: Al'Akir!	From the game					VO_BRMA02_1_ALAKIR_34
+High Justice Grimstone	Reacts 10	Oooh. It's getting hot in the arena. Please welcome Baron Geddon!	From the game					VO_BRMA02_1_GEDDON_13
+High Justice Grimstone	Reacts 11	Straight from New Tinkertown, please welcome the leader of Gnomekind, Gelbin Mekkatorque!	From the game					VO_BRMA02_1_GELBIN_21
+High Justice Grimstone	Reacts 12	They don't call him the Dragonkiller for nothing. Put your hands together for Gruul!	From the game					VO_BRMA02_1_GRUUL_31
+High Justice Grimstone	Reacts 13	Please welcome the level 11 gnoll who became a legend in his own time. Hogger!	From the game					VO_BRMA02_1_HOGGER_27
+High Justice Grimstone	Reacts 14	Recently refurbished and ready to wreck, it's the Flame Leviathan!	From the game					VO_BRMA02_1_LEVIATHAN_12
+High Justice Grimstone	Reacts 15	Plug your nose, cover your mouths, and cheer for the rotting mass himself, Loatheb!	From the game					VO_BRMA02_1_LOATHEB_16
+High Justice Grimstone	Reacts 16	It's the giant spider! And how do you pronounce her name? Maexxna!	From the game					VO_BRMA02_1_MAEXXNA_24
+High Justice Grimstone	Reacts 17	Aw, come on. Who let him into the arena?	From the game					VO_BRMA02_1_MILLHOUSE_09
+High Justice Grimstone	Reacts 18	His vocabulary is limited, but his rage is not. It's Mogor the Ogre!	From the game					VO_BRMA02_1_MOGOR_25
+High Justice Grimstone	Reacts 19	Next up, the Bananamaster himself: King Mukla!	From the game					VO_BRMA02_1_MUKLA_10
+High Justice Grimstone	Reacts 2	Lifebinder! Dragon Queen! Brawler in the Dark Iron Arena! It's Alexstrasza!	From the game					VO_BRMA02_1_ALEXSTRAZA_32
+High Justice Grimstone	Reacts 20	Ladies and... Oops! Out of time!	From the game					VO_BRMA02_1_NOZDORMU_36
+High Justice Grimstone	Reacts 21	Straight from the Dustwallow Marsh and Stormwind Castle, get ready for Onyxia!	From the game					VO_BRMA02_1_ONYXIA_33
+High Justice Grimstone	Reacts 22	Back from his latest fishing trip, master angler Nat Pagle!	From the game					VO_BRMA02_1_PAGLE_08
+High Justice Grimstone	Reacts 23	Our next challenger is hiding behind the controls of an old shredder. Who could it be?	From the game					VO_BRMA02_1_SNEED_30
+High Justice Grimstone	Reacts 24	Can Stalagg survive the arena? Let's find out!	From the game					VO_BRMA02_1_STALAGG_14
+High Justice Grimstone	Reacts 25	She's burning with eternal hatred just for you. Please welcome Sylvanas Windrunner!	From the game					VO_BRMA02_1_SYLVANAS_19
+High Justice Grimstone	Reacts 26	Put your hands together for the skeleton in a dress, Bloodmage Thalnos!	From the game					VO_BRMA02_1_THALNOS_06
+High Justice Grimstone	Reacts 27	Coming to you all the way from the mission after this one, it's Emperor Thaurissan!	From the game					VO_BRMA02_1_THAURISSAN_37
+High Justice Grimstone	Reacts 28	A round of applause for the great inventor himself, Tinkmaster Overspark!	From the game					VO_BRMA02_1_TINKMASTER_11
+High Justice Grimstone	Reacts 29	It's the gnome who's far from home, give a warm welcome to Toshley!	From the game					VO_BRMA02_1_TOSHLEY_26
+High Justice Grimstone	Reacts 3	His favorite food is gnome, but he is willing to make an exception. It's the Beast!	From the game					VO_BRMA02_1_BEAST_22
+High Justice Grimstone	Reacts 30	Silence please! We have a special guest. Warchief Vol'jin himself!	From the game					VO_BRMA02_1_VOLJIN_17
+High Justice Grimstone	Reacts 4	I hope nobody is sitting in the splash zone, because our next challenger is Dr. Boom!	From the game					VO_BRMA02_1_BOOM_28
+High Justice Grimstone	Reacts 5	He's raising his son to follow in his own hoofprints. Make some noise for Cairne Bloodhoof!	From the game					VO_BRMA02_1_CAIRNE_20
+High Justice Grimstone	Reacts 6	Get ready for story time with the cuddliest Pandaren: Lorewalker Cho!	From the game					VO_BRMA02_1_CHO_07
+High Justice Grimstone	Reacts 7	And now, the tauren, the myth, the legend: Elite Tauren Chieftain!	From the game					VO_BRMA02_1_ETC_18
+High Justice Grimstone	Reacts 8	Let's hear it for Feugen!	From the game					VO_BRMA02_1_FEUGEN_15
+High Justice Grimstone	Reacts 9	He's been mechanically tuned for maximum destruction. It's Foereaper 4000!	From the game					VO_BRMA02_1_FOEREAPER_29
+High Justice Grimstone	Start of the fight 1	Ladies and gentledwarves! Have we got a show for you today!	From the game					VO_BRMA02_1_TURN1_02
+High Justice Grimstone	Start of the fight 2	The greatest legends of Azeroth vs. a single adventurer!	From the game					VO_BRMA02_1_TURN1_PT2_03
+High Justice Grimstone	Start of the game	A new challenger!	From the game					VO_BRMA02_1_START_01
+Highlord Omokk	Answers an emote	Rrr! Me smash!	From the game					VO_BRMA07_1_RESPONSE_03
+Highlord Omokk	Reacts	Time for smash!	From the game					VO_BRMA07_1_CARD_04
+Highlord Omokk	Start of the fight	Hngh. Crush or smash? Hard decision!	From the game					VO_BRMA07_1_TURN1_02
+Lord Victor Nefarius	Hero power 1	Druid, the wild is mine to control!	From the game					VO_BRMA13_1_HP_DRUID_14
+Lord Victor Nefarius	Hero power 10	Warrior! Your strength becomes your weakness!	From the game					VO_BRMA13_1_HP_WARRIOR_09
+Lord Victor Nefarius	Hero power 2	Your magic is mine!	From the game					VO_BRMA13_1_HP_GENERIC_18
+Lord Victor Nefarius	Hero power 3	The hunter becomes the hunted!	From the game					VO_BRMA13_1_HP_HUNTER_12
+Lord Victor Nefarius	Hero power 4	Mage, you should be more careful when you play with Magic.	From the game					VO_BRMA13_1_HP_MAGE_11
+Lord Victor Nefarius	Hero power 5	Paladin, does the Light forsake you?	From the game					VO_BRMA13_1_HP_PALADIN_07
+Lord Victor Nefarius	Hero power 6	Priest, the Light serves me now!	From the game					VO_BRMA13_1_HP_PRIEST_08
+Lord Victor Nefarius	Hero power 7	Rogue, stop hiding and face me!	From the game					VO_BRMA13_1_HP_ROGUE_15
+Lord Victor Nefarius	Hero power 8	Shaman, the elements obey ME now.	From the game					VO_BRMA13_1_HP_SHAMAN_13
+Lord Victor Nefarius	Hero power 9	Warlock! You play with magic beyond your understanding!	From the game					VO_BRMA13_1_HP_WARLOCK_10
+Lord Victor Nefarius	Loses	D-Daddy??	From the game					VO_BRMA13_1_DEATHWING_19
+Lord Victor Nefarius	Start of the fight	Infinite mana! Armored Dragonscales!	From the game					VO_BRMA13_1_TURN1_PT2_03
+Lord Victor Nefarius	Start of the game	Welcome to my personal sanctum, hero.	From the game					VO_BRMA13_1_START_01
+Magmatron	Attack		Computers disagree	Each heard something else			Magmatron MADD / Magmatron mad.	VO_BRMA14_9_Attack_02
+Magmatron	Death		No words					VO_BRMA14_9_Death_03
+Magmatron	Play	Magmatron Online	2 computers agree	2 of 2				VO_BRMA14_9_Play_01
+Majordomo Executus	Announcer		No words					VO_INNKEEPER_EXECUTUS_12
+Majordomo Executus	Answers an emote	You think you've won already? Perhaps you'll need another lesson in PAIN!	From the game					VO_BRMA06_1_RESPONSE_03
+Majordomo Executus	Loses	I submit! I submit!	From the game					VO_BRMA06_1_DEATH_04 e32140304b972c542a8184057df4b58b
+Majordomo Executus	Reacts	Behold, Ragnaros! He who was ancient when this world was young!	From the game					VO_BRMA06_1_SUMMON_RAG_05
+Majordomo Executus	Start of the fight 1	Hunt down the infidel.	From the game					VO_BRMA06_1_TURN1_02
+Majordomo Executus	Start of the fight 2	Hunt them down!	From the game					VO_BRMA06_1_TURN1_02_ALT
+Majordomo Executus	Start of the game	None may challenge the living flame!	From the game					VO_BRMA06_1_START_01
+Maloriak	Announcer		No words					VO_INNKEEPER_MALORIAK_22
+Maloriak	Answers an emote	Nothing goes to waste!	From the game					VO_BRMA15_1_RESPONSE_03
+Maloriak	Death	Aaaaaaaahhhhh!	From the game					VO_BRMA15_1_DEATH_04
+Maloriak	Hero power	Mix and stir. Apply heat!	From the game					VO_BRMA15_1_HERO_POWER_06
+Maloriak	Reacts	My failings will be your downfall!	From the game					VO_BRMA15_1_CARD_05
+Maloriak	Start of the fight	Oh! Mustn't keep the master waiting! Mustn't fail again!	From the game					VO_BRMA15_1_TURN1_02
+Maloriak	Start of the game	There can be no disruptions.	From the game					VO_BRMA15_1_START_01
+Nefarian	Announcer	Nefarian. Again.	2 computers agree	2 of 2				VO_INNKEEPER_SUPER_NEF_ALT_25
+Nefarian	Start of the game	You made it to the glorious finale!	From the game					VO_BRMA17_1_START_78
+Old Horde Orc	Attack		Computers disagree	Each heard something else			FOR THE TRUE WATCHES! / For the true Warchief!	VO_BRMA09_3t_Attack_02
+Old Horde Orc	Death		No words					VO_BRMA09_3t_Death_03
+Old Horde Orc	Play		Computers disagree	Each heard something else			Phil Oathstone.	VO_BRMA09_3t_Play_01
+Omnotron Defense System	Answers an emote 1	Beep. Boop. Beep.	From the game					VO_BRMA14_1_RESPONSE1_10
+Omnotron Defense System	Answers an emote 2	Attempting to connect.	From the game					VO_BRMA14_1_RESPONSE2_11
+Omnotron Defense System	Answers an emote 3	Connection successful. Downloading OS updates.	From the game					VO_BRMA14_1_RESPONSE3_12
+Omnotron Defense System	Answers an emote 4	Update installed. Hello! Hello! Hello!	From the game					VO_BRMA14_1_RESPONSE4_13
+Omnotron Defense System	Answers an emote 5	Hello! Hello! Hello!	From the game					VO_BRMA14_1_RESPONSE5_14
+Omnotron Defense System	Hero power 1	Electron unit activated.	From the game					VO_BRMA14_1_HP1_03
+Omnotron Defense System	Hero power 2	Toxitron unit activated.	From the game					VO_BRMA14_1_HP2_04
+Omnotron Defense System	Hero power 3	Arcanotron unit activated.	From the game					VO_BRMA14_1_HP3_05
+Omnotron Defense System	Hero power 4	Magmatron unit activated.	From the game					VO_BRMA14_1_HP4_06
+Omnotron Defense System	Hero power 5	Defense unit online.	From the game					VO_BRMA14_1_HP5_07
+Omnotron Defense System	Start of the fight	Primary defense matrix: initiate.	From the game					VO_BRMA14_1_TURN1_02
+Omnotron Defense System	Start of the game	Intruders detected.	From the game					VO_BRMA14_1_START_01
+Ragnaros the Firelord	Answers an emote	WHAT IS THE MEANING OF THIS INTRUSION!	From the game					VO_BRMA06_3_RESPONSE_03
+Ragnaros the Firelord	Start of the fight 1	TOO SOON! YOU HAVE AWAKENED ME TOO SOON, EXECUTUS!	From the game					VO_BRMA06_3_INTRO_01
+Ragnaros the Firelord	Start of the fight 2	MORTAL INSECTS! YOU DARE TRESPASS INTO MY DOMAIN?	From the game					VO_BRMA06_3_TURN1_02
+Razorgore the Untamed	Announcer	Razorgore!	2 computers agree	2 of 2				VO_INNKEEPER_RAZORGORE_16
+Razorgore the Untamed	Answers an emote	I will scramble you!	From the game					VO_BRMA10_1_RESPONSE_03
+Razorgore the Untamed	Death	Rrrrrrrrrrrh!	From the game					VO_BRMA10_1_DEATH_08
+Razorgore the Untamed	Greetings	Behold. The corrupted eggs of our new dragonflight.	From the game					VO_BRMA10_1_START_01
+Razorgore the Untamed	Hero power	Stay away from those eggs!	From the game					VO_BRMA10_1_HERO_POWER_04
+Razorgore the Untamed	Loses 1	Fools! These eggs are more precious than you know!	From the game					VO_BRMA10_1_EGG_DEATH_1_05
+Razorgore the Untamed	Loses 2	No! Not another one! I'll have your heads for this atrocity!	From the game					VO_BRMA10_1_EGG_DEATH_2_06
+Razorgore the Untamed	Loses 3	You'll pay for this!	From the game					VO_BRMA10_1_EGG_DEATH_3_07
+Razorgore the Untamed	Start of the fight	These eggs will be your undoing.	From the game					VO_BRMA10_1_TURN1_02
+Rend Blackhand	Announcer		No words					VO_INNKEEPER_REND_15
+Rend Blackhand	Answers an emote	Hahahahaha.	From the game					VO_BRMA09_1_RESPONSE_04
+Rend Blackhand	Death	Gaaahhhhh!	From the game					VO_BRMA09_1_DEATH_11
+Rend Blackhand	Hero power 1	Open the gates!	From the game					VO_BRMA09_1_HERO_POWER1_06
+Rend Blackhand	Hero power 2	Kill the one in the back.	From the game					VO_BRMA09_1_HERO_POWER2_07
+Rend Blackhand	Hero power 3	Focus on the hero, fools!	From the game					VO_BRMA09_1_HERO_POWER3_08
+Rend Blackhand	Hero power 4	Together, we are UNSTOPPABLE!	From the game					VO_BRMA09_1_HERO_POWER4_09
+Rend Blackhand	Reacts	The Spire is OURS!	From the game					VO_BRMA09_1_CARD_05
+Rend Blackhand	Start of the fight	You are climbing the wrong mountain.	From the game					VO_BRMA09_1_TURN1_03
+Rend Blackhand	Start of the game	We are the TRUE horde!	From the game					VO_BRMA09_1_START_01
+Toxitron	Attack	Stink Emitters Activated	2 computers agree	2 of 2				VO_BRMA14_5_Attack_02
+Toxitron	Death	Entering sleep mode.	2 computers agree	2 of 2				VO_BRMA14_5_Death_03
+Toxitron	Play	Toxitron Ready!	2 computers agree	2 of 2				VO_BRMA14_5_Play_01
+Toxitron	Trigger	Emitting gas.	2 computers agree	2 of 2				VO_BRMA14_5_Trigger_01
+Vaelastrasz the Corrupt	Answers an emote	You should have fled while you could, mortal.	From the game					VO_BRMA11_1_RESPONSE_03
+Vaelastrasz the Corrupt	Hero power	Aaaah! Destruction!	From the game					VO_BRMA11_1_HERO_POWER_05
+Vaelastrasz the Corrupt	Reacts 1	Help me. Lifebinder! Help!	From the game					VO_BRMA11_1_ALEXSTRAZA_07
+Vaelastrasz the Corrupt	Reacts 2	Forgive me friend. I have failed.	From the game					VO_BRMA11_1_KILL_PLAYER_06
+Vaelastrasz the Corrupt	Start of the fight	It's too late. Nefarian's corruption has taken hold.	From the game					VO_BRMA11_1_TURN1_02

@@ -1,0 +1,660 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+A Mangy Wolf	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_WOLF_02
+A Mangy Wolf	Answers an emote	Grwruraaah!	From the game					VO_GILA_BOSS_20h_MangyWolf_Emote
+A Mangy Wolf	Loses		No words					VO_GILA_BOSS_20h_MangyWolf_Death
+A Mangy Wolf	Start of the fight	Rowooaoo!	From the game					VO_GILA_BOSS_20h_MangyWolf_Intro
+Azalina Soulthief	Hero power 1	Come, children.	From the game					VO_GILA_BOSS_55h_Female_NightElf_HeroPower_01
+Azalina Soulthief	Hero power 2	Ah, there you are.	From the game					VO_GILA_BOSS_55h_Female_NightElf_HeroPower_02
+Azalina Soulthief	Hero power 3	Come out, come out…	From the game					VO_GILA_BOSS_55h_Female_NightElf_HeroPower_03
+Azalina Soulthief	Reacts 1	What's yours, will become ours.	From the game					VO_GILA_BOSS_55h_Female_NightElf_EventAssimilation_01
+Azalina Soulthief	Reacts 2	Their bodies - get them!	From the game					VO_GILA_BOSS_55h_Female_NightElf_EventAssimilation_02
+Azalina Soulthief	Reacts 3	Here is our chance!	From the game					VO_GILA_BOSS_55h_Female_NightElf_EventAssimilation_03
+Azalina Soulthief	Reacts 4	No!	From the game					VO_GILA_BOSS_55h_Female_NightElf_EventKillsWisp_02
+Azalina Soulthief	Reacts 5	Stop!	From the game					VO_GILA_BOSS_55h_Female_NightElf_EventKillsWisp_03
+Azalina Soulthief	Reacts 6	My children!	From the game					VO_GILA_BOSS_55h_Female_NightElf_EventKillsWisp_04
+Azalina Soulthief	Reacts 7	A map maker! She must know the way out.	From the game					VO_GILA_BOSS_55h_Female_NightElf_EventPlayCartographer_01
+Azalina Soulthief	Reacts 8	Perhaps that will help us find our way out.	From the game					VO_GILA_BOSS_55h_Female_NightElf_EventPlayCompass_01
+Baran the Blind	Announcer	Baran!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_BARAN_01
+Baran the Blind	Answers an emote	Keep talking and I will keep stepping!	From the game					VO_GILA_BOSS_42h_Male_Ogre_EmoteResponse_01
+Baran the Blind	Hero power 1	Gotcha!	From the game					VO_GILA_BOSS_42h_Male_Ogre_EventHeroPowerEnemy_01
+Baran the Blind	Hero power 2	Smash!	From the game					VO_GILA_BOSS_42h_Male_Ogre_EventHeroPowerEnemy_02
+Baran the Blind	Hero power 3	I never miss!	From the game					VO_GILA_BOSS_42h_Male_Ogre_EventHeroPowerEnemy_03
+Baran the Blind	Hero power 4	That wasn't right.	From the game					VO_GILA_BOSS_42h_Male_Ogre_EventHeroPowerFriendly_01
+Baran the Blind	Hero power 5	Something bad went crunch.	From the game					VO_GILA_BOSS_42h_Male_Ogre_EventHeroPowerFriendly_02
+Baran the Blind	Loses		No words					VO_GILA_BOSS_42h_Male_Ogre_Death_02
+Baran the Blind	Start of the fight	Who's there? I can smell you!	From the game					VO_GILA_BOSS_42h_Male_Ogre_Intro_01
+Beastly Pete	Answers an emote	Now look whatcha made me do!	From the game					VO_GILA_BOSS_52h2_Male_Worgen_EmoteResponse_02
+Beastly Pete	Hero power 1	AHWOOOO!	From the game					VO_GILA_BOSS_52h2_Male_Worgen_HeroPower_01
+Beastly Pete	Hero power 2	Get 'em!	From the game					VO_GILA_BOSS_52h2_Male_Worgen_HeroPower_02
+Beastly Pete	Hero power 3	Feel the beast within!	From the game					VO_GILA_BOSS_52h2_Male_Worgen_HeroPower_03
+Beastly Pete	Loses		No words					VO_GILA_BOSS_52h2_Male_Worgen_Death_01
+Blood Witch Gretta	Answers an emote	Oh it's too late now.	From the game					VO_GILA_BOSS_30h_Female_Gnome_EmoteResponse_01
+Blood Witch Gretta	Reacts 1	So fragile. So frail.	From the game					VO_GILA_BOSS_30h_Female_Gnome_EventBloodMagic_01
+Blood Witch Gretta	Reacts 2	Toodaloo.	From the game					VO_GILA_BOSS_30h_Female_Gnome_EventBloodMagic_04
+Blood Witch Gretta	Reacts 3	All are equal before my magic.	From the game					VO_GILA_BOSS_30h_Female_Gnome_EventBloodMagic_05
+Blood Witch Gretta	Reacts 4	Tasty, no?	From the game					VO_GILA_BOSS_30h_Female_Gnome_EventBloodMagic_06
+Brushwood Centurion	Answers an emote 1	Leave us be.	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_EmoteResponse_01
+Brushwood Centurion	Answers an emote 2	Your words can't sway me.	From the game					VO_GILA_BOSS_41h_Male_NightElf_EmoteResponse_02
+Brushwood Centurion	Hero power 1	I'm never letting go.	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_HeroPower_01
+Brushwood Centurion	Hero power 2	Come back to me!	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_HeroPower_02
+Brushwood Centurion	Hero power 3	Don't go…	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_HeroPower_03
+Brushwood Centurion	Hero power 4	I will keep you close.	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_HeroPower_04
+Brushwood Centurion	Hero power 5	Survival of the fittest!	From the game					VO_GILA_BOSS_41h_Male_NightElf_HeroPower_01
+Brushwood Centurion	Hero power 6	By root and stalk.	From the game					VO_GILA_BOSS_41h_Male_NightElf_HeroPower_02
+Brushwood Centurion	Hero power 7	Work this out.	From the game					VO_GILA_BOSS_41h_Male_NightElf_HeroPower_04
+Brushwood Centurion	Loses 1	My darling…	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_Death_01
+Brushwood Centurion	Loses 2	Are we… finally free? Thank you!	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_EventFatigueDeath_01
+Brushwood Centurion	Reacts 1	My love? Where did you go?	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_EventFatigue_01
+Brushwood Centurion	Reacts 2	I can't feel his presence anymore…	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_EventFatigue_02
+Brushwood Centurion	Reacts 3	Will she be the one to free us?	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_EventPlayRin_01
+Brushwood Centurion	Reacts 4	You understand us... don't you?	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_EventShuffle_01
+Brushwood Centurion	Reacts 5	Together… forever.	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_EventShuffle_02
+Brushwood Centurion	Reacts 6	You're just like us.	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_EventShuffle_03
+Brushwood Centurion	Reacts 7	Forty whacks!	From the game					VO_GILA_BOSS_41h_Male_NightElf_EventHack_01
+Brushwood Centurion	Reacts 8	Retribution.	From the game					VO_GILA_BOSS_41h_Male_NightElf_EventHack_02
+Brushwood Centurion	Reacts 9	Get... Out… of… these… woods!	From the game					VO_GILA_BOSS_41h_Male_NightElf_EventHack_03
+Brushwood Centurion	Start of the fight	I'll be with you again soon, my love.	From the game					VO_GILA_BOSS_41h_Female_HumanGhost_Intro_01
+Captain Shivers	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_SHIVERS_02
+Captain Shivers	Answers an emote	You best start believin' in ghost stories, missy.	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EmoteResponseTess_01
+Captain Shivers	Hero power 1	My blade sings to me, and I sing back!	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_HeroPower_01
+Captain Shivers	Hero power 2	Drown out the waves!	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_HeroPower_07
+Captain Shivers	Loses	Washed… away…	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_Death_02
+Captain Shivers	Reacts 1	Nice and sharp.	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventBigWeapon_01
+Captain Shivers	Reacts 10	What better vengeance than to claim you for my crew?	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventTurn2_01
+Captain Shivers	Reacts 2	What a beauty she is.	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventBigWeapon_02
+Captain Shivers	Reacts 3	Ever seen a blade as nice as this?	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventBigWeapon_03
+Captain Shivers	Reacts 4	I searched the world for this beauty.	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventPlayKingsblade_01
+Captain Shivers	Reacts 5	She'll always come back to me.	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventPlayKingsblade_02
+Captain Shivers	Reacts 6	Abandoned the sea for the sky? What a fool.	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventPlayKragg_02
+Captain Shivers	Reacts 7	Patches! You've lost a few eyes, me old friend!	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventPlayPatches_02
+Captain Shivers	Reacts 8	They'll let anyone be a pirate these days.	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventPlayTuskarrRaider_01
+Captain Shivers	Reacts 9	Wait… there's more than one?	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_EventPlayerKingsblade_01
+Captain Shivers	Start of the fight	Aye! It be the daughter o' the King that done us in.	From the game					VO_GILA_BOSS_60h_Male_HumanGhost_IntroTess_01
+Cartographer	Attack	Found one!	2 computers agree	2 of 2				VO_GILA_802_Female_BloodElf_Attack_02
+Cartographer	Death	Erased.	2 computers agree	2 of 2				VO_GILA_802_Female_BloodElf_Death_01
+Cartographer	Play	I've got the lay of the land.	2 computers agree	2 of 2				VO_GILA_802_Female_BloodElf_Play_01
+Cragtorr	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_CRAGGTOR_01
+Cragtorr	Answers an emote	Sticks and stones.	From the game					VO_GILA_BOSS_54h_Male_Golem_EmoteResponse_01
+Cragtorr	Hero power 1	All will belong.	From the game					VO_GILA_BOSS_54h_Male_Golem_HeroPower_01
+Cragtorr	Hero power 2	The Witchwood spreads.	From the game					VO_GILA_BOSS_54h_Male_Golem_HeroPower_02
+Cragtorr	Hero power 3	Raze the earth. Spread the seeds.	From the game					VO_GILA_BOSS_54h_Male_Golem_HeroPower_03
+Cragtorr	Hero power 4	Hagatha's embrace makes us stronger.	From the game					VO_GILA_BOSS_54h_Male_Golem_HeroPower_04
+Cragtorr	Hero power 5	By Hagatha's will.	From the game					VO_GILA_BOSS_54h_Male_Golem_HeroPower_05
+Cragtorr	Loses		No words					VO_GILA_BOSS_54h_Male_Golem_Death_02
+Cragtorr	Start of the fight	A rolling stone gathers no moss.	From the game					VO_GILA_BOSS_54h_Male_Golem_Intro_01
+Crooked Pete	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_PETE_02
+Crooked Pete	Answers an emote	It's all ashes and smoke down there.	From the game					VO_GILA_BOSS_52h_Male_Human_EmoteResponse_02
+Crooked Pete	Hero power 1	Unseen!	From the game					VO_GILA_BOSS_52h_Male_Human_HeroPower_01
+Crooked Pete	Hero power 2	It's not sneaking, I swear!	From the game					VO_GILA_BOSS_52h_Male_Human_HeroPower_02
+Crooked Pete	Hero power 3	City camouflage right here.	From the game					VO_GILA_BOSS_52h_Male_Human_HeroPower_03
+Crooked Pete	Hero power 4	Just a touch of soot.	From the game					VO_GILA_BOSS_52h_Male_Human_HeroPower_04
+Crooked Pete	Hero power 5	Powdered up!	From the game					VO_GILA_BOSS_52h_Male_Human_HeroPower_05
+Crooked Pete	Loses		No words					VO_GILA_BOSS_52h_Male_Human_Death_01
+Crooked Pete	Reacts 1	Oooh, shiny! Wouldn't mind getting me hands on that.	From the game					VO_GILA_BOSS_52h_Male_Human_EventPlayRoyalGift_02
+Crooked Pete	Reacts 2	Double standards!	From the game					VO_GILA_BOSS_52h_Male_Human_EventPlayStealth_02
+Crooked Pete	Reacts 3	Oh, and sneaking about makes ME the thief?	From the game					VO_GILA_BOSS_52h_Male_Human_EventPlayStealth_03
+Crooked Pete	Reacts 4	Now you've gone and done it.	From the game					VO_GILA_BOSS_52h_Male_Human_EventTransform_01
+Crooked Pete	Start of the fight	Burglar?! Me? Well I never…	From the game					VO_GILA_BOSS_52h_Male_Human_IntroALT_02
+Crowskin Faithful	Attack		Computers disagree	Each heard something else			Crowskin Faithful. Crowskin Faithful.	VO_GILA_BOSS_49t_Male_Undead_Attack_01
+Crowskin Faithful	Death	Embrace!	2 computers agree	2 of 2				VO_GILA_BOSS_49t_Male_Undead_Death_01
+Crowskin Faithful	Play	Embrace the Crow	2 computers agree	2 of 2				VO_GILA_BOSS_49t_Male_Undead_Play_06
+Cultist S'thara	Announcer	S'Thara	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_S'THARA_01
+Cultist S'thara	Answers an emote	Let's talk about it. Over a drink.	From the game					VO_GILA_BOSS_45h_Female_Human_EmoteResponse_01
+Cultist S'thara	Loses		Computers disagree	Each heard something else			1, 2, 3, 2, 3, 2, 3, 1, 5, 1, 6, 7, 8, 9, 10, 10, 11, 11, 12, 13, 11, 13, 18,	VO_GILA_BOSS_45h_Female_Human_Death_02
+Cultist S'thara	Reacts 1	Yes. Drink.	From the game					VO_GILA_BOSS_45h_Female_Human_EventDrawsExtraCards_01
+Cultist S'thara	Reacts 2	How does it taste?	From the game					VO_GILA_BOSS_45h_Female_Human_EventDrawsExtraCards_02
+Cultist S'thara	Reacts 3	Drink deeply. Go on.	From the game					VO_GILA_BOSS_45h_Female_Human_EventDrawsExtraCards_03
+Cultist S'thara	Reacts 4	Does this mean you're not in?	From the game					VO_GILA_BOSS_45h_Female_Human_EventFirstDamage_01
+Cultist S'thara	Reacts 5	Hallowed water? Ugh. Never could stand the taste.	From the game					VO_GILA_BOSS_45h_Female_Human_EventPlayHallowedWater_01
+Cultist S'thara	Reacts 6	Oh… I like him.	From the game					VO_GILA_BOSS_45h_Female_Human_EventPlaysAcolyte_01
+Cultist S'thara	Reacts 7	You can drink when he's gone.	From the game					VO_GILA_BOSS_45h_Female_Human_EventPlaysHoarder_01
+Cultist S'thara	Reacts 8	Our newest initiate arrives. Cheers to her!	From the game					VO_GILA_BOSS_45h_Female_Human_EventPlaysNovice_01
+Cultist S'thara	Start of the fight	Put down your weapons. Join us.	From the game					VO_GILA_BOSS_45h_Female_Human_Intro_01
+Cursed Crewmember	Attack	Charge!	2 computers agree	2 of 2				VO_GILA_BOSS_60t_Female_Undead_Attack_02
+Cursed Crewmember	Death		No words					VO_GILA_BOSS_60t_Female_Undead_Death_01
+Cursed Crewmember	Play	To the bottom of the sea!	2 computers agree	2 of 2				VO_GILA_BOSS_60t_Female_Undead_Play_03
+Cutthroat Willie	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_WILLIE_01
+Cutthroat Willie	Answers an emote 1	Save yer beggin' for Cap'n Shivers, Princess!	From the game					VO_GILA_BOSS_22h_Male_Undead_EmoteResponseTess_01
+Cutthroat Willie	Answers an emote 2	Keep talkin', more of me crew is on the way.	From the game					VO_GILA_BOSS_22h_Male_Undead_EmoteResponse_01
+Cutthroat Willie	Loses		No words					VO_GILA_BOSS_22h_Male_Undead_Death_01
+Cutthroat Willie	Reacts 1	I knew ye were carryin' coin!	From the game					VO_GILA_BOSS_22h_Male_Undead_EventPlaysCoin_01
+Cutthroat Willie	Reacts 2	I like the way ye work.	From the game					VO_GILA_BOSS_22h_Male_Undead_EventPlaysShiv_01
+Cutthroat Willie	Start of the fight 1	Fancy yourself a commander do ye? Does it pay well?	From the game					VO_GILA_BOSS_22h_Male_Undead_IntroCrowley_01
+Cutthroat Willie	Start of the fight 2	Cap'n's got a grudge on you, Princess.	From the game					VO_GILA_BOSS_22h_Male_Undead_IntroTess_01
+Cutthroat Willie	Start of the fight 3	"The Cap'n wants me to ""disappear"" ye."	From the game					VO_GILA_BOSS_22h_Male_Undead_Intro_01
+Darius Crowley	Reacts 1	This land belongs to the Gilneans.	From the game					VO_GILA_600h_Male_Worgen_EVENT_HAGATHA_TURN2_01
+Darius Crowley	Reacts 2	At least I HAVE a people.	From the game					VO_GILA_600h_Male_Worgen_EVENT_HAGATHA_TURN4_01
+Darius Crowley	Reacts 3	I’ll blast every tree. I’ll leave these woods a crater.	From the game					VO_GILA_600h_Male_Worgen_EVENT_HAGATHA_WOUNDED_01
+Darius Crowley	Reacts 4	You were rotten even before you died, Godfrey.	From the game					VO_GILA_600h_Male_Worgen_EVENT_NEMESIS_TURN02_01
+Doctor Sezavo	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_SEZAVO_01
+Doctor Sezavo	Answers an emote	The docta's always right.	From the game					VO_GILA_BOSS_44h_Male_Troll_EmoteResponse_01
+Doctor Sezavo	Hero power 1	You might feel a little pinch.	From the game					VO_GILA_BOSS_44h_Male_Troll_HeroPower_01
+Doctor Sezavo	Hero power 2	Afraid of needles?	From the game					VO_GILA_BOSS_44h_Male_Troll_HeroPower_02
+Doctor Sezavo	Hero power 3	Quick and painless. Mostly.	From the game					VO_GILA_BOSS_44h_Male_Troll_HeroPower_03
+Doctor Sezavo	Hero power 4	Voodoo? Eh, I'm licensed.	From the game					VO_GILA_BOSS_44h_Male_Troll_HeroPower_04
+Doctor Sezavo	Hero power 5	Feels good, no?	From the game					VO_GILA_BOSS_44h_Male_Troll_HeroPower_05
+Doctor Sezavo	Hero power 6	This might sting.	From the game					VO_GILA_BOSS_44h_Male_Troll_HeroPower_06
+Doctor Sezavo	Loses		No words					VO_GILA_BOSS_44h_Male_Troll_Death_01
+Doctor Sezavo	Reacts 1	Ahhhhh…	From the game					VO_GILA_BOSS_44h_Male_Troll_EventHeals_01
+Doctor Sezavo	Reacts 2	That's da good stuff…	From the game					VO_GILA_BOSS_44h_Male_Troll_EventHeals_02
+Doctor Sezavo	Reacts 3	Hahaha. Mmmm...	From the game					VO_GILA_BOSS_44h_Male_Troll_EventHeals_04
+Doctor Sezavo	Reacts 4	Eh! You're doing it all wrong.	From the game					VO_GILA_BOSS_44h_Male_Troll_EventPlayerHeals_03
+Doctor Sezavo	Reacts 5	Let me handle that for you.	From the game					VO_GILA_BOSS_44h_Male_Troll_EventPlayerHeals_04
+Doctor Sezavo	Reacts 6	That's some high quality stuff!	From the game					VO_GILA_BOSS_44h_Male_Troll_EventPlaysBandages_01
+Doctor Sezavo	Start of the fight	Come! Sit down. Show me where it's gonna hurt.	From the game					VO_GILA_BOSS_44h_Male_Troll_Intro_01
+Experiment 3C	Answers an emote	Excuse me I do that sometimes.	From the game					VO_GILA_BOSS_27h_Male_Construct_EmoteResponse_01
+Experiment 3C	Hero power 1	…a beast within me…	From the game					VO_GILA_BOSS_27h_Male_Construct_HeroPowerBeast_02
+Experiment 3C	Hero power 2	…such darkness…	From the game					VO_GILA_BOSS_27h_Male_Construct_HeroPowerDemon_01
+Experiment 3C	Hero power 3	…such a magnificent creature…	From the game					VO_GILA_BOSS_27h_Male_Construct_HeroPowerDragon_01
+Experiment 3C	Hero power 4	…a clockwork heart!	From the game					VO_GILA_BOSS_27h_Male_Construct_HeroPowerMech_02
+Experiment 3C	Hero power 5	…more fish…	From the game					VO_GILA_BOSS_27h_Male_Construct_HeroPowerMurloc_01
+Experiment 3C	Hero power 6	…yar?	From the game					VO_GILA_BOSS_27h_Male_Construct_HeroPowerPirate_01
+Experiment 3C	Reacts 1	Dr. Boom?! Don't take me back to the lab!	From the game					VO_GILA_BOSS_27h_Male_Construct_EventPlayDrBoom_02
+Experiment 3C	Reacts 2	There were many such parts… in the lab…	From the game					VO_GILA_BOSS_27h_Male_Construct_EventPlaySparePart_01
+Experiment 3C	Reacts 3	The lab… In Netherstorm…	From the game					VO_GILA_BOSS_27h_Male_Construct_EventPlayUnstablePortal_01
+Face Collector	Announcer	The Face Collector.	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_FACECOLLECTOR_01
+Face Collector	Answers an emote	I couldn't have said it better myself.	From the game					VO_GILA_BOSS_56h_Male_Elemental_EmoteResponse_01
+Face Collector	Hero power 1	A new mask, a new face.	From the game					VO_GILA_BOSS_56h_Male_Elemental_HeroPower_01
+Face Collector	Hero power 2	A new face, a new person.	From the game					VO_GILA_BOSS_56h_Male_Elemental_HeroPower_02
+Face Collector	Hero power 3	A new person, a new life.	From the game					VO_GILA_BOSS_56h_Male_Elemental_HeroPower_03
+Face Collector	Hero power 4	Always changing, always shifting.	From the game					VO_GILA_BOSS_56h_Male_Elemental_HeroPower_05
+Face Collector	Hero power 5	We are one, we are all.	From the game					VO_GILA_BOSS_56h_Male_Elemental_HeroPower_07
+Face Collector	Hero power 6	Can you even remember who you were?	From the game					VO_GILA_BOSS_56h_Male_Elemental_HeroPower_09
+Face Collector	Hero power 7	A mask is all you need.	From the game					VO_GILA_BOSS_56h_Male_Elemental_HeroPower_10
+Face Collector	Loses		No words					VO_GILA_BOSS_56h_Male_Elemental_Death_01
+Face Collector	Reacts	Ah, the perfect mask.	From the game					VO_GILA_BOSS_56h_Male_Elemental_EventTransformFace_02
+Face Collector	Start of the fight	We're not so different, you and I.	From the game					VO_GILA_BOSS_56h_Male_Elemental_IntroALT_02
+Forlorn Lovers	Announcer	The Forlorn Lovers.	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_LOVERS_01
+Frenzied Trapper	Attack		Computers disagree	Each heard something else			Mwahahaha!	VO_GILA_509_Male_Worgen_Attack_03
+Frenzied Trapper	Death		No words					VO_GILA_509_Male_Worgen_Death_01
+Frenzied Trapper	Play	They're in for it now!	2 computers agree	2 of 2				VO_GILA_509_Male_Worgen_Play_02
+Garrow, the Rancorous	Announcer	Garrow!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_GARROW_01
+Garrow, the Rancorous	Answers an emote	Bite your tongue.	From the game					VO_GILA_BOSS_51h_Male_Undead_EmoteResponse_01
+Garrow, the Rancorous	Hero power 1	A drop in the bucket.	From the game					VO_GILA_BOSS_51h_Male_Undead_HeroPower_01
+Garrow, the Rancorous	Hero power 2	You pay what you owe.	From the game					VO_GILA_BOSS_51h_Male_Undead_HeroPower_02
+Garrow, the Rancorous	Hero power 3	A pittance, really.	From the game					VO_GILA_BOSS_51h_Male_Undead_HeroPower_03
+Garrow, the Rancorous	Hero power 4	Empty. Your. Pockets.	From the game					VO_GILA_BOSS_51h_Male_Undead_HeroPower_04
+Garrow, the Rancorous	Loses		Computers disagree	Each heard something else			Garrow, Rancorous. / GRAAAAGH! Ugh!	VO_GILA_BOSS_51h_Male_Undead_Death_01
+Garrow, the Rancorous	Reacts 1	C'mon. Give it here.	From the game					VO_GILA_BOSS_51h_Male_Undead_EventPlayCoinPouch_01
+Garrow, the Rancorous	Reacts 2	Oi! There's a tax on that.	From the game					VO_GILA_BOSS_51h_Male_Undead_EventPlayMinion_01
+Garrow, the Rancorous	Reacts 3	That'll cost you.	From the game					VO_GILA_BOSS_51h_Male_Undead_EventPlayMinion_03
+Garrow, the Rancorous	Reacts 4	You'll pay for that. Soon enough.	From the game					VO_GILA_BOSS_51h_Male_Undead_EventPlayMinion_04
+Garrow, the Rancorous	Start of the fight	You look like someone who owes me money.	From the game					VO_GILA_BOSS_51h_Male_Undead_Intro_01
+Gattling Gunner	Attack		Computers disagree	Each heard something else			Bwahahahaha!	VO_GILA_801_Male_Gnome_Attack_01
+Gattling Gunner	Death		Computers disagree	Each heard something else			Gattling	VO_GILA_801_Male_Gnome_Death_01
+Gattling Gunner	Play	Time to spit lead!	2 computers agree	2 of 2				VO_GILA_801_Male_Gnome_Play_01
+Gilnean Tracker	Attack		No words					VO_GILA_851a_Male_Human_Attack_01
+Gilnean Tracker	Death	Too soon!	2 computers agree	2 of 2				VO_GILA_851a_Male_Human_Death_01
+Gilnean Tracker	Play	I can feel myself changing!	2 computers agree	2 of 2				VO_GILA_851a_Male_Human_Play_01
+Gilnean Vigilante	Attack	Vengeance!	2 computers agree	2 of 2				VO_GILA_803_Male_Worgen_Attack_02
+Gilnean Vigilante	Death		No words					VO_GILA_803_Male_Worgen_Death_01
+Gilnean Vigilante	Play	The night falls.	2 computers agree	2 of 2				VO_GILA_803_Male_Worgen_Play_02
+Glinda Crowskin	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_CROWSKIN_01
+Glinda Crowskin	Answers an emote	Join our cult. We have pot-luck Fridays.	From the game					VO_GILA_BOSS_49h_Female_Undead_EmoteResponse_01
+Glinda Crowskin	Loses	A rotten… heart…	From the game					VO_GILA_BOSS_49h_Female_Undead_Death_01
+Glinda Crowskin	Reacts 1	I needed that one!	From the game					VO_GILA_BOSS_49h_Female_Undead_EventFaithfulDies_01
+Glinda Crowskin	Reacts 10	Scale of dragon, tooth of wolf. Stem of Earthroot, stew engulf.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayDragon_01
+Glinda Crowskin	Reacts 11	Come my children.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayFaithful_01
+Glinda Crowskin	Reacts 12	Step forward, my faithful…	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayFaithful_02
+Glinda Crowskin	Reacts 13	Grant me your life.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayFaithful_03
+Glinda Crowskin	Reacts 14	My grateful followers!	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayFaithful_04
+Glinda Crowskin	Reacts 15	Serve me one last time!	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayFaithful_05
+Glinda Crowskin	Reacts 16	Eye of newt and toe of frog. Wool of bat and touch of fog.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayHex_01
+Glinda Crowskin	Reacts 17	Fillet of a poison snake. In the cauldron boil and bake.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlaySnake_01
+Glinda Crowskin	Reacts 18	Stir it with some rotted wood. Then the charm is firm and good.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayTreant_01
+Glinda Crowskin	Reacts 19	If you knew her power, Shaw, you'd heel like your dogs.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventTurn02_01
+Glinda Crowskin	Reacts 2	Good help is hard to mind control.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventFaithfulDies_02
+Glinda Crowskin	Reacts 3	I will not forget you... whatever your name was!	From the game					VO_GILA_BOSS_49h_Female_Undead_EventFaithfulDies_03
+Glinda Crowskin	Reacts 4	Join us…	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPact_01
+Glinda Crowskin	Reacts 5	Another one joins the fold!	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPact_02
+Glinda Crowskin	Reacts 6	Come to me, yes…	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPact_03
+Glinda Crowskin	Reacts 7	My cult grows!	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPact_05
+Glinda Crowskin	Reacts 8	Peacebloom thorn and Redband's sting. Lizard's leg and owlet wing.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayBird_01
+Glinda Crowskin	Reacts 9	Double, double, toil and trouble. Fire burn and cauldron bubble.	From the game					VO_GILA_BOSS_49h_Female_Undead_EventPlayCauldron_01
+Glinda Crowskin	Start of the fight	Have you tracked us? Or have we lured you here?	From the game					VO_GILA_BOSS_49h_Female_Undead_Intro_02
+Gnarlroot	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_GNARLROOT_01
+Gnarlroot	Answers an emote	If a tree fells you in the forest, will you keep making noise?	From the game					VO_GILA_BOSS_31h_Male_Treant_Emote Response_01
+Gnarlroot	Hero power 1	Break free.	From the game					VO_GILA_BOSS_31h_Male_Treant_HeroPower_01
+Gnarlroot	Hero power 2	Splinter.	From the game					VO_GILA_BOSS_31h_Male_Treant_HeroPower_02
+Gnarlroot	Hero power 3	Go forth, little one.	From the game					VO_GILA_BOSS_31h_Male_Treant_HeroPower_03
+Gnarlroot	Hero power 4	A piece of me.	From the game					VO_GILA_BOSS_31h_Male_Treant_HeroPower_05
+Gnarlroot	Loses		Computers disagree	Each heard something else			Gnarlroot, Gnarled	VO_GILA_BOSS_31h_Male_Treant_Death_01
+Gnarlroot	Start of the fight	Leaf this place.	From the game					VO_GILA_BOSS_31h_Male_Treant_Intro_01
+Gnomenapper	Announcer		Computers disagree	Each heard something else			The Gnome Napper / The Gnomenapper!	VO_INNKEEPER_Male_Dwarf_HERONAME_GNOMENAPPER_01
+Gnomenapper	Answers an emote 1	Hmm... Another chatty one…	From the game					VO_GILA_BOSS_26h_Male_Tauren_EmoteResponseToki_01
+Gnomenapper	Answers an emote 2	I won't share!	From the game					VO_GILA_BOSS_26h_Male_Tauren_EmoteResponse_01
+Gnomenapper	Loses 1	The... irony!	From the game					VO_GILA_BOSS_26h_Male_Tauren_DeathToki_01
+Gnomenapper	Loses 2	My… Gnomes…	From the game					VO_GILA_BOSS_26h_Male_Tauren_Death_01
+Gnomenapper	Reacts 1	Got any Gnomes in there?	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventBurgle_01
+Gnomenapper	Reacts 10	This one never shuts up!	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlaysMillhouse_02
+Gnomenapper	Reacts 11	Maximum Gnome value!	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlaysThermaplugg_02
+Gnomenapper	Reacts 12	I forgot what I put in here.	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventSackOfGnomes_01
+Gnomenapper	Reacts 13	I've got too many to count!	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventSackOfGnomes_03
+Gnomenapper	Reacts 14	What do we have in here.	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventSackOfGnomes_04
+Gnomenapper	Reacts 15	These ones are left over.	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventSackOfGnomes_05
+Gnomenapper	Reacts 16	Quiet now…	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventSilence_03
+Gnomenapper	Reacts 2	That's a low-quality knock-off.	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlayClockworkAssistant_01
+Gnomenapper	Reacts 3	Where'd you find that one?	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlayGattlingGunner_01
+Gnomenapper	Reacts 4	Older model, hard to come by these days.	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlaysClockwork_02
+Gnomenapper	Reacts 5	I've got one of those! …Somewhere.	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlaysGnome_01
+Gnomenapper	Reacts 6	That one's pretty rare!	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlaysGnome_02
+Gnomenapper	Reacts 7	You've got good taste.	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlaysGnome_05
+Gnomenapper	Reacts 8	I'll be adding that one to my collection.	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlaysGnome_06
+Gnomenapper	Reacts 9	This one is kind of icky.	From the game					VO_GILA_BOSS_26h_Male_Tauren_EventPlaysLeper_01
+Gnomenapper	Start of the fight 1	Oh, another one for my collection…	From the game					VO_GILA_BOSS_26h_Male_Tauren_IntroToki_02
+Gnomenapper	Start of the fight 2	Have you come for my Gnomes?	From the game					VO_GILA_BOSS_26h_Male_Tauren_Intro_02
+Gobbles	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_GOBBLES_01
+Gravekeeper Damph	Announcer	Damph	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_DAMPH_01
+Gravekeeper Damph	Answers an emote	Just leave.	From the game					VO_GILA_BOSS_43h_Male_HumanGhost_EmoteResponse_01
+Gravekeeper Damph	Loses 1		No words					VO_GILA_BOSS_43h_Male_HumanGhost_Death_01
+Gravekeeper Damph	Loses 2	The rattle of bones.	From the game					VO_GILA_BOSS_43h_Male_HumanGhost_EventPlaysDeathrattle_01
+Gravekeeper Damph	Loses 3	The dead have tales to tell.	From the game					VO_GILA_BOSS_43h_Male_HumanGhost_EventPlaysDeathrattle_02
+Gravekeeper Damph	Loses 4	We're not so different.	From the game					VO_GILA_BOSS_43h_Male_HumanGhost_EventPlaysDeathrattle_03
+Gravekeeper Damph	Loses 5	Climb in. Find rest.	From the game					VO_GILA_BOSS_43h_Male_HumanGhost_EventPlaysDeathrattle_04
+Gravekeeper Damph	Loses 6	A shallow grave for that one.	From the game					VO_GILA_BOSS_43h_Male_HumanGhost_EventPlaysDeathrattle_05
+Gravekeeper Damph	Reacts	How I've missed the ringing of bells.	From the game					VO_GILA_BOSS_43h_Male_HumanGhost_EventPlayStrokeOfMidnight_01
+Gravekeeper Damph	Start of the fight	You shouldn't be out so late.	From the game					VO_GILA_BOSS_43h_Male_HumanGhost_Intro_01
+Griselda	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_GRISELDA_01
+Griselda	Answers an emote	Enough talking. Pucker up, dearie!	From the game					VO_GILA_BOSS_36h_Female_Human_Emote Response_01
+Griselda	Hero power 1	Smooches!	From the game					VO_GILA_BOSS_36h_Female_Human_HeroPower_01
+Griselda	Hero power 2		Computers disagree	Each heard something else			Griselda. Griselda.	VO_GILA_BOSS_36h_Female_Human_HeroPower_02
+Griselda	Hero power 3	Mwah!	From the game					VO_GILA_BOSS_36h_Female_Human_HeroPower_03
+Griselda	Loses	Croak!	From the game					VO_GILA_BOSS_36h_Female_Human_Death_01
+Griselda	Reacts 1	Oh my! So… charming!	From the game					VO_GILA_BOSS_36h_Female_Human_EventHex_01
+Griselda	Reacts 2	Darling I know how that feels.	From the game					VO_GILA_BOSS_36h_Female_Human_EventHex_02
+Griselda	Start of the fight	Oh no, not again.	From the game					VO_GILA_BOSS_36h_Female_Human_Intro_01
+Groddo the Bogwarden	Announcer	Groddo!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_GRODDO_01
+Groddo the Bogwarden	Answers an emote	Bubble and rot, bubble and rot…	From the game					VO_GILA_BOSS_24h_Male_Bogbeast_EmoteResponse_01
+Groddo the Bogwarden	Hero power 1	I am never alone.	From the game					VO_GILA_BOSS_24h_Male_Bogbeast_HeroPower_01
+Groddo the Bogwarden	Hero power 2	The bog holds secrets.	From the game					VO_GILA_BOSS_24h_Male_Bogbeast_HeroPower_02
+Groddo the Bogwarden	Hero power 3	Look what's come up.	From the game					VO_GILA_BOSS_24h_Male_Bogbeast_HeroPower_04
+Groddo the Bogwarden	Loses		Computers disagree	Each heard something else			Groddo, Bogwarden	VO_GILA_BOSS_24h_Male_Bogbeast_Death_01
+Groddo the Bogwarden	Reacts 1	Bwaheheha.	From the game					VO_GILA_BOSS_24h_Male_Bogbeast_EventPlaysSmallMinion_01
+Groddo the Bogwarden	Reacts 2	Hwahahaha.	From the game					VO_GILA_BOSS_24h_Male_Bogbeast_EventPlaysSmallMinion_02
+Groddo the Bogwarden	Reacts 3	Muhuhahah.	From the game					VO_GILA_BOSS_24h_Male_Bogbeast_EventPlaysSmallMinion_03
+Groddo the Bogwarden	Reacts 4	Mistake.	From the game					VO_GILA_BOSS_24h_Male_Bogbeast_EventPlaysSmallMinion_04
+Groddo the Bogwarden	Start of the fight	This is MY bog! Only the dead live here.	From the game					VO_GILA_BOSS_24h_Male_Bogbeast_Intro_01
+Grubb the Swampdrinker	Announcer	Grubb!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_GRUBB_01
+Grubb the Swampdrinker	Answers an emote	I don't like you! (I only like you a little.)	From the game					VO_GILA_BOSS_23h_Male_Ettin_EmoteResponse_02
+Grubb the Swampdrinker	Hero power 1	Off you go!	From the game					VO_GILA_BOSS_23h_Male_Ettin_HeroPower_01
+Grubb the Swampdrinker	Hero power 2	Hup!	From the game					VO_GILA_BOSS_23h_Male_Ettin_HeroPower_02
+Grubb the Swampdrinker	Hero power 3	Huah!	From the game					VO_GILA_BOSS_23h_Male_Ettin_HeroPower_03
+Grubb the Swampdrinker	Hero power 4	FLY!	From the game					VO_GILA_BOSS_23h_Male_Ettin_HeroPower_04
+Grubb the Swampdrinker	Hero power 5	Get 'em!	From the game					VO_GILA_BOSS_23h_Male_Ettin_HeroPower_05
+Grubb the Swampdrinker	Loses		Computers disagree	Each heard something else			Grubb, Swampdrinker	VO_GILA_BOSS_23h_Male_Ettin_Death_01
+Grubb the Swampdrinker	Start of the fight	You look easy to throw. (Easy-peasy.)	From the game					VO_GILA_BOSS_23h_Male_Ettin_Intro_01
+Grum	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_GRUM_01
+Grum	Answers an emote	Imma step on yooooouuu!	From the game					VO_GILA_BOSS_58h_Male_Giant_EmoteResponse_01
+Grum	Hero power 1	Run awaaaaay!	From the game					VO_GILA_BOSS_58h_Male_Giant_HeroPower_01
+Grum	Hero power 2	Uhhhh… BOO!	From the game					VO_GILA_BOSS_58h_Male_Giant_HeroPower_02
+Grum	Hero power 3	Where are you hiding?!	From the game					VO_GILA_BOSS_58h_Male_Giant_HeroPower_03
+Grum	Hero power 4	Fee-fi-fo-GRUM.	From the game					VO_GILA_BOSS_58h_Male_Giant_HeroPower_04
+Grum	Hero power 5	You can run but you… CAN hide?	From the game					VO_GILA_BOSS_58h_Male_Giant_HeroPower_05
+Grum	Loses		No words					VO_GILA_BOSS_58h_Male_Giant_Death_01
+Grum	Reacts 1	You smash too?!	From the game					VO_GILA_BOSS_58h_Male_Giant_EventBigWeapon_01
+Grum	Reacts 2	You're back!	From the game					VO_GILA_BOSS_58h_Male_Giant_EventMinionReturn_02
+Grum	Reacts 3	Hello again.	From the game					VO_GILA_BOSS_58h_Male_Giant_EventMinionReturn_03
+Grum	Start of the fight 1	There you are!	From the game					VO_GILA_BOSS_58h_Male_Giant_EventMinionReturn_01
+Grum	Start of the fight 2	Yeeeaaaahhh smash!	From the game					VO_GILA_BOSS_58h_Male_Giant_Intro_01
+Gustave, the Gutripper	Announcer	Gustave!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_GUSTAVE_01
+Gustave, the Gutripper	Answers an emote	OOOoozzzz	From the game					VO_GILA_BOSS_62h_GustaveTheGutRipper_Emote
+Gustave, the Gutripper	Loses		No words					VO_GILA_BOSS_62h_GustaveTheGutRipper_Death
+Gustave, the Gutripper	Start of the fight	WhrReeooo!	From the game					VO_GILA_BOSS_62h_GustaveTheGutRipper_Intro
+Hagatha the Witch	Answers an emote 1	What are you compensating for, Crowley?	From the game					VO_GILA_BOSS_61h_Female_Orc_EmoteResponseCrowley_01
+Hagatha the Witch	Answers an emote 2	Yip, yip, yap, yap. And your dogs are irritating, too.	From the game					VO_GILA_BOSS_61h_Female_Orc_EmoteResponseShaw_01
+Hagatha the Witch	Answers an emote 3	Did your parents have any children they loved?	From the game					VO_GILA_BOSS_61h_Female_Orc_EmoteResponseTess_01
+Hagatha the Witch	Answers an emote 4	How did you escape the gnome-napper?	From the game					VO_GILA_BOSS_61h_Female_Orc_EmoteResponseToki_01
+Hagatha the Witch	Answers an emote 5	Look upon your reflection, and see the agent of your end.	From the game					VO_GILA_BOSS_61h_Female_Orc_EmoteResponse_01
+Hagatha the Witch	Hero power 1	…what just happened?	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTokiHeroPower_01
+Hagatha the Witch	Hero power 2	The spirits see what you do.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTokiHeroPower_04
+Hagatha the Witch	Hero power 3	One day your tricks will catch up to you.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTokiHeroPower_05
+Hagatha the Witch	Loses		No words					VO_GILA_BOSS_61h_Female_Orc_Death_01
+Hagatha the Witch	Reacts 1	A curse on that cannon!	From the game					VO_GILA_BOSS_61h_Female_Orc_EventCannonKill_01
+Hagatha the Witch	Reacts 10	Filthy mutts.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventShawHoundKill_02
+Hagatha the Witch	Reacts 11	The curse of the Witchwood claims you.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventShawLow_01
+Hagatha the Witch	Reacts 12	All creatures of the forest become mine…	From the game					VO_GILA_BOSS_61h_Female_Orc_EventShawTurn2_01
+Hagatha the Witch	Reacts 13	Once they feel my touch.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventShawTurn2_02
+Hagatha the Witch	Reacts 14	A thousand dark spirits are arrayed against you.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventShawTurn4_01
+Hagatha the Witch	Reacts 15	My cult will never die.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventSummonCrowskin_01
+Hagatha the Witch	Reacts 16	Godfrey, the spirits of this wood call you back…	From the game					VO_GILA_BOSS_61h_Female_Orc_EventSummonGodfrey_01
+Hagatha the Witch	Reacts 17	I AM these woods.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTessHagathaLow_01
+Hagatha the Witch	Reacts 18	Your remains will feed this forest.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTessLow_01
+Hagatha the Witch	Reacts 19	Nothing will save you.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTessScavenges_01
+Hagatha the Witch	Reacts 2	You are loud. Not smart.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventCannonKill_02
+Hagatha the Witch	Reacts 20	Keep digging, Princess.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTessScavenges_02
+Hagatha the Witch	Reacts 21	Picking through the trash?	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTessScavenges_03
+Hagatha the Witch	Reacts 22	You’ll find no solace in the reeds.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTessScavenges_04
+Hagatha the Witch	Reacts 23	These woods will claim your city.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTessTurn2_01
+Hagatha the Witch	Reacts 24	This land was DEAD! I brought it to life. It’s MINE.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTessTurn4_01
+Hagatha the Witch	Reacts 25	The spirits of these woods will preserve me…	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTokiHagathaLow_01
+Hagatha the Witch	Reacts 26	You have no tricks left, gnome.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTokiLow_01
+Hagatha the Witch	Reacts 27	You’re as much an abomination as me, gnome.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTokiTurn2_01
+Hagatha the Witch	Reacts 28	You think your machinations invisible. I see everything.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventTokiTurn4_01
+Hagatha the Witch	Reacts 3	Iron rusts just as flesh rots.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventCannonKill_03
+Hagatha the Witch	Reacts 4	Your bark is loud, mutt.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventCannonKill_04
+Hagatha the Witch	Reacts 5	I will never die, so long as these woods live…	From the game					VO_GILA_BOSS_61h_Female_Orc_EventCrowleyHagathaLow_01
+Hagatha the Witch	Reacts 6	I’ll bury you with your cannon, Crowley.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventCrowleyLow_01
+Hagatha the Witch	Reacts 7	You abandoned this land! I reclaimed it!	From the game					VO_GILA_BOSS_61h_Female_Orc_EventCrowleyTurn2_01
+Hagatha the Witch	Reacts 8	You’re an outcast, even among your own.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventCrowleyTurn4_01
+Hagatha the Witch	Reacts 9	Bad dog.	From the game					VO_GILA_BOSS_61h_Female_Orc_EventShawHoundKill_01
+Hagatha the Witch	Start of the fight 1	It will be a blessed quiet when I silence that gun.	From the game					VO_GILA_BOSS_61h_Female_Orc_IntroCrowley_01
+Hagatha the Witch	Start of the fight 2	I will turn your dogs against their master.	From the game					VO_GILA_BOSS_61h_Female_Orc_IntroShaw_01
+Hagatha the Witch	Start of the fight 3	"Turn back, ""Princess."" Tell your father there's no hope."	From the game					VO_GILA_BOSS_61h_Female_Orc_IntroTess_01
+Hagatha the Witch	Start of the fight 4	You bend your fate, but the trees and stars remember.	From the game					VO_GILA_BOSS_61h_Female_Orc_IntroToki_01
+Hagatha the Witch	Start of the fight 5	I am the beating heart of these woods.	From the game					VO_GILA_BOSS_61h_Female_Orc_Intro_01
+Hagatha the Witch	Wins	I am one with these woods, and I will never die.	From the game					VO_GILA_BOSS_61h_Female_Orc_DefeatPlayer_01
+Houndmaster Shaw	Already attacked	I already attacked.	From the game					VO_GILA_400h_Male_Human_ERROR_I_ATTACKED_01
+Houndmaster Shaw	Announcer	Shaw.	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_SHAW_02
+Houndmaster Shaw	Attack	FOR Gilneas!	2 computers agree	2 of 2	Gilneas found			VO_GILA_400h_Male_Human_Attack_01
+Houndmaster Shaw	Can't do that	I just can't do that.	From the game					VO_GILA_400h_Male_Human_ERROR_GENERIC_04
+Houndmaster Shaw	Can't play that	I can't do it.	From the game					VO_GILA_400h_Male_Human_ERROR_GENERIC_01
+Houndmaster Shaw	Concede	You're too much for me!	From the game					VO_GILA_400h_Male_Human_Concede_01
+Houndmaster Shaw	Death		Computers disagree	Each heard something else			Houndmaster	VO_GILA_400h_Male_Human_Death_02
+Houndmaster Shaw	Greeting the same hero	Nobody likes me.	From the game					VO_GILA_400h_Male_Human_MIRROR_GREETINGS_01
+Houndmaster Shaw	Greetings	I don't like you. My dogs don't like you.	From the game					VO_GILA_400h_Male_Human_Greetings_01
+Houndmaster Shaw	Hand is full	I've too many cards!	From the game					VO_GILA_400h_Male_Human_ERROR_HAND_FULL_01
+Houndmaster Shaw	Minion already attacked	That one's already attacked.	From the game					VO_GILA_400h_Male_Human_ERROR_MINION_ATTACKED_01
+Houndmaster Shaw	Minion not ready	That one's not ready.	From the game					VO_GILA_400h_Male_Human_ERROR_SUMMON_SICKNESS_01
+Houndmaster Shaw	Need a weapon	I would need a weapon!	From the game					VO_GILA_400h_Male_Human_ERROR_NEED_WEAPON_02
+Houndmaster Shaw	Not a valid target	I can't target that.	From the game					VO_GILA_400h_Male_Human_ERROR_TARGET_01
+Houndmaster Shaw	Not enough mana	I've got no more mana!	From the game					VO_GILA_400h_Male_Human_ERROR_NEED_MANA_02
+Houndmaster Shaw	Oops	That was all bad.	From the game					VO_GILA_400h_Male_Human_Oops_01
+Houndmaster Shaw	Out of cards	No cards left!	From the game					VO_GILA_400h_Male_Human_NoCards_01
+Houndmaster Shaw	Reacts 1	Not without a fight it don't.	From the game					VO_GILA_400h_Male_Human_EVENT_HAGATHA_ALMOSTDEAD_02
+Houndmaster Shaw	Reacts 2	She’s wounded. Follow the trail, boys.	From the game					VO_GILA_400h_Male_Human_EVENT_HAGATHA_LOWHEALTH_01
+Houndmaster Shaw	Reacts 3	I got dogs.	From the game					VO_GILA_400h_Male_Human_EVENT_HAGATHA_TURN4_01
+Houndmaster Shaw	Reacts 4	Why? Why did you cast your lot with Hagatha?	From the game					VO_GILA_400h_Male_Human_EVENT_NEMESIS_TURN2_01
+Houndmaster Shaw	Running low on cards	I'm almost out of cards...	From the game					VO_GILA_400h_Male_Human_LowCards_01
+Houndmaster Shaw	Running out of time	Not much time left.	From the game					VO_GILA_400h_Male_Human_Time_01
+Houndmaster Shaw	Sorry	Very sorry.	From the game					VO_GILA_400h_Male_Human_Sorry_01
+Houndmaster Shaw	Start against Glinda Crowskin	I've tracked you down at last, Crowskin!	From the game					VO_GILA_400h_Male_Human_EVENT_NEMESIS_INTRO_01
+Houndmaster Shaw	Start against Hagatha the Witch	My dogs found her! Hagatha is here!	From the game					VO_GILA_400h_Male_Human_EVENT_HAGATHA_INTRO_01
+Houndmaster Shaw	Start against Manhunter Ivan	You were one of us, Ivan!	From the game					VO_GILA_400h_Male_Human_EVENT_IVAN_INTRO_01
+Houndmaster Shaw	Start of the game	Look what the dogs dug up.	From the game					VO_GILA_400h_Male_Human_Start_01
+Houndmaster Shaw	Target is stealthed	It's stealthy!	From the game					VO_GILA_400h_Male_Human_ERROR_STEALTH_01
+Houndmaster Shaw	Taunt in the way	A Taunt minion is blocking us.	From the game					VO_GILA_400h_Male_Human_ERROR_TAUNT_01
+Houndmaster Shaw	Thanks	Thanks for that.	From the game					VO_GILA_400h_Male_Human_Thanks_01
+Houndmaster Shaw	Thinking 1	Hmmm….	From the game					VO_GILA_400h_Male_Human_Thinking_01
+Houndmaster Shaw	Thinking 2	Gotta think this through….	From the game					VO_GILA_400h_Male_Human_Thinking_03
+Houndmaster Shaw	Thinking 3	C'mon, c'mon...	From the game					VO_GILA_400h_Male_Human_Thinking_04
+Houndmaster Shaw	Threaten	You'd best play dead.	From the game					VO_GILA_400h_Male_Human_Threaten_04
+Houndmaster Shaw	Too many minions	There's no room for another.	From the game					VO_GILA_400h_Male_Human_ERROR_FULL_MINIONS_01
+Houndmaster Shaw	Well played	That's a good trick!	From the game					VO_GILA_400h_Male_Human_Well_Played_01
+Houndmaster Shaw	Wow	Hot dog!	From the game					VO_GILA_400h_Male_Human_WOW_01
+Hunter of Old	Attack	Clear the way!	2 computers agree	2 of 2				VO_GILA_507_Male_Human_Attack_02
+Hunter of Old	Death		No words					VO_GILA_507_Male_Human_Death_01
+Hunter of Old	Play		Computers disagree	Each heard something else			This'll pack a punch. / This will pack a punch.	VO_GILA_507_Male_Human_Play_02
+Infinite Toki	Answers an emote	I knew I was going to say that.	From the game					VO_GILA_BOSS_48h_Female_Gnome_EmoteResponse_01
+Infinite Toki	Hero power 1	Time to speed things up!	From the game					VO_GILA_BOSS_48h_Female_Gnome_HeroPower_01
+Infinite Toki	Hero power 2	Tick tock tick tock!	From the game					VO_GILA_BOSS_48h_Female_Gnome_HeroPower_02
+Infinite Toki	Hero power 3	Let's get this over with.	From the game					VO_GILA_BOSS_48h_Female_Gnome_HeroPower_03
+Infinite Toki	Hero power 4	Why did I think that was a good idea?	From the game					VO_GILA_BOSS_48h_Female_Gnome_PlayerHeroPower_01
+Infinite Toki	Hero power 5	I'm REALLY getting on my nerves.	From the game					VO_GILA_BOSS_48h_Female_Gnome_PlayerHeroPower_04
+Infinite Toki	Loses	This'll hurt you more than it hurts me!	From the game					VO_GILA_BOSS_48h_Female_Gnome_Death_01
+Infinite Toki	Reacts 1	No! We're doing this again.	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventAlt_01
+Infinite Toki	Reacts 10	You can't possibly win, I know my every move!	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventTurn4_01
+Infinite Toki	Reacts 11	We both regret what you do next. Unless I stop you!	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventTurn6_01
+Infinite Toki	Reacts 2	I think it went more like… this!	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventAlt_02
+Infinite Toki	Reacts 3	Stop! Rewind that.	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventAlt_03
+Infinite Toki	Reacts 4	I remember this part from the last time I did it!	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventPlayerTimeWarpToki_02
+Infinite Toki	Reacts 5	This is just getting confusing.	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventPlayerTimeWarp_01
+Infinite Toki	Reacts 6	Note to self: Avoid this fight.	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventPlayerTimeWarp_02
+Infinite Toki	Reacts 7	You'll learn this one in a couple years.	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventTimeWarp_01
+Infinite Toki	Reacts 8	It was tough to figure this out.	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventTimeWarp_02
+Infinite Toki	Reacts 9	I've got to stop me! Before I'm too late!	From the game					VO_GILA_BOSS_48h_Female_Gnome_EventTurn2_01
+Infinite Toki	Start of the fight 1	Ah, we meet again! For the first time!	From the game					VO_GILA_BOSS_48h_Female_Gnome_Intro_01
+Infinite Toki	Start of the fight 2	Me again? This is the second time we've fought.	From the game					VO_GILA_BOSS_48h_Female_Gnome_Intro_02
+Infinite Toki	Start of the fight 3	This is the third time we've fought. Give up!	From the game					VO_GILA_BOSS_48h_Female_Gnome_Intro_03
+Infinite Toki	Start of the fight 4	You keep… coming back! Stop it!	From the game					VO_GILA_BOSS_48h_Female_Gnome_Intro_04
+Infinite Toki	Start of the fight 5	How many times must we do this dance?	From the game					VO_GILA_BOSS_48h_Female_Gnome_Intro_05
+Inquisitor Hav'nixx	Announcer	Hav'nixx	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_HAV'NIXX_01
+Inquisitor Hav'nixx	Answers an emote	Hopefully your soul isn't as… talkative.	From the game					VO_GILA_BOSS_34h_Male_Demon_EmoteResponse_01
+Inquisitor Hav'nixx	Hero power 1	Ambrosia.	From the game					VO_GILA_BOSS_34h_Male_Demon_HeroPower_01
+Inquisitor Hav'nixx	Hero power 2	Delectable.	From the game					VO_GILA_BOSS_34h_Male_Demon_HeroPower_02
+Inquisitor Hav'nixx	Hero power 3	You're looking a little pale.	From the game					VO_GILA_BOSS_34h_Male_Demon_HeroPower_03
+Inquisitor Hav'nixx	Hero power 4	Let me take that weight off your shoulders.	From the game					VO_GILA_BOSS_34h_Male_Demon_HeroPower_04
+Inquisitor Hav'nixx	Hero power 5	A soul is nothing more than a burden.	From the game					VO_GILA_BOSS_34h_Male_Demon_HeroPower_05
+Inquisitor Hav'nixx	Loses		No words					VO_GILA_BOSS_34h_Male_Demon_Death_01
+Inquisitor Hav'nixx	Start of the fight	Soon you will be but a shallow husk.	From the game					VO_GILA_BOSS_34h_Male_Demon_Intro_01
+Lord Godfrey	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_GODFREY_01
+Lord Godfrey	Answers an emote	You brought a cannon to a gun fight? Who's the coward?	From the game					VO_GILA_BOSS_59h_Male_Undead_EmoteResponse_01
+Lord Godfrey	Hero power 1	This really brings me back.	From the game					VO_GILA_BOSS_59h_Male_Undead_HeroPowerKills_01
+Lord Godfrey	Hero power 2	I forgot how good this feels!	From the game					VO_GILA_BOSS_59h_Male_Undead_HeroPowerKills_02
+Lord Godfrey	Hero power 3	Ahhahaha.	From the game					VO_GILA_BOSS_59h_Male_Undead_HeroPowerKills_03
+Lord Godfrey	Hero power 4	Ahaha! To watch the world burn.	From the game					VO_GILA_BOSS_59h_Male_Undead_HeroPowerKills_04
+Lord Godfrey	Hero power 5	If only could I could do this to every last Worgen.	From the game					VO_GILA_BOSS_59h_Male_Undead_HeroPowerKills_05
+Lord Godfrey	Loses		No words					VO_GILA_BOSS_59h_Male_Undead_Death_02
+Lord Godfrey	Reacts 1	Bullseye!	From the game					VO_GILA_BOSS_59h_Male_Undead_EventDeadlyShot_01
+Lord Godfrey	Reacts 2	What? It was a mercy killing.	From the game					VO_GILA_BOSS_59h_Male_Undead_EventDeadlyShot_02
+Lord Godfrey	Reacts 3	I've got a few tricks up my sleeve.	From the game					VO_GILA_BOSS_59h_Male_Undead_EventQuickShot_01
+Lord Godfrey	Reacts 4	Draw!	From the game					VO_GILA_BOSS_59h_Male_Undead_EventQuickShot_02
+Lord Godfrey	Reacts 5	I told Greymane to leave you rotting in prison, Crowley.	From the game					VO_GILA_BOSS_59h_Male_Undead_EventTurn02_01
+Lord Godfrey	Start of the fight	You're one to talk about loyalty, Crowley.	From the game					VO_GILA_BOSS_59h_Male_Undead_IntroCrowley_01
+Manhunter Ivan	Announcer		Computers disagree	Each heard something else			Avon! / IVAN!	VO_INNKEEPER_Male_Dwarf_HERONAME_IVAN_01
+Manhunter Ivan	Death		No words					VO_GILA_BOSS_25h_Male_Dwarf_Death_01
+Manhunter Ivan	Greetings	You keep yappin', I'll keep trappin'.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_EmoteResponse_01
+Manhunter Ivan	Hero power 1	Watch yer step.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_HeroPower_01
+Manhunter Ivan	Hero power 2	Tip toe. Careful now.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_HeroPower_02
+Manhunter Ivan	Hero power 3	Always one step ahead.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_HeroPower_03
+Manhunter Ivan	Hero power 4	Nowhere's safe.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_HeroPower_04
+Manhunter Ivan	Reacts 1	Fancy compass! I think I'll take it.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_EventPlayCompass_01
+Manhunter Ivan	Reacts 2	Some of those weapons were mine, missy.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_EventPlayToolsOfTheTrade_01
+Manhunter Ivan	Reacts 3	Gah! There's an art to it!	From the game					VO_GILA_BOSS_25h_Male_Dwarf_EventPlayTrapper_01
+Manhunter Ivan	Reacts 4	Two can play at that game.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_EventPlaysSecret_01
+Manhunter Ivan	Reacts 5	I've seen that one before.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_EventPlaysSecret_02
+Manhunter Ivan	Reacts 6	Ya think you're tricky, eh?	From the game					VO_GILA_BOSS_25h_Male_Dwarf_EventPlaysSecret_03
+Manhunter Ivan	Reacts 7	I said no tricks, Gnome!	From the game					VO_GILA_BOSS_25h_Male_Dwarf_EventTokiAbility_01
+Manhunter Ivan	Start of the fight 1	Yer such a big man wit' yer big gun, Crowley.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_IntroDarius_01
+Manhunter Ivan	Start of the fight 2	I'm nothing like you, Shaw. I don't take to lost causes.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_IntroShaw_01
+Manhunter Ivan	Start of the fight 3	Yer on my list, Greymane. An' yer father's next!	From the game					VO_GILA_BOSS_25h_Male_Dwarf_IntroTess_02
+Manhunter Ivan	Start of the fight 4	Don't try none of yer tricks now, Gnome!	From the game					VO_GILA_BOSS_25h_Male_Dwarf_IntroToki_01
+Manhunter Ivan	Start of the game	You've got a fat price on yer head.	From the game					VO_GILA_BOSS_25h_Male_Dwarf_Intro_01
+Nalaa the Redeemer	Attack	Repent!	2 computers agree	2 of 2				VO_GILA_826_Female_Draenei_Attack_01
+Nalaa the Redeemer	Death		No words					VO_GILA_826_Female_Draenei_Death_01
+Nalaa the Redeemer	Play	The light has left this place.	2 computers agree	2 of 2				VO_GILA_826_Female_Draenei_Play_01
+Niira the Trickster	Announcer	Niira	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_NIIRA_01
+Niira the Trickster	Answers an emote	Yeah, yeah. We can play that later!	From the game					VO_GILA_BOSS_32h_Female_Sprite_EmoteResponse_01
+Niira the Trickster	Hero power 1	Grow, grow! Faster!	From the game					VO_GILA_BOSS_32h_Female_Sprite_HeroPower_01
+Niira the Trickster	Hero power 2	Bigger! C'mon!	From the game					VO_GILA_BOSS_32h_Female_Sprite_HeroPower_02
+Niira the Trickster	Hero power 3	Up, up, up you go!	From the game					VO_GILA_BOSS_32h_Female_Sprite_HeroPower_03
+Niira the Trickster	Hero power 4	Hehe, I think I'm winning!	From the game					VO_GILA_BOSS_32h_Female_Sprite_HeroPower_04
+Niira the Trickster	Loses	No... fun!	From the game					VO_GILA_BOSS_32h_Female_Sprite_Death_01
+Niira the Trickster	Reacts 1	You're good at this game!	From the game					VO_GILA_BOSS_32h_Female_Sprite_EventPlaysAoEBuff_01
+Niira the Trickster	Reacts 2	You've played this game before.	From the game					VO_GILA_BOSS_32h_Female_Sprite_EventPlaysAoEBuff_02
+Niira the Trickster	Reacts 3	Whoa!! That's cheating!	From the game					VO_GILA_BOSS_32h_Female_Sprite_EventPlaysBigMinion_01
+Niira the Trickster	Reacts 4	Wooooow!	From the game					VO_GILA_BOSS_32h_Female_Sprite_EventPlaysBigMinion_02
+Niira the Trickster	Start of the fight	Wanna play a game?	From the game					VO_GILA_BOSS_32h_Female_Sprite_Intro_01
+Plaguemaster Rancel	Answers an emote	Do you know how difficult it is to MAKE a plague?	From the game					VO_GILA_BOSS_68h_Male_Undead_EmoteResponse_01
+Plaguemaster Rancel	Reacts 1	A step ahead of me.	From the game					VO_GILA_BOSS_68h_Male_Undead_EventPlayPoison_01
+Plaguemaster Rancel	Reacts 2	I like the way you think.	From the game					VO_GILA_BOSS_68h_Male_Undead_EventPlayPoison_03
+Plaguemaster Rancel	Reacts 3	Could I borrow that? Just for a moment.	From the game					VO_GILA_BOSS_68h_Male_Undead_EventPlayPoison_04
+Raeth Ghostsong	Announcer	Raeth!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_RAETH_02
+Raeth Ghostsong	Answers an emote	I will pass your regards on to the Dark Lady.	From the game					VO_GILA_BOSS_57h_Male_Undead_EmoteResponse_01
+Raeth Ghostsong	Death		No words					VO_GILA_BOSS_57h_Male_Undead_Death_01
+Raeth Ghostsong	Greetings	Let sickness overtake you.	From the game					VO_GILA_BOSS_57h_Male_Undead_EventDesecrate_01
+Raeth Ghostsong	Hero power 1	Desecration.	From the game					VO_GILA_BOSS_57h_Male_Undead_HeroPower_01
+Raeth Ghostsong	Hero power 2	Fodder.	From the game					VO_GILA_BOSS_57h_Male_Undead_HeroPower_02
+Raeth Ghostsong	Hero power 3	Breathe the fumes.	From the game					VO_GILA_BOSS_57h_Male_Undead_HeroPower_03
+Raeth Ghostsong	Reacts 1	Another for the graves.	From the game					VO_GILA_BOSS_57h_Male_Undead_EventDesecrate_02
+Raeth Ghostsong	Reacts 2	It's contagious.	From the game					VO_GILA_BOSS_57h_Male_Undead_EventDesecrate_03
+Raeth Ghostsong	Reacts 3	You will join them soon enough.	From the game					VO_GILA_BOSS_57h_Male_Undead_EventDesecrate_04
+Raeth Ghostsong	Reacts 4	Your scriptures will not save you.	From the game					VO_GILA_BOSS_57h_Male_Undead_EventPlayHolyBook_01
+Raeth Ghostsong	Reacts 5	Arise!	From the game					VO_GILA_BOSS_57h_Male_Undead_EventShallowGraves_01
+Raeth Ghostsong	Reacts 6	Return!	From the game					VO_GILA_BOSS_57h_Male_Undead_EventShallowGraves_02
+Raeth Ghostsong	Reacts 7	The Dark Lady calls!	From the game					VO_GILA_BOSS_57h_Male_Undead_EventShallowGraves_03
+Raeth Ghostsong	Start of the fight	Welcome! Come see what I've been digging up.	From the game					VO_GILA_BOSS_57h_Male_Undead_Intro_01
+Raeth Ghostsong	Start of the game	Corruption spreads.	From the game					VO_GILA_BOSS_57h_Male_Undead_HeroPower_04
+Ratcatcher Hannigul	Announcer	Hannigul	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_HANNIGUL_01
+Ratcatcher Hannigul	Answers an emote	Not another squeak out of you!	From the game					VO_GILA_BOSS_67h_Male_Undead_EmoteResponse_01
+Ratcatcher Hannigul	Loses		No words					VO_GILA_BOSS_67h_Male_Undead_Death_01
+Ratcatcher Hannigul	Reacts 1	A box? A stick? You lack subtlety!	From the game					VO_GILA_BOSS_67h_Male_Undead_EventPlayRatTrap_01
+Ratcatcher Hannigul	Reacts 2	They make fine pets, don't they? Even better in a stew.	From the game					VO_GILA_BOSS_67h_Male_Undead_EventPlayRat_01
+Ratcatcher Hannigul	Reacts 3	Such simple little creatures. Just like you.	From the game					VO_GILA_BOSS_67h_Male_Undead_EventPlayRat_02
+Ratcatcher Hannigul	Reacts 4	Careful, those nibbles aren't love bites.	From the game					VO_GILA_BOSS_67h_Male_Undead_EventPlayRat_03
+Ratcatcher Hannigul	Start of the fight	Caught you! I always did have a good nose for catching rats.	From the game					VO_GILA_BOSS_67h_Male_Undead_Intro_01
+Ravencaller Cozzlewurt	Announcer	Cozzlewurt	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_COZZLEWURT_01
+Ravencaller Cozzlewurt	Answers an emote	That's a terrible bird call!	From the game					VO_GILA_BOSS_38h_Male_Goblin_EmoteResponse_01
+Ravencaller Cozzlewurt	Hero power 1	Caw! Caw!	From the game					VO_GILA_BOSS_38h_Male_Goblin_HeroPower_01
+Ravencaller Cozzlewurt	Hero power 2	Caw... khoof... blargh	From the game					VO_GILA_BOSS_38h_Male_Goblin_HeroPower_02
+Ravencaller Cozzlewurt	Hero power 3	Caw. Caw. Caw!	From the game					VO_GILA_BOSS_38h_Male_Goblin_HeroPower_03
+Ravencaller Cozzlewurt	Loses	Never… more!	From the game					VO_GILA_BOSS_38h_Male_Goblin_Death_01
+Ravencaller Cozzlewurt	Reacts 1	You… you monster!	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventBirdDead_01
+Ravencaller Cozzlewurt	Reacts 10	That's a nice one.	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventPlayerPlayBird_01
+Ravencaller Cozzlewurt	Reacts 11	This fight is for the birds!	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventPlayerPlayBird_02
+Ravencaller Cozzlewurt	Reacts 2	What did they ever do to you?!	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventBirdDead_02
+Ravencaller Cozzlewurt	Reacts 3	Why!? They're just birds!	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventBirdDead_03
+Ravencaller Cozzlewurt	Reacts 4	Fly, be free!	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventPlayBird_01
+Ravencaller Cozzlewurt	Reacts 5	Bird is the word!	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventPlayBird_02
+Ravencaller Cozzlewurt	Reacts 6	Who's a pretty bird?	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventPlayBird_03
+Ravencaller Cozzlewurt	Reacts 7	Sometimes I wish I were a bird.	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventPlayBird_04
+Ravencaller Cozzlewurt	Reacts 8	I… didn't mean to call that one.	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventPlayNestingRoc_01
+Ravencaller Cozzlewurt	Reacts 9	Ehh… close enough.	From the game					VO_GILA_BOSS_38h_Male_Goblin_EventPlayNestingRoc_02
+Ravencaller Cozzlewurt	Start of the fight	Fight or flight? Why not BOTH?	From the game					VO_GILA_BOSS_38h_Male_Goblin_Intro_01
+Rottooth	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_ROTTOOTH_02
+Rottooth	Answers an emote	ROOOooooah!	From the game					VO_GILA_BOSS_21h_Rottooth_Emote
+Rottooth	Loses	Rottooth, Incorporeal	2 computers agree	2 of 2				VO_GILA_BOSS_21h_Rottooth_Death
+Rottooth	Start of the fight	Nrgruhh... HOOOO!	From the game					VO_GILA_BOSS_21h_Rottooth_Intro
+Sazzmi Gentlehorn	Announcer	Sazzmi!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_PIPER_01
+Sazzmi Gentlehorn	Answers an emote	You're being awfully forward.	From the game					VO_GILA_BOSS_29h_Female_Satyr_EmoteResponse_01
+Sazzmi Gentlehorn	Hero power 1	Come with me, little ones.	From the game					VO_GILA_BOSS_29h_Female_Satyr_HeroPower_01
+Sazzmi Gentlehorn	Hero power 2	One, two, three! Follow me!	From the game					VO_GILA_BOSS_29h_Female_Satyr_HeroPower_02
+Sazzmi Gentlehorn	Hero power 3	This way! Come along now.	From the game					VO_GILA_BOSS_29h_Female_Satyr_HeroPower_03
+Sazzmi Gentlehorn	Hero power 4	Follow the sounds of my tune.	From the game					VO_GILA_BOSS_29h_Female_Satyr_HeroPower_04
+Sazzmi Gentlehorn	Hero power 5	I'll take care of you! Trust me.	From the game					VO_GILA_BOSS_29h_Female_Satyr_HeroPower_05
+Sazzmi Gentlehorn	Loses		Computers disagree	Each heard something else			Sazzmi, Gentlehorn Sigh	VO_GILA_BOSS_29h_Female_Satyr_Death_01
+Sazzmi Gentlehorn	Reacts 1	Do you find my tune alluring?	From the game					VO_GILA_BOSS_29h_Female_Satyr_EventPlaysEnchantingTune_01
+Sazzmi Gentlehorn	Reacts 2	Can't we all just get along?	From the game					VO_GILA_BOSS_29h_Female_Satyr_EventPlaysEnchantingTune_02
+Sazzmi Gentlehorn	Reacts 3	Take a seat by me! I won't bite.	From the game					VO_GILA_BOSS_29h_Female_Satyr_EventPlaysEnchantingTune_03
+Sazzmi Gentlehorn	Reacts 4	A duet?	From the game					VO_GILA_BOSS_29h_Female_Satyr_EventPlaysOldMilitiaHorn_01
+Sazzmi Gentlehorn	Reacts 5	Aren't you just adorable?	From the game					VO_GILA_BOSS_29h_Female_Satyr_EventPlaysSmallMinion_01
+Sazzmi Gentlehorn	Reacts 6	You're almost as charming as me! Well…	From the game					VO_GILA_BOSS_29h_Female_Satyr_EventPlaysSmallMinion_02
+Sazzmi Gentlehorn	Reacts 7	I could just eat you up!	From the game					VO_GILA_BOSS_29h_Female_Satyr_EventPlaysSmallMinion_03
+Sazzmi Gentlehorn	Start of the fight	At last! An audience.	From the game					VO_GILA_BOSS_29h_Female_Satyr_Intro_01
+Sephira Dusktalon	Announcer	Sephira	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_SEPHIRA_02
+Sephira Dusktalon	Answers an emote	I feel further conversation at this time clouds our relationship dynamic.	From the game					VO_GILA_BOSS_63h_Female_Harpy_EmoteResponse_01
+Sephira Dusktalon	Death	My… Eggs…	From the game					VO_GILA_BOSS_63h_Female_Harpy_Death_01
+Sephira Dusktalon	Greetings	Your magic only darkens this wood.	From the game					VO_GILA_BOSS_63h_Female_Harpy_HeroPower_02
+Sephira Dusktalon	Hero power	Mine!	From the game					VO_GILA_BOSS_63h_Female_Harpy_HeroPower_01
+Sephira Dusktalon	Start of the fight	You go no farther. Hagatha commands it!	From the game					VO_GILA_BOSS_63h_Female_Harpy_Intro_01
+Sephira Dusktalon	Start of the game	I only grow stronger, fool.	From the game					VO_GILA_BOSS_63h_Female_Harpy_HeroPower_03
+Shudderwock	Answers an emote	It speaks! It bleats! So weak it seeks relief from beasts that feast.	From the game					VO_GILA_BOSS_47h_Male_Monster_EmoteResponse_01
+Shudderwock	Hero power 1	Trouble, doubled!	From the game					VO_GILA_BOSS_47h_Male_Monster_HeroPower_01
+Shudderwock	Hero power 2	We meet, we greet. A treat? Repeat.	From the game					VO_GILA_BOSS_47h_Male_Monster_HeroPower_03
+Splintergraft	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_SPLINTERGRAFT_02
+Splintergraft	Answers an emote	Chop. Chop.	From the game					VO_GILA_BOSS_40h_Female_Treant_EmoteResponse_01
+Splintergraft	Hero power 1	The forest claims them.	From the game					VO_GILA_BOSS_40h_Female_Treant_HeroPower_01
+Splintergraft	Hero power 2	These woods are alive.	From the game					VO_GILA_BOSS_40h_Female_Treant_HeroPower_02
+Splintergraft	Hero power 3	Come. It is our time.	From the game					VO_GILA_BOSS_40h_Female_Treant_HeroPower_03
+Splintergraft	Hero power 4	You will know our hatred.	From the game					VO_GILA_BOSS_40h_Female_Treant_HeroPower_04
+Splintergraft	Loses	Felled...	From the game					VO_GILA_BOSS_40h_Female_Treant_Death_01
+Splintergraft	Reacts 1	So many, cut down in their prime.	From the game					VO_GILA_BOSS_40h_Female_Treant_EventPlaysAxe_01
+Splintergraft	Reacts 2	How many of my kind must suffer?	From the game					VO_GILA_BOSS_40h_Female_Treant_EventPlaysAxe_02
+Splintergraft	Reacts 3	Abhorrant.	From the game					VO_GILA_BOSS_40h_Female_Treant_EventPlaysWoodsmansAxe_01
+Splintergraft	Start of the fight	Your kind will pay.	From the game					VO_GILA_BOSS_40h_Female_Treant_Intro_01
+Stuffed Sack	Attack	Help!	2 computers agree	2 of 2				VO_GILA_BOSS_26t_Male_Gnome_Attack_02
+Stuffed Sack	Death	Freedom!	2 computers agree	2 of 2				VO_GILA_BOSS_26t_Male_Gnome_Death_01
+Stuffed Sack	Play		Computers disagree	Each heard something else			READY READY READY	VO_GILA_BOSS_26t_Male_Gnome_Play_04
+Tess Greymane	Already attacked	I can't attack twice!	From the game					VO_GILA_500h3_Female_Human_ERROR_I_ATTACKED_02
+Tess Greymane	Announcer	Tess!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_TESS_02
+Tess Greymane	Attack	For Gilneas!	2 computers agree	2 of 2	Gilneas found			VO_GILA_500h3_Female_Human_Attack_01
+Tess Greymane	Can't do that	That's not allowed!	From the game					VO_GILA_500h3_Female_Human_ERROR_GENERIC_04
+Tess Greymane	Can't play that	I can't bend the rules like that.	From the game					VO_GILA_500h3_Female_Human_ERROR_PLAY_01
+Tess Greymane	Concede	I cannot defeat you!	From the game					VO_GILA_500h3_Female_Human_Concede_01
+Tess Greymane	Death		Computers disagree	Each heard something else			Greymane. Greymane. Greymane. Greymane.	VO_GILA_500h3_Female_Human_Death_01
+Tess Greymane	Greeting the same hero	I'll return the kindness.	From the game					VO_GILA_500h3_Female_Human_MIRROR_GREETINGS_01
+Tess Greymane	Greetings	The Uncrowned send their regards.	From the game					VO_GILA_500h3_Female_Human_Greetings_01
+Tess Greymane	Hand is full	My hand is too full!	From the game					VO_GILA_500h3_Female_Human_ERROR_HAND_FULL_02
+Tess Greymane	Minion already attacked	They've already attacked.	From the game					VO_GILA_500h3_Female_Human_ERROR_MINION_ATTACKED_01
+Tess Greymane	Minion not ready	That minion is not ready.	From the game					VO_GILA_500h3_Female_Human_ERROR_SUMMON_SICKNESS_01
+Tess Greymane	Need a weapon	I'm going to need a weapon.	From the game					VO_GILA_500h3_Female_Human_ERROR_NEED_WEAPON_02
+Tess Greymane	Not a valid target	I can't target that.	From the game					VO_GILA_500h3_Female_Human_ERROR_TARGET_01
+Tess Greymane	Not enough mana	I don't have enough mana.	From the game					VO_GILA_500h3_Female_Human_ERROR_NEED_MANA_02
+Tess Greymane	Oops	That was… unintended.	From the game					VO_GILA_500h3_Female_Human_Oops_02
+Tess Greymane	Out of cards	I'm out of cards!	From the game					VO_GILA_500h3_Female_Human_NoCards_01
+Tess Greymane	Reacts 1	Gilneas has weathered worse than you, Hagatha.	From the game					VO_GILA_500h3_Female_Human_EVENT_HAGATHA_TURN2_01
+Tess Greymane	Reacts 2	Leave this place, witch!	From the game					VO_GILA_500h3_Female_Human_EVENT_HAGATHA_TURN4_01
+Tess Greymane	Reacts 3	Leave these woods, and I will let you live.	From the game					VO_GILA_500h3_Female_Human_EVENT_HAGATHA_WOUNDED_01
+Tess Greymane	Reacts 4	I'll finish what my father started.	From the game					VO_GILA_500h3_Female_Human_EVENT_NEMESIS_TURN2_01
+Tess Greymane	Running low on cards	I don't have many cards left…	From the game					VO_GILA_500h3_Female_Human_LowCards_01
+Tess Greymane	Running out of time	I have to act quickly.	From the game					VO_GILA_500h3_Female_Human_Time_01
+Tess Greymane	Sorry	Sorry about that.	From the game					VO_GILA_500h3_Female_Human_Sorry_01
+Tess Greymane	Start against Captain Shivers	Shivers. I thought you were dead.	From the game					VO_GILA_500h3_Female_Human_EVENT_NEMESIS_INTRO_01
+Tess Greymane	Start against Manhunter Ivan	Ivan! You're coming with me.	From the game					VO_GILA_500h3_Female_Human_EVENT_IVAN_INTRO_01
+Tess Greymane	Start of the game	The trail leads here.	From the game					VO_GILA_500h3_Female_Human_Start_01
+Tess Greymane	Target is stealthed	I can't find them!	From the game					VO_GILA_500h3_Female_Human_ERROR_STEALTH_01
+Tess Greymane	Taunt in the way	A minion with Taunt is blocking me!	From the game					VO_GILA_500h3_Female_Human_ERROR_TAUNT_01
+Tess Greymane	Thanks	Thank you.	From the game					VO_GILA_500h3_Female_Human_Thanks_01
+Tess Greymane	Thinking 1	Ahhh… hmm.	From the game					VO_GILA_500h3_Female_Human_Thinking_05
+Tess Greymane	Thinking 2	There must be a way…	From the game					VO_GILA_500h3_Female_Human_Thinking_02
+Tess Greymane	Thinking 3	Think, Tess. Think.	From the game					VO_GILA_500h3_Female_Human_Thinking_03
+Tess Greymane	Threaten	I will annihilate you!	From the game					VO_GILA_500h3_Female_Human_Threaten_03
+Tess Greymane	Too many minions	There's not enough room.	From the game					VO_GILA_500h3_Female_Human_ERROR_FULL_MINIONS_01
+Tess Greymane	Well played	Very good tactics.	From the game					VO_GILA_500h3_Female_Human_Well_Played_01
+Tess Greymane	Wow	Absolutely incredible.	From the game					VO_GILA_500h3_Female_Human_WOW_01
+The Mute	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_MUTE_01
+The Mute	Answers an emote	…	From the game					VO_GILA_BOSS_66h_Female_Undead_EmoteResponse_02
+The Mute	Hero power 1	…	From the game					VO_GILA_BOSS_66h_Female_Undead_HeroPower_01
+The Mute	Hero power 2	…	From the game					VO_GILA_BOSS_66h_Female_Undead_HeroPower_02
+The Mute	Hero power 3	…	From the game					VO_GILA_BOSS_66h_Female_Undead_HeroPower_03
+The Mute	Loses		No words					VO_GILA_BOSS_66h_Female_Undead_Death_02
+The Mute	Reacts	…	From the game					VO_GILA_BOSS_66h_Female_Undead_EventPlayHorn_02
+The Mute	Start of the fight	…	From the game					VO_GILA_BOSS_66h_Female_Undead_Intro_01
+The Scarecrow	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_SCARECROW_01
+The Scarecrow	Answers an emote	Scythe to meet you.	From the game					VO_GILA_BOSS_33h_Male_Mech_EmoteResponse_01
+The Scarecrow	Attack	Engage.	From the game					VO_GILA_BOSS_33h_Male_Mech_Attack_01
+The Scarecrow	Hero power 1	Harvest.	From the game					VO_GILA_BOSS_33h_Male_Mech_HeroPower_01
+The Scarecrow	Hero power 2	Sustenance.	From the game					VO_GILA_BOSS_33h_Male_Mech_HeroPower_02
+The Scarecrow	Hero power 3	Replenishing.	From the game					VO_GILA_BOSS_33h_Male_Mech_HeroPower_03
+The Scarecrow	Hero power 4	Recycled.	From the game					VO_GILA_BOSS_33h_Male_Mech_HeroPower_04
+The Scarecrow	Loses	Segmentation fault…	From the game					VO_GILA_BOSS_33h_Male_Mech_Death_01
+The Scarecrow	Reacts 1	Warning: Target has no soul.	From the game					VO_GILA_BOSS_33h_Male_Mech_EventPlayHarvestGolem_01
+The Scarecrow	Reacts 2	Reaped.	From the game					VO_GILA_BOSS_33h_Male_Mech_EventWeaponKill_01
+The Scarecrow	Reacts 3	Upgrade.	From the game					VO_GILA_BOSS_33h_Male_Mech_EventWeaponKill_02
+The Scarecrow	Reacts 4	Deleted.	From the game					VO_GILA_BOSS_33h_Male_Mech_EventWeaponKill_03
+The Scarecrow	Start of the fight	The reaping will commence.	From the game					VO_GILA_BOSS_33h_Male_Mech_Intro_01
+The Whisperer	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_WHISPERER_02
+The Whisperer	Answers an emote	Breathe…	From the game					VO_GILA_BOSS_50h_Male_Spirit_EmoteResponse_01
+The Whisperer	Loses		No words					VO_GILA_BOSS_50h_Male_Spirit_Death_01
+The Whisperer	Reacts 1	Yes…	From the game					VO_GILA_BOSS_50h_Male_Spirit_EventPlaysEcho_01
+The Whisperer	Reacts 2	Another…	From the game					VO_GILA_BOSS_50h_Male_Spirit_EventPlaysEcho_02
+The Whisperer	Reacts 3	More…!	From the game					VO_GILA_BOSS_50h_Male_Spirit_EventPlaysEcho_03
+The Whisperer	Reacts 4	Hmhmhahaha	From the game					VO_GILA_BOSS_50h_Male_Spirit_EventPlaysEcho_04
+The Whisperer	Start of the fight	This mist calls…	From the game					VO_GILA_BOSS_50h_Male_Spirit_Intro_01
+Toki, Time-Tinker	Greeting the same hero	Just how badly have I messed up the timeline?	From the game					VO_GILA_900h_Female_Gnome_MIRROR_GREETINGS_01
+Toki, Time-Tinker	Reacts 1	Time heals all wounds.	From the game					VO_GILA_900h_Female_Gnome_EVENT_HAGATHA_ALMOST_DEAD_01
+Toki, Time-Tinker	Reacts 2	I’ve moved heaven and earth to take you out.	From the game					VO_GILA_900h_Female_Gnome_EVENT_HAGATHA_TURN2_01
+Toki, Time-Tinker	Reacts 3	Your time is almost up, witch.	From the game					VO_GILA_900h_Female_Gnome_EVENT_HAGATHA_WOUNDED_01
+Toki, Time-Tinker	Reacts 4	You're from the future? Which of us wins?	From the game					VO_GILA_900h_Female_Gnome_EVENT_NEMESIS_TURN6_01
+Transforming Tracker	Attack		Computers disagree	Each heard something else			Blargh!	VO_GILA_851b_Male_Human_Attack_01
+Transforming Tracker	Death		No words					VO_GILA_851b_Male_Human_Death_01
+Transforming Tracker	Play	Growing stronger!	2 computers agree	2 of 2				VO_GILA_851b_Male_Human_Play_01
+Vitus the Exiled	Announcer	Vitus	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_VITUS_02
+Vitus the Exiled	Answers an emote	Do you smell that? Fear.	From the game					VO_GILA_BOSS_46h_Male_Worgen_EmoteResponse_01
+Vitus the Exiled	Loses		No words					VO_GILA_BOSS_46h_Male_Worgen_Death_01
+Vitus the Exiled	Reacts 1	Succumb to your rage!	From the game					VO_GILA_BOSS_46h_Male_Worgen_EventPlayTrapper_02
+Vitus the Exiled	Reacts 2	Pitiful.	From the game					VO_GILA_BOSS_46h_Male_Worgen_EventPlaysWorgen_01
+Vitus the Exiled	Reacts 3	Weakling.	From the game					VO_GILA_BOSS_46h_Male_Worgen_EventPlaysWorgen_03
+Vitus the Exiled	Reacts 4	You are nothing.	From the game					VO_GILA_BOSS_46h_Male_Worgen_EventPlaysWorgen_06
+Vitus the Exiled	Start of the fight	Still you try to hunt me?	From the game					VO_GILA_BOSS_46h_Male_Worgen_Intro_01
+Wharrgarbl	Hero power 1	…	From the game					VO_GILA_BOSS_37h_Male_Murloc_HeroPower_01
+Wharrgarbl	Hero power 2	…	From the game					VO_GILA_BOSS_37h_Male_Murloc_HeroPower_02
+Wharrgarbl	Hero power 3	…!	From the game					VO_GILA_BOSS_37h_Male_Murloc_HeroPower_03
+Wharrgarbl	Hero power 4	…	From the game					VO_GILA_BOSS_37h_Male_Murloc_HeroPower_04
+Wharrgarbl	Reacts 1	…? …!	From the game					VO_GILA_BOSS_37h_Male_Murloc_EventPlayMurlocHolmes_02
+Wharrgarbl	Reacts 2	…!	From the game					VO_GILA_BOSS_37h_Male_Murloc_EventPlayPlague_01
+Wharrgarbl	Reacts 3	…!	From the game					VO_GILA_BOSS_37h_Male_Murloc_EventPlayPlague_02
+Wharrgarbl	Reacts 4	…!	From the game					VO_GILA_BOSS_37h_Male_Murloc_EventPlayPlague_07
+Winslow Tobtock	Answers an emote	I do love audience participation.	From the game					VO_GILA_BOSS_64h_Male_Goblin_EmoteResponse_01
+Winslow Tobtock	Hero power 1	Your eyelids are so heavy, you can't keep them up!	From the game					VO_GILA_BOSS_64h_Male_Goblin_HeroPowerHandBig_03
+Winslow Tobtock	Hero power 2	Zzzz... Zzzz...	From the game					VO_GILA_BOSS_64h_Male_Goblin_HeroPowerHandEmpty_01
+Winslow Tobtock	Hero power 3	Look into my eyes.	From the game					VO_GILA_BOSS_64h_Male_Goblin_HeroPowerHandMedium_01
+Winslow Tobtock	Hero power 4	Follow my watch… Wait… What was next in the book?	From the game					VO_GILA_BOSS_64h_Male_Goblin_HeroPowerHandMedium_02
+Winslow Tobtock	Hero power 5	Back and forth. Watch it sway!	From the game					VO_GILA_BOSS_64h_Male_Goblin_HeroPowerHandMedium_03
+Winslow Tobtock	Hero power 6	What was I doing again?	From the game					VO_GILA_BOSS_64h_Male_Goblin_HeroPowerHandSmall_01
+Winslow Tobtock	Hero power 7	You're… getting tired.	From the game					VO_GILA_BOSS_64h_Male_Goblin_HeroPowerHandSmall_02
+Winslow Tobtock	Reacts 1	That's gorgeous! Where can I get one?	From the game					VO_GILA_BOSS_64h_Male_Goblin_EvenPlayCursedCurio_01
+Winslow Tobtock	Reacts 2	Whoa hey! That's my schtick!	From the game					VO_GILA_BOSS_64h_Male_Goblin_EventMCTech_01
+Winslow Tobtock	Reacts 3	Trying to one-up me eh?	From the game					VO_GILA_BOSS_64h_Male_Goblin_EventMindControl_01
+Worgen Tracker	Attack		Computers disagree	Each heard something else			Blah Blah Blah Blah	VO_GILA_851c_Male_Worgen_Attack_02
+Worgen Tracker	Death		No words					VO_GILA_851c_Male_Worgen_Death_01
+Worgen Tracker	Play	I am complete!	2 computers agree	2 of 2				VO_GILA_851c_Male_Worgen_Play_01

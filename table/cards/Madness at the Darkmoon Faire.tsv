@@ -1,0 +1,241 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Armor Vendor	Attack	Break it, you buy it!	2 computers agree	2 of 2				VO_YOP_032_Female_Human_Attack_01
+Armor Vendor	Death		No words					VO_YOP_032_Female_Human_Death_01
+Armor Vendor	Play	Armor, Armor, Lightly Used Armor.	2 computers agree	2 of 2				VO_YOP_032_Female_Human_Play_01
+Balloon Merchant	Attack	None left.	2 computers agree	2 of 2				VO_DMF_235_Male_Ogre_Attack_01
+Balloon Merchant	Death		No words					VO_DMF_235_Male_Ogre_Death_01
+Balloon Merchant	Play	One for you, and one for you.	2 computers agree	2 of 2				VO_DMF_235_Male_Ogre_Play_01
+Banana Vendor	Attack		Computers disagree	Each heard something else			Woo-hoo-ha! / WO-HOO-HAH!	VO_DMF_065_Male_Hozen_Attack_01
+Banana Vendor	Death		No words					VO_DMF_065_Male_Hozen_Death_01
+Banana Vendor	Play		Computers disagree	Each heard something else			This cell is bananas! / Oh, this cell is bananas!	VO_DMF_065_Male_Hozen_Play_01
+Bladed Lady	Attack	Let's dance!	2 computers agree	2 of 2				VO_DMF_226_Female_Shivarra_Attack_01
+Bladed Lady	Death		No words					VO_DMF_226_Female_Shivarra_Death_01
+Bladed Lady	Play	My blades aren't just for show.	2 computers agree	2 of 2				VO_DMF_226_Female_Shivarra_Play_01
+Blood of G'huun	Attack		Computers disagree	Each heard something else			FRASH HOSTS!	VO_DMF_053_Male_OldGodCreature_Attack_01
+Blood of G'huun	Death		Computers disagree	Each heard something else			G'huun / ROAR!	VO_DMF_053_Male_OldGodCreature_Death_01
+Blood of G'huun	Play		Computers disagree	Each heard something else			Blood Contagion / Blood controls your home.	VO_DMF_053_Male_OldGodCreature_Play_01
+C'Thun, the Shattered	Attack	The End	2 computers agree	2 of 2				VO_DMF_254_Male_OldGodCreature_Attack_01
+C'Thun, the Shattered	Death		No words					VO_DMF_254_Male_OldGodCreature_Death_01
+C'Thun, the Shattered	Entrance	My awakening brings upon a new age	2 computers agree	2 of 2				VO_DMF_254_Male_OldGodCreature_Play_04
+C'Thun, the Shattered	Entrance	My awakening brings a new age. Pray to your gods that your pleas may go unanswered.	2 computers agree	2 of 2				VO_DMF_254_Male_OldGodCreature_Play_03
+C'Thun, the Shattered	Special line 1	I see your weakness.	2 computers agree	2 of 2				VO_DMF_254_Male_OldGodCreature_TriggerSpecial_01
+C'Thun, the Shattered	Special line 2	Your heart sinks.	2 computers agree	2 of 2				VO_DMF_254_Male_OldGodCreature_TriggerSpecial_02
+C'Thun, the Shattered	Special line 3	I will break your body.	2 computers agree	2 of 2				VO_DMF_254_Male_OldGodCreature_TriggerSpecial_03
+C'Thun, the Shattered	Special line 4	I taste your fear.	2 computers agree	2 of 2				VO_DMF_254_Male_OldGodCreature_TriggerSpecial_04
+C'Thun, the Shattered	Special line 5	It is only a matter of time.	2 computers agree	2 of 2				VO_DMF_254_Male_OldGodCreature_TriggerSpecial_05
+Carnival Barker	Attack	Having fun?	2 computers agree	2 of 2				VO_DMF_237_Male_Dwarf_Attack_01
+Carnival Barker	Death		Computers disagree	Each heard something else			Oh no! / God, no!	VO_DMF_237_Male_Dwarf_Death_01
+Carnival Barker	Play	Come one, come all!	2 computers agree	2 of 2				VO_DMF_237_Male_Dwarf_Play_01
+Carnival Clown	Attack		Computers disagree	Each heard something else			I can't mess up. / I can't make up!	VO_DMF_163_Male_Orc_Attack_01
+Carnival Clown	Death		No words					VO_DMF_163_Male_Orc_Death_01
+Carnival Clown	Play		Computers disagree	Each heard something else			Just plout it around! / Just clouded around.	VO_DMF_163_Male_Orc_Play_01
+Circus Medic	Attack	Medicia!	2 computers agree	2 of 2				VO_DMF_174_Female_Troll_Attack_01
+Circus Medic	Death		No words					VO_DMF_174_Female_Troll_Death_01
+Circus Medic	Play	Out the way! Someone's hit!	2 computers agree	2 of 2				VO_DMF_174_Female_Troll_Play_01
+Confection Cyclone	Attack		Computers disagree	Each heard something else			SPRINKLE / Sprinkles	VO_DMF_100_Male_Elemental_Attack_01
+Confection Cyclone	Death		No words					VO_DMF_100_Male_Elemental_Death_01
+Confection Cyclone	Play	With a cherry on top.	2 computers agree	2 of 2				VO_DMF_100_Male_Elemental_Play_01
+Costumed Entertainer	Attack	Moggle!	2 computers agree	2 of 2				VO_DMF_189_Female_NightElf_Attack_01
+Costumed Entertainer	Death		No words					VO_DMF_189_Female_NightElf_Death_01
+Costumed Entertainer	Play	Can I get a Murgl?	2 computers agree	2 of 2	Murgl found			VO_DMF_189_Female_NightElf_Play_02
+Crabrider	Attack		Computers disagree	Each heard something else			RAWR! RAWR! / Woof! Woof!	VO_YOP_031_Male_Murloc_Attack_01
+Crabrider	Death		No words					VO_YOP_031_Male_Murloc_Death_01
+Crabrider	Play		No words					VO_YOP_031_Male_Murloc_Play_01
+Dark Inquisitor Xanesh	Attack		Computers disagree	Each heard something else			I'll Flay your mind! / I'll play your mind!	VO_YOP_007_Female_OldGodCreature_Attack_01
+Dark Inquisitor Xanesh	Death		No words					VO_YOP_007_Female_OldGodCreature_Death_01
+Dark Inquisitor Xanesh	Entrance	Your cries shall echo for eternity.	2 computers agree	2 of 2				VO_YOP_007_Female_OldGodCreature_Play_01
+Deathwarden	Attack	Grasp of Death	2 computers agree	2 of 2				VO_YOP_012_Male_Undead_Attack_01
+Deathwarden	Death		No words					VO_YOP_012_Male_Undead_Death_01
+Deathwarden	Play	No one escapes the grave.	2 computers agree	2 of 2				VO_YOP_012_Male_Undead_Play_01
+E.T.C., God of Metal	Attack		Computers disagree	Each heard something else			Let Shred! / Let's shred!	VO_DMF_529_Male_Tauren_Attack_01
+E.T.C., God of Metal	Death		No words					VO_DMF_529_Male_Tauren_Death_01
+E.T.C., God of Metal	Entrance		Computers disagree	Each heard something else			Ooh, let's melt some feces! / Ooh, let's melt some faces!	VO_DMF_529_Male_Tauren_Play_01
+Envoy Rustwix	Attack	Get off my track!	2 computers agree	2 of 2				VO_YOP_004_Male_Imp_Attack_01
+Envoy Rustwix	Death		Computers disagree	Each heard something else			The Rust returns!	VO_YOP_004_Male_Imp_Death_01
+Envoy Rustwix	Entrance		Computers disagree	Each heard something else			No one drives this Rust heap but me! / No one drives this Rusty but me!	VO_YOP_004_Male_Imp_Play_01
+Faire Arborist	Attack	Just a sip.	2 computers agree	2 of 2				VO_DMF_061_Female_Worgen_Attack_01
+Faire Arborist	Death		Computers disagree	Each heard something else			Faire Arborist. Arborist, Treant	VO_DMF_061_Female_Worgen_Death_01
+Faire Arborist	Play	Thirsty, Aren't you?	2 computers agree	2 of 2				VO_DMF_061_Female_Worgen_Play_01
+Fairground Fool	Attack	Do you get it?	2 computers agree	2 of 2				VO_DMF_184_Male_BloodElf_Attack_01
+Fairground Fool	Death		No words					VO_DMF_184_Male_BloodElf_Death_01
+Fairground Fool	Play	So an orc walks into an inn.	2 computers agree	2 of 2				VO_DMF_184_Male_BloodElf_Play_01
+Felfire Deadeye	Attack	Dead on!	2 computers agree	2 of 2				VO_YOP_030_Female_NightElf_Attack_01
+Felfire Deadeye	Death		No words					VO_YOP_030_Female_NightElf_Death_01
+Felfire Deadeye	Play	Aim for the wheels!	2 computers agree	2 of 2				VO_YOP_030_Female_NightElf_Play_01
+Felsteel Executioner	Attack	Forged in Flames!	2 computers agree	2 of 2				VO_DMF_248_Female_Elemental_Attack_01
+Felsteel Executioner	Death		No words					VO_DMF_248_Female_Elemental_Death_01
+Felsteel Executioner	Play	I am a walking weapon.	2 computers agree	2 of 2				VO_DMF_248_Female_Elemental_Play_01
+Fire Breather	Attack	You got burned!	2 computers agree	2 of 2				VO_DMF_110_Female_Manari_Attack_01
+Fire Breather	Death		No words					VO_DMF_110_Female_Manari_Death_01
+Fire Breather	Play	It's perfectly harmless. To me.	2 computers agree	2 of 2				VO_DMF_110_Female_Manari_Play_01
+Firework Elemental	Attack	I'm dazzling!	2 computers agree	2 of 2				VO_DMF_101_Male_Elemental_Attack_01
+Firework Elemental	Death		No words					VO_DMF_101_Male_Elemental_Death_01
+Firework Elemental	Play	Baby, I'm a firework!	2 computers agree	2 of 2				VO_DMF_101_Male_Elemental_Play_01
+Fortune Teller	Attack	Fortunes aren't free.	2 computers agree	2 of 2				VO_DMF_121_Male_Mech_Attack_01
+Fortune Teller	Death		Computers disagree	Each heard something else			Doom.	VO_DMF_121_Male_Mech_Death_01
+Fortune Teller	Play 1	I see terrible demise in your future.	2 computers agree	2 of 2				VO_DMF_121_Male_Mech_Play_01
+Fortune Teller	Play 2	I see a great love in your future.	2 computers agree	2 of 2				VO_DMF_121_Male_Mech_Play_02
+Fortune Teller	Play 3	I see a powerful ally in your future.	2 computers agree	2 of 2				VO_DMF_121_Male_Mech_Play_03
+Fortune Teller	Play 4	I see betrayal in your future.	2 computers agree	2 of 2				VO_DMF_121_Male_Mech_Play_04
+Fortune Teller	Play 5	I see a close victory in your future.	2 computers agree	2 of 2				VO_DMF_121_Male_Mech_Play_05
+Fortune Teller	Play 6	I see riches in your future.	2 computers agree	2 of 2				VO_DMF_121_Male_Mech_Play_06
+G'huun the Blood God	Attack		Computers disagree	Each heard something else			Come and feed / Come and feed him.	VO_DMF_056_Male_OldGodCreature_Attack_01
+G'huun the Blood God	Death		No words					VO_DMF_056_Male_OldGodCreature_Death_01
+G'huun the Blood God	Entrance		Computers disagree	Each heard something else			I will give you flesh purpose. / I will give your flesh purpose.	VO_DMF_056_Male_OldGodCreature_Play_01
+Game Master	Attack	A game of skill.	2 computers agree	2 of 2				VO_DMF_102_Male_Nightborne_Attack_01
+Game Master	Death		No words					VO_DMF_102_Male_Nightborne_Death_01
+Game Master	Play	Come in, come in. Everyone's a winner.	2 computers agree	2 of 2				VO_DMF_102_Male_Nightborne_Play_01
+Glacier Racer	Attack		Computers disagree	Each heard something else			Shredden! / Shreddon!	VO_YOP_020_Female_FrostTroll_Attack_01
+Glacier Racer	Death		No words					VO_YOP_020_Female_FrostTroll_Death_01
+Glacier Racer	Play	This powder be crunchy!	2 computers agree	2 of 2				VO_YOP_020_Female_FrostTroll_Play_01
+Glacier Racer	Trigger		Computers disagree	Each heard something else			Iced! / Aced!	VO_YOP_020_Female_FrostTroll_Trigger_01
+Grand Empress Shek'zara	Attack		Computers disagree	Each heard something else			CREITINS! / Cretins!	VO_DMF_516_Female_OldGodCreature_Attack_01
+Grand Empress Shek'zara	Death		No words					VO_DMF_516_Female_OldGodCreature_Death_01
+Grand Empress Shek'zara	Entrance		Computers disagree	Each heard something else			Mantid, aid your queen! / Mented! Aid your queen!	VO_DMF_516_Female_OldGodCreature_Play_01
+Greybough	Attack	Out of my Woods	2 computers agree	2 of 2				VO_DMF_734_Female_Ancient_Attack_01
+Greybough	Death		No words					VO_DMF_734_Female_Ancient_Death_01
+Greybough	Entrance	You're barking up the wrong tree!	2 computers agree	2 of 2				VO_DMF_734_Female_Ancient_Play_01
+High Exarch Yrel	Attack	Will is my weapon!	2 computers agree	2 of 2				VO_DMF_241_Female_Draenei_Attack_01
+High Exarch Yrel	Death		No words					VO_DMF_241_Female_Draenei_Death_01
+High Exarch Yrel	Entrance	Faith is my mirror.	2 computers agree	2 of 2				VO_DMF_241_Female_Draenei_Play_01
+Il'gynoth	Attack	The rivers run red.	2 computers agree	2 of 2				VO_DMF_230_Male_OldGodCreature_Attack_01
+Il'gynoth	Death		No words					VO_DMF_230_Male_OldGodCreature_Death_01
+Il'gynoth	Entrance	My curse burns through your veins.	2 computers agree	2 of 2				VO_DMF_230_Male_OldGodCreature_Play_01
+Inara Stormcrash	Attack	Thunderclap!	2 computers agree	2 of 2				VO_DMF_708_Female_Dwarf_Attack_01
+Inara Stormcrash	Death		No words					VO_DMF_708_Female_Dwarf_Death_01
+Inara Stormcrash	Entrance	Charged and ready to rumble!	2 computers agree	2 of 2				VO_DMF_708_Female_Dwarf_Play_01
+Inconspicuous Rider	Attack	The perfect plan!	2 computers agree	2 of 2				VO_DMF_079_Male_Gnome_Attack_01
+Inconspicuous Rider	Death		No words					VO_DMF_079_Male_Gnome_Death_01
+Inconspicuous Rider	Play	One ticket, please.	2 computers agree	2 of 2				VO_DMF_079_Male_Gnome_Play_02
+K'thir Ritualist	Attack		Computers disagree	Each heard something else			Heed the Whispers!	VO_DMF_081_Female_Kthir_Attack_01
+K'thir Ritualist	Death		No words					VO_DMF_081_Female_Kthir_Death_01
+K'thir Ritualist	Play	I am already in your head.	2 computers agree	2 of 2				VO_DMF_081_Female_Kthir_Play_01
+Keywarden Ivory	Attack	Ha! Keep up!	2 computers agree	2 of 2				VO_YOP_018_Female_Human_Attack_01
+Keywarden Ivory	Death		No words					VO_YOP_018_Female_Human_Death_01
+Keywarden Ivory	Entrance	I didn't ditch class to get second place.	2 computers agree	2 of 2				VO_YOP_018_Female_Human_Play_01
+Keywarden Ivory	Trigger	Make it double.	2 computers agree	2 of 2				VO_YOP_018_Female_Human_Trigger_01
+Knife Vendor	Attack	Clumsy me.	2 computers agree	2 of 2				VO_DMF_066_Female_Nightborne_Attack_01
+Knife Vendor	Death		No words					VO_DMF_066_Female_Nightborne_Death_01
+Knife Vendor	Play	Ah, are you a fan of knives?	2 computers agree	2 of 2				VO_DMF_066_Female_Nightborne_Play_01
+Line Hopper	Attack	Hey, no cutting!	2 computers agree	2 of 2				VO_DMF_217_Male_NightElf_Attack_01
+Line Hopper	Death		No words					VO_DMF_217_Male_NightElf_Death_01
+Line Hopper	Play	I'm meeting a friend!	2 computers agree	2 of 2				VO_DMF_217_Male_NightElf_Play_01
+Lothraxion the Redeemed	Attack	There is no saving you.	2 computers agree	2 of 2				VO_DMF_240_Male_DreadLord_Attack_01
+Lothraxion the Redeemed	Death		No words					VO_DMF_240_Male_DreadLord_Death_01
+Lothraxion the Redeemed	Entrance	Let the light save you, as it saved me.	2 computers agree	2 of 2				VO_DMF_240_Male_DreadLord_Play_01
+Luckysoul Hoarder	Attack		Computers disagree	Each heard something else			My lucky douche! / MY LUCKY DOOS!	VO_YOP_003_Male_Grummle_Attack_01
+Luckysoul Hoarder	Death		No words					VO_YOP_003_Male_Grummle_Death_01
+Luckysoul Hoarder	Play	Come! Shop! Browse! Smell!	2 computers agree	2 of 2				VO_YOP_003_Male_Grummle_Play_01
+Magicfin	Attack		No words					VO_DMF_707_Female_Murloc_Attack_01
+Magicfin	Death		No words					VO_DMF_707_Female_Murloc_Death_01
+Magicfin	Play		Computers disagree	Each heard something else			DEATHWING TOGETHER!	VO_DMF_707_Female_Murloc_Play_01
+Man'ari Mosher	Attack		Computers disagree	Each heard something else			I can't watch the march.	VO_DMF_111_Male_Manari_Attack_02
+Man'ari Mosher	Death		No words					VO_DMF_111_Male_Manari_Death_01
+Man'ari Mosher	Play		Computers disagree	Each heard something else			Happy Hen, the pit is churning. / Happy end, the pit is churning.	VO_DMF_111_Male_Manari_Play_01
+Maxima Blastenheimer	Attack	Blast off!	2 computers agree	2 of 2				VO_DMF_089_Female_Gnome_Attack_01
+Maxima Blastenheimer	Death		No words					VO_DMF_089_Female_Gnome_Death_01
+Maxima Blastenheimer	Entrance	Step up to get blown up!	2 computers agree	2 of 2				VO_DMF_089_Female_Gnome_Play_01
+Midway Maniac	Attack	Glittering prizes!	2 computers agree	2 of 2				VO_DMF_114_Female_Wyrmtongue_Attack_01
+Midway Maniac	Death		No words					VO_DMF_114_Female_Wyrmtongue_Death_01
+Midway Maniac	Play	Yes, yes! Tickets for trinkets!	2 computers agree	2 of 2				VO_DMF_114_Female_Wyrmtongue_Play_01
+Mystery Winner	Attack		Computers disagree	Each heard something else			Jet Pot! / Jackpot!	VO_DMF_122_Female_Draenei_Attack_01
+Mystery Winner	Death		No words					VO_DMF_122_Female_Draenei_Death_01
+Mystery Winner	Play	Ooh, bet there's something great inside.	2 computers agree	2 of 2				VO_DMF_122_Female_Draenei_Play_01
+N'Zoth, God of the Deep	Attack		Computers disagree	Each heard something else			Through the Depths	VO_DMF_002_Male_OldGodCreature_Attack_01
+N'Zoth, God of the Deep	Death		Computers disagree	Each heard something else			Doomdah!	VO_DMF_002_Male_OldGodCreature_Death_01
+N'Zoth, God of the Deep	Entrance		Computers disagree	Each heard something else			That which has stunk him, shall rise. / That which has sunken, shall rise.	VO_DMF_002_Male_OldGodCreature_Play_01
+N'Zoth, God of the Deep	Play with N'Zoth	I am multitides.	From the game					VO_Hero_07d_Male_OldGod_TRIGGER_NZOTH_01
+Nazmani Bloodweaver	Attack		Computers disagree	Each heard something else			Blood for G'huun! / Bloodfuckerhoon!	VO_DMF_120_Female_BloodTroll_Attack_01
+Nazmani Bloodweaver	Death		No words					VO_DMF_120_Female_BloodTroll_Death_01
+Nazmani Bloodweaver	Play	We will feed on this world!	2 computers agree	2 of 2				VO_DMF_120_Female_BloodTroll_Play_01
+Occult Conjurer	Attack	I see you.	2 computers agree	2 of 2				VO_DMF_106_Female_Human_Attack_01
+Occult Conjurer	Death		No words					VO_DMF_106_Female_Human_Death_01
+Occult Conjurer	Play	I intend to deceive.	2 computers agree	2 of 2				VO_DMF_106_Female_Human_Play_01
+Optimistic Ogre	Attack	I got it.	2 computers agree	2 of 2				VO_DMF_068_Male_Ogre_Attack_01
+Optimistic Ogre	Death		No words					VO_DMF_068_Male_Ogre_Death_01
+Optimistic Ogre	Play	I got a good feeling. Me too.	2 computers agree	2 of 2				VO_DMF_068_Male_Ogre_Play_01
+Optimistic Ogre	Trigger	Almost.	2 computers agree	2 of 2				VO_DMF_068_Male_Ogre_Trigger_01
+Parade Leader	Attack	March on!	2 computers agree	2 of 2				VO_DMF_520_Male_Undead_Attack_01
+Parade Leader	Death		No words					VO_DMF_520_Male_Undead_Death_01
+Parade Leader	Play	These old bones just keep moving.	2 computers agree	2 of 2				VO_DMF_520_Male_Undead_Play_01
+Pit Master	Attack	Get in there!	2 computers agree	2 of 2				VO_DMF_703_Male_Orc_Attack_01
+Pit Master	Death		No words					VO_DMF_703_Male_Orc_Death_01
+Pit Master	Play	Wanna go for a round?	2 computers agree	2 of 2				VO_DMF_703_Male_Orc_Play_01
+Prize Plunderer	Attack	I won this!	2 computers agree	2 of 2				VO_DMF_519_Male_Human_Attack_01
+Prize Plunderer	Death		No words					VO_DMF_519_Male_Human_Death_01
+Prize Plunderer	Play		Computers disagree	Each heard something else			Give me that! Look what I won! / Gimme that. Not what I want.	VO_DMF_519_Male_Human_Play_01
+Redeemed Pariah	Attack	Finally, pray!	2 computers agree	2 of 2				VO_DMF_222_Male_Centuar_Attack_01
+Redeemed Pariah	Death		No words					VO_DMF_222_Male_Centuar_Death_01
+Redeemed Pariah	Play	This way you fools!	2 computers agree	2 of 2				VO_DMF_222_Male_Centuar_Play_01
+Redscale Dragontamer	Attack		Computers disagree	Each heard something else			What are you?	VO_DMF_194_Female_Murloc_Attack_01
+Redscale Dragontamer	Death		No words					VO_DMF_194_Female_Murloc_Death_01
+Redscale Dragontamer	Play		No words					VO_DMF_194_Female_Murloc_Play_01
+Renowned Performer	Attack		Computers disagree	Each heard something else			Voila! / Voilà!	VO_DMF_223_Female_Nightborne_Attack_01
+Renowned Performer	Death		No words					VO_DMF_223_Female_Nightborne_Death_01
+Renowned Performer	Play	We'll cut right to the chase.	2 computers agree	2 of 2				VO_DMF_223_Female_Nightborne_Play_01
+Revenant Rascal	Attack	Surprise!	2 computers agree	2 of 2				VO_DMF_115_Male_OldGodCreature_Attack_01
+Revenant Rascal	Death		No words					VO_DMF_115_Male_OldGodCreature_Death_01
+Revenant Rascal	Play		Computers disagree	Each heard something else			NEVER NEVER NEVER / Never live a liver	VO_DMF_115_Male_OldGodCreature_Play_01
+Ring Matron	Attack	Jump, IMP!	2 computers agree	2 of 2				VO_DMF_533_Female_ImpMother_Attack_01
+Ring Matron	Death		No words					VO_DMF_533_Female_ImpMother_Death_01
+Ring Matron	Play	Can they survive? The ring of death?	2 computers agree	2 of 2				VO_DMF_533_Female_ImpMother_Play_01
+Ringmaster Whatley	Attack	A spectacular show!	2 computers agree	2 of 2				VO_DMF_525_Male_Worgen_Attack_01
+Ringmaster Whatley	Death		No words					VO_DMF_525_Male_Worgen_Death_01
+Ringmaster Whatley	Entrance		Computers disagree	Each heard something else			Ladies and gentlelorks, Prepare to be amazed! / Ladies and gentle orcs, prepare to be amazed!	VO_DMF_525_Male_Worgen_Play_01
+Saddlemaster	Attack		Computers disagree	Each heard something else			Saddleap / Saddle up.	VO_YOP_028_Male_Human_Attack_01
+Saddlemaster	Death		Computers disagree	Each heard something else			No!	VO_YOP_028_Male_Human_Death_01
+Saddlemaster	Play	Hop on! She won't bite!	2 computers agree	2 of 2				VO_YOP_028_Male_Human_Play_01
+Safety Inspector	Attack	Surprise Inspection!	2 computers agree	2 of 2				VO_DMF_125_Male_Goblin_Attack_01
+Safety Inspector	Death		No words					VO_DMF_125_Male_Goblin_Death_01
+Safety Inspector	Play	Everything looks up to code.	2 computers agree	2 of 2				VO_DMF_125_Male_Goblin_Play_01
+Sayge, Seer of Darkmoon	Attack	A fickle fate.	2 computers agree	2 of 2				VO_DMF_109_Male_Gnoll_Attack_01
+Sayge, Seer of Darkmoon	Death		No words					VO_DMF_109_Male_Gnoll_Death_01
+Sayge, Seer of Darkmoon	Entrance	What once was cloudy shall become clear.	2 computers agree	2 of 2				VO_DMF_109_Male_Gnoll_Play_01
+Silas Darkmoon	Attack	There is family!	2 computers agree	2 of 2				VO_DMF_074_Male_Gnome_Attack_01
+Silas Darkmoon	Death		No words					VO_DMF_074_Male_Gnome_Death_01
+Silas Darkmoon	Entrance		Computers disagree	Each heard something else			The Darkmoon Faire! Adventure and excitement await! / The Darkmoon Fair! Adventure and excitement await!	VO_DMF_074_Male_Gnome_Play_01
+Sparkjoy Cheat	Attack		Computers disagree	Each heard something else			Wipe out! / Why that?	VO_YOP_016_Female_Gnome_Attack_01
+Sparkjoy Cheat	Death		No words					VO_YOP_016_Female_Gnome_Death_01
+Sparkjoy Cheat	Play		Computers disagree	Each heard something else			It's not cheating! It's erasing! / It's not cheating! It's racing!	VO_YOP_016_Female_Gnome_Play_01
+Stage Hand	Attack		Computers disagree	Each heard something else			Drama! / TRAVA!	VO_DMF_531_Male_Mech_Attack_01
+Stage Hand	Death		No words					VO_DMF_531_Male_Mech_Death_01
+Stage Hand	Play	That's your cue! Get out there!	2 computers agree	2 of 2				VO_DMF_531_Male_Mech_Play_01
+Stiltstepper	Attack	Haha, can't reach me.	2 computers agree	2 of 2				VO_DMF_229_Male_Troll_Attack_01
+Stiltstepper	Death		No words					VO_DMF_229_Male_Troll_Death_01
+Stiltstepper	Play	How's the weather down there?	2 computers agree	2 of 2				VO_DMF_229_Male_Troll_Play_01
+Strongman	Attack	One-handed.	2 computers agree	2 of 2				VO_DMF_078_Male_Orc_Attack_01
+Strongman	Death		No words					VO_DMF_078_Male_Orc_Death_01
+Strongman	Play	Feet of strength, arms of strength.	2 computers agree	2 of 2				VO_DMF_078_Male_Orc_Play_02
+Sweet Tooth	Attack	Don't make me drop it!	2 computers agree	2 of 2				VO_DMF_517_Male_Worgen_Attack_01
+Sweet Tooth	Death	No!	2 computers agree	2 of 2				VO_DMF_517_Male_Worgen_Death_01
+Sweet Tooth	Play		Computers disagree	Each heard something else			Oh boy, Jerry! / Oh boy! Cherry!	VO_DMF_517_Male_Worgen_Play_01
+Sword Eater	Attack		Computers disagree	Each heard something else			Sue on this! / Show them this!	VO_DMF_521_Male_Orc_Attack_01
+Sword Eater	Death		No words					VO_DMF_521_Male_Orc_Death_01
+Sword Eater	Play	A diet high in iron!	2 computers agree	2 of 2				VO_DMF_521_Male_Orc_Play_01
+Tenwu of the Red Smoke	Attack	Nothing but smoke.	2 computers agree	2 of 2				VO_DMF_071_Male_Pandaren _Attack_01
+Tenwu of the Red Smoke	Death		No words					VO_DMF_071_Male_Pandaren _Death_01
+Tenwu of the Red Smoke	Entrance	Come friend, let's see what you've got.	2 computers agree	2 of 2				VO_DMF_071_Male_Pandaren _Play_01
+The Nameless One	Attack	Recognize me?	2 computers agree	2 of 2				VO_DMF_116_Male_Human_Attack_01
+The Nameless One	Death	No!	2 computers agree	2 of 2				VO_DMF_116_Male_Human_Death_01
+The Nameless One	Entrance	Come closer. You can trust me.	2 computers agree	2 of 2				VO_DMF_116_Male_Human_Play_01
+Tickatus	Attack	Not enough.	2 computers agree	2 of 2				VO_DMF_118_Male_Abyssal_Attack_01
+Tickatus	Death		No words					VO_DMF_118_Male_Abyssal_Death_01
+Tickatus	Entrance	Turning tickets.	2 computers agree	2 of 2				VO_DMF_118_Male_Abyssal_Play_01
+Ticket Master	Attack	It's a sure bet!	2 computers agree	2 of 2				VO_DMF_514_Male_Goblin_Attack_01
+Ticket Master	Death		No words					VO_DMF_514_Male_Goblin_Death_01
+Ticket Master	Play	Get your raffle tickets here!	2 computers agree	2 of 2				VO_DMF_514_Male_Goblin_Play_01
+Y'Shaarj, the Defiler	Attack	Irredeemable.	2 computers agree	2 of 2				VO_DMF_188_Male_OldGodCreature_Attack_01
+Y'Shaarj, the Defiler	Death		No words					VO_DMF_188_Male_OldGodCreature_Death_01
+Y'Shaarj, the Defiler	Entrance	Twisted to Perfection	2 computers agree	2 of 2				VO_DMF_188_Male_OldGodCreature_Play_01
+Yogg-Saron, Master of Fate	Attack	I am destiny.	2 computers agree	2 of 2				VO_DMF_004_Male_OldGodCreature_Attack_01
+Yogg-Saron, Master of Fate	Death		No words					VO_DMF_004_Male_OldGodCreature_Death_01
+Yogg-Saron, Master of Fate	Entrance	Your fate is bound to me.	2 computers agree	2 of 2				VO_DMF_004_Male_OldGodCreature_Play_01
+Yogg-Saron, Master of Fate	Special line 1		Computers disagree	Each heard something else			All will be laid there. / All will be laid bare.	VO_DMF_004_Male_OldGodCreature_TriggerSpecial_01
+Yogg-Saron, Master of Fate	Special line 2	I leave their fate to you.	2 computers agree	2 of 2				VO_DMF_004_Male_OldGodCreature_TriggerSpecial_02
+Yogg-Saron, Master of Fate	Special line 3	They are coming for you.	2 computers agree	2 of 2				VO_DMF_004_Male_OldGodCreature_TriggerSpecial_03
+Yogg-Saron, Master of Fate	Special line 4	Trust was your failure.	2 computers agree	2 of 2				VO_DMF_004_Male_OldGodCreature_TriggerSpecial_04
+Yogg-Saron, Master of Fate	Special line 5	I will devour the world.	2 computers agree	2 of 2				VO_DMF_004_Male_OldGodCreature_TriggerSpecial_05
+Yogg-Saron, Master of Fate	Special line 6		No words					VO_DMF_004_Male_OldGodCreature_TriggerSpecial_06
+Zai, the Incredible	Attack	Guess not!	2 computers agree	2 of 2				VO_DMF_231_Female_Jinyu_Attack_01
+Zai, the Incredible	Death		No words					VO_DMF_231_Female_Jinyu_Death_01
+Zai, the Incredible	Entrance	Was this your card?	2 computers agree	2 of 2				VO_DMF_231_Female_Jinyu_Play_01

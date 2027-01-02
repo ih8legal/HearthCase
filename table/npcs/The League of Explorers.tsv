@@ -1,0 +1,59 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Anubisath Temple Guard	Attack	Please take me with you. They don't pay me.	2 computers agree	2 of 2				VO_LOEA04_24_Attack2_03
+Anubisath Temple Guard	Death		No words					VO_LOEA04_24_Death_04
+Anubisath Temple Guard	Play	You cannot be allowed to escape.	2 computers agree	2 of 2				VO_LOEA04_24_Play_01
+Archaedas	Announcer		No words					VO_INNKEEPER_ARCHAEDAS_02
+Archaedas	Death		Computers disagree	Each heard something else			ROAR!	VO_LOE_08_DEATH
+Archaedas	Start of the game	Who dares the wrath of the makers!	From the game					VO_LOE_08_START
+Chieftain Scarvash	Attack	Trogg smash stupid!	From the game					VO_LOE_04_RESPONSE
+Chieftain Scarvash	Death		Computers disagree	Each heard something else			Scarvash.	VO_LOE_04_DEATH f9860a4f9a0752544bc3629b43313316
+Chieftain Scarvash	Death		Computers disagree	Each heard something else			Scarvash.	VO_LOE_04_DEATH aae59efb7c769994a800e04617933892
+Chieftain Scarvash	Play	Trogg no stupid! Trogg make you stupid!	From the game					VO_LOE_04_SCARVASH_TURN_2
+Chieftain Scarvash	Start of the game	Uldaman for troggs ONLY!	From the game					VO_LOE_04_START
+Earthen Pursuer	Death		Computers disagree	Each heard something else			Pursuer. Pursuer. Pursuer. / Roar!	VO_LOEA07_12_Death_02
+Earthen Pursuer	Play	Wait!	2 computers agree	2 of 2				VO_LOEA07_12_Play_01
+Giantfin	Announcer		No words					VO_INNKEEPER_GIANTFIN_03
+Giantfin	Attack		No words					VO_LOEA16_24_Giantfin_Attack
+Giantfin	Death		No words					VO_LOEA16_24_Giantfin_Death
+Giantfin	Death		No words					VO_LOE_10_DEATH_ALT02
+Giantfin	Play		No words					VO_LOEA16_24_Giantfin_Play
+Giantfin	Reacts	Middlefin, what are you doing here?	From the game					VO_LOEA10_1_MIDDLEFIN
+Giantfin	Start of the game	Mrglmrglmrgl	From the game					VO_LOE_10_START
+Lady Naz'jar	Announcer		No words					VO_INNKEEPER_NAZJAR_14
+Lady Naz'jar	Death		Computers disagree	Each heard something else			Oh my God, oh my God, oh my God. / I'm coming, I'm coming!	VO_LOE_12_DEATH
+Lady Naz'jar	Greetings	The power of the tides will consume you!	From the game					VO_LOE_12_START
+Lord Slitherspear	Announcer		No words					VO_INNKEEPER_SLITHERSPEAR_19
+Lord Slitherspear	Death		Computers disagree	Each heard something else			Slitherspear	VO_LOEA09_DEATH
+Lord Slitherspear	Play	More for dinner!	From the game					VO_LOEA09_1_RESPONSE
+Lord Slitherspear	Start of the game	You dare invade the Ruined City?	From the game					VO_LOEA09_1_TURN1
+Mine Cart	Announcer		Computers disagree	Each heard something else			Scarvash! / SCARBAGE!	VO_INNKEEPER_SCARVASH_17
+Orsis Guard	Attack	Someday I'd love to be in Heroes of the Storm.	2 computers agree	2 of 2				VO_LOEA04_13bt_Attack_02
+Orsis Guard	Death		No words					VO_LOEA04_13bt_Death_04
+Orsis Guard	Play	You must not remove the rod.	2 computers agree	2 of 2				VO_LOEA04_13bt_Play_01
+Rafaam	Death		No words					VO_LOE_15_DEATH
+Rafaam	Loses	Your deck is garbage. Time to use my own.	From the game					VO_LOEA15_1_LOSS_11
+Rafaam	Reacts 1	Perhaps I made a mistake taking your deck.	From the game					VO_LOEA15_1_LOW_HEALTH_10
+Rafaam	Reacts 2	Magma Rager?! Why would you play this card?	From the game					VO_LOEA15_1_MAGMA_RAGER_09
+Rafaam	Reacts 3	Is that the deck you're going to use? Heh heh heh…	From the game					VO_LOEA15_1_PREGAME_06
+Rafaam	Reacts 4	Your deck is AMAZING. Hahahahaha!	From the game					VO_LOEA15_1_WIN_12
+Rafaam	Start of the fight 1	I like your deck. I think I will TAKE IT.	From the game					VO_LOEA15_1_START_07
+Rafaam	Start of the fight 2	Oh yes. This hand of cards is INCREDIBLE.	From the game					VO_LOEA15_1_TURN1_08
+Rafaam	Start of the game	What wonderful cards!	From the game					VO_LOE_15_RESPONSE 7098a481bc1f52e47a133e02af70ff86
+Skelesaurus Hex	Announcer		No words					VO_INNKEEPER_SKELESAURUS_18
+Slithering Archer	Attack	My favorite Naga-Ball team is Oats and Goats.	2 computers agree	2 of 2	Naga found			VO_LOEA09_6_Attack_02
+Slithering Archer	Death		No words					VO_LOEA09_6_Death_05
+Slithering Archer	Play	Death to the surface, dwellers.	2 computers agree	2 of 2				VO_LOEA09_6_Play_01
+Sun Raider Phaerix	Announcer		No words					VO_INNKEEPER_PHAERIX_15
+Sun Raider Phaerix	Attack	Fear the wrath of the sun!	From the game					VO_LOE_01_RESPONSE
+Sun Raider Phaerix	Death	Orsis! Avenge me!	From the game					VO_LOE_01_DEATH_2
+Sun Raider Phaerix	Play	You will burn!	From the game					VO_LOE_01_STAFF_2
+Sun Raider Phaerix	Start of the game	The rod of the sun is MINE!	From the game					VO_LOE_02_INTRO
+Temple Escape	Announcer	The Collapsing Temple!	2 computers agree	2 of 2				VO_INNKEEPER_ANCIENT_TEMPLE_01
+The Steel Sentinel	Announcer		No words					VO_INNKEEPER_STEEL_SENTINEL_20
+Tol'vir Hoplite	Attack	Listen, I don't have much time. RAFAAM is after the staff as well. You can't let him take it.	2 computers agree	2 of 2				VO_LOEA01_12_Attack_02
+Tol'vir Hoplite	Death		No words					VO_LOEA01_12_Death_04
+Tol'vir Hoplite	Play	I protect the temple.	2 computers agree	2 of 2				VO_LOEA01_12_Play_01
+Zinaar	Announcer		No words					VO_INNKEEPER_ZINAAR_24
+Zinaar	Attack	Phenomenal cosmic power!	From the game					VO_LOE_02_RESPONSE
+Zinaar	Death		Computers disagree	Each heard something else			Djinni, Zephyrs	VO_LOE_053_Death_03
+Zinaar	Play	Finally free! Your reward will be a quick death!	From the game					VO_LOE_02_START

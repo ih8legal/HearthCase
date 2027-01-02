@@ -1,0 +1,40 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Baleful Blazer	Attack 1		Computers disagree	Each heard something else			Mulen FURY / Mutant Fury	VO_CATA_EVENT_002_Male_Elemental_Attack_01
+Baleful Blazer	Death 1		No words					VO_CATA_EVENT_002_Male_Elemental_Death_01
+Baleful Blazer	Play 1	Your flesh is forfeit to the flames.	2 computers agree	2 of 2				VO_CATA_EVENT_002_Male_Elemental_Play_01
+Commissary Crook	Attack	Exact change!	2 computers agree	2 of 2				VO_CATA_EVENT_400_Female_Forsaken_Attack_01
+Commissary Crook	Death		No words					VO_CATA_EVENT_400_Female_Forsaken_Death_01
+Commissary Crook	Play	Anything for the right price.	2 computers agree	2 of 2				VO_CATA_EVENT_400_Female_Forsaken_Play_01
+Dark Iron Harbinger	Attack	Doom is upon you!	2 computers agree	2 of 2				VO_TIME_EVENT_300_Male_Dwarf_Attack_01
+Dark Iron Harbinger	Death		No words					VO_TIME_EVENT_300_Male_Dwarf_Death_01
+Dark Iron Harbinger	Play	You cannae escape it!	2 computers agree	2 of 2				VO_TIME_EVENT_300_Male_Dwarf_Play_01
+Destructive Phoenix	Attack 1	I'll burn you from above!	2 computers agree	2 of 2				VO_CATA_EVENT_001_Female_Phoenix_Attack_01
+Destructive Phoenix	Death 1		No words					VO_CATA_EVENT_001_Female_Phoenix_Death_01
+Destructive Phoenix	Play 1	These skies are mine!	2 computers agree	2 of 2				VO_CATA_EVENT_001_Female_Phoenix_Play_01
+Fallen Horusath	Attack	You are terminated.	2 computers agree	2 of 2				VO_BE_EVENT_105_Male_Horusath_Attack_01
+Fallen Horusath	Death		No words					VO_BE_EVENT_105_Male_Horusath_Death_01
+Fallen Horusath	Play		Computers disagree	Each heard something else			Sands, rise up! / SANS, RISE UP!	VO_BE_EVENT_105_Male_Horusath_Play_01
+Primordial Lord	Attack	Succumb to Living Flame.	2 computers agree	2 of 2				VO_CATA_EVENT_000_Male_Elemental_Attack_01
+Primordial Lord	Death		No words					VO_CATA_EVENT_000_Male_Elemental_Death_01
+Primordial Lord	Play		Computers disagree	Each heard something else			NUCANCES / Nuisances	VO_CATA_EVENT_000_Male_Elemental_Play_01
+Remnant of the Empire	Attack	Madness takes you!	2 computers agree	2 of 2				VO_BE_EVENT_107_Female_KThir_Attack_01
+Remnant of the Empire	Death		Computers disagree	Each heard something else			No, sir!	VO_BE_EVENT_107_Female_KThir_Death_01
+Remnant of the Empire	Play	Nothing to see!	2 computers agree	2 of 2				VO_BE_EVENT_107_Female_KThir_Play_01
+Runi, Temporal Guardian	Attack		Computers disagree	Each heard something else			ANCHORED IN HISTORY! / Enchord in history!	VO_TIME_EVENT_998_Female_Draenei_Attack_01
+Runi, Temporal Guardian	Death		No words					VO_TIME_EVENT_998_Female_Draenei_Death_01
+Runi, Temporal Guardian	Entrance	I'm here to protect our futures.	2 computers agree	2 of 2				VO_TIME_EVENT_998_Female_Draenei_Play_01
+Sharp-Eyed Lookout	Attack		No words					VO_EDR_950_Female_NightElf_Attack_01
+Sharp-Eyed Lookout	Death		No words					VO_EDR_950_Female_NightElf_Death_01
+Sharp-Eyed Lookout	Play	Surely this way is West.	2 computers agree	2 of 2				VO_EDR_950_Female_NightElf_Play_01
+The First Corrupted	Attack	I devour!	2 computers agree	2 of 2				VO_BE_EVENT_104_Male_Anubisath_Attack_01
+The First Corrupted	Death		No words					VO_BE_EVENT_104_Male_Anubisath_Death_01
+The First Corrupted	Play	My Hunger Grows	2 computers agree	2 of 2				VO_BE_EVENT_104_Male_Anubisath_Play_01
+Treasure Fiend	Attack		Computers disagree	Each heard something else			Give me! / GIMME!	VO_BE_EVENT_103_Female_Wyrmtongue_Attack_01
+Treasure Fiend	Death		No words					VO_BE_EVENT_103_Female_Wyrmtongue_Death_01
+Treasure Fiend	Play	Mine! Mine! Mine!	2 computers agree	2 of 2				VO_BE_EVENT_103_Female_Wyrmtongue_Play_01
+Tunneling Geomancer	Attack	This mine is mine!	2 computers agree	2 of 2				VO_CATA_EVENT_401_Male_Kobold_Attack_01
+Tunneling Geomancer	Death	Oh, yeah.	2 computers agree	2 of 2				VO_CATA_EVENT_401_Male_Kobold_Death_01
+Tunneling Geomancer	Play		Computers disagree	Each heard something else			You're no Ted Cobalt! / You're no Ted Koobalt!	VO_CATA_EVENT_401_Male_Kobold_Play_01
+Watfin	Attack		No words					VO_JAIL_EVENT_100_Male_Frog_Attack_01
+Watfin	Death	I want to.	2 computers agree	2 of 2				VO_JAIL_EVENT_100_Male_Frog_Death_01
+Watfin	Entrance	Watfin, Watfin, Watfin.	2 computers agree	2 of 2	Watfin found			VO_JAIL_EVENT_100_Male_Frog_Play_01

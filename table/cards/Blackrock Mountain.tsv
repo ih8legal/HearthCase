@@ -1,0 +1,44 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Blackwing Technician	Attack	Stop distracting me!	2 computers agree	2 of 2				VO_BRM_033_Attack_03
+Blackwing Technician	Death		Computers disagree	Each heard something else			Ow! Ewww!	VO_BRM_033_Death_04
+Blackwing Technician	Play	My work is paramount. Leave me alone.	2 computers agree	2 of 2				VO_BRM_033_Play_01
+Dragonkin Sorcerer	Attack	Limitless Power.	2 computers agree	2 of 2				VO_BRM_020_Attack_02
+Dragonkin Sorcerer	Death		No words					VO_BRM_020_Death_03
+Dragonkin Sorcerer	Play	Power flows through me.	2 computers agree	2 of 2				VO_BRM_020_Play_01
+Drakonid Crusher	Attack	For the Spire	2 computers agree	2 of 2				VO_BRM_024_Attack_02
+Drakonid Crusher	Death		Computers disagree	Each heard something else			Drakonid	VO_BRM_024_Death_03
+Drakonid Crusher	Play	For Blackwing!	2 computers agree	2 of 2	Blackwing found			VO_BRM_024_Play_01
+Druid of the Flame	Attack	Ashes.	2 computers agree	2 of 2				VO_BRM_010_Attack_02
+Druid of the Flame	Death		No words					VO_BRM_010_Death_03
+Druid of the Flame	Play	Bathe in flames.	2 computers agree	2 of 2				VO_BRM_010_Play_01
+Fireguard Destroyer	Attack	All will burn	2 computers agree	2 of 2				VO_BRM_012_Attack_02
+Fireguard Destroyer	Death		No words					VO_BRM_012_Death_03
+Fireguard Destroyer	Play	The Fire Lord Calls	2 computers agree	2 of 2				VO_BRM_012_Play_01
+Flamewaker	Attack		Computers disagree	Each heard something else			Flamesworn / Flame on!	VO_BRM_002_Attack_02
+Flamewaker	Death		No words					VO_BRM_002_Death_03
+Flamewaker	Play	I serve the Fire Lord.	2 computers agree	2 of 2				VO_BRM_002_Play_01
+Grim Patron	Attack		Computers disagree	Each heard something else			Heh heh! Pile on! / Heheh, Pile on!	VO_BRM_019_Attack_02
+Grim Patron	Death		Computers disagree	Each heard something else			Goal! / GO!	VO_BRM_019_Death_04_ALT2
+Grim Patron	Play	A fight? Count me in!	2 computers agree	2 of 2				VO_BRM_019_Play_01
+Grim Patron	Trigger	Everyone! Get in here!	2 computers agree	2 of 2				VO_BRM_019_Trigger_03
+Imp Gang Boss	Attack		Computers disagree	Each heard something else			FINE! Ugh, GOSH! / Fine! Gosh!	VO_BRM_006_Attack_02
+Imp Gang Boss	Death		No words					VO_BRM_006_Death_03
+Imp Gang Boss	Play	Gah! Stop yelling!	2 computers agree	2 of 2				VO_BRM_006_Play_01
+Majordomo Executus	Attack	Hunt them down!	From the game					VO_BRMA06_1_TURN1_02_ALT
+Majordomo Executus	Entrance	None may challenge the living flame!	From the game					VO_BRMA06_1_START_01
+Majordomo Executus	Trigger	TOO SOON! YOU HAVE AWAKENED ME TOO SOON, EXECUTUS!	From the game					VO_BRMA06_3_INTRO_01
+Nefarian	Attack	Let the games begin!	2 computers agree	2 of 2				VO_BRM_030_Attack_20
+Nefarian	Death		No words					VO_BRM_030_Death_21
+Nefarian	Entrance	Your magic is mine!	From the game					VO_BRMA13_1_HP_GENERIC_18
+Nefarian	Play against Druid	Druid, the wild is mine to control!	From the game					VO_BRMA13_1_HP_DRUID_14
+Nefarian	Play against Hunter	The hunter becomes the hunted!	From the game					VO_BRMA13_1_HP_HUNTER_12
+Nefarian	Play against Mage	Mage, you should be more careful when you play with Magic.	From the game					VO_BRMA13_1_HP_MAGE_11
+Nefarian	Play against Paladin	Paladin, does the Light forsake you?	From the game					VO_BRMA13_1_HP_PALADIN_07
+Nefarian	Play against Priest	Priest, the Light serves me now!	From the game					VO_BRMA13_1_HP_PRIEST_08
+Nefarian	Play against Rogue	Rogue, stop hiding and face me!	From the game					VO_BRMA13_1_HP_ROGUE_15
+Nefarian	Play against Shaman	Shaman, the elements obey ME now.	From the game					VO_BRMA13_1_HP_SHAMAN_13
+Nefarian	Play against Warlock	Warlock! You play with magic beyond your understanding!	From the game					VO_BRMA13_1_HP_WARLOCK_10
+Nefarian	Play against Warrior	Warrior! Your strength becomes your weakness!	From the game					VO_BRMA13_1_HP_WARRIOR_09
+Rend Blackhand	Attack	Hahahahaha.	From the game					VO_BRMA09_1_RESPONSE_04
+Rend Blackhand	Death		No words					VO_BRM_029_Death_10
+Rend Blackhand	Entrance	We are the TRUE horde!	From the game					VO_BRMA09_1_START_01

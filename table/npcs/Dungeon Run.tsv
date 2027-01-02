@@ -1,0 +1,374 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+A. F. Kay	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_AFKAY_01
+A. F. Kay	Answers an emote	Be right there. Lemme know when the fight starts!	From the game					VO_LOOTA_BOSS_54h_Female_Human_EmoteResponse_01
+A. F. Kay	Loses	I wasn't ready!	From the game					VO_LOOTA_BOSS_54h_Female_Human_Death_01
+A. F. Kay	Reacts	Oh! Are we fighting?	From the game					VO_LOOTA_BOSS_54h_Female_Human_WakeUp_01
+A. F. Kay	Start of the fight 1		No words					VO_LOOTA_BOSS_54h_Female_Human_Intro_01
+A. F. Kay	Start of the fight 2		No words					VO_LOOTA_BOSS_54h_Female_Human_Intro_02
+A. F. Kay	Start of the fight 3		Computers disagree	Each heard something else			F. Kay. Waylay	VO_LOOTA_BOSS_54h_Female_Human_Intro_03
+A. F. Kay	Start of the fight 4		No words					VO_LOOTA_BOSS_54h_Female_Human_Intro_04
+A. F. Kay	Start of the fight 5		Computers disagree	Each heard something else			F. Kay. Waylay	VO_LOOTA_BOSS_54h_Female_Human_Intro_07
+Azari, the Devourer	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_AZARI_01
+Azari, the Devourer	Answers an emote	I drink your fear and feast on your remorse.	From the game					VO_LOOTA_BOSS_34h_Male_Demon_EmoteResponse_01
+Azari, the Devourer	Hero power 1	I feed.	From the game					VO_LOOTA_BOSS_34h_Male_Demon_HeroPower1_01
+Azari, the Devourer	Hero power 2	More…	From the game					VO_LOOTA_BOSS_34h_Male_Demon_HeroPower2_01
+Azari, the Devourer	Hero power 3	Give me more…	From the game					VO_LOOTA_BOSS_34h_Male_Demon_HeroPower3_01
+Azari, the Devourer	Hero power 4	I will devour this world.	From the game					VO_LOOTA_BOSS_34h_Male_Demon_HeroPower4_01
+Azari, the Devourer	Hero power 5	This is your end.	From the game					VO_LOOTA_BOSS_34h_Male_Demon_HeroPower5_01
+Azari, the Devourer	Loses		No words					VO_LOOTA_BOSS_34h_Male_Demon_Death_01
+Azari, the Devourer	Start of the fight	I HUNGER.	From the game					VO_LOOTA_BOSS_34h_Male_Demon_Intro_01
+Battlecrier Jin'zo	Announcer	Jin'zo!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_JINZO_01
+Battlecrier Jin'zo	Answers an emote	This is no time for talking. This is the time for CRYING!	From the game					VO_LOOTA_BOSS_17h_Male_Troll_EmoteResponse_01
+Battlecrier Jin'zo	Loses		No words					VO_LOOTA_BOSS_17h_Male_Troll_Death_01
+Battlecrier Jin'zo	Reacts 1	I like the spirit of that one.	From the game					VO_LOOTA_BOSS_17h_Male_Troll_EventPlayerBattlecry1_01
+Battlecrier Jin'zo	Reacts 2	Jin'zo approves!	From the game					VO_LOOTA_BOSS_17h_Male_Troll_EventPlayerBattlecry2_01
+Battlecrier Jin'zo	Reacts 3	Yes, this one speaks Jin'zo's language!	From the game					VO_LOOTA_BOSS_17h_Male_Troll_EventPlayerBattlecry3_01
+Battlecrier Jin'zo	Reacts 4	Little dwarf think he can shout as loud as Jin'zo? WRONG!	From the game					VO_LOOTA_BOSS_17h_Male_Troll_EventPlayerBrann_01
+Battlecrier Jin'zo	Start of the fight	Jin'zo got BIG plans for you!	From the game					VO_LOOTA_BOSS_17h_Male_Troll_Intro_01
+Bink the Burglar	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_BURGLAR_01
+Bink the Burglar	Answers an emote	This place. It's like a maze of twisty little passages. All alike!	From the game					VO_LOOTA_BOSS_45h_Male_Gnome_EmoteResponse_01
+Bink the Burglar	Hero power 1	Ah, shiny.	From the game					VO_LOOTA_BOSS_45h_Male_Gnome_HeroPower1_01
+Bink the Burglar	Hero power 2	Heh heh…	From the game					VO_LOOTA_BOSS_45h_Male_Gnome_HeroPower2_01
+Bink the Burglar	Hero power 3	Heads! I win.	From the game					VO_LOOTA_BOSS_45h_Male_Gnome_HeroPower3_01
+Bink the Burglar	Hero power 4	Tails! You lose.	From the game					VO_LOOTA_BOSS_45h_Male_Gnome_HeroPower4_01
+Bink the Burglar	Loses		No words					VO_LOOTA_BOSS_45h_Male_Gnome_Death_01
+Bink the Burglar	Start of the fight	Your pockets are lookin' awful heavy there, bud!	From the game					VO_LOOTA_BOSS_45h_Male_Gnome_Intro_01
+Blackseed	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_BLACKSEED_01
+Blackseed	Answers an emote	You are just another… of the voices…	From the game					VO_LOOTA_BOSS_06h_Male_Furbolg_EmoteResponse_01
+Blackseed	Hero power 1	It calls out…	From the game					VO_LOOTA_BOSS_06h_Male_Furbolg_HeroPower1_01
+Blackseed	Hero power 2	These caverns go deep.	From the game					VO_LOOTA_BOSS_06h_Male_Furbolg_HeroPower2_01
+Blackseed	Hero power 3	Things are not as they seem…	From the game					VO_LOOTA_BOSS_06h_Male_Furbolg_HeroPower3_01
+Blackseed	Hero power 4	Who is the monster here?	From the game					VO_LOOTA_BOSS_06h_Male_Furbolg_HeroPower4_01
+Blackseed	Hero power 5	You do not see the shadows… but they see you.	From the game					VO_LOOTA_BOSS_06h_Male_Furbolg_HeroPower5_01
+Blackseed	Loses	There is another, far below…	From the game					VO_LOOTA_BOSS_06h_Male_Furbolg_Death_01
+Blackseed	Reacts	You are touched by darkness!	From the game					VO_LOOTA_BOSS_06h_Male_Furbolg_EventPlayerEvolves_01
+Blackseed	Start of the fight	Something wicked burrows here…	From the game					VO_LOOTA_BOSS_06h_Male_Furbolg_Intro_01
+Brimstone Warden	Announcer	The Brimstone Warden.	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_WARDEN_01
+Brimstone Warden	Answers an emote	I will not be deterred.	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_EmoteResponse_01
+Brimstone Warden	Hero power 1	AWAKEN! …Oh.	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_HeroPowerNoStatues_01
+Brimstone Warden	Hero power 2	AWAKEN!	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_HeroPower_01
+Brimstone Warden	Loses	Sleeeeeep….	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_Death_01
+Brimstone Warden	Reacts 1	You prolong the inevitable.	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_EventStatueDestroyed1_01
+Brimstone Warden	Reacts 2	It is a matter of time.	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_EventStatueDestroyed2_01
+Brimstone Warden	Reacts 3	You desecrate this place.	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_EventStatueDestroyed3_01
+Brimstone Warden	Reacts 4	I… must protect… the sanctum…	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_EventStatueDestroyed4_01
+Brimstone Warden	Reacts 5	My will is stone…	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_EventStatueDestroyed5_01
+Brimstone Warden	Start of the fight	Begone. There is nothing here for you.	From the game					VO_LOOTA_BOSS_20h_Male_Earthen_Intro_01
+Bristlesnarl	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_BRISTLESNARL_01
+Bristlesnarl	Answers an emote	Keep speaking, so my beasts can find you…	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_EmoteResponse_01
+Bristlesnarl	Hero power 1	Your time is coming…	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_HeroPower1_01
+Bristlesnarl	Hero power 2	My power only grows.	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_HeroPower2_01
+Bristlesnarl	Hero power 3	My beasts WILL find you.	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_HeroPower3_01
+Bristlesnarl	Hero power 4	I know these caves. You know nothing.	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_HeroPower4_01
+Bristlesnarl	Hero power 5	This is MY hunting ground.	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_HeroPower5_01
+Bristlesnarl	Loses		No words					VO_LOOTA_BOSS_23h_Male_Furbolg_Death_01
+Bristlesnarl	Reacts 1	The hunt… ends!	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_EventPlayBigMinion1_01
+Bristlesnarl	Reacts 2	There is no escape.	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_EventPlayBigMinion2_01
+Bristlesnarl	Reacts 3	They smell your fear!	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_EventPlayBigMinion3_01
+Bristlesnarl	Start of the fight	Here… YOU are the hunted!	From the game					VO_LOOTA_BOSS_23h_Male_Furbolg_Intro_01
+Candlebeard	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_CANDLEBEARD_01
+Candlebeard	Answers an emote	Scuttle it, ye tunnellubber!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_EmoteResponse_01
+Candlebeard	Death	Yo ho... no...	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_Death2_01
+Candlebeard	Greetings	Snicker me whiskers!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_Intro2_01
+Candlebeard	Loses 1	Keelhauled!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_Death1_01
+Candlebeard	Loses 2	Scuppered!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_Death3_01
+Candlebeard	Reacts 1	You be making candle very angry!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_CandleAttack1_01
+Candlebeard	Reacts 10	Put that away!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_EventPlayerPlaysCrab_01
+Candlebeard	Reacts 11	No! I'm in charge! Me!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_EventPlayerPlaysPatches_01
+Candlebeard	Reacts 12	My dungeon! My treasures!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_GetTreasure5_01
+Candlebeard	Reacts 2	Rakanishu!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_CandleAttack3_01
+Candlebeard	Reacts 3	Is candle time!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_CandleAttack4_01
+Candlebeard	Reacts 4	No can handle candle!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_CandleAttack5_01
+Candlebeard	Reacts 5	What!? Policy on candle-taking made VERY clear!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_EventCandleStolen_01
+Candlebeard	Reacts 6	Oh, ho HO!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_EventChargeBigMinion_01
+Candlebeard	Reacts 7	Oh precious candle! Shhhh now… I take, I take…	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_EventFindCandle_01
+Candlebeard	Reacts 8	I TOLD you NOT to TAKE!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_EventPlayCandle_01
+Candlebeard	Reacts 9	Regicide!!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_EventPlayKoboldKing_01
+Candlebeard	Start of the fight 1	Flick me wicks!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_Intro1_01
+Candlebeard	Start of the fight 2	Trigger me diggers!	From the game					VO_LOOTA_BOSS_12h_Male_Kobold_Intro3_01
+Chronomancer Inara	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_INARA_01
+Elder Brandlemar	Announcer	Brandlemar	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_BRANDLEMAR_01
+Elder Brandlemar	Answers an emote	If you seek peace, leave your treasures and go.	From the game					VO_LOOTA_BOSS_35h_Male_Furbolg_EmoteResponse_01
+Elder Brandlemar	Loses	Turn away… only doom awaits below!	From the game					VO_LOOTA_BOSS_35h_Male_Furbolg_Death_01
+Elder Brandlemar	Reacts 1	Your magic only feeds the warren.	From the game					VO_LOOTA_BOSS_35h_Male_Furbolg_SpellCountered1_01
+Elder Brandlemar	Reacts 2	Silence!	From the game					VO_LOOTA_BOSS_35h_Male_Furbolg_SpellCountered2_01
+Elder Brandlemar	Reacts 3	Your strength wanes.	From the game					VO_LOOTA_BOSS_35h_Male_Furbolg_SpellCountered3_01
+Elder Brandlemar	Reacts 4	My magic is stronger than yours…	From the game					VO_LOOTA_BOSS_35h_Male_Furbolg_SpellCountered4_01
+Elder Brandlemar	Reacts 5	The old ways cannot be overcome.	From the game					VO_LOOTA_BOSS_35h_Male_Furbolg_SpellCountered5_01
+Elder Brandlemar	Start of the fight	Begone! Your magic finds no purchase here!	From the game					VO_LOOTA_BOSS_35h_Male_Furbolg_Intro_01
+Elder Jari	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_JARI_01
+Elder Jari	Answers an emote	The spirits of old… really don't like you very much.	From the game					VO_LOOTA_BOSS_42h_Female_Furbolg_EmoteResponse_01
+Elder Jari	Loses	I join.. My ancestors…	From the game					VO_LOOTA_BOSS_42h_Female_Furbolg_Death_01
+Elder Jari	Reacts 1	I give thanks to those that came before.	From the game					VO_LOOTA_BOSS_42h_Female_Furbolg_Armor10_01
+Elder Jari	Reacts 2	Mighty are the ancients!	From the game					VO_LOOTA_BOSS_42h_Female_Furbolg_Armor15_01
+Elder Jari	Reacts 3	Release your treasures to me, your cause is hopeless!	From the game					VO_LOOTA_BOSS_42h_Female_Furbolg_Armor20_01
+Elder Jari	Reacts 4	I fight without fear.	From the game					VO_LOOTA_BOSS_42h_Female_Furbolg_Armor5_01
+Elder Jari	Start of the fight	Spirits of old! I call upon you.	From the game					VO_LOOTA_BOSS_42h_Female_Furbolg_Intro_01
+Frostfur	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_FROSTFUR_01
+Frostfur	Answers an emote	That's cold.	From the game					VO_LOOTA_BOSS_09h_Female_Furbolg_EmoteResponse_01
+Frostfur	Hero power 1	Stay there a moment.	From the game					VO_LOOTA_BOSS_09h_Female_Furbolg_HeroPower1_01
+Frostfur	Hero power 2	Oh no. None of that.	From the game					VO_LOOTA_BOSS_09h_Female_Furbolg_HeroPower2_01
+Frostfur	Hero power 3	Stay put.	From the game					VO_LOOTA_BOSS_09h_Female_Furbolg_HeroPower3_01
+Frostfur	Loses		No words					VO_LOOTA_BOSS_09h_Female_Furbolg_Death_01
+Frostfur	Reacts 1	You, too, embrace the cold?	From the game					VO_LOOTA_BOSS_09h_Female_Furbolg_EventFrostMagic1_01
+Frostfur	Reacts 2		No words					VO_LOOTA_BOSS_09h_Female_Furbolg_EventFrostMagic2_01
+Frostfur	Reacts 3	Chilling!	From the game					VO_LOOTA_BOSS_09h_Female_Furbolg_EventFrostMagic3_01
+Frostfur	Start of the fight	I told you kobolds to - oh - what have we here?	From the game					VO_LOOTA_BOSS_09h_Female_Furbolg_Intro_01
+Fungalmancer Flurgl	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_FLURGL_01
+Fungalmancer Flurgl	Answers an emote		No words					VO_LOOTA_BOSS_46h_Male_Murloc_EmoteResponse_01
+Fungalmancer Flurgl	Hero power 1	...	From the game					VO_LOOTA_BOSS_46h_Male_Murloc_HeroPower1_01
+Fungalmancer Flurgl	Hero power 2	...?	From the game					VO_LOOTA_BOSS_46h_Male_Murloc_HeroPower2_01
+Fungalmancer Flurgl	Hero power 3	...	From the game					VO_LOOTA_BOSS_46h_Male_Murloc_HeroPower3_01
+Fungalmancer Flurgl	Loses		No words					VO_LOOTA_BOSS_46h_Male_Murloc_Death_01
+Fungalmancer Flurgl	Start of the fight	...!!	From the game					VO_LOOTA_BOSS_46h_Male_Murloc_Intro_01
+George and Karl	Answers an emote	Don't I recognize you from Un'goro?	From the game					VO_LOOTA_BOSS_15h_Male_Human_EmoteResponse_01
+George and Karl	Loses 1		Computers disagree	Each heard something else			Woo-hoo-hoo-hoo!	VO_LOOTA_BOSS_15h_Male_Human_Death_01
+George and Karl	Loses 2	By the Light, you've killed Karl!	From the game					VO_LOOTA_BOSS_15h_Male_Human_PartnerDeath_01
+George and Karl	Reacts 1	Move aside, I'm taking over.	From the game					VO_LOOTA_BOSS_15h_Male_Human_TaggedIn1_01
+George and Karl	Reacts 2	This is ridiculous. Hand me the cards.	From the game					VO_LOOTA_BOSS_15h_Male_Human_TaggedIn2_01
+George and Karl	Reacts 3	Step back, it's MY turn!	From the game					VO_LOOTA_BOSS_15h_Male_Human_TaggedIn3_01
+George and Karl	Start of the fight	Light's sake, Karl! NOW look at where we are!	From the game					VO_LOOTA_BOSS_15h_Male_Human_Intro_01
+Giant Rat	Announcer	A giant rat.	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_GIANTRAT_01
+Gluttonous Trogg	Attack	Must eat!	2 computers agree	2 of 2				VO_LOOTA_109_Male_Trogg_Attack_01
+Gluttonous Trogg	Death	Hungry	2 computers agree	2 of 2				VO_LOOTA_109_Male_Trogg_Death_01
+Gluttonous Trogg	Play	Trogg hungry!	2 computers agree	2 of 2				VO_LOOTA_109_Male_Trogg_Play1_01
+Gnosh the Greatworm	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_GNOSH_01
+Graves the Cleric	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_GRAVES_01
+Graves the Cleric	Answers an emote	Begging for my mercy won't save you.	From the game					VO_LOOTA_BOSS_10h_Male_Human_EmoteResponse_01
+Graves the Cleric	Hero power 1	Believe!	From the game					VO_LOOTA_BOSS_10h_Male_Human_HeroPower1_01
+Graves the Cleric	Hero power 2	You're healed!	From the game					VO_LOOTA_BOSS_10h_Male_Human_HeroPower2_01
+Graves the Cleric	Hero power 3	Turn from the darkness!	From the game					VO_LOOTA_BOSS_10h_Male_Human_HeroPower3_01
+Graves the Cleric	Hero power 4	The Light grants mercy.	From the game					VO_LOOTA_BOSS_10h_Male_Human_HeroPower4_01
+Graves the Cleric	Hero power 5	Glorious!	From the game					VO_LOOTA_BOSS_10h_Male_Human_HeroPower5_01
+Graves the Cleric	Loses	It was meant to be…	From the game					VO_LOOTA_BOSS_10h_Male_Human_Death_01
+Graves the Cleric	Reacts	You never go full Northshire!	From the game					VO_LOOTA_BOSS_10h_Male_Human_EventOverdraw_01
+Graves the Cleric	Start of the fight	Halt! I claim these treasures for the Light!	From the game					VO_LOOTA_BOSS_10h_Male_Human_Intro_01
+Gutmook	Announcer		Computers disagree	Each heard something else			Godmook!	VO_INNKEEPER_Male_Dwarf_HERONAME_GUTMOOK_01
+Gutmook	Answers an emote	You like troggs? I got troggs.	From the game					VO_LOOTA_BOSS_19h_Male_Trogg_EmoteResponse_01
+Gutmook	Hero power 1	C'mere, trogg!	From the game					VO_LOOTA_BOSS_19h_Male_Trogg_HeroPower1_01
+Gutmook	Hero power 2	Keep talking. I got more.	From the game					VO_LOOTA_BOSS_19h_Male_Trogg_HeroPower2_01
+Gutmook	Hero power 3	They can smell magic.	From the game					VO_LOOTA_BOSS_19h_Male_Trogg_HeroPower3_01
+Gutmook	Hero power 4	So much power.	From the game					VO_LOOTA_BOSS_19h_Male_Trogg_HeroPowerHard1_01
+Gutmook	Hero power 5	Keep talking.	From the game					VO_LOOTA_BOSS_19h_Male_Trogg_HeroPowerHard2_01
+Gutmook	Hero power 6	Ahhhh… magic…	From the game					VO_LOOTA_BOSS_19h_Male_Trogg_HeroPowerHard3_01
+Gutmook	Loses		No words					VO_LOOTA_BOSS_19h_Male_Trogg_Death_01
+Gutmook	Reacts	Quiet now - I - eh, too much!	From the game					VO_LOOTA_BOSS_19h_Male_Trogg_EventHandFull_01
+Gutmook	Start of the fight	KNEEL before TROGG!	From the game					VO_LOOTA_BOSS_19h_Male_Trogg_Intro_01
+Inara the Mage	Answers an emote	I have outfoxed bronze dragons. You pose no threat.	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_EmoteResponse_01
+Inara the Mage	Loses	Paradox!	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_Death_01
+Inara the Mage	Reacts 1	You only delay the inevitable!	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_EventManaDestroyed_01
+Inara the Mage	Reacts 10	Time to finish this!	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_TimeRewindPlayCard5_01
+Inara the Mage	Reacts 2	You, too, have been to the Timeless Isle?	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_EventPlayerTimeWalk_01
+Inara the Mage	Reacts 3	Your time will come…	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_RitualPrep1_01
+Inara the Mage	Reacts 4	My power gathers.	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_RitualPrep2_01
+Inara the Mage	Reacts 5	Tick tock…	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_RitualPrep3_01
+Inara the Mage	Reacts 6	I get better every time.	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_TimeRewindPlayCard1_01
+Inara the Mage	Reacts 7	We've done this before.	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_TimeRewindPlayCard2_01
+Inara the Mage	Reacts 8	Time is on my side.	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_TimeRewindPlayCard3_01
+Inara the Mage	Reacts 9	She who controls time, controls the infinite!	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_TimeRewindPlayCard4_01
+Inara the Mage	Start of the fight 1	Time can be unwound. You can be undone.	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_Intro_01
+Inara the Mage	Start of the fight 2	Behold my discovery!	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_TimeRewindStart1_01
+Inara the Mage	Start of the fight 3	The time is now!	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_TimeRewindStart2_01
+Inara the Mage	Start of the fight 4	Again! We do this again!	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_TimeRewindStart3_01
+Inara the Mage	Start of the fight 5	This is my moment!	From the game					VO_LOOTA_BOSS_53h2_Female_Undead_TimeRewindStart4_01
+Ixlid	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_IXLID_01
+Jeeru	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_JEERU_01
+Jeeru	Answers an emote	You'd waste a wish on that?	From the game					VO_LOOTA_BOSS_43h_Female_Djinn_EmoteResponse_01
+Jeeru	Loses		No words					VO_LOOTA_BOSS_43h_Female_Djinn_Death_01
+Jeeru	Reacts 1	What is your desire?	From the game					VO_LOOTA_BOSS_43h_Female_Djinn_HeroAbility1_01
+Jeeru	Reacts 2	One… Two… Three…	From the game					VO_LOOTA_BOSS_43h_Female_Djinn_HeroAbility2_01
+Jeeru	Reacts 3	Wish granted!	From the game					VO_LOOTA_BOSS_43h_Female_Djinn_HeroAbility3_01
+Jeeru	Reacts 4	Heheheh.	From the game					VO_LOOTA_BOSS_43h_Female_Djinn_HeroAbilityHandFull1_01
+Jeeru	Reacts 5	Too much to handle?	From the game					VO_LOOTA_BOSS_43h_Female_Djinn_HeroAbilityHandFull2_01
+Jeeru	Reacts 6	Be careful what you wish for.	From the game					VO_LOOTA_BOSS_43h_Female_Djinn_HeroAbilityHandFull3_01
+Jeeru	Start of the fight	Your wish is my command… For a price…	From the game					VO_LOOTA_BOSS_43h_Female_Djinn_Intro_01
+Karl and George	Answers an emote	I don't speak to strangers.	From the game					VO_LOOTA_BOSS_32h_Male_Human_EmoteResponse_01
+Karl and George	Loses 1		No words					VO_LOOTA_BOSS_32h_Male_Human_Death_01
+Karl and George	Loses 2	George? Oh no, not George!	From the game					VO_LOOTA_BOSS_32h_Male_Human_PartnerDeath_01
+Karl and George	Reacts 1	Let me have a go!	From the game					VO_LOOTA_BOSS_32h_Male_Human_TaggedIn1_01
+Karl and George	Reacts 2	Let me help, George!	From the game					VO_LOOTA_BOSS_32h_Male_Human_TaggedIn2_01
+Karl and George	Reacts 3	Can I go, George? Can I?	From the game					VO_LOOTA_BOSS_32h_Male_Human_TaggedIn3_01
+Kraxx	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_KRAXX_01
+Kraxx	Answers an emote	You are not the master.	From the game					VO_LOOTA_BOSS_39h_Male_Golem_EmoteResponse_01
+Kraxx	Hero power 1	Crush.	From the game					VO_LOOTA_BOSS_39h_Male_Golem_HeroPower1_01
+Kraxx	Hero power 2	Stomp.	From the game					VO_LOOTA_BOSS_39h_Male_Golem_HeroPower2_01
+Kraxx	Hero power 3	None may pass!	From the game					VO_LOOTA_BOSS_39h_Male_Golem_HeroPower3_01
+Kraxx	Hero power 4	So… smalll…	From the game					VO_LOOTA_BOSS_39h_Male_Golem_HeroPower4_01
+Kraxx	Hero power 5	Begone!	From the game					VO_LOOTA_BOSS_39h_Male_Golem_HeroPower5_01
+Kraxx	Loses	I am… broken…	From the game					VO_LOOTA_BOSS_39h_Male_Golem_Death_01
+Kraxx	Start of the fight	Defend… the treasure…	From the game					VO_LOOTA_BOSS_39h_Male_Golem_Intro_01
+Lava-Filled Chamber	Announcer	A Lava-Filled Chamber.	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_MAGMARAGER_01
+Lyris the Wild Mage	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_LYRIS_01
+Lyris the Wild Mage	Answers an emote	You're fired!	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_EmoteResponse_01
+Lyris the Wild Mage	Hero power 1	Need more power…	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_HeroPower1_01
+Lyris the Wild Mage	Hero power 2	More… more!	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_HeroPower2_01
+Lyris the Wild Mage	Hero power 3	Spells are fun! So fun!	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_HeroPower3_01
+Lyris the Wild Mage	Loses	I'm burning!	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_Death_01
+Lyris the Wild Mage	Reacts 1	Fire… FIRE!	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_EventFireball_01
+Lyris the Wild Mage	Reacts 2	Hot hot HOT!	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_EventPyroblast_01
+Lyris the Wild Mage	Reacts 3	Now THIS is my type of fight!	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_EventRagnaros_01
+Lyris the Wild Mage	Reacts 4	So… YOU took the candle?	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_EventTheCandle_01
+Lyris the Wild Mage	Reacts 5	Are you ready for some fireworks?	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_Flamewakers_01
+Lyris the Wild Mage	Start of the fight	The flames will make you dance!	From the game					VO_LOOTA_BOSS_37h_Female_BloodElf_Intro_01
+Mushhuckster Max	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_MAX_01
+Mushhuckster Max	Answers an emote	NO. All sales final.	From the game					VO_LOOTA_BOSS_50h_Male_Kobold_EmoteResponse_01
+Mushhuckster Max	Loses		Computers disagree	Each heard something else			Mushhuckster	VO_LOOTA_BOSS_50h_Male_Kobold_Death_01
+Mushhuckster Max	Reacts 1	Kazakus, Back for more, eh?	From the game					VO_LOOTA_BOSS_50h_Male_Kobold_EventKazakus_01
+Mushhuckster Max	Reacts 2	Oh that - that not good.	From the game					VO_LOOTA_BOSS_50h_Male_Kobold_EventMakePotion1_01
+Mushhuckster Max	Reacts 3	Yeah, this bad, real bad, heh.	From the game					VO_LOOTA_BOSS_50h_Male_Kobold_EventMakePotion2_01
+Mushhuckster Max	Reacts 4	Yeah, heh, you want some? Heh. Too bad.	From the game					VO_LOOTA_BOSS_50h_Male_Kobold_EventMakePotion3_01
+Mushhuckster Max	Reacts 5	Oh! This bad. Smell this!	From the game					VO_LOOTA_BOSS_50h_Male_Kobold_EventUsePotion1_01
+Mushhuckster Max	Reacts 6	Yeah heh hey yeah! Heh.	From the game					VO_LOOTA_BOSS_50h_Male_Kobold_EventUsePotion2_01
+Mushhuckster Max	Reacts 7	Oh WHEW that taste like bad, but good bad.	From the game					VO_LOOTA_BOSS_50h_Male_Kobold_EventUsePotion3_01
+Mushhuckster Max	Start of the fight	Hey… Hey… wanna buy some fungus?	From the game					VO_LOOTA_BOSS_50h_Male_Kobold_Intro_01
+Overseer Mogark	Announcer		Computers disagree	Each heard something else			Mogark / MOO-GARK!	VO_INNKEEPER_Male_Dwarf_HERONAME_MOGARK_01
+Overseer Mogark	Answers an emote	No speak smart-talk. Only speak WHIP!	From the game					VO_LOOTA_BOSS_11h_Male_Trogg_EmoteResponse_01
+Overseer Mogark	Hero power 1	Get moving!	From the game					VO_LOOTA_BOSS_11h_Male_Trogg_HeroPower1_01
+Overseer Mogark	Hero power 2	Go now!	From the game					VO_LOOTA_BOSS_11h_Male_Trogg_HeroPower2_01
+Overseer Mogark	Hero power 3	Faster!	From the game					VO_LOOTA_BOSS_11h_Male_Trogg_HeroPower3_01
+Overseer Mogark	Hero power 4	Step it up!	From the game					VO_LOOTA_BOSS_11h_Male_Trogg_HeroPower4_01
+Overseer Mogark	Hero power 5	Whip it good.	From the game					VO_LOOTA_BOSS_11h_Male_Trogg_HeroPower5_01
+Overseer Mogark	Loses		Computers disagree	Each heard something else			Overseer Mogark Overseer Mogark	VO_LOOTA_BOSS_11h_Male_Trogg_Death_01
+Overseer Mogark	Reacts	Hey-wha? These minions pre-whipped!	From the game					VO_LOOTA_BOSS_11h_Male_Trogg_EventEquality_01
+Overseer Mogark	Start of the fight	Time for pain!	From the game					VO_LOOTA_BOSS_11h_Male_Trogg_Intro_01
+Pathmaker Hamm	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_HAMM_01
+Pathmaker Hamm	Answers an emote	No take boom-boom.	From the game					VO_LOOTA_BOSS_05h_Male_Kobold_EmoteResponse_01
+Pathmaker Hamm	Hero power 1	Boom baby. BOOM!	From the game					VO_LOOTA_BOSS_05h_Male_Kobold_HeroPower1_01
+Pathmaker Hamm	Hero power 2	Hahaha.	From the game					VO_LOOTA_BOSS_05h_Male_Kobold_HeroPower2_01
+Pathmaker Hamm	Hero power 3	Hahahaha.	From the game					VO_LOOTA_BOSS_05h_Male_Kobold_HeroPower3_01
+Pathmaker Hamm	Loses 1		Computers disagree	Each heard something else			Pathmaker Hamm. Pathmaker Hamm. / Roar!	VO_LOOTA_BOSS_05h_Male_Kobold_Death_01
+Pathmaker Hamm	Loses 2	Not like this…!	From the game					VO_LOOTA_BOSS_05h_Male_Kobold_EventMadBomberDeath_01
+Pathmaker Hamm	Reacts	Nice. NICE! Nice nice nice!	From the game					VO_LOOTA_BOSS_05h_Male_Kobold_EventBoomBots_01
+Pathmaker Hamm	Start of the fight	Demolition time!	From the game					VO_LOOTA_BOSS_05h_Male_Kobold_Intro_01
+Russell the Bard	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_RUSSELL_01
+Russell the Bard	Answers an emote	Oh, a heckler, eh?	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_EmoteResponse_01
+Russell the Bard	Death	Goodnight Azeroth!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Death_01
+Russell the Bard	Greetings	They're gaining on you, your options are few…	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song3A_01
+Russell the Bard	Oops	You've sought after wealth, will you lose all your health?	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song3C_01
+Russell the Bard	Reacts 1	Oh hey! Turn that thing down!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_EventBoombox_01
+Russell the Bard	Reacts 10	Time for a duet!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_StealMinstrel_01
+Russell the Bard	Reacts 11	Get over here!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Steal_01
+Russell the Bard	Reacts 12	Come here.	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Steal_02
+Russell the Bard	Reacts 13	It's time to party!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Steal_03
+Russell the Bard	Reacts 2	Kobolds & Catacombs!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_KillingBlowReady_01
+Russell the Bard	Reacts 3	You've signed up the best, you're on a great quest…	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song1A_01
+Russell the Bard	Reacts 4	To find the mighty mother lode!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song1B_01
+Russell the Bard	Reacts 5	There's treasures galore, but perils in store…	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song1C_01
+Russell the Bard	Reacts 6	And construction that's not quite up to code!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song1D_01
+Russell the Bard	Reacts 7	But if you steal their light, then you must take flight	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song2A_01
+Russell the Bard	Reacts 8	Eluding each hazard and each trap.	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song2B_01
+Russell the Bard	Reacts 9	Worst. Roadie. Ever!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_StealDoomsayer_01
+Russell the Bard	Start of the fight	Stay a while, and listen!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Intro_01
+Russell the Bard	Thanks	It's a chaotic race, as the monsters give chase…	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song2C_01
+Russell the Bard	Threaten	To the Kobolds & Catacombs!	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song3D_01
+Russell the Bard	Well played	And all the while you're trying to follow the map.	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song2D_01
+Russell the Bard	Wow	And you fear that you'll never get to home.	From the game					VO_LOOTA_BOSS_51h_Male_Dwarf_Song3B_01
+Seriona	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_SERIONA_01
+Seriona	Answers an emote	Agree to disagree.	From the game					VO_LOOTA_BOSS_40h_Female_Dragon_EmoteResponse_01
+Seriona	Hero power 1	Feeeed…!	From the game					VO_LOOTA_BOSS_40h_Female_Dragon_HeroPower1_01
+Seriona	Hero power 2	Your strength sustains me.	From the game					VO_LOOTA_BOSS_40h_Female_Dragon_HeroPower2_01
+Seriona	Hero power 3	My kind will persevere.	From the game					VO_LOOTA_BOSS_40h_Female_Dragon_HeroPower3_01
+Seriona	Hero power 4	Embrace the twilight.	From the game					VO_LOOTA_BOSS_40h_Female_Dragon_HeroPower4_01
+Seriona	Loses		No words					VO_LOOTA_BOSS_40h_Female_Dragon_Death_01
+Seriona	Reacts 1	Little brother, do not betray us.	From the game					VO_LOOTA_BOSS_40h_Female_Dragon_EventPlayTwilightDrake_01
+Seriona	Reacts 2	Come back to the fold, little one!	From the game					VO_LOOTA_BOSS_40h_Female_Dragon_EventPlayTwilightWhelp_01
+Seriona	Start of the fight	I sense great power. Come closer…	From the game					VO_LOOTA_BOSS_40h_Female_Dragon_Intro_01
+Shroomsayer	Attack	Shroom!	2 computers agree	2 of 2				VO_LOOTA_107_Male_Kobold_Attack_01
+Shroomsayer	Death		Computers disagree	Each heard something else			Oh, the Shroom-anity! / WOAH THE SHROOMANITY!	VO_LOOTA_107_Male_Kobold_Death_02
+Shroomsayer	Play	Fungus Among Us!	2 computers agree	2 of 2				VO_LOOTA_107_Male_Kobold_Play1_01
+Spiritspeaker Azun	Announcer	Azun!	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_AZUN_01
+Spiritspeaker Azun	Answers an emote	I speak to da dead. You speak to da hand.	From the game					VO_LOOTA_BOSS_16h_Male_Troll_EmoteResponse_01
+Spiritspeaker Azun	Loses 1	Now I be talkin' to meself!	From the game					VO_LOOTA_BOSS_16h_Male_Troll_Death_01
+Spiritspeaker Azun	Loses 2	Hah hey, dats a good one.	From the game					VO_LOOTA_BOSS_16h_Male_Troll_EventPlayerDeathrattle1_01
+Spiritspeaker Azun	Loses 3	Nobody rests in peace here.	From the game					VO_LOOTA_BOSS_16h_Male_Troll_EventPlayerDeathrattle2_01
+Spiritspeaker Azun	Loses 4	Lemme give dat one a hand.	From the game					VO_LOOTA_BOSS_16h_Male_Troll_EventPlayerDeathrattle3_01
+Spiritspeaker Azun	Loses 5	Dat one's better off dead.	From the game					VO_LOOTA_BOSS_16h_Male_Troll_EventPlayerDeathrattle4_01
+Spiritspeaker Azun	Loses 6	You only die twice, hah hey.	From the game					VO_LOOTA_BOSS_16h_Male_Troll_EventPlayerDeathrattle5_01
+Spiritspeaker Azun	Start of the fight	I speak, to da dead! S'aright? S'aright.	From the game					VO_LOOTA_BOSS_16h_Male_Troll_Intro_01
+Tad	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_TAD_01
+Tad	Answers an emote	...?!	From the game					VO_LOOTA_BOSS_22h_Male_Murloc_EmoteResponse_01
+Tad	Loses 1	...!!	From the game					VO_LOOTA_BOSS_22h_Male_Murloc_DeathSpecial_01
+Tad	Loses 2		No words					VO_LOOTA_BOSS_22h_Male_Murloc_Death_01
+Tad	Reacts 1	...	From the game					VO_LOOTA_BOSS_22h_Male_Murloc_EventFishUpChest_01
+Tad	Reacts 2	...!!	From the game					VO_LOOTA_BOSS_22h_Male_Murloc_EventSummonCrab_01
+Tad	Reacts 3	...!	From the game					VO_LOOTA_BOSS_22h_Male_Murloc_FishLarge_02
+Tad	Reacts 4	...?	From the game					VO_LOOTA_BOSS_22h_Male_Murloc_FishMedium_01
+Tad	Reacts 5	...	From the game					VO_LOOTA_BOSS_22h_Male_Murloc_FishSmall_01
+Tad	Start of the fight	...!	From the game					VO_LOOTA_BOSS_22h_Male_Murloc_Intro_01
+Thaddock the Thief	Announcer		Computers disagree	Each heard something else			Therock the Thief.	VO_INNKEEPER_Male_Dwarf_HERONAME_THADDOCK_01
+Thaddock the Thief	Answers an emote	Are you new to this dungeon? We're not much for talking here.	From the game					VO_LOOTA_BOSS_13h_Female_Undead_EmoteResponse_01
+Thaddock the Thief	Hero power 1	Step back.	From the game					VO_LOOTA_BOSS_13h_Female_Undead_HeroPower1_01
+Thaddock the Thief	Hero power 2	Move quick.	From the game					VO_LOOTA_BOSS_13h_Female_Undead_HeroPower2_01
+Thaddock the Thief	Hero power 3	In and out of the shadows…	From the game					VO_LOOTA_BOSS_13h_Female_Undead_HeroPower3_01
+Thaddock the Thief	Hero power 4	Never give them a target.	From the game					VO_LOOTA_BOSS_13h_Female_Undead_HeroPower4_01
+Thaddock the Thief	Hero power 5	Behind me!	From the game					VO_LOOTA_BOSS_13h_Female_Undead_HeroPower_01
+Thaddock the Thief	Loses		No words					VO_LOOTA_BOSS_13h_Female_Undead_Death_01
+Thaddock the Thief	Reacts 1	Oh, an adventurer of means…	From the game					VO_LOOTA_BOSS_13h_Female_Undead_EventBagOfCoins_01
+Thaddock the Thief	Reacts 2	Stop! Thief!	From the game					VO_LOOTA_BOSS_13h_Female_Undead_EventStealQuest_01
+The Darkness	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_DARKNESS_01
+The Darkness	Answers an emote	I take candle. That's my thing. That's what I do.	From the game					VO_LOOTA_BOSS_49h_Male_Elemental_EmoteResponse_01
+The Darkness	Hero power 1	Darkness…	From the game					VO_LOOTA_BOSS_49h_Male_Elemental_HeroPower1_01
+The Darkness	Hero power 2	Run away…	From the game					VO_LOOTA_BOSS_49h_Male_Elemental_HeroPower2_01
+The Darkness	Hero power 3	Mwahehehah.	From the game					VO_LOOTA_BOSS_49h_Male_Elemental_HeroPower3_01
+The Darkness	Loses		No words					VO_LOOTA_BOSS_49h_Male_Elemental_Death_01
+The Darkness	Start of the fight	Your light is dwindling, adventurer…	From the game					VO_LOOTA_BOSS_49h_Male_Elemental_Intro_01
+The Mothergloop	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_MOTHERGLOOP_01
+Trapped Room	Announcer		Computers disagree	Each heard something else			A Trapped Room.	VO_INNKEEPER_Male_Dwarf_HERONAME_TRAPPEDROOM_01
+Treasure Vault	Announcer	The Treasure Vault.	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_TREASUREVAULT_01
+Voodoomaster Vex	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_VEX_01
+Voodoomaster Vex	Death	Curses!	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_Death_01
+Voodoomaster Vex	Greetings	I hex you!	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_EmoteResponse_01
+Voodoomaster Vex	Loses 1	That one so rattly!	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_EventPlayerDeathrattles1_01
+Voodoomaster Vex	Loses 2	It do dead-time voodoo.	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_EventPlayerDeathrattles3_01
+Voodoomaster Vex	Reacts 1	Dwarf voodoo is weird voodoo.	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_EventBrann_01
+Voodoomaster Vex	Reacts 2	That one so shouty.	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_EventPlayerBattlecries1_01
+Voodoomaster Vex	Reacts 3	That one yell lots.	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_EventPlayerBattlecries2_01
+Voodoomaster Vex	Reacts 4	Everone so screamy.	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_EventPlayerBattlecries3_01
+Voodoomaster Vex	Reacts 5	Dead voodoo is worst voodoo.	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_EventRivendare_01
+Voodoomaster Vex	Start of the fight	Me do voodoo, too!	From the game					VO_LOOTA_BOSS_38h_Male_Kobold_Intro_01
+Vustrasz the Ancient	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_VUSTRASZ_01
+Vustrasz the Ancient	Answers an emote	I will take that into consideration.	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_EmoteResponse_01
+Vustrasz the Ancient	Hero power 1	Burn, interloper.	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_HeroPower1_01
+Vustrasz the Ancient	Hero power 2	Wretched looter!	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_HeroPower2_01
+Vustrasz the Ancient	Hero power 3	Suffer!	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_HeroPower3_01
+Vustrasz the Ancient	Hero power 4	Begone!	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_HeroPower4_01
+Vustrasz the Ancient	Hero power 5	You can hide no longer.	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_HeroPower5_01
+Vustrasz the Ancient	Loses		No words					VO_LOOTA_BOSS_25h_Male_Dragon_Death_01
+Vustrasz the Ancient	Reacts 1	Marin the Fox! You dare return to this place?	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_EventMarinTheFox_01
+Vustrasz the Ancient	Reacts 2	That is not yours!	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_TreasureDestroy1_01
+Vustrasz the Ancient	Reacts 3	Thief!	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_TreasureDestroy2_01
+Vustrasz the Ancient	Reacts 4	Give it back!	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_TreasureDestroy3_01
+Vustrasz the Ancient	Reacts 5	Grasping child!	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_TreasureDestroy4_02
+Vustrasz the Ancient	Reacts 6	You will pay a price for your greed.	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_TreasureDestroy5_01
+Vustrasz the Ancient	Start of the fight	Show yourself, wretched thief.	From the game					VO_LOOTA_BOSS_25h_Male_Dragon_Intro_01
+Waxmancer Sturmi	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_STURMI_01
+Waxmancer Sturmi	Answers an emote	Me waxmancer, no wax hack.	From the game					VO_LOOTA_BOSS_04h_Female_Kobold_EmoteResponse_01
+Waxmancer Sturmi	Loses		No words					VO_LOOTA_BOSS_04h_Female_Kobold_Death_01
+Waxmancer Sturmi	Reacts 1	Wax off…	From the game					VO_LOOTA_BOSS_04h_Female_Kobold_EventWaxOff_01
+Waxmancer Sturmi	Reacts 2	Wax on!	From the game					VO_LOOTA_BOSS_04h_Female_Kobold_EventWaxOn_01
+Waxmancer Sturmi	Reacts 3	Ohh… handsome!	From the game					VO_LOOTA_BOSS_04h_Female_Kobold_EventWaxRagerPlay_01
+Waxmancer Sturmi	Reacts 4	Oh he just keep coming don't he?	From the game					VO_LOOTA_BOSS_04h_Female_Kobold_EventWaxRagerRespawn_01
+Waxmancer Sturmi	Start of the fight 1	Oh yes, hm, the wax has eyes…	From the game					VO_LOOTA_BOSS_04h_Female_Kobold_Intro1_01
+Waxmancer Sturmi	Start of the fight 2	I make the pretty pretties, such pretty wax pretties.	From the game					VO_LOOTA_BOSS_04h_Female_Kobold_Intro2_01
+Wee Whelp	Announcer	A wee Whelp.	2 computers agree	2 of 2				VO_INNKEEPER_Male_Dwarf_HERONAME_WHELPLING_01
+Wee Whelp	Answers an emote	Not the mamma!	From the game					VO_LOOTA_BOSS_44h_Female_Dragon_EmoteResponse_01
+Wee Whelp	Loses		No words					VO_LOOTA_BOSS_44h_Female_Dragon_Death_01
+Wee Whelp	Start of the fight	Feeding time?	From the game					VO_LOOTA_BOSS_44h_Female_Dragon_Intro_01
+Whompwhisker	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_WHOMPWHISKER_01
+Whompwhisker	Answers an emote	Shut talk-hole! Fight!	From the game					VO_LOOTA_BOSS_41h_Male_Kobold_EmoteResponse_01
+Whompwhisker	Hero power 1	Everybody… Fight!	From the game					VO_LOOTA_BOSS_41h_Male_Kobold_HeroPower1_01
+Whompwhisker	Hero power 2	Brawl!	From the game					VO_LOOTA_BOSS_41h_Male_Kobold_HeroPower2_01
+Whompwhisker	Hero power 3	Pile on!	From the game					VO_LOOTA_BOSS_41h_Male_Kobold_HeroPower3_01
+Whompwhisker	Loses		No words					VO_LOOTA_BOSS_41h_Male_Kobold_Death_01
+Whompwhisker	Reacts	What - WHAT? You fight dirty!	From the game					VO_LOOTA_BOSS_41h_Male_Kobold_EventHornOfCenarius_01
+Whompwhisker	Start of the fight	Give back candle!	From the game					VO_LOOTA_BOSS_41h_Male_Kobold_Intro_01
+Xol the Unscathed	Announcer		No words					VO_INNKEEPER_Male_Dwarf_HERONAME_XOL_01
+Xol the Unscathed	Answers an emote	I only have eyes… for you.	From the game					VO_LOOTA_BOSS_26h_Female_Demon_EmoteResponse_01
+Xol the Unscathed	Loses 1		Computers disagree	Each heard something else			BOOM!	VO_LOOTA_BOSS_26h_Female_Demon_Death_01
+Xol the Unscathed	Loses 2	Fatality.	From the game					VO_LOOTA_BOSS_26h_Female_Demon_EyeStalkDeath_01
+Xol the Unscathed	Reacts 1	Flummox.	From the game					VO_LOOTA_BOSS_26h_Female_Demon_EyeStalkConfuse_01
+Xol the Unscathed	Reacts 2	Fatigue.	From the game					VO_LOOTA_BOSS_26h_Female_Demon_EyeStalkDevitalize_01
+Xol the Unscathed	Reacts 3	Fear.	From the game					VO_LOOTA_BOSS_26h_Female_Demon_EyeStalkFear_01
+Xol the Unscathed	Reacts 4	Flame.	From the game					VO_LOOTA_BOSS_26h_Female_Demon_EyeStalkFire_01
+Xol the Unscathed	Reacts 5	Frost.	From the game					VO_LOOTA_BOSS_26h_Female_Demon_EyeStalkFrost_01
+Xol the Unscathed	Start of the fight	So clever to come so far… let me see you…	From the game					VO_LOOTA_BOSS_26h_Female_Demon_Intro_01

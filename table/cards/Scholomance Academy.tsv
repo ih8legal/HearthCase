@@ -1,0 +1,212 @@
+Card	Sound	Words	State	Computers	World of Warcraft® names	People	Heard as well	File
+Ace Hunter Kreen	Attack	They're Vulnerable!	2 computers agree	2 of 2				VO_SCH_538_Male_NightElf_Attack_01
+Ace Hunter Kreen	Death		No words					VO_SCH_538_Male_NightElf_Death_01
+Ace Hunter Kreen	Entrance	You want my respect? Earn it!	2 computers agree	2 of 2				VO_SCH_538_Male_NightElf_Play_01
+Argent Braggart	Attack	Heh! Another one!	2 computers agree	2 of 2				VO_SCH_149_Male_Draenei_Attack_01
+Argent Braggart	Death		No words					VO_SCH_149_Male_Draenei_Death_01
+Argent Braggart	Play		Computers disagree	Each heard something else			I must have slain 100 or so. / I must have slain one hundred or so.	VO_SCH_149_Male_Draenei_Play_01
+Brittlebone Destroyer	Attack	Become dust!	2 computers agree	2 of 2				VO_SCH_513_Male_Undead_Attack_01
+Brittlebone Destroyer	Death		No words					VO_SCH_513_Male_Undead_Death_01
+Brittlebone Destroyer	Play	They break so easily.	2 computers agree	2 of 2				VO_SCH_513_Male_Undead_Play_01
+Cabal Acolyte	Attack	Join us in death.	2 computers agree	2 of 2				VO_SCH_120_Male_BloodElf_Attack_01
+Cabal Acolyte	Death		Computers disagree	Each heard something else			Acolyte, Spellburst	VO_SCH_120_Male_BloodElf_Death_01
+Cabal Acolyte	Play	Your mind is not your own.	2 computers agree	2 of 2				VO_SCH_120_Male_BloodElf_Play_01
+Cabal Acolyte	Trigger	Dance Puppet, Dance!	2 computers agree	2 of 2				VO_SCH_120_Male_BloodElf_Trigger_01
+Crimson Hothead	Attack		Computers disagree	Each heard something else			Hothead, Spellburst / Hotstreak!	VO_SCH_232_Female_Dragon-Wyrmkin_Attack_01
+Crimson Hothead	Death		No words					VO_SCH_232_Female_Dragon-Wyrmkin_Death_01
+Crimson Hothead	Play	You've got me fired up.	2 computers agree	2 of 2				VO_SCH_232_Female_Dragon-Wyrmkin_Play_02
+Crimson Hothead	Trigger	Now we're cooking!	2 computers agree	2 of 2				VO_SCH_232_Female_Dragon-Wyrmkin_Trigger_01
+Desk Imp	Attack		No words					VO_SCH_145_Male_Imp_Attack_02
+Desk Imp	Death		No words					VO_SCH_145_Male_Imp_Death_01
+Desk Imp	Play		Computers disagree	Each heard something else			More mischief? / My Mastiff!	VO_SCH_145_Male_Imp_Play_01
+Devout Pupil	Attack	Textbook move.	2 computers agree	2 of 2				VO_SCH_139_Male_Human_Attack_02
+Devout Pupil	Death		No words					VO_SCH_139_Male_Human_Death_01
+Devout Pupil	Play	I do love a good study session.	2 computers agree	2 of 2				VO_SCH_139_Male_Human_Play_02
+Diligent Notetaker	Attack	Don't distract me.	2 computers agree	2 of 2				VO_SCH_236_Male_Tauren_Attack_01
+Diligent Notetaker	Death		No words					VO_SCH_236_Male_Tauren_Death_01
+Diligent Notetaker	Play	Could you repeat that?	2 computers agree	2 of 2				VO_SCH_236_Male_Tauren_Play_01
+Diligent Notetaker	Trigger	I'll write that down.	2 computers agree	2 of 2				VO_SCH_236_Male_Tauren_Trigger_01
+Disciplinarian Gandling	Attack	You've learned nothing!	2 computers agree	2 of 2				VO_SCH_126_Male_Human_Attack_02
+Disciplinarian Gandling	Death		No words					VO_SCH_126_Male_Human_Death_01
+Disciplinarian Gandling	Entrance	Class dismissed. Now time for the real lesson.	2 computers agree	2 of 2				VO_SCH_126_Male_Human_Play_01
+Doctor Krastinov	Attack	Nurse Cleaver!	2 computers agree	2 of 2				VO_SCH_425_Male_Human_Attack_01
+Doctor Krastinov	Death		Computers disagree	Each heard something else			Krastinov	VO_SCH_425_Male_Human_Death_01
+Doctor Krastinov	Entrance	Consider this a house call.	2 computers agree	2 of 2				VO_SCH_425_Male_Human_Play_01
+Enchanted Cauldron	Attack	Stir me up.	2 computers agree	2 of 2				VO_SCH_157_Female_AnimatedCauldron_Attack_02
+Enchanted Cauldron	Death		Computers disagree	Each heard something else			Bruh! Bruh! Bruh! / Broom Broom Broom Broom	VO_SCH_157_Female_AnimatedCauldron_Death_01
+Enchanted Cauldron	Play	What's going on in this head of mine?	2 computers agree	2 of 2				VO_SCH_157_Female_AnimatedCauldron_Play_02
+Enchanted Cauldron	Trigger	A delightful brew.	2 computers agree	2 of 2				VO_SCH_157_Female_AnimatedCauldron_Trigger_01
+Firebrand	Attack	Wake up!	2 computers agree	2 of 2				VO_SCH_241_Male_Flamewaker_Attack_01
+Firebrand	Death		Computers disagree	Each heard something else			Firebrand, Spellburst / GAAH!	VO_SCH_241_Male_Flamewaker_Death_01
+Firebrand	Play	You fight me, you get burned.	2 computers agree	2 of 2				VO_SCH_241_Male_Flamewaker_Play_01
+Firebrand	Trigger	Turn it up!	2 computers agree	2 of 2				VO_SCH_241_Male_Flamewaker_Trigger_01
+Fishy Flyer	Attack		No words					VO_SCH_707_Male_Murloc_Attack_01
+Fishy Flyer	Death		No words					VO_SCH_707_Male_Murloc_Death_01
+Fishy Flyer	Play		No words					VO_SCH_707_Male_Murloc_Play_01
+Forest Warden Omu	Attack	Room to grow.	2 computers agree	2 of 2				VO_SCH_614_Female_Botani_Attack_01
+Forest Warden Omu	Death		No words					VO_SCH_614_Female_Botani_Death_01
+Forest Warden Omu	Entrance	In time, you too will bloom.	2 computers agree	2 of 2				VO_SCH_614_Female_Botani_Play_01
+Forest Warden Omu	Trigger	Everbloom.	2 computers agree	2 of 2				VO_SCH_614_Female_Botani_Trigger_01
+Frazzled Freshman	Attack	A little help, please!	2 computers agree	2 of 2				VO_SCH_137_Female_Dwarf_Attack_02
+Frazzled Freshman	Death		No words					VO_SCH_137_Female_Dwarf_Death_01
+Frazzled Freshman	Play	Is anyone else lost?	2 computers agree	2 of 2				VO_SCH_137_Female_Dwarf_Play_01
+Goody Two-Shields	Attack		Computers disagree	Each heard something else			Nothin' gets through! / NOTHING GETS THROUGH!	VO_SCH_532_Female_Dwarf_Attack_01
+Goody Two-Shields	Death		No words					VO_SCH_532_Female_Dwarf_Death_01
+Goody Two-Shields	Play	The best defence is a great defence.	2 computers agree	2 of 2				VO_SCH_532_Female_Dwarf_Play_01
+Goody Two-Shields	Trigger	Haha! Round Two!	2 computers agree	2 of 2				VO_SCH_532_Female_Dwarf_Trigger_01
+Groundskeeper	Attack	Out of my garden!	2 computers agree	2 of 2				VO_SCH_613_Female_Dryad_Attack_02
+Groundskeeper	Death		Computers disagree	Each heard something else			Groundskeeper. Groundskeeper. Groundskeeper. Groundskeeper.	VO_SCH_613_Female_Dryad_Death_01
+Groundskeeper	Play	A clear garden for a clear mind.	2 computers agree	2 of 2				VO_SCH_613_Female_Dryad_Play_01
+Headmaster Kel'Thuzad	Attack	Your soul is mine!	2 computers agree	2 of 2				VO_SCH_224_Male_Human_Attack_02
+Headmaster Kel'Thuzad	Death		No words					VO_SCH_224_Male_Human_Death_01
+Headmaster Kel'Thuzad	Entrance	To control life, we must wield the power of death itself.	2 computers agree	2 of 2				VO_SCH_224_Male_Human_Play_01
+Headmaster Kel'Thuzad	Trigger 1	You serve me now!	2 computers agree	2 of 2				VO_SCH_224_Male_Human_Trigger_01
+Headmaster Kel'Thuzad	Trigger 2	Kitty, Kitty!	2 computers agree	2 of 2				VO_SCH_224_Male_Human_Trigger_03
+Headmaster Kel'Thuzad	Trigger 3		Computers disagree	Each heard something else			Mr. Bigglesworth! / Oh, Mr. Bigglesworth!	VO_SCH_224_Male_Human_Trigger_04
+Headmaster Kel'Thuzad	Trigger 4		No words					VO_SCH_224_Male_Human_Trigger_05
+High Abbess Alura	Attack	Above and Beyond!	2 computers agree	2 of 2				VO_SCH_141_Female_Draenei_Attack_02
+High Abbess Alura	Death		No words					VO_SCH_141_Female_Draenei_Death_01
+High Abbess Alura	Entrance	Become the hero this world needs.	2 computers agree	2 of 2				VO_SCH_141_Female_Draenei_Play_02
+High Abbess Alura	Trigger	Greatness calls.	2 computers agree	2 of 2				VO_SCH_141_Female_Draenei_Trigger_02
+Infiltrator Lilian	Attack	to bones and ashes.	2 computers agree	2 of 2				VO_SCH_426_Female_Human_Attack_01
+Infiltrator Lilian	Death		No words					VO_SCH_426_Female_Human_Death_01
+Infiltrator Lilian	Entrance	Evil lurks in these halls.	2 computers agree	2 of 2				VO_SCH_426_Female_Human_Play_01
+Instructor Fireheart	Attack	Hands-On Experience.	2 computers agree	2 of 2				VO_SCH_507_Female_Human_Attack_01
+Instructor Fireheart	Entrance	Never be afraid of your inner power.	From the game					VO_SCH_507_Female_Human_Play_01
+Instructor Fireheart	Trigger		Computers disagree	Each heard something else			Got him! / Got em'!	VO_SCH_507_Female_Human_Trigger_01
+Intrepid Initiate	Attack	Voila!	2 computers agree	2 of 2				VO_SCH_231_Male_Human_Attack_01
+Intrepid Initiate	Death		No words					VO_SCH_231_Male_Human_Death_01
+Intrepid Initiate	Play	Let me work my magic.	2 computers agree	2 of 2				VO_SCH_231_Male_Human_Play_01
+Intrepid Initiate	Trigger	Magical.	2 computers agree	2 of 2				VO_SCH_231_Male_Human_Trigger_01
+Jandice Barov	Attack	Feeling dizzy?!	From the game					VO_SCH_351_Female_Human_Attack_01
+Jandice Barov	Death		No words					VO_SCH_351_Female_Human_Death_01 ce757aa597f4f784b8b6de439584bdb8
+Jandice Barov	Entrance	What makes something real?	From the game					VO_SCH_351_Female_Human_Play_01
+Judicious Junior	Attack	Aced it!	2 computers agree	2 of 2				VO_SCH_712_Female_Human_Attack_01
+Judicious Junior	Death		No words					VO_SCH_712_Female_Human_Death_01
+Judicious Junior	Play	Another test. My favorite.	2 computers agree	2 of 2				VO_SCH_712_Female_Human_Play_01
+Lab Partner	Attack	Safety third!	2 computers agree	2 of 2				VO_SCH_310_Male_Gnome_Attack_01
+Lab Partner	Death	Go!	2 computers agree	2 of 2				VO_SCH_310_Male_Gnome_Death_01
+Lab Partner	Play	Oh, it says EXPLODE!	2 computers agree	2 of 2				VO_SCH_310_Male_Gnome_Play_01
+Lord Barov	Attack	Follow my lead!	2 computers agree	2 of 2				VO_SCH_526_Male_Human_Attack_01
+Lord Barov	Death		No words					VO_SCH_526_Male_Human_Death_01
+Lord Barov	Entrance	Do try to keep yourselves alive!	2 computers agree	2 of 2				VO_SCH_526_Male_Human_Play_01
+Lorekeeper Polkelt	Attack	It is wisdom you lack!	2 computers agree	2 of 2				VO_SCH_428_Male_Human_Attack_03
+Lorekeeper Polkelt	Death		No words					VO_SCH_428_Male_Human_Death_01
+Lorekeeper Polkelt	Entrance	If power is what you seek, knowledge is what I provide.	2 computers agree	2 of 2				VO_SCH_428_Male_Human_Play_01
+Magehunter	Attack	Lost your wand?	2 computers agree	2 of 2				VO_SCH_276_Female_BloodElf_Attack_01
+Magehunter	Death		No words					VO_SCH_276_Female_BloodElf_Death_01
+Magehunter	Play	What's wrong?	2 computers agree	2 of 2				VO_SCH_276_Female_BloodElf_Play_01
+Mindrender Illucia	Attack	Your mind is empty!	2 computers agree	2 of 2				VO_SCH_159_Female_Human_Attack_01
+Mindrender Illucia	Death		No words					VO_SCH_159_Female_Human_Death_01
+Mindrender Illucia	Entrance	Share your thoughts with the class, now!	2 computers agree	2 of 2				VO_SCH_159_Female_Human_Play_01
+Mozaki, Master Duelist	Attack	Top of me class.	2 computers agree	2 of 2				VO_SCH_400_Female_Troll_Attack_01
+Mozaki, Master Duelist	Death		Computers disagree	Each heard something else			Ugh!	VO_SCH_400_Female_Troll_Death_01
+Mozaki, Master Duelist	Entrance	Who's ready for a little showdown?	2 computers agree	2 of 2				VO_SCH_400_Female_Troll_Play_01
+Ogremancer	Attack	We pass you good.	2 computers agree	2 of 2				VO_SCH_710_Male_Ogre_Attack_01
+Ogremancer	Death		No words					VO_SCH_710_Male_Ogre_Death_01
+Ogremancer	Play	We summon, not you.	2 computers agree	2 of 2				VO_SCH_710_Male_Ogre_Play_01
+Onyx Magescribe	Attack	Be careful with that!	2 computers agree	2 of 2				VO_SCH_230_Male_Dragon-Drakonid_Attack_01
+Onyx Magescribe	Death		No words					VO_SCH_230_Male_Dragon-Drakonid_Death_01
+Onyx Magescribe	Play	Magic is not a toy!	2 computers agree	2 of 2				VO_SCH_230_Male_Dragon-Drakonid_Play_01
+Onyx Magescribe	Trigger	Do not lose these!	2 computers agree	2 of 2				VO_SCH_230_Male_Dragon-Drakonid_Trigger_01
+Pen Flinger	Attack	It wasn't me!	2 computers agree	2 of 2				VO_SCH_248_Male_Gnome_Attack_01
+Pen Flinger	Death		No words					VO_SCH_248_Male_Gnome_Death_01
+Pen Flinger	Play	Hey, Loser!	2 computers agree	2 of 2				VO_SCH_248_Male_Gnome_Play_01
+Pen Flinger	Trigger	Wasn't me!	2 computers agree	2 of 2				VO_SCH_248_Male_Gnome_Trigger_01
+Playmaker	Attack	In it to win it!	2 computers agree	2 of 2				VO_SCH_317_Female_Orc_Attack_01
+Playmaker	Death	Ugh!	2 computers agree	2 of 2				VO_SCH_317_Female_Orc_Death_01
+Playmaker	Play	You aren't even ready for this.	2 computers agree	2 of 2				VO_SCH_317_Female_Orc_Play_01
+Professor Slate	Attack		Computers disagree	Each heard something else			Oh, that's bad. / Ooh, that's bad!	VO_SCH_539_Male_Human_Attack_01
+Professor Slate	Death		No words					VO_SCH_539_Male_Human_Death_01
+Professor Slate	Entrance		Computers disagree	Each heard something else			OgoCreen is very good, or very bad. / Olga Clean is very good, or very bad.	VO_SCH_539_Male_Human_Play_01
+Ras Frostwhisper	Attack	See me after class!	2 computers agree	2 of 2				VO_SCH_273_Male_Human_Attack_01
+Ras Frostwhisper	Death		Computers disagree	Each heard something else			Gah!	VO_SCH_273_Male_Human_Death_01
+Ras Frostwhisper	Entrance	True mastery takes dedication.	2 computers agree	2 of 2				VO_SCH_273_Male_Human_Play_02
+Rattlegore	Attack		Computers disagree	Each heard something else			ROAR!	VO_SCH_621_Male_Undead_Attack_01
+Rattlegore	Death		No words					VO_SCH_621_Male_Undead_Death_01
+Rattlegore	Entrance		No words					VO_SCH_621_Male_Undead_Play_01
+Shadowlight Scholar	Attack	Hardcore!	2 computers agree	2 of 2				VO_SCH_517_Female_Goblin_Attack_01
+Shadowlight Scholar	Death		Computers disagree	Each heard something else			GO!	VO_SCH_517_Female_Goblin_Death_01
+Shadowlight Scholar	Play	Forbidden rituals, you say?	2 computers agree	2 of 2				VO_SCH_517_Female_Goblin_Play_01
+Shan'do Wildclaw	Attack	Feel the breeze!	2 computers agree	2 of 2				VO_SCH_607_Female_NightElf_Attack_02
+Shan'do Wildclaw	Death		No words					VO_SCH_607_Female_NightElf_Death_01
+Shan'do Wildclaw	Entrance	Students, today's class will be outside.	2 computers agree	2 of 2				VO_SCH_607_Female_NightElf_Play_01
+Shardshatter Mystic	Attack	Soul for Soul.	2 computers agree	2 of 2				VO_SCH_355_Female_Troll_Attack_01
+Shardshatter Mystic	Death		Computers disagree	Each heard something else			Shardshatter	VO_SCH_355_Female_Troll_Death_01
+Shardshatter Mystic	Play	This power is exhilarating.	2 computers agree	2 of 2				VO_SCH_355_Female_Troll_Play_01
+Shifty Sophomore	Attack	Look what I found!	2 computers agree	2 of 2				VO_SCH_234_Female_NightElf_Attack_01
+Shifty Sophomore	Death		No words					VO_SCH_234_Female_NightElf_Death_01
+Shifty Sophomore	Play	What could be in here?	2 computers agree	2 of 2				VO_SCH_234_Female_NightElf_Play_01
+Shifty Sophomore	Trigger		No words					VO_SCH_234_Female_NightElf_Trigger_02
+Smug Senior	Attack	No need to worry.	2 computers agree	2 of 2				VO_SCH_709_Male_Human_Attack_03
+Smug Senior	Death		No words					VO_SCH_709_Male_Human_Death_01
+Smug Senior	Play	We'll be fine. It wasn't that big.	2 computers agree	2 of 2				VO_SCH_709_Male_Human_Play_01
+Sneaky Delinquent	Attack	Wait a minute!	2 computers agree	2 of 2				VO_SCH_708_Female_Gnome_Attack_01
+Sneaky Delinquent	Death		No words					VO_SCH_708_Female_Gnome_Death_01
+Sneaky Delinquent	Play		Computers disagree	Each heard something else			Better be something good! / There better be something good.	VO_SCH_708_Female_Gnome_Play_01
+Sorcerous Substitute	Attack	Seeing double?	2 computers agree	2 of 2				VO_SCH_530_Female_Human_Attack_01
+Sorcerous Substitute	Death		No words					VO_SCH_530_Female_Human_Death_01
+Sorcerous Substitute	Play		Computers disagree	Each heard something else			I'm one of a kind. / I'm a one-of-a-kind.	VO_SCH_530_Female_Human_Play_01
+Soulciologist Malicia	Attack	Disappointing!	2 computers agree	2 of 2				VO_SCH_703_Female_HighElf_Attack_01
+Soulciologist Malicia	Death		No words					VO_SCH_703_Female_HighElf_Death_01
+Soulciologist Malicia	Entrance	Pathetic! Put some soul into it!	2 computers agree	2 of 2				VO_SCH_703_Female_HighElf_Play_01
+Soulshard Lapidary	Attack	Watch the gym!	2 computers agree	2 of 2				VO_SCH_704_Female_Draenei_Attack_01
+Soulshard Lapidary	Death		No words					VO_SCH_704_Female_Draenei_Death_01
+Soulshard Lapidary	Play	Such a beautiful Sheen.	2 computers agree	2 of 2				VO_SCH_704_Female_Draenei_Play_01
+Speaker Gidra	Attack	Listen!	2 computers agree	2 of 2				VO_SCH_182_Female_Tauren_Attack_01
+Speaker Gidra	Death		Computers disagree	Each heard something else			Gidra, Windfury, / Ugh!	VO_SCH_182_Female_Tauren_Death_01
+Speaker Gidra	Entrance	Nature speaks through us.	2 computers agree	2 of 2				VO_SCH_182_Female_Tauren_Play_01
+Spirit Jailer	Attack	Yeah!	2 computers agree	2 of 2				VO_SCH_700_Male_Demon_Atttack_02
+Spirit Jailer	Death		Computers disagree	Each heard something else			Ahoy!	VO_SCH_700_Male_Demon_Death_01
+Spirit Jailer	Play	They're not trapped. They're my friends.	2 computers agree	2 of 2				VO_SCH_700_Male_Demon_Play_02
+Star Student Stelina	Attack	Great answer!	2 computers agree	2 of 2				VO_SCH_603_Female_NightElf_Attack_01
+Star Student Stelina	Death		No words					VO_SCH_603_Female_NightElf_Death_01
+Star Student Stelina	Entrance	We'll just have a little peek!	2 computers agree	2 of 2				VO_SCH_603_Female_NightElf_Play_01
+Steeldancer	Attack		Computers disagree	Each heard something else			Waltz out of here! / Walt's out of here!	VO_SCH_522_Female_BloodElf_Attack_01
+Steeldancer	Death		No words					VO_SCH_522_Female_BloodElf_Death_01
+Steeldancer	Play	May I have this dance?	2 computers agree	2 of 2				VO_SCH_522_Female_BloodElf_Play_01
+Steward of Scrolls	Attack		Computers disagree	Each heard something else			Oh, Smudge! / Who's Smudge?	VO_SCH_245_Male_Elemental_Attack_01
+Steward of Scrolls	Death		No words					VO_SCH_245_Male_Elemental_Death_01
+Steward of Scrolls	Play	A charming composition.	2 computers agree	2 of 2				VO_SCH_245_Male_Elemental_Play_01
+Tour Guide	Attack	Your tour ends here!	2 computers agree	2 of 2				VO_SCH_312_Male_Goblin_Attack_02
+Tour Guide	Death		Computers disagree	Each heard something else			Nyah! / YEAH!	VO_SCH_312_Male_Goblin_Death_01
+Tour Guide	Play	You here for the tour?	2 computers agree	2 of 2				VO_SCH_312_Male_Goblin_Play_01
+Transfer Student	Attack	Take a trip.	2 computers agree	2 of 2				VO_SCH_199_Male_Vulpera_Attack_01
+Transfer Student	Death		No words					VO_SCH_199_Male_Vulpera_Death_01
+Transfer Student	Entrance	Home is where the wagon is.	2 computers agree	2 of 2				VO_SCH_199_Male_Vulpera_Play_01
+Troublemaker	Attack	Ha! Nerd!	2 computers agree	2 of 2				VO_SCH_337_Male_Orc_Attack_03
+Troublemaker	Death		No words					VO_SCH_337_Male_Orc_Death_01
+Troublemaker	Play	You're in my school now!	2 computers agree	2 of 2				VO_SCH_337_Male_Orc_Play_02
+Turalyon, the Tenured	Attack	The time is now!	2 computers agree	2 of 2				VO_SCH_135_Male_Human_Attack_01
+Turalyon, the Tenured	Death		Computers disagree	Each heard something else			Turalyon	VO_SCH_135_Male_Human_Death_01
+Turalyon, the Tenured	Entrance	Rise to the challenge!	2 computers agree	2 of 2				VO_SCH_135_Male_Human_Play_01
+Vectus	Attack	Begin the torture!	2 computers agree	2 of 2				VO_SCH_162_Male_Human_Attack_03
+Vectus	Death		No words					VO_SCH_162_Male_Human_Death_01
+Vectus	Entrance		Computers disagree	Each heard something else			Fly! Make true toys of them! / Fly! Make chew toys of them!	VO_SCH_162_Male_Human_Play_04
+Vilefiend Trainer	Attack	they bite.	2 computers agree	2 of 2				VO_SCH_705_Female_NightElf_Attack_01
+Vilefiend Trainer	Death		No words					VO_SCH_705_Female_NightElf_Death_01
+Vilefiend Trainer	Play	I like to think they teach me.	2 computers agree	2 of 2				VO_SCH_705_Female_NightElf_Play_01
+Void Drinker	Attack	A Satisfying Soul!	2 computers agree	2 of 2				VO_SCH_343_Male_VoidWraith_Attack_01
+Void Drinker	Death		No words					VO_SCH_343_Male_VoidWraith_Death_01
+Void Drinker	Play	Consume all.	2 computers agree	2 of 2				VO_SCH_343_Male_VoidWraith_Play_01
+Voracious Reader	Attack	This is overdue.	2 computers agree	2 of 2				VO_SCH_142_Female_Gnome_Attack_01
+Voracious Reader	Death	Go!	2 computers agree	2 of 2				VO_SCH_142_Female_Gnome_Death_01
+Voracious Reader	Play	You have to read this one.	2 computers agree	2 of 2				VO_SCH_142_Female_Gnome_Play_02
+Voracious Reader	Trigger	To the library!	2 computers agree	2 of 2				VO_SCH_142_Female_Gnome_Trigger_01
+Vulpera Toxinblade	Attack	Oh! A victim!	2 computers agree	2 of 2				VO_SCH_519_Female_Vulpera_Attack_01
+Vulpera Toxinblade	Death		No words					VO_SCH_519_Female_Vulpera_Death_01
+Vulpera Toxinblade	Play	A little something I whipped up.	2 computers agree	2 of 2				VO_SCH_519_Female_Vulpera_Play_01
+Wand Thief	Attack	Guaranteed magic!	2 computers agree	2 of 2				VO_SCH_350_Female_Gnome_Attack_02
+Wand Thief	Death		No words					VO_SCH_350_Female_Gnome_Death_01
+Wand Thief	Play	Buy wand, get wand free.	2 computers agree	2 of 2				VO_SCH_350_Female_Gnome_Play_01
+Wandmaker	Attack	The wand picks you.	2 computers agree	2 of 2				VO_SCH_160_Female_Human_Attack_01
+Wandmaker	Death		No words					VO_SCH_160_Female_Human_Death_01
+Wandmaker	Play		Computers disagree	Each heard something else			You don't pick the wand, silly. / You don't pick the one, silly.	VO_SCH_160_Female_Human_Play_02
+Wretched Tutor	Attack		Computers disagree	Each heard something else			Wheelie, you never learn! / Will you never learn?	VO_SCH_313_Female_Draenei_Attack_02
+Wretched Tutor	Death		No words					VO_SCH_313_Female_Draenei_Death_01
+Wretched Tutor	Play	Grades getting low?	2 computers agree	2 of 2				VO_SCH_313_Female_Draenei_Play_02
+Wretched Tutor	Trigger		Computers disagree	Each heard something else			An EDUCATION! / And education!	VO_SCH_313_Female_Draenei_Trigger_02
+Wyrm Weaver	Attack	Derivative.	2 computers agree	2 of 2				VO_SCH_243_Female_BloodElf_Attack_01
+Wyrm Weaver	Death		Computers disagree	Each heard something else			Wyrm, Spellburst, Wyrm!	VO_SCH_243_Female_BloodElf_Death_01
+Wyrm Weaver	Play	Always hungry for more.	2 computers agree	2 of 2				VO_SCH_243_Female_BloodElf_Play_01
+Wyrm Weaver	Trigger	It's feeding time!	2 computers agree	2 of 2				VO_SCH_243_Female_BloodElf_Trigger_01
