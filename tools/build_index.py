@@ -455,6 +455,24 @@ def best_of_same(cards, sounds):
     return [max(several, key=lambda card: (len(sounds.of(card)), -len(card["id"]))) for several in same.values()]
 
 
+ANNOUNCER = "Announcer"
+
+
+def repeats(cards, sounds, regular):
+    """The ids of heroes who are among the collectible ones too, and say nothing here that they don't say there. That the
+    announcer calls their name doesn't count. `regular` is the other index."""
+    heroes = {card["name"] for card in regular["cards"] if card["type"] == "HERO"}
+    rows = (row.split("\t") for card in regular["cards"] for row in card.get("sounds", "").splitlines())
+    known = {file for _, _, *files in rows for file in files}
+    return {
+        card["id"]
+        for card in cards
+        if card["type"] == "HERO"
+        and card["name"] in heroes
+        and all(label.startswith(ANNOUNCER) or known.issuperset(files) for _, label, files in sounds.of(card))
+    }
+
+
 def add_heard(index, known):
     """Puts in what computers and people found out about sounds without words. `known` is what words.said_in wants."""
     written = {row.split("\t")[0] for row in index["words"].splitlines()}
@@ -478,16 +496,20 @@ def owners(cards):
     return {weapon: hero for weapon, hero in found.items() if hero}
 
 
-def build_npcs(cards, table, places, now, game, names=()):
+def build_npcs(cards, table, places, now, game, names=(), regular=None):
     """The index of everything that nobody can collect. It is like the other one, but its cards are in places instead of
-    classes. `cards` is from npcs.py, and `game` from game_npcs.py. `names` are those of all other cards."""
+    classes. `cards` is from npcs.py, and `game` from game_npcs.py. `names` are those of all other cards, and
+    `regular` is the index of the collectible ones."""
     pictures = set(game["pictures"])
     # places.json may be newer than the list from npcs.py.
     cards = [card | {"place": place_of(card, places)} for card in cards if card["id"] in pictures]
     cards = best_of_same(cards, NpcSounds(game, cards))
+    weapons = owners(cards)
+    # Somebody who has a weapon stays all the same, because it leads to him.
+    again = repeats(cards, NpcSounds(game, cards), regular) - {*weapons.values()} if regular else ()
+    cards = [card for card in cards if card["id"] not in again]
     speaking = functools.partial(NpcSounds, names=names)
     index, _, _ = build(cards, table, now, game, {"cards": {}}, speaking=speaking)
-    weapons = owners(cards)
     place = {card["id"]: card["place"] for card in cards}
     counts = collections.Counter(place.values())
     for card in index["cards"]:
@@ -918,7 +940,7 @@ def main():
     places = json.loads(PLACES_FILE.read_text())
     game_npcs = json.loads(args.game_npcs.read_text())
     names = {card["name"] for card in cards if card.get("name")}
-    npcs = build_npcs(json.loads(args.npcs.read_text()), table, places, now, game_npcs, names)
+    npcs = build_npcs(json.loads(args.npcs.read_text()), table, places, now, game_npcs, names, index)
     heard = words.read_json(args.transcripts) | words.read_json(args.heard)
     corrections = args.corrections.read_text() if args.corrections and args.corrections.exists() else ""
     known = (heard, words.read_corrections(corrections), words.read_json(args.people))
