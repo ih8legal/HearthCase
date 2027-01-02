@@ -47,7 +47,7 @@ class CorrectionsTest {
     private val rows = "0\tEntrance\tVO_Play\tHorns\n0\tPlay\tVO_Play\n0\tAttack\tVO_Attack\n0\tDeath\tVO_Death\n0\tMusic\tHorns\n0\tHello\tVO_Game\n0\tBoth\tVO_Play\tVO_Death"
     private val index =
         CardIndex(
-            schema = 13,
+            schema = 14,
             built = "",
             art = "",
             groups = emptyList(),
