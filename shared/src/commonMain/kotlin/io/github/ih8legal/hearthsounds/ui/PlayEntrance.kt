@@ -31,10 +31,12 @@ fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.fi
 val Card.opener: CardSound?
     get() =
         when {
-            isBoss -> entrance ?: sounds.find { it.label.startsWith("Start of the ") } ?: sounds.find { it.label == "Greetings" }
+            isBoss -> entrance.takeIf { hasMusic } ?: sounds.find { it.label.startsWith("Start of the ") } ?: sounds.find { it.label == "Greetings" }
             isSkin -> sounds.find { it.label == "Greetings" }
             else -> entrance
         }
+
+private val Card.hasMusic: Boolean get() = sounds.any { it.group == 0 && it.label.startsWith("Music") }
 
 /** Whether there is anything to wait for before it can be put down. Every weapon makes a sound when it is taken out. */
 val Card.hasOpener: Boolean get() = opener != null || type == "WEAPON"

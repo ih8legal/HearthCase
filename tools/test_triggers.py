@@ -49,7 +49,9 @@ class Labels(unittest.TestCase):
 
     def test_moments(self):
         self.check(
+            PHASE2_10="Second phase",
             PHASE2_ALT_11="Second phase",
+            Male_HumanGhost_EventTurn2_01="Second turn",
             GLOAT3_35="Gloats",
             Male_Troll_Shrine_Killed_03="The shrine is gone",
             Male_Troll_Kill_Shrine_Mage_01="Destroys the mage's shrine",

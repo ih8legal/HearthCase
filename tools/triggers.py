@@ -96,9 +96,14 @@ class Triggers:
 
     def of(self, name):
         """What to call a line by what is behind the id in the name of its sound, or None if that says nothing."""
-        name = re.sub(r"(_?\d+)+( [0-9a-f]{32})?$", "", GENDER.sub("", name).strip("_"))
+        name = re.sub(r" [0-9a-f]{32}$", "", GENDER.sub("", name).strip("_"))
         for _ in range(2):
             name = BEFORE.sub("", name)
+        # A number before the one of the take can matter, such as in PHASE2_10.
+        said = SAYINGS.get(plain(re.sub(r"_\d+$", "", name)))
+        if said:
+            return said
+        name = re.sub(r"(_?\d+)+$", "", name)
         if re.search(r"emote|response$", name, re.I):
             emote = next((EMOTES[word] for word in EMOTES if word in plain(name)), None)
             return f"Answers “{emote}”" if emote else "Answers an emote"

@@ -1018,6 +1018,8 @@ async function npcShots(name, options) {
     if (!isBack || !page.url().includes("#card/NAX9_05")) fail(`His weapon was not opened on ${name}: ${page.url()}`);
     await page.waitForTimeout(6000);
     await shot("his-weapon");
+  } else if (isThere) {
+    fail(`His weapon could not be pressed on ${name}:\n${await outline(page)}`);
   }
   await context.close();
 }

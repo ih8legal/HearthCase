@@ -62,8 +62,8 @@ fun CardIndex.find(
  */
 private fun Card.sound(saved: SavedSound): CardSound? {
     val same = sounds.filter { it.group == saved.group }
-    val found = same.filter { it.files == saved.files }
-    return found.find { it.label == saved.label } ?: found.firstOrNull() ?: sounds.find { it.files == saved.files } ?: same.find { it.label == saved.label }
+    val found = same.filter { it.files == saved.files }.ifEmpty { sounds.filter { it.files == saved.files } }
+    return found.find { it.label == saved.label } ?: found.firstOrNull() ?: same.find { it.label == saved.label }
 }
 
 /** What was kept for a sound, or null if it isn't a favorite. The game may have changed its name or files since. */
