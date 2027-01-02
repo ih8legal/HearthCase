@@ -5,6 +5,7 @@ package io.github.ih8legal.hearthsounds.ui
 import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.data.Corrections
 import io.github.ih8legal.hearthsounds.data.Filters
 import io.github.ih8legal.hearthsounds.data.Sort
 import io.github.ih8legal.hearthsounds.platform.CardIndexRepository
@@ -52,6 +53,7 @@ private external fun writeSession(key: String, value: String)
 class BrowserLibraryModel(
     private val repository: CardIndexRepository,
     private val settings: LibrarySettings,
+    private val corrections: Corrections,
     private val scope: CoroutineScope,
     /** What the names of its own settings start with. */
     private val own: String = "",
@@ -76,7 +78,7 @@ class BrowserLibraryModel(
 
     override val results: StateFlow<Results?> =
         combine(indexState, choiceState.filterNotNull()) { state, choice -> state to choice }
-            .flatMapLatest { (state, choice) -> (state as? IndexState.Ready)?.index?.look(choice) ?: flowOf(null) }.flowOn(Dispatchers.Default)
+            .flatMapLatest { (state, choice) -> (state as? IndexState.Ready)?.index?.look(choice, corrections.mine.value) ?: flowOf(null) }.flowOn(Dispatchers.Default)
             .stateIn(scope, SharingStarted.Eagerly, null)
 
     init {

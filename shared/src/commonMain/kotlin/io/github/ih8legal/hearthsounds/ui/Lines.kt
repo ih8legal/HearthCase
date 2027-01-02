@@ -57,7 +57,6 @@ import io.github.ih8legal.hearthsounds.data.foundIn
 import io.github.ih8legal.hearthsounds.data.words
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.*
-import io.github.ih8legal.hearthsounds.share.ShareRequest
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -96,7 +95,6 @@ internal fun Lines(
 ) {
     val mine by LocalHearthsounds.current.corrections.mine.collectAsStateWithLifecycle()
     var held by remember { mutableStateOf<Voice?>(null) }
-    var sharing by remember { mutableStateOf<ShareRequest?>(null) }
     val scroll = key(choice.toString()) { rememberLazyGridState() }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     LazyVerticalGrid(
@@ -124,7 +122,6 @@ internal fun Lines(
         item(span = { GridItemSpan(maxLineSpan) }, contentType = "notice") { Notice(Modifier.padding(top = 24.dp), web = webNotice) }
     }
     held?.let { voice -> WordsSheet(index, voice, onDismiss = { held = null }) }
-    sharing?.let { ShareSheet(it) { sharing = null } }
 }
 
 @Composable

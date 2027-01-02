@@ -155,7 +155,7 @@ private fun BrowserApp() {
         makeOwnEntrance = OwnMaker { card -> if (card.scene != null) OwnEntrance() else null }
         true
     }
-    val library = remember(platform) { BrowserLibraryModel(platform.cardList, platform.librarySettings, scope) }
+    val library = remember(platform) { BrowserLibraryModel(platform.cardList, platform.librarySettings, platform.corrections, scope) }
     val keepsNothing = remember { !browserCanStore() }
     val thuds = remember(platform) { BrowserThuds(platform.soundRepository) }
     var hash by remember { mutableStateOf(currentHash().ifEmpty { "#library" }) }
@@ -187,7 +187,7 @@ private fun BrowserApp() {
         val isMissing = index != null && (cardId?.let { index.card(it) == null } == true || (tab == HomeTab.FAVORITES && marked.hasOthersThan(index)))
         if (tab == HomeTab.NPCS || isMissing) needsNpcs = true
     }
-    val npcs = if (needsNpcs) remember(platform) { BrowserLibraryModel(platform.npcList, platform.librarySettings, scope, "npcs-") } else null
+    val npcs = if (needsNpcs) remember(platform) { BrowserLibraryModel(platform.npcList, platform.librarySettings, platform.corrections, scope, "npcs-") } else null
     val npcState = npcs?.index?.collectAsState()?.value
     val npcIndex = (npcState as? IndexState.Ready)?.index
 
