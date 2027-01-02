@@ -48,7 +48,7 @@
     <string name="seconds">%1$s s</string>
     <string name="thats_right">That's right</string>
     <string name="fix_words">Fix the words</string>
-    <string name="write_words">What did you hear?</string>
+    <string name="write_words">Add a transcript</string>
     <string name="without_words">There are no words in it</string>
     <string name="take_back">Take back what you said</string>
     <string name="what_you_hear">What you hear</string>
@@ -239,14 +239,14 @@
     <string name="empty_board_help">Hold a sound under "All" and pick this board.</string>
     <string name="no_favorite_matches">None of your favorites match</string>
 
-    <string name="notice">Unofficial fan app, not affiliated with or endorsed by Blizzard Entertainment®. All Hearthstone® and World of Warcraft® content, including art, sounds and names, belongs to Blizzard Entertainment, Inc. All rights reserved. This app contains no game files.</string>
+    <string name="notice">Unofficial fan app, not affiliated with or endorsed by Blizzard Entertainment®. All Hearthstone® and World of Warcraft® content, including art, sounds and names, belongs to Blizzard Entertainment, Inc. All rights reserved. This app doesn't include or host any game files.</string>
     <string name="about_unofficial">A free, unofficial fan app. It isn't affiliated with, sponsored by or endorsed by Blizzard Entertainment®.</string>
     <string name="about_content">All Hearthstone® and World of Warcraft® content, including art, sounds and names, belongs to Blizzard Entertainment, Inc. All rights reserved.</string>
     <string name="about_trademarks">World of Warcraft®, Warcraft, Hearthstone and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or other countries.</string>
-    <string name="about_sources">This app contains no game files.</string>
+    <string name="about_sources">This app doesn't include or host any game files.</string>
     <string name="about_version">Version %1$s, cards from %2$s</string>
-    <string name="notice_web">Unofficial fan site, not affiliated with or endorsed by Blizzard Entertainment®. All Hearthstone® and World of Warcraft® content, including art, sounds and names, belongs to Blizzard Entertainment, Inc. All rights reserved. This site contains no game files.</string>
-    <string name="about_sources_web">This site contains no game files.</string>
+    <string name="notice_web">Unofficial fan site, not affiliated with or endorsed by Blizzard Entertainment®. All Hearthstone® and World of Warcraft® content, including art, sounds and names, belongs to Blizzard Entertainment, Inc. All rights reserved. This site doesn't include or host any game files.</string>
+    <string name="about_sources_web">This site doesn't include or host any game files.</string>
     <string name="npcs_failed">Your NPCs can't be shown</string>
     <string name="npcs_failed_help">Their list couldn't be opened, but your favorites are still saved. Try again later.</string>
     <string name="load_failed_web">Refresh the page. If that doesn't help, this build was made without its card list.</string>
