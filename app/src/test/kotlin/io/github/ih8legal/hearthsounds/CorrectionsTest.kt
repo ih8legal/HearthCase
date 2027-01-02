@@ -1,11 +1,14 @@
 package io.github.ih8legal.hearthsounds
 
+import io.github.ih8legal.hearthsounds.data.ALL_CARDS
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Correction
 import io.github.ih8legal.hearthsounds.data.Corrections
+import io.github.ih8legal.hearthsounds.data.Filters
 import io.github.ih8legal.hearthsounds.data.GameFiles
 import io.github.ih8legal.hearthsounds.data.HeardName
+import io.github.ih8legal.hearthsounds.data.saying
 import io.github.ih8legal.hearthsounds.data.words
 import io.github.ih8legal.hearthsounds.ui.LibrarySettings
 import org.junit.Assert.assertEquals
@@ -94,6 +97,18 @@ class CorrectionsTest {
         assertNull("Nobody speaks", index.words(sound("Play"), corrections.mine.value))
         corrections.takeBack("VO_Play")
         assertEquals("This is for Jared!", index.words(sound("Play"), Corrections(kept).mine.value))
+    }
+
+    @Test
+    fun `the search finds what somebody has corrected`() {
+        val corrections = Corrections(kept)
+        corrections.say("VO_Play", "This is for Jarod!")
+
+        fun found(query: String) = index.saying(ALL_CARDS, query, Filters(), corrections.mine.value).map { it.words }
+        assertEquals(listOf("This is for Jarod!"), found("jarod"))
+        assertEquals(emptyList<String>(), found("jared"))
+        corrections.say("VO_Play", "")
+        assertEquals(emptyList<String>(), found("this is"))
     }
 
     @Test

@@ -96,9 +96,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Without a name or this merging, a single artifact wouldn't get a folder of its own.
       - uses: actions/download-artifact@v8
         with:
-          path: found/
+          name: lists
+          path: found/lists/
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: part-*
+          merge-multiple: true
+          path: found/parts/
 
       - uses: actions/setup-python@v7
         with:
@@ -109,5 +117,5 @@ jobs:
           cp found/lists/transcripts.json transcripts.json
           shopt -s nullglob
           python tools/transcripts.py join --known found/lists/heard.json --out heard.json --plain transcripts.json \
-            found/part-*/part-*.json
+            found/parts/part-*.json
           bash tools/ci/publish_transcripts.sh transcripts.json heard.json
