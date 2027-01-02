@@ -106,7 +106,8 @@ fun SoundRow(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             SoundName(sound.label, quote, Modifier.weight(1f))
                             Text(
-                                tap.clip?.let { seconds(it.durationMs) }.orEmpty(),
+                                tap.clip?.let { stringResource(Res.string.seconds, seconds(it.durationMs)) }.orEmpty(),
+                                Modifier.padding(start = 12.dp),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

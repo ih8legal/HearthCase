@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -51,17 +50,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.ih8legal.hearthsounds.audio.SoundClip
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.Correction
 import io.github.ih8legal.hearthsounds.data.Corrections
 import io.github.ih8legal.hearthsounds.data.Heard
 import io.github.ih8legal.hearthsounds.data.HeardName
 import io.github.ih8legal.hearthsounds.data.Voice
-import io.github.ih8legal.hearthsounds.data.saved
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.Res
-import io.github.ih8legal.hearthsounds.resources.add_to_favorites
+import io.github.ih8legal.hearthsounds.resources.ai_agrees
+import io.github.ih8legal.hearthsounds.resources.ai_agrees_help
+import io.github.ih8legal.hearthsounds.resources.ai_all_guesses
+import io.github.ih8legal.hearthsounds.resources.ai_differs
+import io.github.ih8legal.hearthsounds.resources.ai_guess
+import io.github.ih8legal.hearthsounds.resources.ai_guesses
+import io.github.ih8legal.hearthsounds.resources.ai_nothing
+import io.github.ih8legal.hearthsounds.resources.ai_nothing_help
+import io.github.ih8legal.hearthsounds.resources.ai_one
 import io.github.ih8legal.hearthsounds.resources.cancel
 import io.github.ih8legal.hearthsounds.resources.checked_by_hand
 import io.github.ih8legal.hearthsounds.resources.checked_by_you
@@ -69,22 +74,11 @@ import io.github.ih8legal.hearthsounds.resources.checked_by_you_help
 import io.github.ih8legal.hearthsounds.resources.checked_nobody
 import io.github.ih8legal.hearthsounds.resources.checked_nobody_help
 import io.github.ih8legal.hearthsounds.resources.checked_people
-import io.github.ih8legal.hearthsounds.resources.computers_agree
-import io.github.ih8legal.hearthsounds.resources.computers_agree_help
-import io.github.ih8legal.hearthsounds.resources.computers_differ
-import io.github.ih8legal.hearthsounds.resources.computers_guess
-import io.github.ih8legal.hearthsounds.resources.computers_guesses
-import io.github.ih8legal.hearthsounds.resources.computers_nothing
-import io.github.ih8legal.hearthsounds.resources.computers_nothing_help
-import io.github.ih8legal.hearthsounds.resources.computers_one
 import io.github.ih8legal.hearthsounds.resources.couldnt_load
 import io.github.ih8legal.hearthsounds.resources.fix_note
 import io.github.ih8legal.hearthsounds.resources.fix_words
 import io.github.ih8legal.hearthsounds.resources.ic_check
-import io.github.ih8legal.hearthsounds.resources.ic_heart
-import io.github.ih8legal.hearthsounds.resources.ic_heart_filled
 import io.github.ih8legal.hearthsounds.resources.ic_search
-import io.github.ih8legal.hearthsounds.resources.ic_share
 import io.github.ih8legal.hearthsounds.resources.ic_wave
 import io.github.ih8legal.hearthsounds.resources.name_known
 import io.github.ih8legal.hearthsounds.resources.name_known_help
@@ -95,17 +89,13 @@ import io.github.ih8legal.hearthsounds.resources.names_alike
 import io.github.ih8legal.hearthsounds.resources.no_words
 import io.github.ih8legal.hearthsounds.resources.no_words_yet
 import io.github.ih8legal.hearthsounds.resources.quoted
-import io.github.ih8legal.hearthsounds.resources.remove_from_favorites
 import io.github.ih8legal.hearthsounds.resources.save
-import io.github.ih8legal.hearthsounds.resources.share
 import io.github.ih8legal.hearthsounds.resources.slower
 import io.github.ih8legal.hearthsounds.resources.take_back
 import io.github.ih8legal.hearthsounds.resources.thats_right
-import io.github.ih8legal.hearthsounds.resources.what_they_heard
 import io.github.ih8legal.hearthsounds.resources.what_you_hear
 import io.github.ih8legal.hearthsounds.resources.without_words
 import io.github.ih8legal.hearthsounds.resources.write_words
-import io.github.ih8legal.hearthsounds.share.ShareRequest
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -120,26 +110,13 @@ private const val SLOW = 0.6f
 internal fun WordsSheet(
     index: CardIndex,
     voice: Voice,
-    onShare: (ShareRequest) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val platform = LocalHearthsounds.current
-    val marked by platform.favorites.marked.collectAsStateWithLifecycle()
-    val saved = marked.saved(voice.card, voice.sound)
     val mine by platform.corrections.mine.collectAsStateWithLifecycle()
     var fixing by rememberSaveable(voice.file) { mutableStateOf(false) }
-    val whole = rememberSoundTap("share ${voice.card.keyOf(voice.sound)}", voice.sound, index)
     DisposableEffect(Unit) { onDispose { platform.soundPlayback.stop() } }
 
-    /** Shares the whole sound, which can have music in it. */
-    fun share(clip: SoundClip) {
-        onDismiss()
-        onShare(
-            ShareRequest(voice.card.name, voice.sound.label, platform.artUrl(index, voice.card.id), clip) {
-                platform.soundRepository.load(voice.sound, index).getOrThrow()
-            },
-        )
-    }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(true)) {
         Column(
             Modifier.testTag("words-sheet").verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 20.dp),
@@ -171,17 +148,6 @@ internal fun WordsSheet(
                     }
                 } else {
                     WordButtons(index, voice, onFix = { fixing = true }, onSay = { platform.corrections.say(voice.file, it) })
-                }
-                HorizontalDivider()
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton({ whole.clip?.let(::share) }, Modifier.weight(1f).heightIn(min = 48.dp), enabled = whole.clip != null) {
-                        Icon(painterResource(Res.drawable.ic_share), null, Modifier.padding(end = 8.dp))
-                        Text(stringResource(Res.string.share))
-                    }
-                    TextButton({ platform.favorites.toggle(saved ?: voice.card.saved(voice.sound)) }, Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Icon(painterResource(if (saved != null) Res.drawable.ic_heart_filled else Res.drawable.ic_heart), null, Modifier.padding(end = 8.dp))
-                        Text(stringResource(if (saved != null) Res.string.remove_from_favorites else Res.string.add_to_favorites), maxLines = 2)
-                    }
                 }
             }
         }
@@ -253,7 +219,7 @@ internal fun Listen(
     }
 }
 
-/** How sure the words are: what the computers heard, whether the names are known, and who has checked it. */
+/** How sure the words are: what the AI heard, whether the names are known, and who has checked it. */
 @Composable
 private fun WordFacts(
     index: CardIndex,
@@ -264,7 +230,7 @@ private fun WordFacts(
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             if (heard?.isChecked != true) {
-                Fact(Res.drawable.ic_wave, computers(heard), computersHelp(heard))
+                Fact(Res.drawable.ic_wave, aiSays(heard), aiHelp(heard))
                 heard?.names?.take(MOST_NAMES)?.forEach { NameFact(it) }
             }
             when {
@@ -280,30 +246,30 @@ private fun WordFacts(
 private const val MOST_NAMES = 3
 
 @Composable
-private fun computers(heard: Heard?): String =
+private fun aiSays(heard: Heard?): String =
     stringResource(
         when {
-            heard == null -> Res.string.computers_nothing
-            heard.words.isNotEmpty() -> Res.string.computers_agree
-            heard.guesses.size == 1 -> Res.string.computers_one
-            else -> Res.string.computers_differ
+            heard == null -> Res.string.ai_nothing
+            heard.words.isNotEmpty() -> Res.string.ai_agrees
+            heard.guesses.size == 1 -> Res.string.ai_one
+            else -> Res.string.ai_differs
         },
     )
 
 @Composable
-internal fun computersHelp(heard: Heard?): String {
+internal fun aiHelp(heard: Heard?): String {
     val guesses = heard?.guesses.orEmpty()
     return when {
-        heard == null -> stringResource(Res.string.computers_nothing_help)
-        heard.words.isNotEmpty() -> stringResource(Res.string.computers_agree_help)
-        guesses.size < 2 -> stringResource(Res.string.computers_guess, guesses.firstOrNull().orEmpty())
-        else -> stringResource(Res.string.computers_guesses, guesses[0], guesses[1])
+        heard == null -> stringResource(Res.string.ai_nothing_help)
+        heard.words.isNotEmpty() -> stringResource(Res.string.ai_agrees_help)
+        guesses.size < 2 -> stringResource(Res.string.ai_guess, guesses.firstOrNull().orEmpty())
+        else -> stringResource(Res.string.ai_guesses, guesses[0], guesses[1])
     }
 }
 
-/** What the computers heard when they didn't agree. */
+/** What the AI heard when its two models didn't agree. */
 @Composable
-internal fun GuessFact(heard: Heard) = Fact(Res.drawable.ic_wave, computers(heard), computersHelp(heard))
+internal fun GuessFact(heard: Heard) = Fact(Res.drawable.ic_wave, aiSays(heard), aiHelp(heard))
 
 @Composable
 internal fun NameFact(name: HeardName) {
@@ -383,7 +349,7 @@ internal fun FixWords(
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
         )
         if (guesses.isNotEmpty()) {
-            SheetHeading(stringResource(Res.string.what_they_heard))
+            SheetHeading(stringResource(Res.string.ai_all_guesses))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (guess in guesses) SuggestionChip({ text = guess.take(Corrections.LONGEST) }, { Text(guess) })
             }

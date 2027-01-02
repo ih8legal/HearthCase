@@ -14,8 +14,8 @@ Card details and normal art: [HearthstoneJSON](https://hearthstonejson.com). Sou
 
 ## Unofficial
 
-HearthCase is a fan project. It isn't affiliated with, sponsored by or endorsed by Blizzard Entertainment®. All card art, sounds, names and texts from Hearthstone® and World of Warcraft® are © Blizzard Entertainment, Inc. All rights reserved.
+HearthCase is a fan project. It isn't affiliated with, sponsored by or endorsed by Blizzard Entertainment®. All Hearthstone® and World of Warcraft® content, including art, sounds and names, belongs to Blizzard Entertainment, Inc. All rights reserved.
 
-The app itself hosts none of the art or sounds, and neither does this repo.
+The app contains no game files, and neither does this repo.
 
 World of Warcraft, Warcraft, Hearthstone and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. in the U.S. and/or other countries.

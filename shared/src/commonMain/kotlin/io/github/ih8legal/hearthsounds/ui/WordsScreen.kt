@@ -276,7 +276,7 @@ private fun NextLine(
         Column(Modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
             if (words.isEmpty()) {
                 val guess = heard?.guesses.orEmpty().isNotEmpty()
-                Text(if (guess) computersHelp(heard) else stringResource(Res.string.no_words_yet), style = MaterialTheme.typography.bodyLarge)
+                Text(if (guess) aiHelp(heard) else stringResource(Res.string.no_words_yet), style = MaterialTheme.typography.bodyLarge)
             } else {
                 Text(stringResource(Res.string.quoted, words), style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic)
             }

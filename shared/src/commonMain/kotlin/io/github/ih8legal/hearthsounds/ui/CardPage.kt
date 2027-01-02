@@ -346,7 +346,7 @@ fun CardPage(
             Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
         )
     }
-    held?.let { voice -> WordsSheet(index, voice, onShare = { sharing = it }, onDismiss = { held = null }) }
+    held?.let { voice -> WordsSheet(index, voice, onDismiss = { held = null }) }
     sharing?.let { ShareSheet(it) { sharing = null } }
 }
 

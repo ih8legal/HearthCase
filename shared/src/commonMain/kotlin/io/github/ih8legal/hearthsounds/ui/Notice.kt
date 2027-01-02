@@ -23,7 +23,7 @@ fun Notice(modifier: Modifier, web: Boolean = false) {
     )
 }
 
-/** Says how to fix what computers wrote down. */
+/** Says how to fix what the AI wrote down. */
 @Composable
 internal fun HelpFix(modifier: Modifier) {
     Text(

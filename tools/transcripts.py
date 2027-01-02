@@ -198,9 +198,8 @@ class NameCheck:
 
     def of(self, words):
         """{name: None if it is one, or up to three others that sound like it}. Usual words with a capital, such as in
-        "Snitches Get Stitches", are left out. The dictionary has names like Paris only with their capital."""
-        found = {name: self._like(name) for name in names_in(words)}
-        return {name: like for name, like in found.items() if like is None or not self._english.lookup(name.lower())}
+        "The Four Horsemen", are left out. The dictionary has names like Paris only with their capital."""
+        return {name: self._like(name) for name in names_in(words) if not self._english.lookup(name.lower())}
 
     def _like(self, name):
         from rapidfuzz import fuzz, process
@@ -412,7 +411,7 @@ def main():
     one.add_argument("--minutes", type=int, default=300, help="when to stop and leave the others for the next run")
     one.set_defaults(run=hear)
     other = commands.add_parser("join")
-    other.add_argument("parts", type=pathlib.Path, nargs="+")
+    other.add_argument("parts", type=pathlib.Path, nargs="*", help="none only checks the names again")
     other.add_argument("--plain", type=pathlib.Path, help="a file with only the words, to bring up to date")
     other.set_defaults(run=join)
     for command in (first, one):

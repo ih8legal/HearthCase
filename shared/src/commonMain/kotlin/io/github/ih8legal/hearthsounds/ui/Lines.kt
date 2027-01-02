@@ -123,7 +123,7 @@ internal fun Lines(
         }
         item(span = { GridItemSpan(maxLineSpan) }, contentType = "notice") { Notice(Modifier.padding(top = 24.dp), web = webNotice) }
     }
-    held?.let { voice -> WordsSheet(index, voice, onShare = { sharing = it }, onDismiss = { held = null }) }
+    held?.let { voice -> WordsSheet(index, voice, onDismiss = { held = null }) }
     sharing?.let { ShareSheet(it) { sharing = null } }
 }
 

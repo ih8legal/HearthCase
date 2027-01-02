@@ -84,8 +84,11 @@ jobs:
 
   publish:
     needs: [lists, listen]
-    # If one computer had a problem, the others' work still counts.
-    if: ${{ !cancelled() && needs.lists.result == 'success' && needs.lists.outputs.parts != '[]' }}
+    # If one computer had a problem, the others' work still counts. Started by hand, it also checks the names again when
+    # there is nothing new to hear.
+    if: >-
+      ${{ !cancelled() && needs.lists.result == 'success'
+      && (needs.lists.outputs.parts != '[]' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -104,6 +107,7 @@ jobs:
       - run: |
           pip install -q rapidfuzz jellyfish spylls==0.1.7
           cp found/lists/transcripts.json transcripts.json
+          shopt -s nullglob
           python tools/transcripts.py join --known found/lists/heard.json --out heard.json --plain transcripts.json \
             found/part-*/part-*.json
           bash tools/ci/publish_transcripts.sh transcripts.json heard.json
