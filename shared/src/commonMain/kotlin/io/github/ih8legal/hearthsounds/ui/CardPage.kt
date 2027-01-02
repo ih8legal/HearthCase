@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
@@ -75,6 +76,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.ih8legal.hearthsounds.cards.belongingTo
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.CardSound
@@ -118,6 +120,8 @@ fun CardPage(
     details: Boolean,
     onBack: () -> Unit,
     onPicture: (CardView) -> Unit = {},
+    /** Opens the page of a card that belongs to this one. It also gets where that is on the whole screen now. */
+    onCard: (Card, Rect?) -> Unit = { _, _ -> },
     views: List<CardView> = card.views(details),
     pagingEnabled: Boolean = true,
     nudge: Offset = Offset.Zero,
@@ -149,7 +153,10 @@ fun CardPage(
     var held by remember(card.id) { mutableStateOf<Voice?>(null) }
     val pager = rememberPagerState { views.size }
     val scope = rememberCoroutineScope()
-    DisposableEffect(card.id) { onDispose { platform.soundPlayback.stop() } }
+    // The next card's sound may have started by the time this page is gone.
+    var hasMovedOn by remember(card.id) { mutableStateOf(false) }
+    DisposableEffect(card.id) { onDispose { if (!hasMovedOn) platform.soundPlayback.stop() } }
+    val others = remember(index, card) { index.belongingTo(card) }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val scroll = rememberLazyListState()
     val computer = !isBeside && roomOfWindow() == Room.COMPUTER
@@ -182,6 +189,15 @@ fun CardPage(
             }
         }
         item(contentType = "title") { Title(card, details) }
+        if (others.isNotEmpty()) {
+            item(contentType = "belonging") {
+                Belonging(index, card, others, details) { other, place ->
+                    platform.soundPlayback.stop()
+                    hasMovedOn = true
+                    onCard(other, place)
+                }
+            }
+        }
         if (card.sounds.isEmpty()) {
             item(contentType = "heading") { Heading(stringResource(Res.string.sounds)) }
             item(contentType = "note") {
@@ -193,7 +209,7 @@ fun CardPage(
                 )
             }
         }
-        val groups = card.sounds.groupBy { it.group }.entries.sortedBy { it.key }
+        val groups = card.sounds.groupBy { it.group }.entries
         val toCheck = groups.find { (_, sounds) -> sounds.any { index.toCheck(it) != null } }
         for ((group, sounds) in groups) {
             item(contentType = "heading") { Heading(index.groups.getOrNull(group) ?: stringResource(Res.string.sounds)) }
@@ -464,7 +480,7 @@ private fun Numbers(numbers: List<Pair<NumberKind, Int>>) {
 }
 
 @Composable
-private fun Heading(text: String) {
+internal fun Heading(text: String) {
     Text(
         text,
         Modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 10.dp).semantics { heading() },

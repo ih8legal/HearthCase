@@ -19,6 +19,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import io.github.ih8legal.hearthsounds.audio.BrowserThuds
 import io.github.ih8legal.hearthsounds.landing.Landing
 import io.github.ih8legal.hearthsounds.entrances.BrowserEntrances
@@ -240,6 +241,21 @@ private fun BrowserApp() {
     // With the first question still open there is no library yet that a card could be next to.
     val besides = asked != null && roomOfWindow() == Room.COMPUTER
 
+    /** Opens a card's page. With a [place], it flies there from that. */
+    fun open(
+        chosen: Card,
+        place: Rect?,
+        replaces: Boolean,
+    ) {
+        // The click is the gesture the browser needs before any sound. A link to a card is not one.
+        platform.soundPlayback.unlock()
+        arrival = Arrival(chosen, place.takeIf { slams }, waits = opening.sounds && chosen.hasOpener, hasBoard = true)
+        visit++
+        val route = "#card/${chosen.id}"
+        if (replaces) replaceHash(route) else navigateHash(route)
+        hash = route
+    }
+
     val onlyPage: @Composable (Card, CardIndex) -> Unit = { card, index ->
         // Its views and its place are still the same after a look at the full screen.
         home.SaveableStateProvider("card ${card.id} $visit") {
@@ -271,6 +287,8 @@ private fun BrowserApp() {
                     card,
                     details = details,
                     onBack = { backToLibrary() },
+                    // The browser's back returns to this card then.
+                    onCard = { other, place -> open(other, place, replaces = false) },
                     // Diamond cards are drawn with the same scene painter as the phone.
                     views = offered,
                     webNotice = true,
@@ -335,22 +353,8 @@ private fun BrowserApp() {
                     tab = it
                     backToLibrary()
                 },
-                onCard = { chosen, place ->
-                    // The click is the gesture the browser needs before any sound. A link to a card is not one.
-                    platform.soundPlayback.unlock()
-                    arrival =
-                        Arrival(
-                            chosen,
-                            place.takeIf { slams },
-                            waits = opening.sounds && chosen.hasOpener,
-                            hasBoard = true,
-                        )
-                    visit++
-                    val route = "#card/${chosen.id}"
-                    // After looking at one card after the other, the browser's back still closes the last one at once.
-                    if (cardRoute) replaceHash(route) else navigateHash(route)
-                    hash = route
-                },
+                // After looking at one card after the other, the browser's back still closes the last one at once.
+                onCard = { chosen, place -> open(chosen, place, replaces = cardRoute) },
                 onSettings = {
                     navigateHash("#settings")
                     hash = "#settings"

@@ -38,6 +38,10 @@ class CardBox private constructor(
         val SEAT = CardBox(-3.2f, -3.6f, 6.4f)
         val WEAPON_SEAT = CardBox(-5.11f, -3.6f, 6.4f)
 
+        /** The same for the opponent's hero and weapon. */
+        val FOES_SEAT = CardBox(-3.18f, 3.54f, 6.4f)
+        val FOES_WEAPON_SEAT = CardBox(-5.09f, 3.54f, 6.4f)
+
         /** All of the board around the player's hero. Below it is as much of the table as every board has. */
         val BOARD = CardBox(-8.5f, -3.45f, 17f, ratio = 17 / 13f)
 

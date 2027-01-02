@@ -190,7 +190,7 @@ private fun DrawScope.around(
     middle: Offset,
     unit: Float,
 ) {
-    val corner = middle + Offset(box.left - seat.fromHero, -(box.bottom + box.height)) * unit
+    val corner = middle + Offset(box.left - seat.fromHero, seat.above - box.bottom - box.height) * unit
     paint(picture, corner, Size(box.width, box.height) * unit)
 }
 

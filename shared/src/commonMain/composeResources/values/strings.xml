@@ -45,6 +45,11 @@
         <item quantity="other">%1$d people agree on it</item>
     </plurals>
     <string name="checked_by_hand">Checked by hand</string>
+    <string name="belongs_to">Belongs to</string>
+    <plurals name="weapons_of">
+        <item quantity="one">Weapon</item>
+        <item quantity="other">Weapons</item>
+    </plurals>
     <string name="seconds">%1$s s</string>
     <string name="thats_right">That's right</string>
     <string name="fix_words">Fix the words</string>

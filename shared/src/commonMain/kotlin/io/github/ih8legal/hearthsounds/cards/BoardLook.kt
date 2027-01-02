@@ -72,6 +72,11 @@ val Card.boardLook: BoardLook?
 /** The hero that someone usually starts with who plays this card. */
 private fun CardIndex.firstHero(card: Card): Card? = card.classes.firstNotNullOfOrNull { name -> firstHeroes.find { it.classes == listOf(name) } }
 
+private fun CardIndex.owner(weapon: Card): Card? = weapon.owner?.let(::card)
+
+/** The weapons of a hero, or the hero who has a weapon. */
+fun CardIndex.belongingTo(card: Card): List<Card> = if (card.type == "HERO") cards.filter { it.owner == card.id } else listOfNotNull(owner(card))
+
 private val CardIndex.firstHeroes get() = cards.filter { FIRST_HERO.matches(it.id) }
 
 /** The one that a hero card makes another one. Some can be played by all classes. */
@@ -84,21 +89,30 @@ private val FIRST_HERO = Regex("HERO_\\d\\d")
  *
  * @property box what these show. Where the hero or the weapon goes is in the middle of the game's space.
  * @property fromHero how far to the right of the player's hero it is
+ * @property above how far it is above that
  */
 enum class Seat(
     val box: CardBox,
     val fromHero: Float,
+    val above: Float = 0f,
 ) {
     HERO(CardBox.SEAT, 0f),
-    WEAPON(CardBox.WEAPON_SEAT, -1.91f),
+    WEAPON(CardBox.WEAPON_SEAT, -WEAPON_FROM_HERO),
+
+    /** Those of the opponent, which is who all NPCs are. */
+    FOES_HERO(CardBox.FOES_SEAT, 0.02f, 7.14f),
+    FOES_WEAPON(CardBox.FOES_WEAPON_SEAT, 0.02f - WEAPON_FROM_HERO, 7.14f),
 }
+
+/** How far to the right of a weapon its hero is, on both sides. */
+private const val WEAPON_FROM_HERO = 1.91f
 
 /** Heroes and weapons have their own places on the board. All others lie where the minions do. */
 val Card.seat: Seat?
     get() =
         when (type) {
-            "HERO" -> Seat.HERO
-            "WEAPON" -> Seat.WEAPON
+            "HERO" -> if (place != null) Seat.FOES_HERO else Seat.HERO
+            "WEAPON" -> if (place != null) Seat.FOES_WEAPON else Seat.WEAPON
             else -> null
         }
 
@@ -115,11 +129,14 @@ class Standing(
     val leaves: Boolean,
 )
 
-/** Cards of a class find its usual hero there. A weapon has an empty place, and so has a hero that somebody starts with. */
+/**
+ * Cards of a class find its usual hero there, and an NPC's weapon finds the one who has it. A weapon has an empty place, and so
+ * has a hero that somebody starts with.
+ */
 fun CardIndex.standing(card: Card): List<Standing> =
     when (card.boardLook) {
         BoardLook.HERO -> listOfNotNull(heroBefore(card)?.let { Standing(it, BoardLook.HERO, 0f, leaves = true) })
         BoardLook.WEAPON ->
-            listOfNotNull(firstHero(card)?.let { Standing(it, BoardLook.HERO, -Seat.WEAPON.fromHero, leaves = false) })
+            listOfNotNull((owner(card) ?: firstHero(card))?.let { Standing(it, BoardLook.HERO, WEAPON_FROM_HERO, leaves = false) })
         else -> emptyList()
     }
