@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -72,6 +73,7 @@ fun CardScreen(
     arrival: Arrival?,
     hasEntrance: Boolean,
     onPicture: (CardView) -> Unit,
+    onCard: (Card, Rect?) -> Unit,
     onBack: () -> Unit,
 ) {
     val app = LocalContext.current.applicationContext as App
@@ -99,6 +101,7 @@ fun CardScreen(
         details,
         onBack,
         onPicture,
+        onCard,
         views = views,
         pagingEnabled = arrival?.isOver != false,
         nudge = arrival?.shake ?: Offset.Zero,

@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -100,6 +101,15 @@ private fun AppRootContent() {
         }
     }
 
+    /** Opens a card's page. With a [place], it flies there from that. */
+    fun open(
+        card: Card,
+        place: Rect?,
+    ) {
+        arrival = Arrival(card, place, waits = opening.sounds && card.hasOpener, hasBoard = true)
+        nav.navigate("card/${card.id}")
+    }
+
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         val details = chosen
         if (details == null) {
@@ -136,10 +146,7 @@ private fun AppRootContent() {
                     onTab = { tab = it },
                     onCard = { card, place ->
                         // Someone can tap twice, because the library is still there while it fades out.
-                        if (nav.currentDestination?.route == LIBRARY) {
-                            arrival = Arrival(card, place.takeIf { slams }, waits = opening.sounds && card.hasOpener, hasBoard = true)
-                            nav.navigate("card/${card.id}") { launchSingleTop = true }
-                        }
+                        if (nav.currentDestination?.route == LIBRARY) open(card, place.takeIf { slams })
                     },
                     onSettings = { nav.navigate("settings") { launchSingleTop = true } },
                     isFlying = { it.id == arrival?.takeIf(Arrival::hasLeft)?.card?.id },
@@ -167,6 +174,9 @@ private fun AppRootContent() {
                         own,
                         hasEntrance = details && opening.sounds,
                         onPicture = { nav.navigate("picture/${card.id}/${it.name}") { launchSingleTop = true } },
+                        onCard = { other, place ->
+                            if (nav.currentBackStackEntry == entry) open(other, place.takeIf { slams })
+                        },
                         onBack = { nav.popBackStack() },
                     )
                 }

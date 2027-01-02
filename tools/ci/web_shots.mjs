@@ -1005,6 +1005,22 @@ async function npcShots(name, options) {
   await page.reload();
   const again = await page.getByText("During the fight").or(page.getByText("Found in")).first().waitFor({ state: "attached", timeout: 60_000 }).then(() => true, () => false);
   if (!again) fail(`A link to Maexxna did not open on ${name}:\n${await outline(page)}`);
+  // A boss and his weapon are on the opponent's side, and each leads to the other.
+  await page.goto(`${page.url().split("#")[0]}#card/NAX9_01`);
+  await page.reload();
+  const weapon = tagged(page, "card-tile").filter({ hasText: "Runeblade" });
+  const isThere = await weapon.first().waitFor({ state: "attached", timeout: 60_000 }).then(() => true, () => false);
+  if (!isThere) fail(`Baron Rivendare has no weapon on ${name}:\n${await outline(page)}`);
+  await page.waitForTimeout(5000);
+  await shot("boss-on-his-side");
+  if (await press(page, weapon)) {
+    const isBack = await page.getByText("Belongs to").first().waitFor({ state: "attached", timeout: 30_000 }).then(() => true, () => false);
+    if (!isBack || !page.url().includes("#card/NAX9_05")) fail(`His weapon was not opened on ${name}: ${page.url()}`);
+    await page.waitForTimeout(6000);
+    await shot("his-weapon");
+  } else if (isThere) {
+    fail(`His weapon could not be pressed on ${name}:\n${await outline(page)}`);
+  }
   await context.close();
 }
 /** What somebody looked at last stays, unless a link asks for something else. */

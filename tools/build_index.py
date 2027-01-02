@@ -20,6 +20,7 @@ come into play. The app only gets the ones it needs. "npcs.json" is a second ind
 import argparse
 import collections
 import datetime
+import functools
 import gzip
 import hashlib
 import json
@@ -31,6 +32,7 @@ import urllib.request
 
 import words
 from npcs import place_of
+from triggers import Triggers
 
 UA = "HearthCase/0.1 (+https://github.com/ih8legal/HearthCase)"
 CARDS_URL = "https://api.hearthstonejson.com/v1/latest/enUS/cards.collectible.json"
@@ -38,10 +40,11 @@ ART = "https://art.hearthstonejson.com/v1/512x/{id}.webp"
 
 SETS_FILE = pathlib.Path(__file__).with_name("sets.json")
 PLACES_FILE = pathlib.Path(__file__).with_name("places.json")
+OWNERS_FILE = pathlib.Path(__file__).with_name("weapon_owners.json")
 
 # The number of the index's layout. It goes up when apps made for the old layout can't read the new one, or
 # when apps need something that older lists don't have.
-SCHEMA = 13
+SCHEMA = 14
 
 # The names of the files for whole cards and for the models on diamond cards. The others are named after sets.
 FRAMES, MODELS = "frames", "diamonds"
@@ -388,9 +391,10 @@ def _one_line(text):
 FIXED = "[x]"
 
 
+ANSWERS = "Answers an emote"
 # When a boss says something, by what is in the name of the sound, and what that is called on his page
 IN_FIGHTS = [
-    (r"emote|response", "Answers an emote"),
+    (r"emote|response", ANSWERS),
     (r"hero_?power|(^|_)hp(_|\d|$)", "Hero power"),
     (r"defeat_?player|player_?(defeat|loss)|boss_?win", "Wins"),
     (r"death|defeat|victory|loss", "Loses"),
@@ -401,17 +405,22 @@ IN_FIGHTS = [
 ]
 REACTS = "Reacts"
 # The order of these on his page
-FIGHT_ROWS = ["Start of the fight", REACTS, "Hero power", "Attack", "Waiting", "Talking", "Answers an emote"]
+FIGHT_ROWS = ["Start of the fight", REACTS, "Hero power", "Attack", "Waiting", "Talking", ANSWERS]
 FIGHT_ROWS += ["Wins", "Loses"]
+
+
+def is_start(row):
+    return row.group == MATCH and row.label.startswith("Start ")
 
 
 class NpcSounds(Sounds):
     """The same for what nobody can collect. The game's files link a boss to very little of what he says in a fight, but
     the names of these sounds begin with his card's id."""
 
-    def __init__(self, game, cards):
+    def __init__(self, game, cards, names=()):
         super().__init__(game, cards)
         self._fights = set(game["fights"])
+        self._triggers = Triggers({*names, *(card["name"] for card in cards)})
 
     def lines(self, card):
         """The clips with what a boss says during his fight."""
@@ -419,15 +428,22 @@ class NpcSounds(Sounds):
         return clips if card["type"] == "HERO" else []
 
     def _rows(self, card):
-        return super()._rows(card) + [self._line(card, clip) for clip in self.lines(card)]
+        rows = super()._rows(card)
+        if card["type"] == "HERO":
+            # It is the first thing that he says, so it comes first.
+            rows = [row._replace(group=FIGHT, place=-1) if is_start(row) else row for row in rows]
+        return rows + [self._line(card, clip) for clip in self.lines(card)]
 
     def _line(self, card, clip):
-        name = re.sub(r"^VO_", "", self.names[clip], flags=re.I)[len(card["id"]) :].lower()
-        label = next((label for words, label in IN_FIGHTS if re.search(words, name)), REACTS)
-        return Row(FIGHT, FIGHT_ROWS.index(label), label, [clip])
+        name = re.sub(r"^VO_", "", self.names[clip], flags=re.I)[len(card["id"]) :]
+        label = next((label for words, label in IN_FIGHTS if re.search(words, name.lower())), REACTS)
+        says = self._triggers.of(name) if label in (REACTS, ANSWERS) else None
+        return Row(FIGHT, FIGHT_ROWS.index(label), says or label, [clip])
 
     def _finish(self, rows):
-        return [(NPC_GROUPS.index(group), label, files) for group, label, files in super()._finish(rows)]
+        rows = [(NPC_GROUPS.index(group), label, files) for group, label, files in super()._finish(rows)]
+        # A boss says something before anything else can be heard. The app keeps this order.
+        return sorted(rows, key=lambda row: row[0] != NPC_GROUPS.index(FIGHT))
 
 
 def best_of_same(cards, sounds):
@@ -437,6 +453,24 @@ def best_of_same(cards, sounds):
     for card in cards:
         same[card["name"], card["type"], card["place"]].append(card)
     return [max(several, key=lambda card: (len(sounds.of(card)), -len(card["id"]))) for several in same.values()]
+
+
+ANNOUNCER = "Announcer"
+
+
+def repeats(cards, sounds, regular):
+    """The ids of heroes who are among the collectible ones too, and say nothing here that they don't say there. That the
+    announcer calls their name doesn't count. `regular` is the other index."""
+    heroes = {card["name"] for card in regular["cards"] if card["type"] == "HERO"}
+    rows = (row.split("\t") for card in regular["cards"] for row in card.get("sounds", "").splitlines())
+    known = {file for _, _, *files in rows for file in files}
+    return {
+        card["id"]
+        for card in cards
+        if card["type"] == "HERO"
+        and card["name"] in heroes
+        and all(label.startswith(ANNOUNCER) or known.issuperset(files) for _, label, files in sounds.of(card))
+    }
 
 
 def add_heard(index, known):
@@ -454,19 +488,35 @@ def face_of(cards):
     ]
 
 
-def build_npcs(cards, table, places, now, game):
+def owners(cards):
+    """{the id of a weapon: that of the hero in the same place who has it}. See weapon_owners.json."""
+    heroes = {(card["name"], card["place"]): card["id"] for card in cards if card["type"] == "HERO"}
+    known = json.loads(OWNERS_FILE.read_text())
+    found = {card["id"]: heroes.get((known[card["id"]], card["place"])) for card in cards if card["id"] in known}
+    return {weapon: hero for weapon, hero in found.items() if hero}
+
+
+def build_npcs(cards, table, places, now, game, names=(), regular=None):
     """The index of everything that nobody can collect. It is like the other one, but its cards are in places instead of
-    classes. `cards` is from npcs.py, and `game` from game_npcs.py."""
+    classes. `cards` is from npcs.py, and `game` from game_npcs.py. `names` are those of all other cards, and
+    `regular` is the index of the collectible ones."""
     pictures = set(game["pictures"])
     # places.json may be newer than the list from npcs.py.
     cards = [card | {"place": place_of(card, places)} for card in cards if card["id"] in pictures]
     cards = best_of_same(cards, NpcSounds(game, cards))
-    index, _, _ = build(cards, table, now, game, {"cards": {}}, speaking=NpcSounds)
+    weapons = owners(cards)
+    # Somebody who has a weapon stays all the same, because it leads to him.
+    again = repeats(cards, NpcSounds(game, cards), regular) - {*weapons.values()} if regular else ()
+    cards = [card for card in cards if card["id"] not in again]
+    speaking = functools.partial(NpcSounds, names=names)
+    index, _, _ = build(cards, table, now, game, {"cards": {}}, speaking=speaking)
     place = {card["id"]: card["place"] for card in cards}
     counts = collections.Counter(place.values())
     for card in index["cards"]:
         card["place"] = place[card["id"]]
         card.pop("copy", None)
+        if card["id"] in weapons:
+            card["owner"] = weapons[card["id"]]
     # Sets without any collectible card have no name. Nobody misses it, because the place says more.
     index["sets"] = [one for one in index["sets"] if one["id"] in table]
     index["places"] = [
@@ -888,7 +938,9 @@ def main():
     files = add_art(index, art)
     frames = json.loads(args.game_frames.read_text())
     places = json.loads(PLACES_FILE.read_text())
-    npcs = build_npcs(json.loads(args.npcs.read_text()), table, places, now, json.loads(args.game_npcs.read_text()))
+    game_npcs = json.loads(args.game_npcs.read_text())
+    names = {card["name"] for card in cards if card.get("name")}
+    npcs = build_npcs(json.loads(args.npcs.read_text()), table, places, now, game_npcs, names, index)
     heard = words.read_json(args.transcripts) | words.read_json(args.heard)
     corrections = args.corrections.read_text() if args.corrections and args.corrections.exists() else ""
     known = (heard, words.read_corrections(corrections), words.read_json(args.people))
@@ -945,6 +997,8 @@ def main():
     kinds = collections.Counter(card["type"].lower() for card in npcs["cards"])
     rows = sum(len(card["sounds"].splitlines()) for card in npcs["cards"] if "sounds" in card)
     print(f"NPCs: {dict(kinds)}, {rows} rows of sounds, {len(npcs['words'].splitlines())} sounds with words")
+    missing = json.loads(OWNERS_FILE.read_text()).keys() - {card["id"] for card in npcs["cards"] if "owner" in card}
+    print(f"Weapons whose owner isn't in the list: {', '.join(sorted(missing)) or 'none'}")
     for place in npcs["places"]:
         kinds = collections.Counter(card["type"].lower() for card in npcs["cards"] if card["place"] == place["id"])
         print(f"  {place['name']}: {dict(kinds)}")

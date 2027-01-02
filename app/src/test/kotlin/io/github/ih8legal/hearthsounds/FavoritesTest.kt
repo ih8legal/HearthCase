@@ -156,6 +156,16 @@ class FavoritesTest {
     }
 
     @Test
+    fun `a sound is found again in another group, by its name if there are two with its file`() {
+        fun boss(group: Int) =
+            Card("BOSS", "Boss", "NAXX", listOf("NEUTRAL"), "HERO", "FREE", rows = "$group\tStart against the same hero\thi\n$group\tStart of the game\thi")
+        val favorites = Favorites(Kept())
+        favorites.toggle(boss(3).let { it.saved(it.sounds[1]) })
+        val moved = boss(1)
+        assertEquals(listOf("Start of the game"), moved.sounds.filter { favorites.marked.value.saved(moved, it) != null }.map { it.label })
+    }
+
+    @Test
     fun `a sound is found again when the game renames it or its files`() {
         fun row(
             label: String,

@@ -57,12 +57,12 @@ fun CardIndex.find(
     }
 
 /**
- * Its files come first. The names of several of a kind have numbers, and those change when the game gets another one. Its name
+ * Its files come first, even if they are in another group now. The names of several of a kind have numbers, and those change when the game gets another one. Its name
  * only decides between sounds with the same files.
  */
 private fun Card.sound(saved: SavedSound): CardSound? {
     val same = sounds.filter { it.group == saved.group }
-    val found = same.filter { it.files == saved.files }
+    val found = same.filter { it.files == saved.files }.ifEmpty { sounds.filter { it.files == saved.files } }
     return found.find { it.label == saved.label } ?: found.firstOrNull() ?: same.find { it.label == saved.label }
 }
 

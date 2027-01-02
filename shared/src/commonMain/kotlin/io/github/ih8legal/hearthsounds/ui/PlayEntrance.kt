@@ -25,16 +25,18 @@ private const val OWN_MS = 700L
 fun Card.keyOf(sound: CardSound) = "$id ${sound.group} ${sound.label} ${sound.files.joinToString()}"
 
 /**
- * What is heard when someone opens its page: what it does when it is played, or how a hero without a card says hello. A boss
- * says what he says when his fight starts.
+ * What is heard when someone opens its page: what it does when it is played, or how a hero without a card says hello. A few
+ * bosses have music for that. All others say what they say when their fight starts.
  */
 val Card.opener: CardSound?
     get() =
         when {
-            isBoss -> sounds.find { it.label.startsWith("Start of the fight") } ?: sounds.find { it.label == "Greetings" }
+            isBoss -> entrance.takeIf { hasMusic } ?: sounds.find { it.label.startsWith("Start of the ") } ?: sounds.find { it.label == "Greetings" }
             isSkin -> sounds.find { it.label == "Greetings" }
             else -> entrance
         }
+
+private val Card.hasMusic: Boolean get() = sounds.any { it.group == 0 && it.label.startsWith("Music") }
 
 /** Whether there is anything to wait for before it can be put down. Every weapon makes a sound when it is taken out. */
 val Card.hasOpener: Boolean get() = opener != null || type == "WEAPON"

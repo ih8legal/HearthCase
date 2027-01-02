@@ -141,6 +141,8 @@ data class Card(
     val scene: String? = null,
     /** The id of the [Place] where players met it, if nobody can collect it. */
     val place: String? = null,
+    /** The id of the hero who has this weapon, if that is known. */
+    val owner: String? = null,
     /** A line for each row on the card's page, with tabs in it. */
     @SerialName("sounds") private val rows: String = "",
     /**

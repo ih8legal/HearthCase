@@ -1,13 +1,23 @@
 package io.github.ih8legal.hearthsounds
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.waitUntilAtLeastOneExists
+import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.ih8legal.hearthsounds.audio.Playback
 import io.github.ih8legal.hearthsounds.landing.Landing
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -19,10 +29,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.concurrent.CopyOnWriteArrayList
 
 /** What can be heard when a card opens. */
 @RunWith(AndroidJUnit4::class)
+@OptIn(ExperimentalTestApi::class)
 class EntranceTest : ScreenTest(details = true, slams = true, entrances = true) {
     private val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as App
     private val scope = CoroutineScope(Dispatchers.Default)
@@ -96,6 +106,32 @@ class EntranceTest : ScreenTest(details = true, slams = true, entrances = true) 
         assertTrue(heard.first(), "Greetings" in heard.first() && "VO_HERO_11_Greetings_01" in heard.first())
     }
 
+    /** Both land on the opponent's side of the board, and each leads to the other. */
+    @Test
+    fun aBossAndHisWeapon() {
+        val npcs = hasText("NPCs") and isTab
+        compose.waitUntilAtLeastOneExists(npcs, WAIT_MS)
+        compose.onNode(npcs).performClick()
+        text("Curse of Naxxramas").performClick()
+        waitForPage("Naxxramas")
+        val search = compose.onNode(hasSetTextAction())
+        search.performTextReplacement(RIDER)
+        search.performImeAction()
+        val boss = hasContentDescription(RIDER) and isOnScreen
+        compose.waitUntilAtLeastOneExists(boss, WAIT_MS)
+        compose.waitUntilDoesNotExist(hasContentDescription("Maexxna") and isOnScreen, WAIT_MS)
+        compose.onAllNodes(boss).onFirst().performClick()
+        compose.waitUntil("he says his first line", WAIT_MS) { heard.isNotEmpty() }
+        assertTrue(heard.first(), "Start of the game" in heard.first())
+        shot("90-boss-on-his-side")
+        scrollTo("Runeblade")
+        text("Runeblade").performClick()
+        text("Belongs to")
+        shot("91-his-weapon")
+        button("Back").performClick()
+        text("Weapon")
+    }
+
     @Test
     fun everyLandingHasAThud() {
         button("change set") // Now the sounds are being loaded.
@@ -106,6 +142,8 @@ class EntranceTest : ScreenTest(details = true, slams = true, entrances = true) 
     }
 
     private companion object {
+        const val RIDER = "Baron Rivendare"
+
         /** Long enough to be sure that nothing starts. */
         const val QUIET_MS = 2_000L
     }

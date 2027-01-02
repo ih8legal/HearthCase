@@ -51,11 +51,13 @@ class Pick(unittest.TestCase):
 
 
 class Index(unittest.TestCase):
-    def index(self, cards, links, *fights):
+    def index(self, cards, links, *fights, regular=None):
         found = game(links, *fights)
         numbers = {sound[0]: number for number, sound in found["sounds"].items()}
         found |= {"fights": [numbers[name] for name in fights], "pictures": [one["id"] for one in cards]}
-        return b.build_npcs([one | {"place": "AN_OLD_ONE"} for one in cards], {}, PLACES, "2026-12-31", found)
+        return b.build_npcs(
+            [one | {"place": "AN_OLD_ONE"} for one in cards], {}, PLACES, "2026-12-31", found, regular=regular
+        )
 
     def test_a_boss_has_what_he_says_in_his_fight(self):
         fights = [
@@ -67,15 +69,43 @@ class Index(unittest.TestCase):
         ]
         index = self.index([card("NAX1_01", "Anub'Rekhan")], {"NAX1_01": [one("attack", "Bite")]}, *fights)
         rows = [row.split("\t") for row in index["cards"][0]["sounds"].splitlines()]
-        expected = ["Attack", "Start of the fight", "Reacts", "Hero power", "Answers an emote"]
+        expected = ["Start of the fight", "Reacts", "Hero power", "Answers an emote", "Attack"]
         self.assertEqual([label for _, label, _ in rows], expected)
-        self.assertEqual([index["groups"][int(group)] for group, *_ in rows], ["Sounds"] + ["During the fight"] * 4)
+        self.assertEqual([index["groups"][int(group)] for group, *_ in rows], ["During the fight"] * 4 + ["Sounds"])
         self.assertEqual(index["cards"][0]["place"], "NAXX")
         self.assertEqual(
             index["places"],
             [{"id": "NAXX", "name": "Curse of Naxxramas", "short": "Naxxramas", "year": 2014, "face": "NAX1_01"}],
         )
         self.assertEqual(index["sets"], [])
+
+    def test_what_he_says_at_the_start_comes_first(self):
+        index = self.index(
+            [card("NAX9_01", "Baron Rivendare")], {"NAX9_01": [one("emote 8", "Welcome")]}, "VO_NAX9_01_HP_1"
+        )
+        labels = [row.split("\t")[1] for row in index["cards"][0]["sounds"].splitlines()]
+        self.assertEqual(labels, ["Start of the game", "Hero power"])
+
+    def test_a_weapon_says_whose_it_is(self):
+        cards = [
+            card("NAX9_01", "Baron Rivendare"),
+            card("NAX9_05", "Runeblade", "WEAPON"),
+            card("NAX8_05", "Axe", "WEAPON"),
+        ]
+        owners = {found["id"]: found.get("owner") for found in self.index(cards, {})["cards"]}
+        self.assertEqual(owners, {"NAX9_01": None, "NAX9_05": "NAX9_01", "NAX8_05": None})
+
+    def test_heroes_who_are_among_the_regular_ones(self):
+        cards = [card(f"NAX{n}_01", name) for n, name in enumerate(["Anduin", "Kel'Thuzad", "Medivh", "Patchwerk"], 1)]
+        cards.append(card("NAX9_01", "Baron Rivendare"))
+        cards.append(card("NAX9_05", "Runeblade", "WEAPON"))
+        links = {"NAX1_01": [one("emote 1", "Hi"), one("announcer", "Anduin!")], "NAX2_01": [one("emote 1", "Boo")]}
+        names = ["Anduin", "Kel'Thuzad", "Medivh", "Baron Rivendare"]
+        regular = {"cards": [card(name, name) | {"sounds": "2\tGreetings\tHi"} for name in names]}
+        found = self.index(cards, links, regular=regular)
+        # He greets in his own way, nobody else has that name, and the last one has a weapon.
+        expected = ["NAX2_01", "NAX4_01", "NAX9_01", "NAX9_05"]
+        self.assertEqual(sorted(found["id"] for found in found["cards"]), expected)
 
     def test_a_boss_who_talks_is_the_face_of_his_place(self):
         index = self.index([card("NAX1_01"), card("NAX1_99")], {}, "VO_NAX1_01_HP_03")
