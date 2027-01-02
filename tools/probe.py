@@ -8,7 +8,7 @@ from game_files import Game
 from game_frames import *
 from game_parts import Parts
 from unity_file import Reader
-from UnityPy.helpers.MeshHelper import MeshHelper
+from UnityPy.helpers.MeshHelper import MeshHandler as MeshHelper
 game = Game(); reader = Reader(game); parts = Parts(game, reader)
 tables = reader.one("dbf.unity3d")
 sets = {of: a["board"] for of, a in json.loads(SETS_FILE.read_text()).items() if "board" in a}
