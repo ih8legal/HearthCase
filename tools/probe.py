@@ -1,53 +1,42 @@
-"""Scratch: where the opponent's hero and weapon are."""
-import collections, json, re, traceback
+"""Scratch: how the frame of a board is painted in the opponent's half."""
+import json, re
+import numpy as np
 import seats
-from card_frames import NOWHERE, matrix, times
 from game_files import Game
-from game_frames import FIRST_BOARD, SETS_FILE, boards_of
+from game_frames import *
 from game_parts import Parts
-from game_sounds import *
 from unity_file import Reader
+from UnityPy.helpers.MeshHelper import MeshHelper
 game = Game(); reader = Reader(game); parts = Parts(game, reader)
 tables = reader.one("dbf.unity3d")
 sets = {of: a["board"] for of, a in json.loads(SETS_FILE.read_text()).items() if "board" in a}
 rows = next(rows for table in tables.scripts({"BOARD"}) for rows in table.values() if isinstance(rows, list))
-boards = boards_of(parts, rows, sets)
-print(len(boards), list(boards))
-for name in (FIRST_BOARD, "NAX", "TTN", "CATA", "ICC", "LOE"):
-    if name not in boards: continue
-    print("=====", name, boards[name][0])
+boards = boards_of(parts, rows, sets); M = Materials(parts)
+for name in list(boards):
     for n, at, file, shape, renderer in seats.things_on(parts, boards[name]):
-        mesh = parts.follow(file, shape["m_Mesh"])
-        if not mesh: continue
-        box = seats.box_of(parts.tree(mesh)["m_LocalAABB"], at)
-        if re.search("Hero|Tray|Plate|Ground|Frame|Play|Weapon|Oppon", n): print(n, [round(x, 2) for x in box], "y", round(at[7], 2))
-files = collections.Counter(parts.where.values())
-names = [f for f in files if re.search(r"board|gameplay|zone|gamecore|standard|ui_", f, re.I)]
-print(len(files), names[:80])
-def walk(name, place, at=NOWHERE, path=""):
-    file = parts.file(name); fields = file.tree(place); own = None
-    for c in (c["component"]["m_PathID"] for c in fields["m_Component"]):
-        if file.kind(c) in ("Transform", "RectTransform"): own = file.tree(c)
-    if not own: return
-    moved = [[*own[f"m_Local{f}"].values()] for f in ("Position", "Rotation", "Scale")]
-    at = times(at, matrix(*moved)); path += "/" + fields["m_Name"]
-    if re.search(r"(Hero|Weapon)", fields["m_Name"]) and re.search(r"Oppon|Friend|Oppos|Player|Zone", path): print(path[-150:], [round(at[k], 2) for k in (3, 7, 11)])
-    for child in own["m_Children"]:
-        below = file.owner(child["m_PathID"])
-        if below: walk(name, below, at, path)
-seen = set()
-for name in {boards[FIRST_BOARD][0], *[f for f in names if "sound" not in f.lower() and "texture" not in f.lower()][:25]}:
-    try: file = parts.file(name)
-    except Exception as e: print("no", name, e); continue
-    hits = []
-    for number, place in list(file.inside.items()):
-        try:
-            if file.kind(place) != "GameObject": continue
-            n = file.tree(place)["m_Name"]
-        except Exception: continue
-        if re.search(r"board|zone|gameplay|bones?$", n, re.I): hits.append((n, place))
-    print("--", name, len(file.inside), [h[0] for h in hits][:30])
-    for n, place in hits[:60]:
-        if re.search(r"standard|zone|bone|gameplay|BoardS|STW", n, re.I):
-            try: walk(name, place)
-            except Exception as e: print("bad", n, e)
+        if "Frame" in n or re.search("EnemyTray|BackPlate_opp", n):
+            for r in renderer["m_Materials"]:
+                key = parts.follow(file, r)
+                try: m = M[key]
+                except Exception as e: print(name, n, "bad", e); continue
+                print(name, n, {k: (parts.tree(t[0])["m_Name"], t[1], t[2]) for k, t in m["textures"].items()}, m["queue"])
+                if name in ("STW", "TTN") and "Frame" in n: print({k: v for k, v in m.items() if k != "textures"}, str(parts.tree(key))[:1800])
+for name in ("STW",):
+    for n, at, file, shape, renderer in seats.things_on(parts, boards[name]):
+        if "Frame" in n:
+            mesh = parts.follow(file, shape["m_Mesh"]); f = parts.file(mesh[0])
+            obj = None
+            for a in dir(f): pass
+            try:
+                from UnityPy import Environment
+                o = next(x for x in f.env.objects if x.path_id == mesh[1]).read() if hasattr(f, "env") else None
+                h = MeshHelper(o); h.process()
+                v = np.array(h.m_Vertices); print("v", v.shape, [getattr(h, "m_UV%d" % i) is not None for i in range(4)], h.m_Colors is not None)
+                for i in range(3):
+                    uv = getattr(h, "m_UV%d" % i)
+                    if uv is None: continue
+                    uv = np.array(uv); 
+                    for axis in range(3):
+                        mid = np.median(v[:, axis]); print("uv", i, "axis", axis, "low", uv[v[:, axis] < mid].min(0), uv[v[:, axis] < mid].max(0), "high", uv[v[:, axis] >= mid].min(0), uv[v[:, axis] >= mid].max(0))
+                if h.m_Colors is not None: print(np.unique(np.array(h.m_Colors).round(2), axis=0)[:20])
+            except Exception as e: print("mesh", type(e), e, [a for a in vars(f)][:20])
