@@ -157,15 +157,25 @@ const val SHORTEST_LINE_SEARCH = 3
 /**
  * What the cards of a set say with all words of the search in it, or how those begin. A sound that is on the pages of a hero
  * and a card is there for both of them.
+ *
+ * @param mine what somebody has corrected on this device
  */
 fun CardIndex.saying(
     setId: String,
     query: String,
     filters: Filters,
+    mine: Map<String, Correction> = emptyMap(),
 ): List<Line> {
     val words = searchKey(query.replace('-', ' ')).split(' ').filter(String::isNotEmpty)
     if (words.sumOf(String::length) < SHORTEST_LINE_SEARCH) return emptyList()
-    return lines.filter { line -> words.all { " $it" in line.searchWords } && line.card.isIn(setId) && filters.matches(line.card) }
+    return lines(mine).filter { line -> words.all { " $it" in line.searchWords } && line.card.isIn(setId) && filters.matches(line.card) }
+}
+
+/** What all cards say, with what somebody has corrected. */
+private fun CardIndex.lines(mine: Map<String, Correction>): List<Line> {
+    if (mine.isEmpty()) return lines
+    val corrected = voices.filter { it.file in mine }.mapNotNull { voice -> words(voice.sound, mine)?.let { Line(voice.card, voice.sound, it) } }
+    return lines.filter { line -> line.sound.files.none(mine::containsKey) } + corrected
 }
 
 /** The cards of a set that match, each once. */

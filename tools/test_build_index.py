@@ -388,8 +388,11 @@ class Build(unittest.TestCase):
         numbers = {sound[0]: number for number, sound in found["sounds"].items()}
         found["words"] = {numbers["VO_A_Play"]: "I am here!"}
         index, _, _ = b.build([self.card("A")], TABLE, "2026-12-24", found, PLAIN)
-        b.add_heard(index, {"VO_A_Play": "I'm here", "VO_A_Attack": "Take\tthat!", "VO_A_Death": "", "VO_B_Play": "Hi"})
+        heard = {"VO_A_Play": "I'm here", "VO_A_Attack": "Take\tthat!", "VO_A_Death": "", "VO_B_Play": "Hi"}
+        b.add_heard(index, (heard, {}, {}))
         self.assertEqual(index["heard"], "VO_A_Attack\tTake that!")
+        b.add_heard(index, (heard, {"VO_A_Death": "Oh no!"}, {}))
+        self.assertEqual(index["heard"].splitlines()[1], "VO_A_Death\tOh no!\towner")
 
     def test_heroes_with_the_same_name_are_all_shown(self):
         heroes = [self.card(id, "HERO_SKINS", name="Deathwing", type="HERO") for id in "AB"]

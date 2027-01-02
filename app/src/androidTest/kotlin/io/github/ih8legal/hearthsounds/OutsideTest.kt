@@ -1,7 +1,6 @@
 package io.github.ih8legal.hearthsounds
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Rect
 import android.os.Bundle
@@ -114,7 +113,7 @@ abstract class OutsideTest {
     /** How much of the upper part of the screen looks different after a while, from 0 to 1. */
     protected fun change(afterMs: Long = 1_500): Float {
         fun art(): IntArray {
-            val screen = checkNotNull(phone.takeScreenshot()).copy(Bitmap.Config.ARGB_8888, false)
+            val screen = Phone.picture()
             val height = screen.width / 2
             return IntArray(screen.width * height).also { screen.getPixels(it, 0, screen.width, 0, screen.width / 4, screen.width, height) }
         }

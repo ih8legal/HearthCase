@@ -38,6 +38,7 @@ open class LibraryViewModel protected constructor(
     constructor(app: Application, saved: SavedStateHandle) : this(app, saved, (app as App).repository, "")
 
     private val settings = (app as App).librarySettings
+    private val corrections = (app as App).corrections
 
     private val indexState = MutableStateFlow<IndexState>(IndexState.Loading)
     override val index: StateFlow<IndexState> = indexState.asStateFlow()
@@ -60,7 +61,7 @@ open class LibraryViewModel protected constructor(
 
     override val results: StateFlow<Results?> =
         combine(indexState, choiceState.filterNotNull()) { index, choice -> index to choice }
-            .flatMapLatest { (state, choice) -> (state as? IndexState.Ready)?.index?.look(choice) ?: flowOf(null) }.flowOn(Dispatchers.Default)
+            .flatMapLatest { (state, choice) -> (state as? IndexState.Ready)?.index?.look(choice, corrections.mine.value) ?: flowOf(null) }.flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {

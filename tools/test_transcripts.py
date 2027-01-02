@@ -32,11 +32,20 @@ class Agree(unittest.TestCase):
     def test_what_the_models_were_told_is_not_something_that_was_said(self):
         self.assertEqual(self.agree("Patches the Pilot.", "Patches the pilot", "Patches the Pilot"), "")
         self.assertEqual(self.agree("World of Warcraft", "World of Warcraft"), "")
+        self.assertEqual(self.agree("Houndmaster, Battlecry", "Houndmaster, Battlecry"), "")
 
     def test_shouting_gets_usual_letters(self):
         self.assertEqual(self.agree("BOW BEFORE ME!", "Bow before me."), "Bow before me.")
         shout = "I SERVE RAGNAROS! I'M GULDAN'S."
         self.assertEqual(self.agree(shout, shout), "I serve Ragnaros! I'm guldan's.")
+
+
+class Names(unittest.TestCase):
+    def test_a_capital_at_the_start_of_a_sentence_is_no_name(self):
+        self.assertEqual(
+            t.names_in("This is for Jared! Kneel before Ragnaros's might. I said, I'm here."), ["Jared", "Ragnaros"]
+        )
+        self.assertEqual(t.names_in("“Hello. “You there… Nothing."), [])
 
 
 class Work(unittest.TestCase):

@@ -4,6 +4,7 @@ import io.github.ih8legal.hearthsounds.cards.isBoss
 import io.github.ih8legal.hearthsounds.data.ALL_CLASSES
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.data.Correction
 import io.github.ih8legal.hearthsounds.data.Filters
 import io.github.ih8legal.hearthsounds.data.Line
 import io.github.ih8legal.hearthsounds.data.Sort
@@ -42,8 +43,16 @@ data class Results(
         lines?.filter { page == ALL_CLASSES || page in it.card.pages }?.distinctBy { it.sound.files }
 }
 
-/** Looks for a [choice]. The cards are there right away, and what they say comes a moment later. */
-fun CardIndex.look(choice: Choice): Flow<Results> =
+/**
+ * Looks for a [choice]. The cards are there right away, and what they say comes a moment later.
+ *
+ * @param mine what somebody has corrected on this device. Another correction counts from the next search on, so that no line
+ * goes away while somebody still has it open.
+ */
+fun CardIndex.look(
+    choice: Choice,
+    mine: Map<String, Correction> = emptyMap(),
+): Flow<Results> =
     flow {
         val cards = choice.sort.sort(matching(choice.setId, choice.query, choice.filters))
         // Most bosses have no mana, and would come last. But a place is known for its bosses.
@@ -54,7 +63,7 @@ fun CardIndex.look(choice: Choice): Flow<Results> =
             emit(found)
         } else {
             emit(found.copy(lines = null))
-            emit(found.copy(lines = saying(choice.setId, choice.query, choice.filters)))
+            emit(found.copy(lines = saying(choice.setId, choice.query, choice.filters, mine)))
         }
     }
 

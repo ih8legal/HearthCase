@@ -296,7 +296,7 @@ class LibraryTest {
         val more = index.copy(heardRows = "Silent\tWow!\nHi_1\tWell, Matt")
         assertEquals("Wow!", more.words(wow))
         assertEquals("Well-met, friend!", more.words(greeting))
-        assertEquals(listOf(true), more.saying(ALL_CARDS, "wow", Filters()).map { it.isHeard })
+        assertEquals(listOf("Arthas"), more.saying(ALL_CARDS, "wow", Filters()).map { it.card.id })
     }
 
     @Test

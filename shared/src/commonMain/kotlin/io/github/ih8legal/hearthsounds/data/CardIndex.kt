@@ -22,21 +22,35 @@ data class CardIndex(
     val landings: List<String> = emptyList(),
     /** A line for each file in which something is said that the game has a text for: its name, a tab, and the text. */
     @SerialName("words") private val wordRows: String = "",
-    /** The same for files whose words a computer has written down, because the game has no text for them. */
+    /** The same for voices that the game has no text for. Computers and people wrote those down, see [Heard]. */
     @SerialName("heard") private val heardRows: String = "",
     /** Where players met the cards of the list with what nobody can collect. In the other list they have classes instead. */
     val places: List<Place> = emptyList(),
 ) {
-    private val heard: Map<String, String> by lazy { heardRows.asWords() }
-    private val words: Map<String, String> by lazy { heard + wordRows.asWords() }
+    private val heard: Map<String, Heard> by lazy { heardRows.asWords().mapValues { Heard.of(it.value) } }
+    private val written: Map<String, String> by lazy { wordRows.asWords() }
+    private val words: Map<String, String> by lazy { heard.mapValues { it.value.words }.filterValues(String::isNotEmpty) + written }
 
     private fun String.asWords() = lines().filter { '\t' in it }.associate { it.substringBefore('\t') to it.substringAfter('\t') }
 
     /** What is said in a sound, or null if nobody has written that down. */
     fun words(sound: CardSound): String? = sound.files.mapNotNull(words::get).distinct().joinToString(" ").ifEmpty { null }
 
-    /** Whether a computer has written down what is said in a sound. Then it can be wrong. */
-    fun isHeard(sound: CardSound): Boolean = sound.files.any(heard::containsKey)
+    /** The file with the voice in a sound, if people can check what it says: there is only one, and the game has no text for it. */
+    fun toCheck(sound: CardSound): String? = sound.files.filter { VOICE in it.lowercase() }.distinct().singleOrNull()?.takeIf { it !in written }
+
+    /** What is known about the words in a voice, or null if nobody has found any. */
+    fun heard(file: String): Heard? = heard[file]
+
+    /** Every voice that people can check, once. It takes a moment to go through all sounds, so this waits until somebody wants to help. */
+    val voices: List<Voice> by lazy {
+        cards
+            .filter { !it.copy }
+            .flatMap { card ->
+                // "Play" says more about a voice than the entrance that it is a part of.
+                card.readSounds().sortedBy { it.files.size }.mapNotNull { sound -> toCheck(sound)?.let { Voice(card, sound, it) } }
+            }.distinctBy(Voice::file)
+    }
 
     /**
      * Everything that is said by a card, the heroes first. Something that a hero says about a card is there for both of them.
@@ -45,7 +59,7 @@ data class CardIndex(
     val lines: List<Line> by lazy {
         if (words.isEmpty()) return@lazy emptyList()
         cards.sortedBy { it.type != "HERO" }.flatMap { card ->
-            card.readSounds().mapNotNull { sound -> words(sound)?.let { Line(card, sound, it, isHeard(sound)) } }.distinctBy(Line::words)
+            card.readSounds().mapNotNull { sound -> words(sound)?.let { Line(card, sound, it) } }.distinctBy(Line::words)
         }
     }
 
@@ -188,6 +202,9 @@ private const val LONGEST_SOUND = 60f
 /** The names of the rows with it, the best one first. The game picks one of the numbered ones at random. */
 private val ENTRANCES = TOGETHER + listOf("Play", "Play 1", "Music", "Music 1")
 
+/** The names of all files with a voice have this in them. */
+private const val VOICE = "vo_"
+
 private val SPACES = Regex("[\\s\u00a0]+")
 
 /** One row on a card's page. The files play together. */
@@ -204,8 +221,6 @@ class Line(
     val card: Card,
     val sound: CardSound,
     val words: String,
-    /** See [CardIndex.isHeard]. */
-    val isHeard: Boolean = false,
 ) {
     /** With a space before each word. */
     val searchWords: String = " ${searchKey(words.replace('-', ' '))}"

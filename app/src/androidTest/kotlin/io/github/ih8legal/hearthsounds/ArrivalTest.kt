@@ -53,7 +53,6 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         compose.waitForIdle()
         Thread.sleep(PICTURES_MS / 2)
 
-        val phone = InstrumentationRegistry.getInstrumentation().uiAutomation
         val rows = (THERE.size + BACK.size) / COLUMNS
         val sheet = Bitmap.createBitmap(COLUMNS * WIDTH, rows * HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(sheet)
@@ -63,7 +62,7 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         fun add(passed: Long) {
             compose.mainClock.advanceTimeBy(passed)
             Thread.sleep(150) // Until that is on the screen.
-            val picture = checkNotNull(phone.takeScreenshot()).copy(Bitmap.Config.ARGB_8888, false)
+            val picture = Phone.picture()
             val (left, top) = place % COLUMNS * WIDTH to place / COLUMNS * HEIGHT
             canvas.drawBitmap(picture, null, PixelRect(left, top, left + WIDTH, top + HEIGHT), null)
             place++
@@ -88,6 +87,10 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
 
     @Test
     fun anExpensiveCardLandsHard() = film("War Golem", "47-heavy-landing")
+
+    /** What happens on the board after that is in OwnEntranceTest. */
+    @Test
+    fun aLegendaryMinionFliesToTheBoardToo() = film("N'Zoth, Dream's End", "53-legendary-flight")
 
     @Test
     fun aCheapCardLandsLightly() = film("Leper Gnome", "48-light-landing")
@@ -194,10 +197,28 @@ class ArrivalTest : ScreenTest(details = true, slams = true) {
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         use { waits ->
-            Arrival(index.cards.first { it.name == card }, Rect(0f, 900f, 300f, 1_320f), waits).also { change { arrival = it } }
+            Arrival(index.cards.first { it.name == card }, Rect(0f, 900f, 300f, 1_320f), waits).also {
+                change {
+                    it.isInPlace = true // There is nothing here that could show it on its way.
+                    arrival = it
+                }
+            }
         }
         compose.mainClock.autoAdvance = true
     }
+
+    @Test
+    fun aCardWithItsOwnEntranceFliesToTheBoardFirst() =
+        onlyFlying { start ->
+            val arrival = start("King Plush", false)
+            compose.mainClock.advanceTimeBy(FALLS / 2)
+            assertTrue(arrival.isFlying)
+            assertEquals("Only one of it can be seen", 0f, arrival.change)
+            compose.mainClock.advanceTimeBy(LANDS)
+            assertFalse(arrival.isFlying)
+            assertEquals("Now it lies on its page", 1f, arrival.change)
+            assertTrue("It can burn there", arrival.isBurning)
+        }
 
     @Test
     fun aCardWithItsOwnEntranceBurnsAwayOnTheBoard() =

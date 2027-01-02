@@ -187,8 +187,10 @@ private fun AppRootContent() {
                     opening,
                     library::openLike,
                     onBack = { nav.popBackStack() },
+                    onWords = { nav.navigate("words") { launchSingleTop = true } },
                 )
             }
+            composable("words") { WordsScreen(index, onBack = { nav.popBackStack() }) }
         }
         arrival?.takeIf(Arrival::isFlying)?.let { flying -> index?.let { FlyingCard(flying, flying.card.home(it, npcIndex)) } }
         val screen by nav.currentBackStackEntryAsState()

@@ -4,6 +4,7 @@ import io.github.ih8legal.hearthsounds.audio.BrowserSoundPlayer
 import io.github.ih8legal.hearthsounds.audio.BrowserSoundStore
 import io.github.ih8legal.hearthsounds.data.BrowserCardRepository
 import io.github.ih8legal.hearthsounds.data.CardIndex
+import io.github.ih8legal.hearthsounds.data.Corrections
 import io.github.ih8legal.hearthsounds.data.Favorites
 import io.github.ih8legal.hearthsounds.data.GameServers
 import io.github.ih8legal.hearthsounds.data.artRelayUrl
@@ -21,5 +22,6 @@ class BrowserHearthsoundsPlatform(scope: CoroutineScope) : HearthsoundsPlatform 
     override val shareService = BrowserSharing(scope)
     override val librarySettings = BrowserLibrarySettings()
     override val favorites = Favorites(librarySettings)
+    override val corrections = Corrections(librarySettings)
     override fun artUrl(index: CardIndex, cardId: String): String = index.artRelayUrl(cardId)
 }

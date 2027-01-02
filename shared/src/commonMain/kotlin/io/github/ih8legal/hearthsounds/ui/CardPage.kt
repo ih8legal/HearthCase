@@ -78,7 +78,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.ih8legal.hearthsounds.data.Card
 import io.github.ih8legal.hearthsounds.data.CardIndex
 import io.github.ih8legal.hearthsounds.data.CardSound
+import io.github.ih8legal.hearthsounds.data.Voice
 import io.github.ih8legal.hearthsounds.data.saved
+import io.github.ih8legal.hearthsounds.data.words
 import io.github.ih8legal.hearthsounds.platform.CardArtImage
 import io.github.ih8legal.hearthsounds.platform.LocalHearthsounds
 import io.github.ih8legal.hearthsounds.resources.Res
@@ -143,6 +145,8 @@ fun CardPage(
     val platform = LocalHearthsounds.current
     val artUrl = platform.artUrl(index, card.id)
     val marked by platform.favorites.marked.collectAsStateWithLifecycle()
+    val mine by platform.corrections.mine.collectAsStateWithLifecycle()
+    var held by remember(card.id) { mutableStateOf<Voice?>(null) }
     val pager = rememberPagerState { views.size }
     val scope = rememberCoroutineScope()
     DisposableEffect(card.id) { onDispose { platform.soundPlayback.stop() } }
@@ -162,7 +166,7 @@ fun CardPage(
     }
     val keys =
         Modifier.cardKeys(
-            enabled = sharing == null,
+            enabled = sharing == null && held == null,
             onBack = onBack,
             onView = { scope.launch { pager.animateScrollToPage(it) } },
             view = pager.currentPage,
@@ -189,13 +193,17 @@ fun CardPage(
                 )
             }
         }
-        for ((group, sounds) in card.sounds.groupBy { it.group }.entries.sortedBy { it.key }) {
+        val groups = card.sounds.groupBy { it.group }.entries.sortedBy { it.key }
+        val toCheck = groups.find { (_, sounds) -> sounds.any { index.toCheck(it) != null } }
+        for ((group, sounds) in groups) {
             item(contentType = "heading") { Heading(index.groups.getOrNull(group) ?: stringResource(Res.string.sounds)) }
+            if (group == toCheck?.key) item(contentType = "help") { HelpFix(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp)) }
             itemsIndexed(sounds, contentType = { _, _ -> "sound" }) { i, sound ->
                 SoundRow(
                     key = card.keyOf(sound),
                     sound = sound,
                     index = index,
+                    words = remember(index, sound, mine) { index.words(sound, mine) },
                     small = card.sounds.size > FEW_SOUNDS,
                     shape = RoundedCornerShape(
                         topStart = if (i == 0) 20.dp else 6.dp,
@@ -211,11 +219,9 @@ fun CardPage(
                                 platform.soundRepository.load(sound, index).getOrThrow()
                             }
                     },
+                    onHold = index.toCheck(sound)?.let { file -> { held = Voice(card, sound, file) } },
                 )
             }
-        }
-        if (card.sounds.any(index::isHeard)) {
-            item(contentType = "heard") { HeardNote(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) }
         }
         item(contentType = "heading") { Heading(stringResource(Res.string.about_this_card)) }
         item(contentType = "facts") { Facts(index, card, details) }
@@ -340,6 +346,7 @@ fun CardPage(
             Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)).padding(8.dp),
         )
     }
+    held?.let { voice -> WordsSheet(index, voice, onDismiss = { held = null }) }
     sharing?.let { ShareSheet(it) { sharing = null } }
 }
 

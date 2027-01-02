@@ -1,0 +1,2 @@
+# One line for each sound: its name, which is in the last column of the table, then "=", and what is really said.
+# With nothing behind the "=", nobody speaks in it. Lines without "=" and lines that start with "#" don't count.

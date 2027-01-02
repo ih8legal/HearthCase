@@ -19,6 +19,9 @@ object Phone {
     private const val TURNS = 4
     private const val TURNED_MS = 5_000L
 
+    /** How often it is asked for what is on its screen. */
+    private const val ASKED = 20
+
     fun shell(command: String) {
         val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
         ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
@@ -65,6 +68,16 @@ object Phone {
                 }
         }
         return found
+    }
+
+    /** What is on the screen. A phone that is busy sometimes doesn't say, so it is asked again. */
+    fun picture(): Bitmap {
+        val phone = InstrumentationRegistry.getInstrumentation().uiAutomation
+        repeat(ASKED) {
+            phone.takeScreenshot()?.let { return it.copy(Bitmap.Config.ARGB_8888, false) }
+            Thread.sleep(200)
+        }
+        error("The phone doesn't say what is on its screen")
     }
 
     /** Puts a picture next to the screenshots. */
